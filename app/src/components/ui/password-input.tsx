@@ -19,6 +19,8 @@ const PasswordInput = React.forwardRef<HTMLInputElement, PasswordInputProps>(
         />
         <Button
           type="button"
+          aria-label={showPassword ? "Hide password" : "Show password"}
+          aria-pressed={showPassword}
           size="icon"
           variant="ghost"
           disabled={disabled}

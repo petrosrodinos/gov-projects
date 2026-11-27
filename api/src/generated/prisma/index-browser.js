@@ -125,7 +125,10 @@ exports.Prisma.UserScalarFieldEnum = {
   email: 'email',
   phone: 'phone',
   password: 'password',
+  full_name: 'full_name',
   role: 'role',
+  is_active: 'is_active',
+  last_login_at: 'last_login_at',
   created_at: 'created_at',
   updated_at: 'updated_at'
 };
@@ -142,6 +145,8 @@ exports.Prisma.PasswordResetTokenScalarFieldEnum = {
 exports.Prisma.DocumentScalarFieldEnum = {
   id: 'id',
   user_uuid: 'user_uuid',
+  organization_id: 'organization_id',
+  proposal_id: 'proposal_id',
   filename: 'filename',
   mimetype: 'mimetype',
   size: 'size',
@@ -151,9 +156,715 @@ exports.Prisma.DocumentScalarFieldEnum = {
   created_at: 'created_at'
 };
 
+exports.Prisma.OrganizationScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  slug: 'slug',
+  description: 'description',
+  country_code: 'country_code',
+  vat_number: 'vat_number',
+  website: 'website',
+  industries: 'industries',
+  services: 'services',
+  products: 'products',
+  geographic_coverage: 'geographic_coverage',
+  cpv_codes: 'cpv_codes',
+  keywords: 'keywords',
+  capabilities: 'capabilities',
+  certifications: 'certifications',
+  previous_projects: 'previous_projects',
+  employees_count: 'employees_count',
+  team_description: 'team_description',
+  annual_turnover: 'annual_turnover',
+  relevant_experience: 'relevant_experience',
+  ai_monthly_budget: 'ai_monthly_budget',
+  ai_monthly_call_limit: 'ai_monthly_call_limit',
+  created_at: 'created_at',
+  updated_at: 'updated_at'
+};
+
+exports.Prisma.MembershipScalarFieldEnum = {
+  id: 'id',
+  user_id: 'user_id',
+  organization_id: 'organization_id',
+  role: 'role',
+  created_at: 'created_at',
+  updated_at: 'updated_at'
+};
+
+exports.Prisma.InvitationScalarFieldEnum = {
+  id: 'id',
+  organization_id: 'organization_id',
+  email: 'email',
+  role: 'role',
+  token_hash: 'token_hash',
+  invited_by_id: 'invited_by_id',
+  expires_at: 'expires_at',
+  accepted_at: 'accepted_at',
+  revoked_at: 'revoked_at',
+  created_at: 'created_at'
+};
+
+exports.Prisma.CountryScalarFieldEnum = {
+  code: 'code',
+  name: 'name',
+  currency: 'currency',
+  created_at: 'created_at'
+};
+
+exports.Prisma.ProcurementSystemScalarFieldEnum = {
+  id: 'id',
+  code: 'code',
+  name: 'name',
+  country_code: 'country_code',
+  website: 'website',
+  created_at: 'created_at'
+};
+
+exports.Prisma.ProcurementSourceScalarFieldEnum = {
+  id: 'id',
+  code: 'code',
+  name: 'name',
+  description: 'description',
+  system_id: 'system_id',
+  base_url: 'base_url',
+  integration_method: 'integration_method',
+  enabled: 'enabled',
+  health: 'health',
+  last_success_at: 'last_success_at',
+  last_failure_at: 'last_failure_at',
+  last_error: 'last_error',
+  last_health_check_at: 'last_health_check_at',
+  avg_response_ms: 'avg_response_ms',
+  error_rate: 'error_rate',
+  records_retrieved: 'records_retrieved',
+  consecutive_failures: 'consecutive_failures',
+  circuit_open_until: 'circuit_open_until',
+  config: 'config',
+  created_at: 'created_at',
+  updated_at: 'updated_at'
+};
+
+exports.Prisma.SyncCheckpointScalarFieldEnum = {
+  id: 'id',
+  source_id: 'source_id',
+  dataset: 'dataset',
+  last_successful_sync: 'last_successful_sync',
+  last_source_date: 'last_source_date',
+  last_page: 'last_page',
+  source_cursor: 'source_cursor',
+  updated_at: 'updated_at'
+};
+
+exports.Prisma.SyncJobScalarFieldEnum = {
+  id: 'id',
+  source_id: 'source_id',
+  dataset: 'dataset',
+  job_type: 'job_type',
+  status: 'status',
+  triggered_by: 'triggered_by',
+  queue_job_id: 'queue_job_id',
+  started_at: 'started_at',
+  finished_at: 'finished_at',
+  duration_ms: 'duration_ms',
+  records_fetched: 'records_fetched',
+  records_created: 'records_created',
+  records_updated: 'records_updated',
+  records_skipped: 'records_skipped',
+  records_failed: 'records_failed',
+  error: 'error',
+  cursor_before: 'cursor_before',
+  cursor_after: 'cursor_after',
+  params: 'params',
+  created_at: 'created_at'
+};
+
+exports.Prisma.IntegrationErrorScalarFieldEnum = {
+  id: 'id',
+  source_id: 'source_id',
+  sync_job_id: 'sync_job_id',
+  endpoint: 'endpoint',
+  http_status: 'http_status',
+  message: 'message',
+  details: 'details',
+  created_at: 'created_at'
+};
+
+exports.Prisma.SourceRecordScalarFieldEnum = {
+  id: 'id',
+  source_id: 'source_id',
+  dataset: 'dataset',
+  source_record_id: 'source_record_id',
+  source_url: 'source_url',
+  content_hash: 'content_hash',
+  raw: 'raw',
+  published_at: 'published_at',
+  source_updated_at: 'source_updated_at',
+  retrieved_at: 'retrieved_at',
+  opportunity_id: 'opportunity_id',
+  consultation_id: 'consultation_id',
+  award_id: 'award_id',
+  contract_id: 'contract_id',
+  payment_id: 'payment_id'
+};
+
+exports.Prisma.CpvScalarFieldEnum = {
+  code: 'code',
+  digits: 'digits',
+  parent_code: 'parent_code',
+  level: 'level',
+  description_el: 'description_el',
+  description_en: 'description_en',
+  category: 'category',
+  updated_at: 'updated_at'
+};
+
+exports.Prisma.AuthorityScalarFieldEnum = {
+  id: 'id',
+  country_code: 'country_code',
+  external_key: 'external_key',
+  vat_number: 'vat_number',
+  name: 'name',
+  normalized_name: 'normalized_name',
+  authority_type: 'authority_type',
+  activity: 'activity',
+  nuts_code: 'nuts_code',
+  region_code: 'region_code',
+  city: 'city',
+  postal_code: 'postal_code',
+  created_at: 'created_at',
+  updated_at: 'updated_at'
+};
+
+exports.Prisma.SupplierScalarFieldEnum = {
+  id: 'id',
+  country_code: 'country_code',
+  vat_number: 'vat_number',
+  name: 'name',
+  normalized_name: 'normalized_name',
+  nuts_code: 'nuts_code',
+  created_at: 'created_at',
+  updated_at: 'updated_at'
+};
+
+exports.Prisma.OpportunityScalarFieldEnum = {
+  id: 'id',
+  country_code: 'country_code',
+  title: 'title',
+  normalized_title: 'normalized_title',
+  description: 'description',
+  status: 'status',
+  stage: 'stage',
+  procedure_type: 'procedure_type',
+  procedure_type_raw: 'procedure_type_raw',
+  contract_type: 'contract_type',
+  contract_type_raw: 'contract_type_raw',
+  notice_type: 'notice_type',
+  legal_context: 'legal_context',
+  award_criteria: 'award_criteria',
+  authority_id: 'authority_id',
+  reference_number: 'reference_number',
+  procedure_number: 'procedure_number',
+  platform: 'platform',
+  estimated_value: 'estimated_value',
+  estimated_value_with_vat: 'estimated_value_with_vat',
+  currency: 'currency',
+  award_value: 'award_value',
+  published_at: 'published_at',
+  submission_deadline: 'submission_deadline',
+  award_date: 'award_date',
+  contract_date: 'contract_date',
+  cancelled_at: 'cancelled_at',
+  nuts_code: 'nuts_code',
+  region_code: 'region_code',
+  city: 'city',
+  cpv_codes: 'cpv_codes',
+  main_cpv: 'main_cpv',
+  duration_value: 'duration_value',
+  duration_unit: 'duration_unit',
+  requires_espd: 'requires_espd',
+  official_url: 'official_url',
+  primary_source_code: 'primary_source_code',
+  source_record_id: 'source_record_id',
+  retrieved_at: 'retrieved_at',
+  source_updated_at: 'source_updated_at',
+  content_hash: 'content_hash',
+  data_version: 'data_version',
+  related_references: 'related_references',
+  embedding: 'embedding',
+  embedding_hash: 'embedding_hash',
+  created_at: 'created_at',
+  updated_at: 'updated_at'
+};
+
+exports.Prisma.ConsultationScalarFieldEnum = {
+  id: 'id',
+  country_code: 'country_code',
+  source_code: 'source_code',
+  source_record_id: 'source_record_id',
+  reference_number: 'reference_number',
+  title: 'title',
+  normalized_title: 'normalized_title',
+  description: 'description',
+  status: 'status',
+  authority_id: 'authority_id',
+  authority_name: 'authority_name',
+  published_at: 'published_at',
+  comment_deadline: 'comment_deadline',
+  cpv_codes: 'cpv_codes',
+  estimated_value: 'estimated_value',
+  consultation_type: 'consultation_type',
+  official_url: 'official_url',
+  opportunity_id: 'opportunity_id',
+  retrieved_at: 'retrieved_at',
+  source_updated_at: 'source_updated_at',
+  content_hash: 'content_hash',
+  created_at: 'created_at',
+  updated_at: 'updated_at'
+};
+
+exports.Prisma.AwardScalarFieldEnum = {
+  id: 'id',
+  country_code: 'country_code',
+  source_code: 'source_code',
+  reference_number: 'reference_number',
+  title: 'title',
+  normalized_title: 'normalized_title',
+  authority_id: 'authority_id',
+  opportunity_id: 'opportunity_id',
+  procedure_type: 'procedure_type',
+  contract_type: 'contract_type',
+  award_value: 'award_value',
+  award_value_with_vat: 'award_value_with_vat',
+  budget: 'budget',
+  award_date: 'award_date',
+  cpv_codes: 'cpv_codes',
+  nuts_code: 'nuts_code',
+  region_code: 'region_code',
+  cancelled: 'cancelled',
+  official_url: 'official_url',
+  document_url: 'document_url',
+  related_references: 'related_references',
+  retrieved_at: 'retrieved_at',
+  content_hash: 'content_hash',
+  created_at: 'created_at',
+  updated_at: 'updated_at'
+};
+
+exports.Prisma.AwardSupplierScalarFieldEnum = {
+  award_id: 'award_id',
+  supplier_id: 'supplier_id'
+};
+
+exports.Prisma.ContractScalarFieldEnum = {
+  id: 'id',
+  country_code: 'country_code',
+  source_code: 'source_code',
+  reference_number: 'reference_number',
+  title: 'title',
+  normalized_title: 'normalized_title',
+  authority_id: 'authority_id',
+  opportunity_id: 'opportunity_id',
+  procedure_type: 'procedure_type',
+  contract_type: 'contract_type',
+  contract_number: 'contract_number',
+  contract_value: 'contract_value',
+  contract_value_with_vat: 'contract_value_with_vat',
+  estimated_value: 'estimated_value',
+  signed_date: 'signed_date',
+  start_date: 'start_date',
+  end_date: 'end_date',
+  bids_submitted: 'bids_submitted',
+  cpv_codes: 'cpv_codes',
+  nuts_code: 'nuts_code',
+  region_code: 'region_code',
+  cancelled: 'cancelled',
+  notice_reference: 'notice_reference',
+  official_url: 'official_url',
+  related_references: 'related_references',
+  retrieved_at: 'retrieved_at',
+  content_hash: 'content_hash',
+  created_at: 'created_at',
+  updated_at: 'updated_at'
+};
+
+exports.Prisma.ContractSupplierScalarFieldEnum = {
+  contract_id: 'contract_id',
+  supplier_id: 'supplier_id'
+};
+
+exports.Prisma.PaymentScalarFieldEnum = {
+  id: 'id',
+  country_code: 'country_code',
+  source_code: 'source_code',
+  reference_number: 'reference_number',
+  title: 'title',
+  authority_id: 'authority_id',
+  supplier_id: 'supplier_id',
+  contract_id: 'contract_id',
+  contract_reference: 'contract_reference',
+  award_reference: 'award_reference',
+  amount: 'amount',
+  amount_with_vat: 'amount_with_vat',
+  payment_date: 'payment_date',
+  cpv_codes: 'cpv_codes',
+  region_code: 'region_code',
+  cancelled: 'cancelled',
+  official_url: 'official_url',
+  retrieved_at: 'retrieved_at',
+  content_hash: 'content_hash',
+  created_at: 'created_at',
+  updated_at: 'updated_at'
+};
+
+exports.Prisma.ProcurementDocumentScalarFieldEnum = {
+  id: 'id',
+  opportunity_id: 'opportunity_id',
+  consultation_id: 'consultation_id',
+  source_code: 'source_code',
+  name: 'name',
+  document_type: 'document_type',
+  source_url: 'source_url',
+  published_at: 'published_at',
+  retrieved_at: 'retrieved_at',
+  mime_type: 'mime_type',
+  size_bytes: 'size_bytes',
+  content_hash: 'content_hash',
+  page_count: 'page_count',
+  text_status: 'text_status',
+  text_error: 'text_error',
+  text_extracted_at: 'text_extracted_at',
+  created_at: 'created_at',
+  updated_at: 'updated_at'
+};
+
+exports.Prisma.DocumentChunkScalarFieldEnum = {
+  id: 'id',
+  document_id: 'document_id',
+  chunk_index: 'chunk_index',
+  page_from: 'page_from',
+  page_to: 'page_to',
+  content: 'content',
+  token_count: 'token_count',
+  embedding: 'embedding',
+  created_at: 'created_at'
+};
+
+exports.Prisma.OpportunityAnalysisScalarFieldEnum = {
+  id: 'id',
+  opportunity_id: 'opportunity_id',
+  kind: 'kind',
+  content: 'content',
+  model: 'model',
+  prompt_version: 'prompt_version',
+  source_data_version: 'source_data_version',
+  generated_at: 'generated_at'
+};
+
+exports.Prisma.DocumentAnalysisScalarFieldEnum = {
+  id: 'id',
+  document_id: 'document_id',
+  content: 'content',
+  model: 'model',
+  prompt_version: 'prompt_version',
+  source_data_version: 'source_data_version',
+  generated_at: 'generated_at'
+};
+
+exports.Prisma.ProjectScalarFieldEnum = {
+  id: 'id',
+  organization_id: 'organization_id',
+  created_by_id: 'created_by_id',
+  name: 'name',
+  description: 'description',
+  goals: 'goals',
+  status: 'status',
+  stages: 'stages',
+  color: 'color',
+  last_matched_at: 'last_matched_at',
+  created_at: 'created_at',
+  updated_at: 'updated_at'
+};
+
+exports.Prisma.ProjectFilterScalarFieldEnum = {
+  id: 'id',
+  project_id: 'project_id',
+  name: 'name',
+  definition: 'definition',
+  semantic_criteria: 'semantic_criteria',
+  is_active: 'is_active',
+  version: 'version',
+  created_at: 'created_at',
+  updated_at: 'updated_at'
+};
+
+exports.Prisma.SavedSearchScalarFieldEnum = {
+  id: 'id',
+  organization_id: 'organization_id',
+  project_id: 'project_id',
+  created_by_id: 'created_by_id',
+  name: 'name',
+  description: 'description',
+  scope: 'scope',
+  query: 'query',
+  visibility: 'visibility',
+  schedule: 'schedule',
+  notify: 'notify',
+  last_run_at: 'last_run_at',
+  last_result_count: 'last_result_count',
+  last_result_ids: 'last_result_ids',
+  created_at: 'created_at',
+  updated_at: 'updated_at'
+};
+
+exports.Prisma.OpportunityMatchScalarFieldEnum = {
+  id: 'id',
+  organization_id: 'organization_id',
+  project_id: 'project_id',
+  opportunity_id: 'opportunity_id',
+  score: 'score',
+  rule_score: 'rule_score',
+  ai_score: 'ai_score',
+  breakdown: 'breakdown',
+  explanation: 'explanation',
+  risk_level: 'risk_level',
+  status: 'status',
+  generated_by_ai: 'generated_by_ai',
+  model: 'model',
+  generated_at: 'generated_at',
+  source_data_version: 'source_data_version',
+  notified_at: 'notified_at',
+  created_at: 'created_at',
+  updated_at: 'updated_at'
+};
+
+exports.Prisma.OpportunityTrackingScalarFieldEnum = {
+  id: 'id',
+  organization_id: 'organization_id',
+  opportunity_id: 'opportunity_id',
+  workflow_status: 'workflow_status',
+  is_saved: 'is_saved',
+  assignee_id: 'assignee_id',
+  bid_decision: 'bid_decision',
+  decided_by_id: 'decided_by_id',
+  decided_at: 'decided_at',
+  decision_note: 'decision_note',
+  created_at: 'created_at',
+  updated_at: 'updated_at'
+};
+
+exports.Prisma.CommentScalarFieldEnum = {
+  id: 'id',
+  organization_id: 'organization_id',
+  opportunity_id: 'opportunity_id',
+  author_id: 'author_id',
+  kind: 'kind',
+  body: 'body',
+  mentions: 'mentions',
+  created_at: 'created_at',
+  updated_at: 'updated_at'
+};
+
+exports.Prisma.TaskScalarFieldEnum = {
+  id: 'id',
+  organization_id: 'organization_id',
+  opportunity_id: 'opportunity_id',
+  title: 'title',
+  description: 'description',
+  owner_id: 'owner_id',
+  created_by_id: 'created_by_id',
+  due_date: 'due_date',
+  priority: 'priority',
+  status: 'status',
+  completed_at: 'completed_at',
+  created_at: 'created_at',
+  updated_at: 'updated_at'
+};
+
+exports.Prisma.BidAnalysisScalarFieldEnum = {
+  id: 'id',
+  organization_id: 'organization_id',
+  opportunity_id: 'opportunity_id',
+  project_id: 'project_id',
+  created_by_id: 'created_by_id',
+  decision: 'decision',
+  score: 'score',
+  factors: 'factors',
+  strengths: 'strengths',
+  risks: 'risks',
+  recommendation: 'recommendation',
+  generated_by_ai: 'generated_by_ai',
+  model: 'model',
+  prompt_version: 'prompt_version',
+  source_data_version: 'source_data_version',
+  generated_at: 'generated_at'
+};
+
+exports.Prisma.PriceAnalysisScalarFieldEnum = {
+  id: 'id',
+  organization_id: 'organization_id',
+  opportunity_id: 'opportunity_id',
+  created_by_id: 'created_by_id',
+  estimated_budget: 'estimated_budget',
+  comparable_count: 'comparable_count',
+  comparables: 'comparables',
+  criteria: 'criteria',
+  average: 'average',
+  median: 'median',
+  p25: 'p25',
+  p75: 'p75',
+  minimum: 'minimum',
+  maximum: 'maximum',
+  award_to_budget_ratio: 'award_to_budget_ratio',
+  recommended_price: 'recommended_price',
+  range_low: 'range_low',
+  range_high: 'range_high',
+  confidence: 'confidence',
+  reasoning: 'reasoning',
+  override_price: 'override_price',
+  override_reason: 'override_reason',
+  overridden_by_id: 'overridden_by_id',
+  overridden_at: 'overridden_at',
+  generated_by_ai: 'generated_by_ai',
+  model: 'model',
+  source_data_version: 'source_data_version',
+  generated_at: 'generated_at'
+};
+
+exports.Prisma.ProposalScalarFieldEnum = {
+  id: 'id',
+  organization_id: 'organization_id',
+  opportunity_id: 'opportunity_id',
+  project_id: 'project_id',
+  created_by_id: 'created_by_id',
+  title: 'title',
+  status: 'status',
+  current_version: 'current_version',
+  price: 'price',
+  created_at: 'created_at',
+  updated_at: 'updated_at'
+};
+
+exports.Prisma.ProposalVersionScalarFieldEnum = {
+  id: 'id',
+  proposal_id: 'proposal_id',
+  version: 'version',
+  sections: 'sections',
+  price: 'price',
+  change_note: 'change_note',
+  created_by_id: 'created_by_id',
+  created_at: 'created_at'
+};
+
+exports.Prisma.NotificationScalarFieldEnum = {
+  id: 'id',
+  organization_id: 'organization_id',
+  user_id: 'user_id',
+  type: 'type',
+  title: 'title',
+  body: 'body',
+  data: 'data',
+  project_id: 'project_id',
+  opportunity_id: 'opportunity_id',
+  group_key: 'group_key',
+  group_count: 'group_count',
+  read_at: 'read_at',
+  emailed_at: 'emailed_at',
+  created_at: 'created_at',
+  updated_at: 'updated_at'
+};
+
+exports.Prisma.NotificationRuleScalarFieldEnum = {
+  id: 'id',
+  organization_id: 'organization_id',
+  project_id: 'project_id',
+  user_id: 'user_id',
+  name: 'name',
+  events: 'events',
+  min_score: 'min_score',
+  min_budget: 'min_budget',
+  deadline_within_days: 'deadline_within_days',
+  channels: 'channels',
+  enabled: 'enabled',
+  created_at: 'created_at',
+  updated_at: 'updated_at'
+};
+
+exports.Prisma.AiConversationScalarFieldEnum = {
+  id: 'id',
+  organization_id: 'organization_id',
+  user_id: 'user_id',
+  title: 'title',
+  context: 'context',
+  created_at: 'created_at',
+  updated_at: 'updated_at'
+};
+
+exports.Prisma.AiMessageScalarFieldEnum = {
+  id: 'id',
+  conversation_id: 'conversation_id',
+  role: 'role',
+  content: 'content',
+  citations: 'citations',
+  intent: 'intent',
+  model: 'model',
+  created_at: 'created_at'
+};
+
+exports.Prisma.AiUsageLogScalarFieldEnum = {
+  id: 'id',
+  organization_id: 'organization_id',
+  user_id: 'user_id',
+  feature: 'feature',
+  model: 'model',
+  input_tokens: 'input_tokens',
+  output_tokens: 'output_tokens',
+  cost: 'cost',
+  cached: 'cached',
+  success: 'success',
+  latency_ms: 'latency_ms',
+  error: 'error',
+  prompt_version: 'prompt_version',
+  blocked: 'blocked',
+  created_at: 'created_at'
+};
+
+exports.Prisma.SearchLogScalarFieldEnum = {
+  id: 'id',
+  organization_id: 'organization_id',
+  user_id: 'user_id',
+  kind: 'kind',
+  query: 'query',
+  structured: 'structured',
+  result_count: 'result_count',
+  created_at: 'created_at'
+};
+
+exports.Prisma.AuditLogScalarFieldEnum = {
+  id: 'id',
+  organization_id: 'organization_id',
+  user_id: 'user_id',
+  action: 'action',
+  entity_type: 'entity_type',
+  entity_id: 'entity_id',
+  metadata: 'metadata',
+  ip_address: 'ip_address',
+  user_agent: 'user_agent',
+  created_at: 'created_at'
+};
+
 exports.Prisma.SortOrder = {
   asc: 'asc',
   desc: 'desc'
+};
+
+exports.Prisma.JsonNullValueInput = {
+  JsonNull: Prisma.JsonNull
+};
+
+exports.Prisma.NullableJsonNullValueInput = {
+  DbNull: Prisma.DbNull,
+  JsonNull: Prisma.JsonNull
 };
 
 exports.Prisma.QueryMode = {
@@ -164,6 +875,12 @@ exports.Prisma.QueryMode = {
 exports.Prisma.NullsOrder = {
   first: 'first',
   last: 'last'
+};
+
+exports.Prisma.JsonNullValueFilter = {
+  DbNull: Prisma.DbNull,
+  JsonNull: Prisma.JsonNull,
+  AnyNull: Prisma.AnyNull
 };
 exports.AuthRole = exports.$Enums.AuthRole = {
   USER: 'USER',
@@ -183,10 +900,224 @@ exports.DocumentType = exports.$Enums.DocumentType = {
   OTHER: 'OTHER'
 };
 
+exports.OrgRole = exports.$Enums.OrgRole = {
+  OWNER: 'OWNER',
+  ADMIN: 'ADMIN',
+  MEMBER: 'MEMBER',
+  VIEWER: 'VIEWER'
+};
+
+exports.SourceHealth = exports.$Enums.SourceHealth = {
+  ONLINE: 'ONLINE',
+  DEGRADED: 'DEGRADED',
+  OFFLINE: 'OFFLINE',
+  UNKNOWN: 'UNKNOWN'
+};
+
+exports.SyncStatus = exports.$Enums.SyncStatus = {
+  QUEUED: 'QUEUED',
+  RUNNING: 'RUNNING',
+  SUCCEEDED: 'SUCCEEDED',
+  PARTIAL: 'PARTIAL',
+  FAILED: 'FAILED'
+};
+
+exports.ProcurementStatus = exports.$Enums.ProcurementStatus = {
+  UPCOMING: 'UPCOMING',
+  ACTIVE: 'ACTIVE',
+  CLOSED: 'CLOSED',
+  AWARDED: 'AWARDED',
+  CONTRACTED: 'CONTRACTED',
+  PAID: 'PAID',
+  CANCELLED: 'CANCELLED',
+  HISTORICAL: 'HISTORICAL',
+  UNKNOWN: 'UNKNOWN'
+};
+
+exports.ProcurementStage = exports.$Enums.ProcurementStage = {
+  CONSULTATION: 'CONSULTATION',
+  REQUEST: 'REQUEST',
+  TENDER: 'TENDER',
+  AWARD: 'AWARD',
+  CONTRACT: 'CONTRACT',
+  PAYMENT: 'PAYMENT'
+};
+
+exports.ProcedureType = exports.$Enums.ProcedureType = {
+  OPEN: 'OPEN',
+  RESTRICTED: 'RESTRICTED',
+  NEGOTIATED: 'NEGOTIATED',
+  DIRECT_AWARD: 'DIRECT_AWARD',
+  COMPETITIVE_DIALOGUE: 'COMPETITIVE_DIALOGUE',
+  INNOVATION_PARTNERSHIP: 'INNOVATION_PARTNERSHIP',
+  OTHER: 'OTHER',
+  UNKNOWN: 'UNKNOWN'
+};
+
+exports.ContractType = exports.$Enums.ContractType = {
+  SUPPLIES: 'SUPPLIES',
+  SERVICES: 'SERVICES',
+  WORKS: 'WORKS',
+  STUDIES: 'STUDIES',
+  MIXED: 'MIXED',
+  OTHER: 'OTHER',
+  UNKNOWN: 'UNKNOWN'
+};
+
+exports.ConsultationStatus = exports.$Enums.ConsultationStatus = {
+  OPEN: 'OPEN',
+  CLOSED: 'CLOSED',
+  CANCELLED: 'CANCELLED',
+  UNKNOWN: 'UNKNOWN'
+};
+
+exports.DocumentTextStatus = exports.$Enums.DocumentTextStatus = {
+  PENDING: 'PENDING',
+  PROCESSING: 'PROCESSING',
+  EXTRACTED: 'EXTRACTED',
+  FAILED: 'FAILED',
+  UNSUPPORTED: 'UNSUPPORTED'
+};
+
+exports.AnalysisKind = exports.$Enums.AnalysisKind = {
+  SUMMARY: 'SUMMARY',
+  REQUIREMENTS: 'REQUIREMENTS'
+};
+
+exports.ProjectStatus = exports.$Enums.ProjectStatus = {
+  ACTIVE: 'ACTIVE',
+  PAUSED: 'PAUSED',
+  ARCHIVED: 'ARCHIVED'
+};
+
+exports.SearchVisibility = exports.$Enums.SearchVisibility = {
+  PRIVATE: 'PRIVATE',
+  ORGANIZATION: 'ORGANIZATION'
+};
+
+exports.ScheduleFrequency = exports.$Enums.ScheduleFrequency = {
+  NONE: 'NONE',
+  DAILY: 'DAILY',
+  WEEKLY: 'WEEKLY'
+};
+
+exports.MatchStatus = exports.$Enums.MatchStatus = {
+  NEW: 'NEW',
+  SEEN: 'SEEN',
+  DISMISSED: 'DISMISSED'
+};
+
+exports.WorkflowStatus = exports.$Enums.WorkflowStatus = {
+  NEW: 'NEW',
+  REVIEWING: 'REVIEWING',
+  QUALIFIED: 'QUALIFIED',
+  BID: 'BID',
+  NO_BID: 'NO_BID',
+  PROPOSAL: 'PROPOSAL',
+  SUBMITTED: 'SUBMITTED',
+  WON: 'WON',
+  LOST: 'LOST'
+};
+
+exports.BidDecision = exports.$Enums.BidDecision = {
+  BID: 'BID',
+  NO_BID: 'NO_BID',
+  REVIEW: 'REVIEW'
+};
+
+exports.CommentKind = exports.$Enums.CommentKind = {
+  COMMENT: 'COMMENT',
+  NOTE: 'NOTE'
+};
+
+exports.TaskPriority = exports.$Enums.TaskPriority = {
+  LOW: 'LOW',
+  MEDIUM: 'MEDIUM',
+  HIGH: 'HIGH',
+  URGENT: 'URGENT'
+};
+
+exports.TaskStatus = exports.$Enums.TaskStatus = {
+  TODO: 'TODO',
+  IN_PROGRESS: 'IN_PROGRESS',
+  DONE: 'DONE',
+  CANCELLED: 'CANCELLED'
+};
+
+exports.ProposalStatus = exports.$Enums.ProposalStatus = {
+  DRAFT: 'DRAFT',
+  IN_REVIEW: 'IN_REVIEW',
+  APPROVED: 'APPROVED',
+  SUBMITTED: 'SUBMITTED',
+  ARCHIVED: 'ARCHIVED'
+};
+
+exports.NotificationType = exports.$Enums.NotificationType = {
+  NEW_MATCH: 'NEW_MATCH',
+  HIGH_SCORE_MATCH: 'HIGH_SCORE_MATCH',
+  BUDGET_MATCH: 'BUDGET_MATCH',
+  DEADLINE_APPROACHING: 'DEADLINE_APPROACHING',
+  NEW_CONSULTATION: 'NEW_CONSULTATION',
+  STATUS_CHANGED: 'STATUS_CHANGED',
+  SIMILAR_HISTORICAL: 'SIMILAR_HISTORICAL',
+  ASSIGNMENT: 'ASSIGNMENT',
+  MENTION: 'MENTION',
+  TASK_ASSIGNED: 'TASK_ASSIGNED',
+  SAVED_SEARCH_RESULTS: 'SAVED_SEARCH_RESULTS',
+  SYSTEM: 'SYSTEM'
+};
+
+exports.NotificationChannel = exports.$Enums.NotificationChannel = {
+  IN_APP: 'IN_APP',
+  EMAIL: 'EMAIL'
+};
+
 exports.Prisma.ModelName = {
   User: 'User',
   PasswordResetToken: 'PasswordResetToken',
-  Document: 'Document'
+  Document: 'Document',
+  Organization: 'Organization',
+  Membership: 'Membership',
+  Invitation: 'Invitation',
+  Country: 'Country',
+  ProcurementSystem: 'ProcurementSystem',
+  ProcurementSource: 'ProcurementSource',
+  SyncCheckpoint: 'SyncCheckpoint',
+  SyncJob: 'SyncJob',
+  IntegrationError: 'IntegrationError',
+  SourceRecord: 'SourceRecord',
+  Cpv: 'Cpv',
+  Authority: 'Authority',
+  Supplier: 'Supplier',
+  Opportunity: 'Opportunity',
+  Consultation: 'Consultation',
+  Award: 'Award',
+  AwardSupplier: 'AwardSupplier',
+  Contract: 'Contract',
+  ContractSupplier: 'ContractSupplier',
+  Payment: 'Payment',
+  ProcurementDocument: 'ProcurementDocument',
+  DocumentChunk: 'DocumentChunk',
+  OpportunityAnalysis: 'OpportunityAnalysis',
+  DocumentAnalysis: 'DocumentAnalysis',
+  Project: 'Project',
+  ProjectFilter: 'ProjectFilter',
+  SavedSearch: 'SavedSearch',
+  OpportunityMatch: 'OpportunityMatch',
+  OpportunityTracking: 'OpportunityTracking',
+  Comment: 'Comment',
+  Task: 'Task',
+  BidAnalysis: 'BidAnalysis',
+  PriceAnalysis: 'PriceAnalysis',
+  Proposal: 'Proposal',
+  ProposalVersion: 'ProposalVersion',
+  Notification: 'Notification',
+  NotificationRule: 'NotificationRule',
+  AiConversation: 'AiConversation',
+  AiMessage: 'AiMessage',
+  AiUsageLog: 'AiUsageLog',
+  SearchLog: 'SearchLog',
+  AuditLog: 'AuditLog'
 };
 
 /**

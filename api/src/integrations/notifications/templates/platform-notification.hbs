@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{{title}}</title>
+  </head>
+  <body style="margin:0;padding:0;background:#f7f8fa;font-family:Inter,'Segoe UI',Roboto,Arial,sans-serif;color:#0f172a;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f7f8fa;padding:24px 12px;">
+      <tr>
+        <td align="center">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#ffffff;border:1px solid #e2e8f0;border-radius:10px;">
+            <tr>
+              <td style="padding:20px 24px;border-bottom:1px solid #e2e8f0;">
+                <span style="font-size:15px;font-weight:600;color:#1e3a5f;">{{appName}}</span>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:24px;">
+                <h1 style="margin:0 0 8px;font-size:18px;font-weight:600;line-height:1.35;color:#0f172a;">{{title}}</h1>
+                {{#if intro}}<p style="margin:0 0 16px;font-size:14px;line-height:1.55;color:#334155;">{{intro}}</p>{{/if}}
+                {{#if items.length}}
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #e2e8f0;border-radius:8px;">
+                  {{#each items}}
+                  <tr>
+                    <td style="padding:12px 14px;border-bottom:1px solid #e2e8f0;">
+                      <div style="font-size:14px;font-weight:600;color:#0f172a;line-height:1.4;">{{#if url}}<a href="{{url}}" style="color:#1e3a5f;text-decoration:none;">{{label}}</a>{{else}}{{label}}{{/if}}</div>
+                      {{#if meta}}<div style="font-size:12px;color:#64748b;margin-top:4px;">{{meta}}</div>{{/if}}
+                    </td>
+                  </tr>
+                  {{/each}}
+                </table>
+                {{/if}}
+                {{#if ctaUrl}}
+                <table role="presentation" cellpadding="0" cellspacing="0" style="margin-top:20px;">
+                  <tr>
+                    <td style="background:#1e3a5f;border-radius:8px;">
+                      <a href="{{ctaUrl}}" style="display:inline-block;padding:10px 18px;font-size:14px;font-weight:500;color:#ffffff;text-decoration:none;">{{ctaLabel}}</a>
+                    </td>
+                  </tr>
+                </table>
+                {{/if}}
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:16px 24px;border-top:1px solid #e2e8f0;font-size:12px;line-height:1.4;color:#64748b;">
+                This platform is an intelligence and workflow tool — not the official procurement system. Always confirm deadlines and documents on the official platform before submitting an offer.
+                {{#if footer}}<br />{{footer}}{{/if}}
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>

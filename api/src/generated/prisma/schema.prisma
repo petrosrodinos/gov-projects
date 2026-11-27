@@ -1,8 +1,7 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
-// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+// Public Procurement Intelligence Platform — data model
+// Conventions: snake_case columns, plural snake_case tables, UUID primary keys.
+// Money is stored in EUR (or `currency`) as double precision; values are informational
+// copies of official records, never a ledger.
 
 generator client {
   provider = "prisma-client-js"
@@ -12,6 +11,10 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Enums
+// ─────────────────────────────────────────────────────────────────────────────
 
 enum AuthRole {
   USER
@@ -31,21 +34,214 @@ enum DocumentType {
   OTHER
 }
 
-model User {
-  id       String  @id @default(uuid())
-  email    String  @unique
-  phone    String? @unique
-  password String
+enum OrgRole {
+  OWNER
+  ADMIN
+  MEMBER
+  VIEWER
+}
 
-  role       AuthRole
-  created_at DateTime @default(now())
-  updated_at DateTime @updatedAt
+enum ProcurementStatus {
+  UPCOMING
+  ACTIVE
+  CLOSED
+  AWARDED
+  CONTRACTED
+  PAID
+  CANCELLED
+  HISTORICAL
+  UNKNOWN
+}
+
+enum ProcurementStage {
+  CONSULTATION
+  REQUEST
+  TENDER
+  AWARD
+  CONTRACT
+  PAYMENT
+}
+
+enum ProcedureType {
+  OPEN
+  RESTRICTED
+  NEGOTIATED
+  DIRECT_AWARD
+  COMPETITIVE_DIALOGUE
+  INNOVATION_PARTNERSHIP
+  OTHER
+  UNKNOWN
+}
+
+enum ContractType {
+  SUPPLIES
+  SERVICES
+  WORKS
+  STUDIES
+  MIXED
+  OTHER
+  UNKNOWN
+}
+
+enum SourceHealth {
+  ONLINE
+  DEGRADED
+  OFFLINE
+  UNKNOWN
+}
+
+enum SyncStatus {
+  QUEUED
+  RUNNING
+  SUCCEEDED
+  PARTIAL
+  FAILED
+}
+
+enum ConsultationStatus {
+  OPEN
+  CLOSED
+  CANCELLED
+  UNKNOWN
+}
+
+enum WorkflowStatus {
+  NEW
+  REVIEWING
+  QUALIFIED
+  BID
+  NO_BID
+  PROPOSAL
+  SUBMITTED
+  WON
+  LOST
+}
+
+enum BidDecision {
+  BID
+  NO_BID
+  REVIEW
+}
+
+enum MatchStatus {
+  NEW
+  SEEN
+  DISMISSED
+}
+
+enum TaskStatus {
+  TODO
+  IN_PROGRESS
+  DONE
+  CANCELLED
+}
+
+enum TaskPriority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+enum ProposalStatus {
+  DRAFT
+  IN_REVIEW
+  APPROVED
+  SUBMITTED
+  ARCHIVED
+}
+
+enum NotificationType {
+  NEW_MATCH
+  HIGH_SCORE_MATCH
+  BUDGET_MATCH
+  DEADLINE_APPROACHING
+  NEW_CONSULTATION
+  STATUS_CHANGED
+  SIMILAR_HISTORICAL
+  ASSIGNMENT
+  MENTION
+  TASK_ASSIGNED
+  SAVED_SEARCH_RESULTS
+  SYSTEM
+}
+
+enum NotificationChannel {
+  IN_APP
+  EMAIL
+}
+
+enum SearchVisibility {
+  PRIVATE
+  ORGANIZATION
+}
+
+enum ScheduleFrequency {
+  NONE
+  DAILY
+  WEEKLY
+}
+
+enum DocumentTextStatus {
+  PENDING
+  PROCESSING
+  EXTRACTED
+  FAILED
+  UNSUPPORTED
+}
+
+enum AnalysisKind {
+  SUMMARY
+  REQUIREMENTS
+}
+
+enum CommentKind {
+  COMMENT
+  NOTE
+}
+
+enum ProjectStatus {
+  ACTIVE
+  PAUSED
+  ARCHIVED
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Identity & tenancy
+// ─────────────────────────────────────────────────────────────────────────────
+
+model User {
+  id            String    @id @default(uuid())
+  email         String    @unique
+  phone         String?   @unique
+  password      String
+  full_name     String?
+  role          AuthRole
+  is_active     Boolean   @default(true)
+  last_login_at DateTime?
+  created_at    DateTime  @default(now())
+  updated_at    DateTime  @updatedAt
 
   password_reset_tokens PasswordResetToken[]
+  memberships           Membership[]
+  invitations_sent      Invitation[]          @relation("InvitationInviter")
+  projects_created      Project[]             @relation("ProjectCreator")
+  saved_searches        SavedSearch[]
+  assigned_trackings    OpportunityTracking[] @relation("TrackingAssignee")
+  comments              Comment[]
+  tasks_owned           Task[]                @relation("TaskOwner")
+  tasks_created         Task[]                @relation("TaskCreator")
+  notifications         Notification[]
+  notification_rules    NotificationRule[]
+  proposals_created     Proposal[]
+  proposal_versions     ProposalVersion[]
+  conversations         AiConversation[]
+  ai_usage              AiUsageLog[]
+  audit_logs            AuditLog[]
+  bid_analyses          BidAnalysis[]
+  price_analyses        PriceAnalysis[]
 
   @@index([email])
-  @@index([phone])
-  @@index([id])
   @@map("users")
 }
 
@@ -64,18 +260,1143 @@ model PasswordResetToken {
   @@map("password_reset_tokens")
 }
 
+// User uploads (proposal attachments, logos) stored in object storage.
 model Document {
-  id         String       @id @default(uuid())
-  user_uuid  String
-  filename   String
-  mimetype   String
-  size       Int
-  url        String
-  path       String
-  type       DocumentType @default(LOGO)
-  created_at DateTime     @default(now())
+  id              String       @id @default(uuid())
+  user_uuid       String
+  organization_id String?
+  proposal_id     String?
+  filename        String
+  mimetype        String
+  size            Int
+  url             String
+  path            String
+  type            DocumentType @default(DOCUMENT)
+  created_at      DateTime     @default(now())
+
+  organization Organization? @relation(fields: [organization_id], references: [id], onDelete: Cascade)
+  proposal     Proposal?     @relation(fields: [proposal_id], references: [id], onDelete: SetNull)
 
   @@index([user_uuid])
-  @@index([id])
+  @@index([organization_id])
+  @@index([proposal_id])
   @@map("documents")
+}
+
+model Organization {
+  id                    String   @id @default(uuid())
+  name                  String
+  slug                  String   @unique
+  description           String?
+  country_code          String   @default("GR")
+  vat_number            String?
+  website               String?
+  industries            String[] @default([])
+  services              String[] @default([])
+  products              String[] @default([])
+  geographic_coverage   String[] @default([])
+  cpv_codes             String[] @default([])
+  keywords              String[] @default([])
+  capabilities          String[] @default([])
+  certifications        String[] @default([])
+  previous_projects     Json     @default("[]")
+  employees_count       Int?
+  team_description      String?
+  annual_turnover       Float?
+  relevant_experience   String?
+  /// Monthly AI spend cap in USD (calendar month, UTC). Null = unlimited.
+  ai_monthly_budget     Float?
+  /// Monthly cap on billable (non-cached) AI calls. Null = unlimited.
+  ai_monthly_call_limit Int?
+  created_at            DateTime @default(now())
+  updated_at            DateTime @updatedAt
+
+  memberships        Membership[]
+  invitations        Invitation[]
+  projects           Project[]
+  saved_searches     SavedSearch[]
+  matches            OpportunityMatch[]
+  trackings          OpportunityTracking[]
+  comments           Comment[]
+  tasks              Task[]
+  bid_analyses       BidAnalysis[]
+  price_analyses     PriceAnalysis[]
+  proposals          Proposal[]
+  notifications      Notification[]
+  notification_rules NotificationRule[]
+  conversations      AiConversation[]
+  audit_logs         AuditLog[]
+  ai_usage           AiUsageLog[]
+  uploads            Document[]
+  search_logs        SearchLog[]
+
+  @@map("organizations")
+}
+
+model Membership {
+  id              String   @id @default(uuid())
+  user_id         String
+  organization_id String
+  role            OrgRole  @default(MEMBER)
+  created_at      DateTime @default(now())
+  updated_at      DateTime @updatedAt
+
+  user         User         @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  organization Organization @relation(fields: [organization_id], references: [id], onDelete: Cascade)
+
+  @@unique([user_id, organization_id])
+  @@index([organization_id])
+  @@map("memberships")
+}
+
+model Invitation {
+  id              String    @id @default(uuid())
+  organization_id String
+  email           String
+  role            OrgRole   @default(MEMBER)
+  token_hash      String    @unique
+  invited_by_id   String
+  expires_at      DateTime
+  accepted_at     DateTime?
+  revoked_at      DateTime?
+  created_at      DateTime  @default(now())
+
+  organization Organization @relation(fields: [organization_id], references: [id], onDelete: Cascade)
+  invited_by   User         @relation("InvitationInviter", fields: [invited_by_id], references: [id], onDelete: Cascade)
+
+  @@index([organization_id])
+  @@index([email])
+  @@map("invitations")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Generic procurement source model (country → system → source)
+// ─────────────────────────────────────────────────────────────────────────────
+
+model Country {
+  code       String   @id // ISO 3166-1 alpha-2
+  name       String
+  currency   String   @default("EUR")
+  created_at DateTime @default(now())
+
+  systems ProcurementSystem[]
+
+  @@map("countries")
+}
+
+model ProcurementSystem {
+  id           String   @id @default(uuid())
+  code         String   @unique // e.g. GR_ESIDIS, GR_KIMDIS
+  name         String
+  country_code String
+  website      String?
+  created_at   DateTime @default(now())
+
+  country Country             @relation(fields: [country_code], references: [code])
+  sources ProcurementSource[]
+
+  @@map("procurement_systems")
+}
+
+model ProcurementSource {
+  id                   String       @id @default(uuid())
+  code                 String       @unique // adapter key, e.g. KIMDIS
+  name                 String
+  description          String?
+  system_id            String
+  base_url             String
+  integration_method   String // OPEN_DATA_API | JSON_ENDPOINT | RSS | STRUCTURED_PAGE | BROWSER
+  enabled              Boolean      @default(true)
+  health               SourceHealth @default(UNKNOWN)
+  last_success_at      DateTime?
+  last_failure_at      DateTime?
+  last_error           String?
+  last_health_check_at DateTime?
+  avg_response_ms      Int?
+  error_rate           Float        @default(0)
+  records_retrieved    Int          @default(0)
+  consecutive_failures Int          @default(0)
+  circuit_open_until   DateTime?
+  config               Json         @default("{}")
+  created_at           DateTime     @default(now())
+  updated_at           DateTime     @updatedAt
+
+  system         ProcurementSystem  @relation(fields: [system_id], references: [id])
+  sync_jobs      SyncJob[]
+  checkpoints    SyncCheckpoint[]
+  errors         IntegrationError[]
+  source_records SourceRecord[]
+
+  @@map("procurement_sources")
+}
+
+model SyncCheckpoint {
+  id                   String    @id @default(uuid())
+  source_id            String
+  dataset              String // e.g. notice, auction, contract
+  last_successful_sync DateTime?
+  last_source_date     DateTime?
+  last_page            Int?
+  source_cursor        Json?
+  updated_at           DateTime  @updatedAt
+
+  source ProcurementSource @relation(fields: [source_id], references: [id], onDelete: Cascade)
+
+  @@unique([source_id, dataset])
+  @@map("sync_checkpoints")
+}
+
+model SyncJob {
+  id              String     @id @default(uuid())
+  source_id       String
+  dataset         String?
+  job_type        String // INCREMENTAL | BACKFILL | REFERENCE | ENRICHMENT | HEALTH
+  status          SyncStatus @default(QUEUED)
+  triggered_by    String? // user id or "scheduler"
+  queue_job_id    String?
+  started_at      DateTime?
+  finished_at     DateTime?
+  duration_ms     Int?
+  records_fetched Int        @default(0)
+  records_created Int        @default(0)
+  records_updated Int        @default(0)
+  records_skipped Int        @default(0)
+  records_failed  Int        @default(0)
+  error           String?
+  cursor_before   Json?
+  cursor_after    Json?
+  params          Json?
+  created_at      DateTime   @default(now())
+
+  source ProcurementSource @relation(fields: [source_id], references: [id], onDelete: Cascade)
+
+  @@index([source_id, created_at])
+  @@index([status])
+  @@map("sync_jobs")
+}
+
+model IntegrationError {
+  id          String   @id @default(uuid())
+  source_id   String
+  sync_job_id String?
+  endpoint    String?
+  http_status Int?
+  message     String
+  details     Json?
+  created_at  DateTime @default(now())
+
+  source ProcurementSource @relation(fields: [source_id], references: [id], onDelete: Cascade)
+
+  @@index([source_id, created_at])
+  @@map("integration_errors")
+}
+
+// Raw provenance record from a source, linked to the canonical entity it produced.
+model SourceRecord {
+  id                String    @id @default(uuid())
+  source_id         String
+  dataset           String
+  source_record_id  String
+  source_url        String?
+  content_hash      String
+  raw               Json?
+  published_at      DateTime?
+  source_updated_at DateTime?
+  retrieved_at      DateTime  @default(now())
+  opportunity_id    String?
+  consultation_id   String?
+  award_id          String?
+  contract_id       String?
+  payment_id        String?
+
+  source       ProcurementSource @relation(fields: [source_id], references: [id], onDelete: Cascade)
+  opportunity  Opportunity?      @relation(fields: [opportunity_id], references: [id], onDelete: SetNull)
+  consultation Consultation?     @relation(fields: [consultation_id], references: [id], onDelete: SetNull)
+  award        Award?            @relation(fields: [award_id], references: [id], onDelete: SetNull)
+  contract     Contract?         @relation(fields: [contract_id], references: [id], onDelete: SetNull)
+  payment      Payment?          @relation(fields: [payment_id], references: [id], onDelete: SetNull)
+
+  @@unique([source_id, dataset, source_record_id])
+  @@index([opportunity_id])
+  @@index([award_id])
+  @@index([contract_id])
+  @@map("source_records")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Reference data
+// ─────────────────────────────────────────────────────────────────────────────
+
+model Cpv {
+  code           String   @id // "72230000-6"
+  digits         String   @unique // "72230000"
+  parent_code    String?
+  level          Int // 1 division … 5 most specific
+  description_el String
+  description_en String?
+  category       String? // supplies/services vs works
+  updated_at     DateTime @updatedAt
+
+  parent   Cpv?  @relation("CpvHierarchy", fields: [parent_code], references: [code])
+  children Cpv[] @relation("CpvHierarchy")
+
+  @@index([parent_code])
+  @@index([level])
+  @@index([description_el(ops: raw("gin_trgm_ops"))], type: Gin, map: "cpvs_description_el_trgm")
+  @@index([description_en(ops: raw("gin_trgm_ops"))], type: Gin, map: "cpvs_description_en_trgm")
+  @@map("cpvs")
+}
+
+model Authority {
+  id              String   @id @default(uuid())
+  country_code    String   @default("GR")
+  external_key    String? // source organization key
+  vat_number      String?
+  name            String
+  normalized_name String
+  authority_type  String? // e.g. ΟΤΑ, ΝΠΔΔ, Κεντρική Κυβέρνηση
+  activity        String?
+  nuts_code       String?
+  region_code     String?
+  city            String?
+  postal_code     String?
+  created_at      DateTime @default(now())
+  updated_at      DateTime @updatedAt
+
+  opportunities Opportunity[]
+  consultations Consultation[]
+  awards        Award[]
+  contracts     Contract[]
+  payments      Payment[]
+
+  @@unique([country_code, external_key])
+  @@index([vat_number])
+  @@index([region_code])
+  @@index([authority_type])
+  @@index([normalized_name(ops: raw("gin_trgm_ops"))], type: Gin, map: "authorities_name_trgm")
+  @@map("authorities")
+}
+
+model Supplier {
+  id              String   @id @default(uuid())
+  country_code    String   @default("GR")
+  vat_number      String?
+  name            String
+  normalized_name String
+  nuts_code       String?
+  created_at      DateTime @default(now())
+  updated_at      DateTime @updatedAt
+
+  awards    AwardSupplier[]
+  contracts ContractSupplier[]
+  payments  Payment[]
+
+  @@unique([country_code, vat_number])
+  @@index([normalized_name(ops: raw("gin_trgm_ops"))], type: Gin, map: "suppliers_name_trgm")
+  @@map("suppliers")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Canonical procurement records
+// ─────────────────────────────────────────────────────────────────────────────
+
+// A canonical procurement procedure (tender or upcoming request). One record per
+// real-world procurement, linked to every source record that describes it.
+model Opportunity {
+  id                       String            @id @default(uuid())
+  country_code             String            @default("GR")
+  title                    String
+  normalized_title         String
+  description              String?
+  status                   ProcurementStatus @default(UNKNOWN)
+  stage                    ProcurementStage  @default(TENDER)
+  procedure_type           ProcedureType     @default(UNKNOWN)
+  procedure_type_raw       String?
+  contract_type            ContractType      @default(UNKNOWN)
+  contract_type_raw        String?
+  notice_type              String?
+  legal_context            String?
+  award_criteria           String?
+  authority_id             String?
+  reference_number         String? // KIMDIS ADAM, e.g. 26PROC020250349
+  procedure_number         String? // e-procurement system number (ESIDIS)
+  platform                 String? // bidding platform (ΕΣΗΔΗΣ ΠΥ, ΕΣΗΔΗΣ ΔΕ, …)
+  estimated_value          Float?
+  estimated_value_with_vat Float?
+  currency                 String            @default("EUR")
+  award_value              Float?
+  published_at             DateTime?
+  submission_deadline      DateTime?
+  award_date               DateTime?
+  contract_date            DateTime?
+  cancelled_at             DateTime?
+  nuts_code                String?
+  region_code              String?
+  city                     String?
+  cpv_codes                String[]          @default([])
+  main_cpv                 String?
+  duration_value           Int?
+  duration_unit            String?
+  requires_espd            Boolean?
+  official_url             String?
+  primary_source_code      String
+  source_record_id         String
+  retrieved_at             DateTime          @default(now())
+  source_updated_at        DateTime?
+  content_hash             String
+  data_version             Int               @default(1)
+  related_references       String[]          @default([])
+  embedding                Float[]           @default([])
+  embedding_hash           String?
+  created_at               DateTime          @default(now())
+  updated_at               DateTime          @updatedAt
+
+  authority      Authority?            @relation(fields: [authority_id], references: [id])
+  source_records SourceRecord[]
+  documents      ProcurementDocument[]
+  consultations  Consultation[]
+  awards         Award[]
+  contracts      Contract[]
+  matches        OpportunityMatch[]
+  trackings      OpportunityTracking[]
+  analyses       OpportunityAnalysis[]
+  bid_analyses   BidAnalysis[]
+  price_analyses PriceAnalysis[]
+  proposals      Proposal[]
+  comments       Comment[]
+  tasks          Task[]
+  notifications  Notification[]
+
+  @@unique([primary_source_code, source_record_id])
+  @@index([status, submission_deadline])
+  @@index([published_at])
+  @@index([stage])
+  @@index([authority_id])
+  @@index([region_code])
+  @@index([estimated_value])
+  @@index([procedure_number])
+  @@index([reference_number])
+  @@index([cpv_codes], type: Gin)
+  @@index([normalized_title(ops: raw("gin_trgm_ops"))], type: Gin, map: "opportunities_title_trgm")
+  @@map("opportunities")
+}
+
+model Consultation {
+  id                String             @id @default(uuid())
+  country_code      String             @default("GR")
+  source_code       String
+  source_record_id  String
+  reference_number  String?
+  title             String
+  normalized_title  String
+  description       String?
+  status            ConsultationStatus @default(UNKNOWN)
+  authority_id      String?
+  authority_name    String?
+  published_at      DateTime?
+  comment_deadline  DateTime?
+  cpv_codes         String[]           @default([])
+  estimated_value   Float?
+  consultation_type String?
+  official_url      String?
+  opportunity_id    String?
+  retrieved_at      DateTime           @default(now())
+  source_updated_at DateTime?
+  content_hash      String
+  created_at        DateTime           @default(now())
+  updated_at        DateTime           @updatedAt
+
+  authority      Authority?            @relation(fields: [authority_id], references: [id])
+  opportunity    Opportunity?          @relation(fields: [opportunity_id], references: [id], onDelete: SetNull)
+  source_records SourceRecord[]
+  documents      ProcurementDocument[]
+
+  @@unique([source_code, source_record_id])
+  @@index([status, comment_deadline])
+  @@index([published_at])
+  @@index([cpv_codes], type: Gin)
+  @@index([normalized_title(ops: raw("gin_trgm_ops"))], type: Gin, map: "consultations_title_trgm")
+  @@map("consultations")
+}
+
+model Award {
+  id                   String        @id @default(uuid())
+  country_code         String        @default("GR")
+  source_code          String
+  reference_number     String
+  title                String
+  normalized_title     String
+  authority_id         String?
+  opportunity_id       String?
+  procedure_type       ProcedureType @default(UNKNOWN)
+  contract_type        ContractType  @default(UNKNOWN)
+  award_value          Float?
+  award_value_with_vat Float?
+  budget               Float?
+  award_date           DateTime?
+  cpv_codes            String[]      @default([])
+  nuts_code            String?
+  region_code          String?
+  cancelled            Boolean       @default(false)
+  official_url         String?
+  document_url         String?
+  related_references   String[]      @default([])
+  retrieved_at         DateTime      @default(now())
+  content_hash         String
+  created_at           DateTime      @default(now())
+  updated_at           DateTime      @updatedAt
+
+  authority      Authority?      @relation(fields: [authority_id], references: [id])
+  opportunity    Opportunity?    @relation(fields: [opportunity_id], references: [id], onDelete: SetNull)
+  suppliers      AwardSupplier[]
+  source_records SourceRecord[]
+
+  @@unique([source_code, reference_number])
+  @@index([award_date])
+  @@index([authority_id])
+  @@index([opportunity_id])
+  @@index([region_code])
+  @@index([cpv_codes], type: Gin)
+  @@index([normalized_title(ops: raw("gin_trgm_ops"))], type: Gin, map: "awards_title_trgm")
+  @@map("awards")
+}
+
+model AwardSupplier {
+  award_id    String
+  supplier_id String
+
+  award    Award    @relation(fields: [award_id], references: [id], onDelete: Cascade)
+  supplier Supplier @relation(fields: [supplier_id], references: [id], onDelete: Cascade)
+
+  @@id([award_id, supplier_id])
+  @@index([supplier_id])
+  @@map("award_suppliers")
+}
+
+model Contract {
+  id                      String        @id @default(uuid())
+  country_code            String        @default("GR")
+  source_code             String
+  reference_number        String
+  title                   String
+  normalized_title        String
+  authority_id            String?
+  opportunity_id          String?
+  procedure_type          ProcedureType @default(UNKNOWN)
+  contract_type           ContractType  @default(UNKNOWN)
+  contract_number         String?
+  contract_value          Float?
+  contract_value_with_vat Float?
+  estimated_value         Float?
+  signed_date             DateTime?
+  start_date              DateTime?
+  end_date                DateTime?
+  bids_submitted          Int?
+  cpv_codes               String[]      @default([])
+  nuts_code               String?
+  region_code             String?
+  cancelled               Boolean       @default(false)
+  notice_reference        String?
+  official_url            String?
+  related_references      String[]      @default([])
+  retrieved_at            DateTime      @default(now())
+  content_hash            String
+  created_at              DateTime      @default(now())
+  updated_at              DateTime      @updatedAt
+
+  authority      Authority?         @relation(fields: [authority_id], references: [id])
+  opportunity    Opportunity?       @relation(fields: [opportunity_id], references: [id], onDelete: SetNull)
+  suppliers      ContractSupplier[]
+  payments       Payment[]
+  source_records SourceRecord[]
+
+  @@unique([source_code, reference_number])
+  @@index([signed_date])
+  @@index([authority_id])
+  @@index([opportunity_id])
+  @@index([region_code])
+  @@index([contract_value])
+  @@index([cpv_codes], type: Gin)
+  @@index([normalized_title(ops: raw("gin_trgm_ops"))], type: Gin, map: "contracts_title_trgm")
+  @@map("contracts")
+}
+
+model ContractSupplier {
+  contract_id String
+  supplier_id String
+
+  contract Contract @relation(fields: [contract_id], references: [id], onDelete: Cascade)
+  supplier Supplier @relation(fields: [supplier_id], references: [id], onDelete: Cascade)
+
+  @@id([contract_id, supplier_id])
+  @@index([supplier_id])
+  @@map("contract_suppliers")
+}
+
+model Payment {
+  id                 String    @id @default(uuid())
+  country_code       String    @default("GR")
+  source_code        String
+  reference_number   String
+  title              String
+  authority_id       String?
+  supplier_id        String?
+  contract_id        String?
+  contract_reference String?
+  award_reference    String?
+  amount             Float?
+  amount_with_vat    Float?
+  payment_date       DateTime?
+  cpv_codes          String[]  @default([])
+  region_code        String?
+  cancelled          Boolean   @default(false)
+  official_url       String?
+  retrieved_at       DateTime  @default(now())
+  content_hash       String
+  created_at         DateTime  @default(now())
+  updated_at         DateTime  @updatedAt
+
+  authority      Authority?     @relation(fields: [authority_id], references: [id])
+  supplier       Supplier?      @relation(fields: [supplier_id], references: [id])
+  contract       Contract?      @relation(fields: [contract_id], references: [id], onDelete: SetNull)
+  source_records SourceRecord[]
+
+  @@unique([source_code, reference_number])
+  @@index([payment_date])
+  @@index([authority_id])
+  @@index([supplier_id])
+  @@index([contract_id])
+  @@index([cpv_codes], type: Gin)
+  @@map("payments")
+}
+
+model ProcurementDocument {
+  id                String             @id @default(uuid())
+  opportunity_id    String?
+  consultation_id   String?
+  source_code       String
+  name              String
+  document_type     String? // NOTICE | SPECIFICATIONS | INVITATION | AWARD_DECISION | CONTRACT | OTHER
+  source_url        String
+  published_at      DateTime?
+  retrieved_at      DateTime           @default(now())
+  mime_type         String?
+  size_bytes        Int?
+  content_hash      String?
+  page_count        Int?
+  text_status       DocumentTextStatus @default(PENDING)
+  text_error        String?
+  text_extracted_at DateTime?
+  created_at        DateTime           @default(now())
+  updated_at        DateTime           @updatedAt
+
+  opportunity  Opportunity?       @relation(fields: [opportunity_id], references: [id], onDelete: Cascade)
+  consultation Consultation?      @relation(fields: [consultation_id], references: [id], onDelete: Cascade)
+  chunks       DocumentChunk[]
+  analyses     DocumentAnalysis[]
+
+  @@unique([source_code, source_url])
+  @@index([opportunity_id])
+  @@index([consultation_id])
+  @@map("procurement_documents")
+}
+
+model DocumentChunk {
+  id          String   @id @default(uuid())
+  document_id String
+  chunk_index Int
+  page_from   Int?
+  page_to     Int?
+  content     String
+  token_count Int
+  embedding   Float[]  @default([])
+  created_at  DateTime @default(now())
+
+  document ProcurementDocument @relation(fields: [document_id], references: [id], onDelete: Cascade)
+
+  @@unique([document_id, chunk_index])
+  @@index([content(ops: raw("gin_trgm_ops"))], type: Gin, map: "document_chunks_content_trgm")
+  @@map("document_chunks")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// AI analysis (provenance: generated_by_ai, model, generated_at, source_data_version)
+// ─────────────────────────────────────────────────────────────────────────────
+
+// Analyses of public data are shared across organizations (cost control).
+model OpportunityAnalysis {
+  id                  String       @id @default(uuid())
+  opportunity_id      String
+  kind                AnalysisKind
+  content             Json
+  model               String
+  prompt_version      String
+  source_data_version String
+  generated_at        DateTime     @default(now())
+
+  opportunity Opportunity @relation(fields: [opportunity_id], references: [id], onDelete: Cascade)
+
+  @@unique([opportunity_id, kind, source_data_version, prompt_version])
+  @@index([opportunity_id, kind])
+  @@map("opportunity_analyses")
+}
+
+model DocumentAnalysis {
+  id                  String   @id @default(uuid())
+  document_id         String
+  content             Json
+  model               String
+  prompt_version      String
+  source_data_version String
+  generated_at        DateTime @default(now())
+
+  document ProcurementDocument @relation(fields: [document_id], references: [id], onDelete: Cascade)
+
+  @@unique([document_id, source_data_version, prompt_version])
+  @@map("document_analyses")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Organization workspace
+// ─────────────────────────────────────────────────────────────────────────────
+
+model Project {
+  id              String             @id @default(uuid())
+  organization_id String
+  created_by_id   String
+  name            String
+  description     String?
+  goals           String?
+  status          ProjectStatus      @default(ACTIVE)
+  stages          ProcurementStage[] @default([TENDER])
+  color           String?
+  last_matched_at DateTime?
+  created_at      DateTime           @default(now())
+  updated_at      DateTime           @updatedAt
+
+  organization       Organization       @relation(fields: [organization_id], references: [id], onDelete: Cascade)
+  created_by         User               @relation("ProjectCreator", fields: [created_by_id], references: [id])
+  filters            ProjectFilter[]
+  saved_searches     SavedSearch[]
+  matches            OpportunityMatch[]
+  notification_rules NotificationRule[]
+  notifications      Notification[]
+  bid_analyses       BidAnalysis[]
+  proposals          Proposal[]
+
+  @@index([organization_id, status])
+  @@map("projects")
+}
+
+// A filter definition (AND/OR tree + semantic criteria). A project may hold several;
+// an opportunity matches the project if it matches any active filter.
+model ProjectFilter {
+  id                String   @id @default(uuid())
+  project_id        String
+  name              String
+  definition        Json
+  semantic_criteria String?
+  is_active         Boolean  @default(true)
+  version           Int      @default(1)
+  created_at        DateTime @default(now())
+  updated_at        DateTime @updatedAt
+
+  project Project @relation(fields: [project_id], references: [id], onDelete: Cascade)
+
+  @@index([project_id])
+  @@map("project_filters")
+}
+
+model SavedSearch {
+  id                String            @id @default(uuid())
+  organization_id   String
+  project_id        String?
+  created_by_id     String
+  name              String
+  description       String?
+  scope             String            @default("opportunities") // opportunities | consultations | historical
+  query             Json
+  visibility        SearchVisibility  @default(PRIVATE)
+  schedule          ScheduleFrequency @default(NONE)
+  notify            Boolean           @default(false)
+  last_run_at       DateTime?
+  last_result_count Int?
+  last_result_ids   String[]          @default([])
+  created_at        DateTime          @default(now())
+  updated_at        DateTime          @updatedAt
+
+  organization Organization @relation(fields: [organization_id], references: [id], onDelete: Cascade)
+  project      Project?     @relation(fields: [project_id], references: [id], onDelete: SetNull)
+  created_by   User         @relation(fields: [created_by_id], references: [id])
+
+  @@index([organization_id])
+  @@index([project_id])
+  @@index([schedule])
+  @@map("saved_searches")
+}
+
+model OpportunityMatch {
+  id                  String      @id @default(uuid())
+  organization_id     String
+  project_id          String
+  opportunity_id      String
+  score               Int // final 0–100
+  rule_score          Int
+  ai_score            Int?
+  breakdown           Json // per-factor scores (cpv, keywords, budget, geography, deadline, capability)
+  explanation         Json? // AI: why, requirements, risks, missing requirements
+  risk_level          String? // LOW | MEDIUM | HIGH
+  status              MatchStatus @default(NEW)
+  generated_by_ai     Boolean     @default(false)
+  model               String?
+  generated_at        DateTime    @default(now())
+  source_data_version String
+  notified_at         DateTime?
+  created_at          DateTime    @default(now())
+  updated_at          DateTime    @updatedAt
+
+  organization Organization @relation(fields: [organization_id], references: [id], onDelete: Cascade)
+  project      Project      @relation(fields: [project_id], references: [id], onDelete: Cascade)
+  opportunity  Opportunity  @relation(fields: [opportunity_id], references: [id], onDelete: Cascade)
+
+  @@unique([project_id, opportunity_id])
+  @@index([organization_id, score])
+  @@index([opportunity_id])
+  @@map("opportunity_matches")
+}
+
+// Per-organization workspace state for an opportunity (save, assign, workflow).
+model OpportunityTracking {
+  id              String         @id @default(uuid())
+  organization_id String
+  opportunity_id  String
+  workflow_status WorkflowStatus @default(NEW)
+  is_saved        Boolean        @default(false)
+  assignee_id     String?
+  bid_decision    BidDecision?
+  decided_by_id   String?
+  decided_at      DateTime?
+  decision_note   String?
+  created_at      DateTime       @default(now())
+  updated_at      DateTime       @updatedAt
+
+  organization Organization @relation(fields: [organization_id], references: [id], onDelete: Cascade)
+  opportunity  Opportunity  @relation(fields: [opportunity_id], references: [id], onDelete: Cascade)
+  assignee     User?        @relation("TrackingAssignee", fields: [assignee_id], references: [id], onDelete: SetNull)
+
+  @@unique([organization_id, opportunity_id])
+  @@index([organization_id, workflow_status])
+  @@index([assignee_id])
+  @@map("opportunity_trackings")
+}
+
+model Comment {
+  id              String      @id @default(uuid())
+  organization_id String
+  opportunity_id  String
+  author_id       String
+  kind            CommentKind @default(COMMENT)
+  body            String
+  mentions        String[]    @default([])
+  created_at      DateTime    @default(now())
+  updated_at      DateTime    @updatedAt
+
+  organization Organization @relation(fields: [organization_id], references: [id], onDelete: Cascade)
+  opportunity  Opportunity  @relation(fields: [opportunity_id], references: [id], onDelete: Cascade)
+  author       User         @relation(fields: [author_id], references: [id], onDelete: Cascade)
+
+  @@index([organization_id, opportunity_id, created_at])
+  @@map("comments")
+}
+
+model Task {
+  id              String       @id @default(uuid())
+  organization_id String
+  opportunity_id  String?
+  title           String
+  description     String?
+  owner_id        String?
+  created_by_id   String
+  due_date        DateTime?
+  priority        TaskPriority @default(MEDIUM)
+  status          TaskStatus   @default(TODO)
+  completed_at    DateTime?
+  created_at      DateTime     @default(now())
+  updated_at      DateTime     @updatedAt
+
+  organization Organization @relation(fields: [organization_id], references: [id], onDelete: Cascade)
+  opportunity  Opportunity? @relation(fields: [opportunity_id], references: [id], onDelete: Cascade)
+  owner        User?        @relation("TaskOwner", fields: [owner_id], references: [id], onDelete: SetNull)
+  created_by   User         @relation("TaskCreator", fields: [created_by_id], references: [id])
+
+  @@index([organization_id, status])
+  @@index([owner_id, status])
+  @@index([opportunity_id])
+  @@map("tasks")
+}
+
+model BidAnalysis {
+  id                  String      @id @default(uuid())
+  organization_id     String
+  opportunity_id      String
+  project_id          String?
+  created_by_id       String
+  decision            BidDecision
+  score               Int
+  factors             Json // [{key,label,score,weight,assessment}]
+  strengths           String[]    @default([])
+  risks               String[]    @default([])
+  recommendation      String
+  generated_by_ai     Boolean     @default(true)
+  model               String
+  prompt_version      String
+  source_data_version String
+  generated_at        DateTime    @default(now())
+
+  organization Organization @relation(fields: [organization_id], references: [id], onDelete: Cascade)
+  opportunity  Opportunity  @relation(fields: [opportunity_id], references: [id], onDelete: Cascade)
+  project      Project?     @relation(fields: [project_id], references: [id], onDelete: SetNull)
+  created_by   User         @relation(fields: [created_by_id], references: [id])
+
+  @@index([organization_id, opportunity_id, generated_at])
+  @@map("bid_analyses")
+}
+
+model PriceAnalysis {
+  id                    String    @id @default(uuid())
+  organization_id       String
+  opportunity_id        String
+  created_by_id         String
+  estimated_budget      Float?
+  comparable_count      Int
+  comparables           Json // [{id,type,title,value,date,authority,similarity,reasons}]
+  criteria              Json // how comparables were selected
+  average               Float?
+  median                Float?
+  p25                   Float?
+  p75                   Float?
+  minimum               Float?
+  maximum               Float?
+  award_to_budget_ratio Float?
+  recommended_price     Float?
+  range_low             Float?
+  range_high            Float?
+  confidence            Int? // 0–100
+  reasoning             String
+  override_price        Float?
+  override_reason       String?
+  overridden_by_id      String?
+  overridden_at         DateTime?
+  generated_by_ai       Boolean   @default(true)
+  model                 String?
+  source_data_version   String
+  generated_at          DateTime  @default(now())
+
+  organization Organization @relation(fields: [organization_id], references: [id], onDelete: Cascade)
+  opportunity  Opportunity  @relation(fields: [opportunity_id], references: [id], onDelete: Cascade)
+  created_by   User         @relation(fields: [created_by_id], references: [id])
+
+  @@index([organization_id, opportunity_id, generated_at])
+  @@map("price_analyses")
+}
+
+model Proposal {
+  id              String         @id @default(uuid())
+  organization_id String
+  opportunity_id  String
+  project_id      String?
+  created_by_id   String
+  title           String
+  status          ProposalStatus @default(DRAFT)
+  current_version Int            @default(1)
+  price           Float?
+  created_at      DateTime       @default(now())
+  updated_at      DateTime       @updatedAt
+
+  organization Organization      @relation(fields: [organization_id], references: [id], onDelete: Cascade)
+  opportunity  Opportunity       @relation(fields: [opportunity_id], references: [id], onDelete: Cascade)
+  project      Project?          @relation(fields: [project_id], references: [id], onDelete: SetNull)
+  created_by   User              @relation(fields: [created_by_id], references: [id])
+  versions     ProposalVersion[]
+  attachments  Document[]
+
+  @@index([organization_id, status])
+  @@index([opportunity_id])
+  @@map("proposals")
+}
+
+model ProposalVersion {
+  id            String   @id @default(uuid())
+  proposal_id   String
+  version       Int
+  sections      Json // [{key,title,content,generated_by_ai,approved,model,generated_at}]
+  price         Float?
+  change_note   String?
+  created_by_id String
+  created_at    DateTime @default(now())
+
+  proposal   Proposal @relation(fields: [proposal_id], references: [id], onDelete: Cascade)
+  created_by User     @relation(fields: [created_by_id], references: [id])
+
+  @@unique([proposal_id, version])
+  @@map("proposal_versions")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Notifications
+// ─────────────────────────────────────────────────────────────────────────────
+
+model Notification {
+  id              String           @id @default(uuid())
+  organization_id String
+  user_id         String
+  type            NotificationType
+  title           String
+  body            String?
+  data            Json             @default("{}")
+  project_id      String?
+  opportunity_id  String?
+  group_key       String?
+  group_count     Int              @default(1)
+  read_at         DateTime?
+  emailed_at      DateTime?
+  created_at      DateTime         @default(now())
+  updated_at      DateTime         @updatedAt
+
+  organization Organization @relation(fields: [organization_id], references: [id], onDelete: Cascade)
+  user         User         @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  project      Project?     @relation(fields: [project_id], references: [id], onDelete: SetNull)
+  opportunity  Opportunity? @relation(fields: [opportunity_id], references: [id], onDelete: SetNull)
+
+  @@index([user_id, organization_id, read_at])
+  @@index([group_key])
+  @@index([created_at])
+  @@map("notifications")
+}
+
+model NotificationRule {
+  id                   String                @id @default(uuid())
+  organization_id      String
+  project_id           String?
+  user_id              String
+  name                 String
+  events               NotificationType[]
+  min_score            Int?
+  min_budget           Float?
+  deadline_within_days Int?
+  channels             NotificationChannel[] @default([IN_APP])
+  enabled              Boolean               @default(true)
+  created_at           DateTime              @default(now())
+  updated_at           DateTime              @updatedAt
+
+  organization Organization @relation(fields: [organization_id], references: [id], onDelete: Cascade)
+  project      Project?     @relation(fields: [project_id], references: [id], onDelete: Cascade)
+  user         User         @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@index([organization_id, project_id])
+  @@index([user_id])
+  @@map("notification_rules")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// AI assistant, usage, search, audit
+// ─────────────────────────────────────────────────────────────────────────────
+
+model AiConversation {
+  id              String   @id @default(uuid())
+  organization_id String
+  user_id         String
+  title           String
+  context         Json     @default("{}")
+  created_at      DateTime @default(now())
+  updated_at      DateTime @updatedAt
+
+  organization Organization @relation(fields: [organization_id], references: [id], onDelete: Cascade)
+  user         User         @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  messages     AiMessage[]
+
+  @@index([organization_id, user_id, updated_at])
+  @@map("ai_conversations")
+}
+
+model AiMessage {
+  id              String   @id @default(uuid())
+  conversation_id String
+  role            String // user | assistant
+  content         String
+  citations       Json     @default("[]")
+  intent          Json?
+  model           String?
+  created_at      DateTime @default(now())
+
+  conversation AiConversation @relation(fields: [conversation_id], references: [id], onDelete: Cascade)
+
+  @@index([conversation_id, created_at])
+  @@map("ai_messages")
+}
+
+model AiUsageLog {
+  id              String   @id @default(uuid())
+  organization_id String?
+  user_id         String?
+  feature         String
+  model           String
+  input_tokens    Int      @default(0)
+  output_tokens   Int      @default(0)
+  cost            Float    @default(0)
+  cached          Boolean  @default(false)
+  success         Boolean  @default(true)
+  latency_ms      Int?
+  error           String?
+  prompt_version  String?
+  /// Rejected before reaching the provider because a monthly organization limit was reached.
+  blocked         Boolean  @default(false)
+  created_at      DateTime @default(now())
+
+  organization Organization? @relation(fields: [organization_id], references: [id], onDelete: SetNull)
+  user         User?         @relation(fields: [user_id], references: [id], onDelete: SetNull)
+
+  @@index([created_at])
+  @@index([organization_id, created_at])
+  @@index([user_id, created_at])
+  @@index([feature, created_at])
+  @@index([model, created_at])
+  @@map("ai_usage_logs")
+}
+
+model SearchLog {
+  id              String   @id @default(uuid())
+  organization_id String
+  user_id         String
+  kind            String // global | ai
+  query           String
+  structured      Json?
+  result_count    Int      @default(0)
+  created_at      DateTime @default(now())
+
+  organization Organization @relation(fields: [organization_id], references: [id], onDelete: Cascade)
+
+  @@index([organization_id, created_at])
+  @@map("search_logs")
+}
+
+model AuditLog {
+  id              String   @id @default(uuid())
+  organization_id String?
+  user_id         String?
+  action          String
+  entity_type     String?
+  entity_id       String?
+  metadata        Json     @default("{}")
+  ip_address      String?
+  user_agent      String?
+  created_at      DateTime @default(now())
+
+  organization Organization? @relation(fields: [organization_id], references: [id], onDelete: SetNull)
+  user         User?         @relation(fields: [user_id], references: [id], onDelete: SetNull)
+
+  @@index([organization_id, created_at])
+  @@index([user_id, created_at])
+  @@index([action])
+  @@map("audit_logs")
 }

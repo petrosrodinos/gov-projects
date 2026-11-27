@@ -22,3 +22,8 @@ export class ZodValidationPipe implements PipeTransform {
         }
     }
 }
+
+/** Typed schema parse for internal use (saved searches, AI search); throws 400 on invalid input. */
+export function parseQuery<T extends import('zod').ZodTypeAny>(schema: T, value: unknown): import('zod').infer<T> {
+    return new ZodValidationPipe(schema).transform(value) as import('zod').infer<T>;
+}

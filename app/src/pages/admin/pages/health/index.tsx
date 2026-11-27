@@ -1,180 +1,134 @@
-import type { FC } from "react";
-import { IconRefresh } from "@tabler/icons-react";
+import { useMemo, type FC } from "react";
+import { Activity, Database, RefreshCw, Server, Zap } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
-import { useGetHealth } from "@/features/health/hooks/use-health";
-import {
-    HealthCheckStatus,
-    HealthServiceName,
-    type HealthCheckStatusType,
-    type HealthResponse,
-} from "@/features/health/interfaces/health.interfaces";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { HealthCheckStatusFormOptions } from "@/config/constants/dropdowns/admin/health-check-status-form.options";
+import { AdminQueryKeys, useGetAdminSources, useGetSystemHealth } from "@/features/admin/hooks/use-admin";
+import { useGetHealth } from "@/features/health/hooks/use-health";
+import { HealthCheckStatus, HealthServiceName, type HealthResponse } from "@/features/health/interfaces/health.interfaces";
+import { getDropdownOptionLabel } from "@/lib/dropdown-option-label.utils";
+import { formatDateTime, formatRelative } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { AdminPageShell } from "@/pages/admin/components/admin-page-shell";
+import { DetailRow, QueryError } from "@/pages/admin/components/admin-ui";
+import { SourceHealthList, SystemDetailsCard } from "@/pages/admin/components/system-health-panels";
+import { formatUptime } from "@/pages/admin/utils/admin-format.utils";
 
-const checkStatusVariant: Record<HealthCheckStatusType, "success" | "secondary" | "destructive"> = {
-    [HealthCheckStatus.OK]: "success",
-    [HealthCheckStatus.NOT_CONFIGURED]: "secondary",
-    [HealthCheckStatus.DOWN]: "destructive",
+const STATUS_DOT: Record<string, string> = {
+  [HealthCheckStatus.OK]: "bg-health-online",
+  [HealthCheckStatus.DOWN]: "bg-health-offline",
+  [HealthCheckStatus.NOT_CONFIGURED]: "bg-status-unknown",
 };
 
-const formatDuration = (value?: number) => {
-    if (value === undefined) {
-        return "—";
-    }
+interface ServiceCardProps {
+  title: string;
+  description: string;
+  icon: React.ElementType;
+  query: { data?: HealthResponse; isPending: boolean; isError: boolean; error: Error | null };
+}
 
-    return `${value} ms`;
-};
-
-const formatUptime = (value?: number) => {
-    if (value === undefined) {
-        return "—";
-    }
-
-    const totalSeconds = Math.floor(value / 1000);
-    const hours = Math.floor(totalSeconds / 3600);
-    const minutes = Math.floor((totalSeconds % 3600) / 60);
-    const seconds = totalSeconds % 60;
-
-    if (hours > 0) {
-        return `${hours}h ${minutes}m ${seconds}s`;
-    }
-
-    if (minutes > 0) {
-        return `${minutes}m ${seconds}s`;
-    }
-
-    return `${seconds}s`;
-};
-
-const HealthStatusCard = ({
-    title,
-    description,
-    data,
-    isLoading,
-    isError,
-    errorMessage,
-}: {
-    title: string;
-    description: string;
-    data?: HealthResponse;
-    isLoading: boolean;
-    isError: boolean;
-    errorMessage?: string;
-}) => {
-    if (isLoading) {
-        return <Skeleton className="h-44 rounded-xl" />;
-    }
-
-    if (isError) {
-        return (
-            <Card>
-                <CardHeader>
-                    <CardTitle className="text-base">{title}</CardTitle>
-                    <CardDescription>{errorMessage ?? "Unable to load health status."}</CardDescription>
-                </CardHeader>
-            </Card>
-        );
-    }
-
-    if (!data) {
-        return null;
-    }
-
-    return (
-        <Card>
-            <CardHeader className="pb-3">
-                <div className="flex items-center justify-between gap-3">
-                    <CardTitle className="text-base">{title}</CardTitle>
-                    <Badge variant={checkStatusVariant[data.status]}>{data.status.replace("_", " ")}</Badge>
-                </div>
-                <CardDescription>{description}</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-2 text-sm">
-                <div className="flex items-center justify-between">
-                    <span className="text-muted-foreground">Last checked</span>
-                    <span className="font-medium">{new Date(data.timestamp).toLocaleString()}</span>
-                </div>
-                {data.service === HealthServiceName.API ? (
-                    <>
-                        <div className="flex items-center justify-between">
-                            <span className="text-muted-foreground">Uptime</span>
-                            <span className="font-medium">{formatUptime(data.uptime_ms)}</span>
-                        </div>
-                        <div className="flex items-center justify-between">
-                            <span className="text-muted-foreground">Uptime (ms)</span>
-                            <span className="font-medium">{data.uptime_ms.toLocaleString()} ms</span>
-                        </div>
-                    </>
-                ) : (
-                    <div className="flex items-center justify-between">
-                        <span className="text-muted-foreground">Response time</span>
-                        <span className="font-medium">{formatDuration(data.ms)}</span>
-                    </div>
-                )}
-                {"message" in data && data.message ? (
-                    <div className="rounded-md border border-border bg-muted/40 px-3 py-2 text-muted-foreground">{data.message}</div>
-                ) : null}
-            </CardContent>
-        </Card>
-    );
-};
-
-const HealthPage: FC = () => {
-    const queryClient = useQueryClient();
-    const apiHealth = useGetHealth(HealthServiceName.API);
-    const postgresHealth = useGetHealth(HealthServiceName.POSTGRES);
-    const redisHealth = useGetHealth(HealthServiceName.REDIS);
-
-    const isFetching = apiHealth.isFetching || postgresHealth.isFetching || redisHealth.isFetching;
-
-    const refreshAll = () => {
-        void queryClient.invalidateQueries({ queryKey: ["health"] });
-    };
-
-    return (
-        <div className="space-y-6">
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                <div>
-                    <h1 className="text-2xl font-bold tracking-tight">System Health</h1>
-                    <p className="text-sm text-muted-foreground">Live status for the API and connected infrastructure.</p>
-                </div>
-                <Button variant="outline" onClick={refreshAll} disabled={isFetching}>
-                    <IconRefresh className={cn("mr-2 h-4 w-4", isFetching && "animate-spin")} />
-                    Refresh
-                </Button>
-            </div>
-
-            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-                <HealthStatusCard
-                    title="API"
-                    description="Core application availability."
-                    data={apiHealth.data}
-                    isLoading={apiHealth.isLoading}
-                    isError={apiHealth.isError}
-                    errorMessage={apiHealth.error instanceof Error ? apiHealth.error.message : undefined}
-                />
-                <HealthStatusCard
-                    title="Postgres"
-                    description="Database connectivity via Prisma."
-                    data={postgresHealth.data}
-                    isLoading={postgresHealth.isLoading}
-                    isError={postgresHealth.isError}
-                    errorMessage={postgresHealth.error instanceof Error ? postgresHealth.error.message : undefined}
-                />
-                <HealthStatusCard
-                    title="Redis"
-                    description="Cache and queue connectivity."
-                    data={redisHealth.data}
-                    isLoading={redisHealth.isLoading}
-                    isError={redisHealth.isError}
-                    errorMessage={redisHealth.error instanceof Error ? redisHealth.error.message : undefined}
-                />
-            </div>
+/** Live status card for one infrastructure service (public /health endpoint). */
+const ServiceCard: FC<ServiceCardProps> = ({ title, description, icon: Icon, query }) => {
+  const { data, isPending, isError, error } = query;
+  const status = isError ? HealthCheckStatus.DOWN : data?.status;
+  return (
+    <section className="min-w-0 rounded-lg border border-border bg-card p-5" aria-label={title}>
+      <header className="flex items-start justify-between gap-3">
+        <div className="flex items-center gap-2">
+          <Icon className="size-4 text-muted-foreground" aria-hidden />
+          <h2 className="text-card-title">{title}</h2>
         </div>
-    );
+        {isPending ? (
+          <Skeleton className="h-5 w-24" />
+        ) : (
+          <span className="inline-flex items-center gap-1.5 text-[13px] font-medium" role="status">
+            <span className={cn("size-2 rounded-full", STATUS_DOT[status ?? ""] ?? "bg-status-unknown")} aria-hidden />
+            {getDropdownOptionLabel(HealthCheckStatusFormOptions, status)}
+          </span>
+        )}
+      </header>
+      <p className="mt-1 text-caption text-muted-foreground">{description}</p>
+      {isPending ? (
+        <div className="mt-3 space-y-2">
+          <Skeleton className="h-6 w-full" />
+          <Skeleton className="h-6 w-full" />
+        </div>
+      ) : isError ? (
+        <p className="mt-3 rounded-md bg-danger-soft px-3 py-2 text-[13px] text-danger">{error?.message ?? "Unable to reach the health endpoint."}</p>
+      ) : data ? (
+        <dl className="mt-3 divide-y divide-border">
+          <DetailRow label="Last checked" numeric>
+            <span title={formatDateTime(data.timestamp) ?? undefined}>{formatRelative(data.timestamp)}</span>
+          </DetailRow>
+          {data.service === HealthServiceName.API ? (
+            <DetailRow label="Uptime" numeric>
+              {formatUptime(Math.floor(data.uptime_ms / 1000))}
+            </DetailRow>
+          ) : (
+            <DetailRow label="Response time" numeric>
+              {data.ms !== undefined ? `${data.ms} ms` : "—"}
+            </DetailRow>
+          )}
+          {"message" in data && data.message && (
+            <DetailRow label="Message">
+              <span className="font-normal text-muted-foreground">{data.message}</span>
+            </DetailRow>
+          )}
+        </dl>
+      ) : null}
+    </section>
+  );
 };
 
-export default HealthPage;
+const AdminHealthPage: FC = () => {
+  const queryClient = useQueryClient();
+  const apiHealth = useGetHealth(HealthServiceName.API);
+  const postgresHealth = useGetHealth(HealthServiceName.POSTGRES);
+  const redisHealth = useGetHealth(HealthServiceName.REDIS);
+  const system = useGetSystemHealth();
+  const sources = useGetAdminSources();
+
+  const sourceSummaries = useMemo(() => sources.data?.map((s) => ({ code: s.code, name: s.name, health: s.health, last_success_at: s.last_success_at })), [sources.data]);
+  const isFetching = apiHealth.isFetching || postgresHealth.isFetching || redisHealth.isFetching || system.isFetching || sources.isFetching;
+
+  const refreshAll = () => {
+    void queryClient.invalidateQueries({ queryKey: ["health"] });
+    void queryClient.invalidateQueries({ queryKey: [AdminQueryKeys.systemHealth] });
+    void queryClient.invalidateQueries({ queryKey: [AdminQueryKeys.sources] });
+  };
+
+  return (
+    <AdminPageShell
+      title="System health"
+      description="Live status of the API, database, cache and procurement sources. Refreshes automatically every 30 seconds."
+      actions={
+        <Button variant="outline" size="sm" onClick={refreshAll} disabled={isFetching}>
+          <RefreshCw className={isFetching ? "animate-spin" : undefined} /> Refresh
+        </Button>
+      }
+    >
+      <div className="grid gap-4 md:grid-cols-3">
+        <ServiceCard title="API" description="Core application availability." icon={Activity} query={apiHealth} />
+        <ServiceCard title="PostgreSQL" description="Database connectivity via Prisma." icon={Database} query={postgresHealth} />
+        <ServiceCard title="Redis" description="Cache, locks and job queues." icon={Zap} query={redisHealth} />
+      </div>
+
+      <div className="grid gap-4 lg:grid-cols-[1fr_380px]">
+        {sources.isError ? <QueryError message={sources.error.message} onRetry={() => sources.refetch()} /> : <SourceHealthList sources={sourceSummaries} loading={sources.isPending} />}
+        {system.isError ? (
+          <div className="space-y-2">
+            <h2 className="flex items-center gap-2 text-card-title">
+              <Server className="size-4 text-muted-foreground" aria-hidden /> System
+            </h2>
+            <QueryError message={system.error.message} onRetry={() => system.refetch()} />
+          </div>
+        ) : (
+          <SystemDetailsCard system={system.data} loading={system.isPending} />
+        )}
+      </div>
+    </AdminPageShell>
+  );
+};
+
+export default AdminHealthPage;

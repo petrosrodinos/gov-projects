@@ -1,57 +1,74 @@
-import { BadRequestException, Body, Controller, Post } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Patch, Post, Req, UseGuards } from '@nestjs/common';
+import { ApiTags, ApiOperation, ApiResponse, ApiBody, ApiBearerAuth } from '@nestjs/swagger';
+import { Throttle } from '@nestjs/throttler';
+import type { Request } from 'express';
+import { JwtGuard } from '@/shared/guards/jwt.guard';
+import { CurrentUser } from '@/shared/decorators/current-user.decorator';
 import { EmailAuthService } from '../services/email.service';
 import { RegisterEmailDto } from '../dto/register-email.dto';
 import { LoginEmailDto } from '../dto/login-email.dto';
-import { ApiTags, ApiOperation, ApiResponse, ApiBody } from '@nestjs/swagger';
+import { UpdateProfileDto } from '../dto/update-profile.dto';
 import { AuthResponse } from '../entities/auth-response.entity';
 import { WaitlistDto } from '../dto/waitlist.dto';
 
-@ApiTags('Email Authentication')
-@Controller('auth/email')
-export class EmailAuthController {
-    constructor(private readonly authService: EmailAuthService) { }
+const meta = (req: Request) => ({ ip: req.ip ?? null, userAgent: req.headers['user-agent'] ?? null });
 
-    @Post('register')
+@ApiTags('Email Authentication')
+@Controller('auth')
+export class EmailAuthController {
+    constructor(private readonly authService: EmailAuthService) {}
+
+    @Post('email/register')
+    @Throttle({ default: { limit: 10, ttl: 60_000 } })
     @ApiOperation({ summary: 'Register a new user with email and password' })
     @ApiBody({ type: RegisterEmailDto })
-    @ApiResponse({
-        status: 201,
-        description: 'User registered successfully',
-        type: AuthResponse
-    })
-    @ApiResponse({
-        status: 409,
-        description: 'Conflict - User with this email already exists'
-    })
-    async registerWithEmail(@Body() dto: RegisterEmailDto) {
-        try {
-            return this.authService.registerWithEmail(dto);
-
-        } catch (error) {
-        }
+    @ApiResponse({ status: 201, type: AuthResponse })
+    @ApiResponse({ status: 409, description: 'User with this email already exists' })
+    registerWithEmail(@Body() dto: RegisterEmailDto, @Req() req: Request) {
+        return this.authService.registerWithEmail(dto, meta(req));
     }
 
-    @Post('login')
+    @Post('email/login')
+    @HttpCode(200)
+    @Throttle({ default: { limit: 10, ttl: 60_000 } })
     @ApiOperation({ summary: 'Login user with email and password' })
     @ApiBody({ type: LoginEmailDto })
-    @ApiResponse({
-        status: 200,
-        description: 'User logged in successfully',
-        type: AuthResponse
-    })
-    async loginWithEmail(@Body() dto: LoginEmailDto) {
-        return this.authService.loginWithEmail(dto);
+    @ApiResponse({ status: 200, type: AuthResponse })
+    @ApiResponse({ status: 401, description: 'Invalid credentials' })
+    loginWithEmail(@Body() dto: LoginEmailDto, @Req() req: Request) {
+        return this.authService.loginWithEmail(dto, meta(req));
     }
 
-    @Post('/waitlist')
-    @ApiOperation({ summary: 'Waitlist a user with ref code' })
+    @Post('email/refresh-token')
+    @HttpCode(200)
+    @UseGuards(JwtGuard)
+    @ApiBearerAuth()
+    @ApiOperation({ summary: 'Issue a fresh access token for the current user' })
+    refresh(@CurrentUser('id') userId: string) {
+        return this.authService.refresh(userId);
+    }
+
+    @Get('me')
+    @UseGuards(JwtGuard)
+    @ApiBearerAuth()
+    @ApiOperation({ summary: 'Current user with organization memberships' })
+    me(@CurrentUser('id') userId: string) {
+        return this.authService.me(userId);
+    }
+
+    @Patch('me')
+    @UseGuards(JwtGuard)
+    @ApiBearerAuth()
+    @ApiOperation({ summary: 'Update profile / change password' })
+    updateMe(@CurrentUser('id') userId: string, @Body() dto: UpdateProfileDto) {
+        return this.authService.updateProfile(userId, dto);
+    }
+
+    @Post('email/waitlist')
+    @Throttle({ default: { limit: 5, ttl: 60_000 } })
+    @ApiOperation({ summary: 'Join the waitlist' })
     @ApiBody({ type: WaitlistDto })
-    @ApiResponse({
-        status: 200,
-        description: 'User referred successfully',
-        type: AuthResponse
-    })
-    async waitlist(@Body() dto: WaitlistDto) {
+    waitlist(@Body() dto: WaitlistDto) {
         return this.authService.waitlist(dto);
     }
 }

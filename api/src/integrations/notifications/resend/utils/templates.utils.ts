@@ -7,7 +7,12 @@ import { EmailTemplate } from '../interfaces/mail.interfaces';
 @Injectable()
 export class TemplateService {
     private readonly logger = new Logger(TemplateService.name);
-    private readonly templatesPath = path.join(process.cwd(), 'dist', 'integrations', 'notifications', 'templates');
+    /** Templates live next to the compiled code (dist/src/...) or in src when running via ts-node. */
+    private readonly templatesPath = [
+        path.join(__dirname, '..', '..', 'templates'),
+        path.join(process.cwd(), 'dist', 'src', 'integrations', 'notifications', 'templates'),
+        path.join(process.cwd(), 'src', 'integrations', 'notifications', 'templates'),
+    ].find((candidate) => fs.existsSync(candidate)) ?? path.join(process.cwd(), 'src', 'integrations', 'notifications', 'templates');
     private compiledTemplates = new Map<string, HandlebarsTemplateDelegate>();
 
     constructor() {

@@ -1,46 +1,29 @@
 import type { FC } from "react";
-import { Card } from "@/components/ui/card";
+import { Link, useSearchParams } from "react-router-dom";
 import { SignInForm } from "./components/sign-in-form";
-import { Link } from "react-router-dom";
+import { Routes } from "@/routes/routes";
+import { usePageMetadata } from "@/hooks/use-page-metadata";
+import { environments } from "@/config/environments";
 
-const Login: FC = () => {
+const SignInPage: FC = () => {
+  usePageMetadata({ title: `Sign in · ${environments.APP_NAME}` });
+  const [params] = useSearchParams();
+  const next = params.get("next");
   return (
-    <Card className="p-6 max-w-md mx-auto">
-      <div className="flex flex-col space-y-2 text-left">
-        <h1 className="text-2xl font-semibold tracking-tight">Login</h1>
-        <p className="text-sm text-muted-foreground">
-          Enter your username and password below <br />
-          to log into your account
-        </p>
+    <div className="space-y-6">
+      <div className="space-y-1">
+        <h1 className="text-page-title">Sign in</h1>
+        <p className="text-[14px] text-muted-foreground">Welcome back. Sign in to your workspace.</p>
       </div>
       <SignInForm />
-
-      {/* <div className="text-center text-sm mt-3">
-        <Link to="/auth/forgot-password" className="text-muted-foreground hover:text-primary">
-          Forgot password?
-        </Link>
-      </div> */}
-
-      <div className="text-center text-sm mt-3">
+      <p className="text-[13px] text-muted-foreground">
         Don&apos;t have an account?{" "}
-        <Link to="/auth/sign-up" className="underline underline-offset-4">
-          Sign up
+        <Link to={`${Routes.auth.sign_up}${next ? `?next=${encodeURIComponent(next)}` : ""}`} className="font-medium text-primary hover:underline">
+          Create one
         </Link>
-      </div>
-
-      {/* <p className="mt-4 px-8 text-center text-sm text-muted-foreground">
-        By clicking login, you agree to our{" "}
-        <a href="/terms" className="underline underline-offset-4 hover:text-primary">
-          Terms of Service
-        </a>{" "}
-        and{" "}
-        <a href="/privacy" className="underline underline-offset-4 hover:text-primary">
-          Privacy Policy
-        </a>
-        .
-      </p> */}
-    </Card>
+      </p>
+    </div>
   );
 };
 
-export default Login;
+export default SignInPage;

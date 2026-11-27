@@ -1,13 +1,21 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap&subset=greek,latin");
 @import "tailwindcss";
 @import "tw-animate-css";
+
+/* Design tokens follow DESIGN.MD (procurement-intelligence-design). Never inline hex in components. */
 
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
+  --font-sans: "Inter", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --radius-xl: 14px;
+
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -16,6 +24,7 @@
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
+  --color-primary-soft: var(--primary-soft);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
@@ -23,14 +32,55 @@
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-surface: var(--card);
+  --color-surface-soft: var(--surface-soft);
+  --color-hairline-strong: var(--hairline-strong);
+  --color-ink: var(--foreground);
+  --color-body: var(--body);
+
+  --color-ai: var(--ai);
+  --color-ai-soft: var(--ai-soft);
+  --color-ai-border: var(--ai-border);
+  --color-ai-foreground: var(--ai-foreground);
+
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+
+  --color-status-upcoming: var(--status-upcoming);
+  --color-status-active: var(--status-active);
+  --color-status-closed: var(--status-closed);
+  --color-status-awarded: var(--status-awarded);
+  --color-status-contracted: var(--status-contracted);
+  --color-status-paid: var(--status-paid);
+  --color-status-historical: var(--status-historical);
+  --color-status-cancelled: var(--status-cancelled);
+  --color-status-unknown: var(--status-unknown);
+
+  --color-score-high: var(--score-high);
+  --color-score-medium: var(--score-medium);
+  --color-score-low: var(--score-low);
+
+  --color-health-online: var(--health-online);
+  --color-health-degraded: var(--health-degraded);
+  --color-health-offline: var(--health-offline);
+
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
+  --color-chart-6: var(--chart-6);
+
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-primary: var(--sidebar-primary);
@@ -43,78 +93,220 @@
 
 :root {
   --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.646 0.222 41.116);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  --background: #f7f8fa;
+  --foreground: #0f172a;
+  --body: #334155;
+  --card: #ffffff;
+  --card-foreground: #0f172a;
+  --popover: #ffffff;
+  --popover-foreground: #0f172a;
+  --primary: #1e3a5f;
+  --primary-foreground: #ffffff;
+  --primary-soft: #e8eef6;
+  --secondary: #f1f4f8;
+  --secondary-foreground: #0f172a;
+  --muted: #f1f4f8;
+  --muted-foreground: #64748b;
+  --accent: #f1f4f8;
+  --accent-foreground: #0f172a;
+  --destructive: #b91c1c;
+  --destructive-foreground: #ffffff;
+  --border: #e2e8f0;
+  --input: #cbd5e1;
+  --hairline-strong: #cbd5e1;
+  --ring: #1e3a5f;
+  --surface-soft: #f1f4f8;
+
+  --ai: #0e8a7e;
+  --ai-soft: #e6f5f3;
+  --ai-border: #a7dbd5;
+  --ai-foreground: #ffffff;
+
+  --success: #15803d;
+  --success-soft: #e7f6ec;
+  --warning: #b45309;
+  --warning-soft: #fdf3e4;
+  --danger: #b91c1c;
+  --danger-soft: #fdecec;
+  --info: #1d4ed8;
+  --info-soft: #e8effd;
+
+  --status-upcoming: #7c3aed;
+  --status-active: #15803d;
+  --status-closed: #64748b;
+  --status-awarded: #1d4ed8;
+  --status-contracted: #0e7490;
+  --status-paid: #4d7c0f;
+  --status-historical: #475569;
+  --status-cancelled: #b91c1c;
+  --status-unknown: #94a3b8;
+
+  --score-high: #15803d;
+  --score-medium: #b45309;
+  --score-low: #b91c1c;
+
+  --health-online: #16a34a;
+  --health-degraded: #d97706;
+  --health-offline: #dc2626;
+
+  --chart-1: #1e3a5f;
+  --chart-2: #0e8a7e;
+  --chart-3: #d97706;
+  --chart-4: #7c3aed;
+  --chart-5: #64748b;
+  --chart-6: #db2777;
+
+  --sidebar: #ffffff;
+  --sidebar-foreground: #334155;
+  --sidebar-primary: #1e3a5f;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #e8eef6;
+  --sidebar-accent-foreground: #1e3a5f;
+  --sidebar-border: #e2e8f0;
+  --sidebar-ring: #1e3a5f;
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.488 0.243 264.376);
-  --chart-2: oklch(0.696 0.17 162.48);
-  --chart-3: oklch(0.769 0.188 70.08);
-  --chart-4: oklch(0.627 0.265 303.9);
-  --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --background: #0b1120;
+  --foreground: #e5e9f0;
+  --body: #cbd5e1;
+  --card: #111827;
+  --card-foreground: #e5e9f0;
+  --popover: #111827;
+  --popover-foreground: #e5e9f0;
+  --primary: #7aa7e0;
+  --primary-foreground: #0b1120;
+  --primary-soft: #1a2a42;
+  --secondary: #1a2333;
+  --secondary-foreground: #e5e9f0;
+  --muted: #1a2333;
+  --muted-foreground: #94a3b8;
+  --accent: #1a2333;
+  --accent-foreground: #e5e9f0;
+  --destructive: #ef4444;
+  --destructive-foreground: #ffffff;
+  --border: #243044;
+  --input: #2f3d55;
+  --hairline-strong: #2f3d55;
+  --ring: #7aa7e0;
+  --surface-soft: #1a2333;
+
+  --ai: #2bb3a5;
+  --ai-soft: #0f2b2a;
+  --ai-border: #1f5f59;
+  --ai-foreground: #04110f;
+
+  --success: #34d399;
+  --success-soft: #0f2a1e;
+  --warning: #fbbf24;
+  --warning-soft: #2b2110;
+  --danger: #f87171;
+  --danger-soft: #2d1414;
+  --info: #93c5fd;
+  --info-soft: #142038;
+
+  --status-upcoming: #a78bfa;
+  --status-active: #34d399;
+  --status-closed: #94a3b8;
+  --status-awarded: #93c5fd;
+  --status-contracted: #22d3ee;
+  --status-paid: #a3e635;
+  --status-historical: #94a3b8;
+  --status-cancelled: #f87171;
+  --status-unknown: #64748b;
+
+  --score-high: #34d399;
+  --score-medium: #fbbf24;
+  --score-low: #f87171;
+
+  --chart-1: #7aa7e0;
+  --chart-2: #2bb3a5;
+  --chart-3: #f59e0b;
+  --chart-4: #a78bfa;
+  --chart-5: #94a3b8;
+  --chart-6: #f472b6;
+
+  --sidebar: #111827;
+  --sidebar-foreground: #cbd5e1;
+  --sidebar-primary: #7aa7e0;
+  --sidebar-primary-foreground: #0b1120;
+  --sidebar-accent: #1a2333;
+  --sidebar-accent-foreground: #e5e9f0;
+  --sidebar-border: #243044;
+  --sidebar-ring: #7aa7e0;
 }
 
 @layer base {
   * {
     @apply border-border outline-ring/50;
   }
+  html {
+    font-family: var(--font-sans);
+  }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground antialiased;
+    font-size: 14px;
+    line-height: 1.55;
+  }
+  .tabular,
+  table {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@layer utilities {
+  .text-page-title {
+    font-size: 24px;
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: -0.4px;
+  }
+  .text-section-title {
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.35;
+    letter-spacing: -0.2px;
+  }
+  .text-card-title {
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+  .text-kpi {
+    font-size: 28px;
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: -0.5px;
+    font-variant-numeric: tabular-nums;
+  }
+  .text-overline {
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+  }
+  .text-caption {
+    font-size: 12px;
+    line-height: 1.4;
+  }
+  .font-code {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 500;
+  }
+  .shadow-float {
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+  }
+  .shadow-lift {
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+  }
+}
+
+/* Horizontal tab strips: scrollable on touch without a visible scrollbar track. */
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
   }
 }

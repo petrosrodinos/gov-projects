@@ -1,130 +1,131 @@
-import { Injectable, UnauthorizedException, ConflictException, BadRequestException } from '@nestjs/common';
-import { RegisterEmailDto } from '../dto/register-email.dto';
-import { LoginEmailDto } from '../dto/login-email.dto';
-import { PrismaService } from '@/core/databases/prisma/prisma.service';
+import { Injectable, UnauthorizedException, ConflictException, BadRequestException, HttpException, ForbiddenException, Logger } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
+import { PrismaService } from '@/core/databases/prisma/prisma.service';
 import { CreateJwtService } from '@/shared/utils/jwt/jwt.service';
-import { AuthRoles } from '../interfaces/auth.interface';
-import { WaitlistDto } from '../dto/waitlist.dto';
 import { ResendMailService } from '@/integrations/notifications/resend/services/mail.service';
 import { EmailConfig } from '@/shared/constants/email';
+import { AuditActions, AuditService } from '@/modules/audit/audit.service';
+import { InvitationsService } from '@/modules/organizations/services/invitations.service';
+import { RegisterEmailDto } from '../dto/register-email.dto';
+import { LoginEmailDto } from '../dto/login-email.dto';
+import { AuthRoles } from '../interfaces/auth.interface';
+import { WaitlistDto } from '../dto/waitlist.dto';
+
+export interface RequestMeta {
+    ip?: string | null;
+    userAgent?: string | null;
+}
+
+const PUBLIC_USER_SELECT = { id: true, email: true, full_name: true, role: true, phone: true, last_login_at: true, created_at: true, updated_at: true } as const;
 
 @Injectable()
 export class EmailAuthService {
+    private readonly logger = new Logger(EmailAuthService.name);
+
     constructor(
         private readonly prisma: PrismaService,
         private readonly jwtService: CreateJwtService,
         private readonly mailService: ResendMailService,
-    ) { }
+        private readonly audit: AuditService,
+        private readonly invitations: InvitationsService,
+    ) {}
 
-    async registerWithEmail(dto: RegisterEmailDto) {
+    async registerWithEmail(dto: RegisterEmailDto, meta: RequestMeta = {}) {
+        const email = dto.email.trim().toLowerCase();
+        const existingUser = await this.prisma.user.findUnique({ where: { email } });
+        if (existingUser?.password) throw new ConflictException('User with this email already exists');
 
-        try {
-            const existingUser = await this.prisma.user.findUnique({
-                where: {
-                    email: dto.email,
-                },
-            });
+        const hashedPassword = await bcrypt.hash(dto.password, 10);
+        const user = existingUser
+            ? // Waitlisted users (no password) can complete registration.
+              await this.prisma.user.update({ where: { id: existingUser.id }, data: { password: hashedPassword, full_name: dto.full_name ?? existingUser.full_name }, select: PUBLIC_USER_SELECT })
+            : await this.prisma.user.create({ data: { email, password: hashedPassword, full_name: dto.full_name?.trim() || null, role: AuthRoles.USER }, select: PUBLIC_USER_SELECT });
 
-            if (existingUser) {
-                throw new ConflictException('User with this email already exists');
+        if (dto.invitation_token) {
+            try {
+                await this.invitations.accept(user.id, dto.invitation_token);
+            } catch (error) {
+                this.logger.warn(`Invitation on signup not accepted: ${error.message}`);
             }
-
-            const hashedPassword = await bcrypt.hash(dto.password, 10);
-
-            const user = await this.prisma.user.create({
-                data: {
-                    email: dto.email,
-                    password: hashedPassword,
-                    role: AuthRoles.USER,
-                },
-            });
-
-            const token = await this.jwtService.signToken({
-                id: user.id,
-                role: user.role,
-            });
-
-            const expires_in = this.jwtService.getExpirationTime(token);
-
-            delete user.password;
-
-            return { access_token: token, expires_in: expires_in, user: user };
-        } catch (error) {
-            console.log(error);
-            throw new BadRequestException(error.message);
         }
+
+        this.audit.log({ action: AuditActions.REGISTER, userId: user.id, ip: meta.ip, userAgent: meta.userAgent });
+        return this.issue(user);
     }
 
-    async loginWithEmail(dto: LoginEmailDto) {
+    async loginWithEmail(dto: LoginEmailDto, meta: RequestMeta = {}) {
+        const email = dto.email.trim().toLowerCase();
+        const user = await this.prisma.user.findUnique({ where: { email } });
 
-        try {
-            const user = await this.prisma.user.findUnique({
-                where: {
-                    email: dto.email,
-                },
-            });
-
-            if (!user) {
-                throw new UnauthorizedException('Invalid credentials');
-            }
-
-            const password_match = await bcrypt.compare(dto.password, user.password);
-
-            if (!password_match) {
-                throw new UnauthorizedException('Invalid credentials');
-            }
-
-            const token = await this.jwtService.signToken({
-                id: user.id,
-                role: user.role,
-            });
-
-            const expires_in = this.jwtService.getExpirationTime(token);
-
-            delete user.password;
-
-            return { access_token: token, expires_in: expires_in, user: user };
-        } catch (error) {
-            throw new BadRequestException(error.message);
+        if (!user || !user.password || !(await bcrypt.compare(dto.password, user.password))) {
+            throw new UnauthorizedException('Invalid credentials');
         }
+        if (!user.is_active) throw new ForbiddenException('This account has been deactivated');
 
+        const updated = await this.prisma.user.update({ where: { id: user.id }, data: { last_login_at: new Date() }, select: PUBLIC_USER_SELECT });
+        this.audit.log({ action: AuditActions.LOGIN, userId: user.id, ip: meta.ip, userAgent: meta.userAgent });
+        return this.issue(updated);
+    }
+
+    async refresh(userId: string) {
+        const user = await this.prisma.user.findUnique({ where: { id: userId }, select: { ...PUBLIC_USER_SELECT, is_active: true } });
+        if (!user || !user.is_active) throw new UnauthorizedException('Account not available');
+        return this.issue(user);
+    }
+
+    async me(userId: string) {
+        const user = await this.prisma.user.findUnique({
+            where: { id: userId },
+            select: {
+                ...PUBLIC_USER_SELECT,
+                memberships: {
+                    select: { role: true, organization: { select: { id: true, name: true, slug: true } } },
+                    orderBy: { created_at: 'asc' },
+                },
+            },
+        });
+        if (!user) throw new UnauthorizedException('Account not available');
+        return {
+            ...user,
+            memberships: user.memberships.map((m) => ({ role: m.role, organization_id: m.organization.id, organization_name: m.organization.name, organization_slug: m.organization.slug })),
+        };
+    }
+
+    async updateProfile(userId: string, data: { full_name?: string; current_password?: string; new_password?: string }) {
+        const update: { full_name?: string; password?: string } = {};
+        if (data.full_name !== undefined) update.full_name = data.full_name.trim();
+        if (data.new_password) {
+            const user = await this.prisma.user.findUnique({ where: { id: userId } });
+            if (!user?.password || !data.current_password || !(await bcrypt.compare(data.current_password, user.password))) {
+                throw new BadRequestException('Current password is incorrect');
+            }
+            update.password = await bcrypt.hash(data.new_password, 10);
+        }
+        return this.prisma.user.update({ where: { id: userId }, data: update, select: PUBLIC_USER_SELECT });
     }
 
     async waitlist(dto: WaitlistDto) {
-
         try {
-            const existingUser = await this.prisma.user.findUnique({
-                where: {
-                    email: dto.email,
-                },
-            });
+            const existingUser = await this.prisma.user.findUnique({ where: { email: dto.email } });
+            if (existingUser) return { message: 'You are already in the waitlist', code: 'WAITLIST_ALREADY_EXISTS' };
 
-            if (existingUser) {
-                return { message: 'You are already in the waitlist', code: 'WAITLIST_ALREADY_EXISTS' };
-            }
-
-            const user = await this.prisma.user.create({
-                data: {
-                    email: dto.email,
-                    password: '',
-                    role: AuthRoles.USER,
-                },
-            });
-
+            await this.prisma.user.create({ data: { email: dto.email, password: '', role: AuthRoles.USER } });
             await this.mailService.sendEmail({
                 to: dto.email,
                 from: EmailConfig.email_addresses.alert,
                 subject: EmailConfig.templates.waitlist.subject,
                 template_id: EmailConfig.templates.waitlist.template_id,
             });
-
-
             return { message: 'You have been successfully added to the waitlist', code: 'WAITLIST_SUCCESS' };
-
         } catch (error) {
-            throw new BadRequestException('Failed to waitlist user', error.message);
+            if (error instanceof HttpException) throw error;
+            throw new BadRequestException('Failed to waitlist user');
         }
     }
 
+    private async issue(user: { id: string; role: string } & Record<string, unknown>) {
+        const token = await this.jwtService.signToken({ id: user.id, role: user.role });
+        const expires_in = this.jwtService.getExpirationTime(token);
+        return { access_token: token, expires_in, user };
+    }
 }
