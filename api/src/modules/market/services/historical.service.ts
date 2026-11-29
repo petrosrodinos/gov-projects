@@ -11,6 +11,27 @@ import { MarketScopeService } from './market-scope.service';
 const SUPPLIER_SELECT = { suppliers: { select: { supplier: { select: { id: true, name: true } } } } } as const;
 const STATS_SAMPLE_LIMIT = 50_000;
 const STATS_CACHE_TTL = 1800;
+const AWARD_COVERAGE_GRACE_DAYS = 45;
+
+/** Sorted monthly series with empty months zero-filled, from the first month with data up to `end` (default: current month). */
+const fillMonths = (byPeriod: Map<string, { period: string; count: number; total: number }>, end?: Date | string | null) => {
+    const periods = [...byPeriod.keys()].sort();
+    if (!periods.length) return [];
+    const last = (end ? new Date(end) : new Date()).toISOString().slice(0, 7);
+    const out: { period: string; count: number; total: number }[] = [];
+    let [y, m] = periods[0].split('-').map(Number);
+    const stop = last > periods[periods.length - 1] ? last : periods[periods.length - 1];
+    for (let guard = 0; guard < 1200; guard++) {
+        const period = `${y}-${String(m).padStart(2, '0')}`;
+        if (period > stop) break;
+        out.push(byPeriod.get(period) ?? { period, count: 0, total: 0 });
+        if (++m > 12) {
+            m = 1;
+            y++;
+        }
+    }
+    return out;
+};
 
 /** Historical competition explorer (spec §21): awards, contracts, payments and statistics. */
 @Injectable()
@@ -163,10 +184,16 @@ export class HistoricalService {
             // Award rate: share of tenders in scope that reached an award.
             const scope = await this.scope.resolve(orgId, q);
             const tenderWhere = await this.scope.opportunityWhere(scope, { stage: ProcurementStage.TENDER, ...((q.date_from || q.date_to) && { published_at: { ...(q.date_from && { gte: q.date_from }), ...(q.date_to && { lte: q.date_to }) } }) });
-            const [tenders, awarded] = await Promise.all([
+            const [tenders, awarded, tenderSpan, awardSpan] = await Promise.all([
                 this.prisma.opportunity.count({ where: tenderWhere }),
                 this.prisma.opportunity.count({ where: { ...tenderWhere, status: { in: [ProcurementStatus.AWARDED, ProcurementStatus.CONTRACTED, ProcurementStatus.PAID] } } }),
+                this.prisma.opportunity.aggregate({ where: tenderWhere, _min: { published_at: true } }),
+                this.prisma.award.aggregate({ _min: { award_date: true } }),
             ]);
+            // Awards are ingested incrementally; if they start well after the first tender in scope the rate is understated, not real.
+            const tendersFrom = tenderSpan._min.published_at;
+            const awardsFrom = awardSpan._min.award_date;
+            const partial = !!tendersFrom && (!awardsFrom || awardsFrom.getTime() - tendersFrom.getTime() > AWARD_COVERAGE_GRACE_DAYS * 86_400_000);
 
             return {
                 dataset: q.dataset,
@@ -185,10 +212,10 @@ export class HistoricalService {
                     below_budget: ratios.filter((r) => r < 0.999).length,
                     above_budget: ratios.filter((r) => r > 1.001).length,
                 },
-                award_rate: { tenders, awarded, rate: tenders ? round(awarded / tenders, 3) : null },
+                award_rate: { tenders, awarded, rate: tenders ? round(awarded / tenders, 3) : null, partial, awards_from: awardsFrom },
                 distinct_authorities: new Set(rows.map((r) => r.authority_id).filter(Boolean)).size,
                 top_suppliers: [...suppliers.values()].sort((a, b) => b.wins - a.wins || b.total - a.total).slice(0, 10),
-                timeline: [...timeline.values()].sort((a, b) => a.period.localeCompare(b.period)),
+                timeline: fillMonths(timeline, q.date_to),
                 generated_at: new Date(),
             };
         });

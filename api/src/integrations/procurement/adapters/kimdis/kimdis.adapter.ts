@@ -151,14 +151,15 @@ export class KimdisAdapter implements ProcurementSourceAdapter {
      * exactly where they stopped and the full history is never re-imported.
      */
     async *getUpdates(dataset: string, checkpoint: SyncCheckpointState, context: SyncContext): AsyncGenerator<SourceBatch> {
-        const today = new Date(toIsoDate(new Date()));
+        const now = new Date(toIsoDate(new Date()));
+        const today = context.dateTo && context.dateTo < now ? context.dateTo : now;
         const resumeDay = (checkpoint.sourceCursor?.day as string | undefined) ?? null;
         const resumePage = (checkpoint.sourceCursor?.page as number | undefined) ?? 0;
 
         let day: Date;
         if (resumeDay) day = new Date(resumeDay);
         else if (checkpoint.lastSourceDate) day = new Date(checkpoint.lastSourceDate.getTime() - OVERLAP_DAYS * DAY_MS);
-        else day = new Date(today.getTime() - context.backfillDays * DAY_MS);
+        else day = new Date(now.getTime() - context.backfillDays * DAY_MS);
 
         let pagesUsed = 0;
         let page = resumeDay ? resumePage : 0;

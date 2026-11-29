@@ -12,6 +12,10 @@ import { AuditActions, AuditService } from '@/modules/audit/audit.service';
 import { AnalysisService } from '@/modules/intelligence/analysis.service';
 import { ComparablesService } from '@/modules/intelligence/comparables.service';
 import { CreateProposalDto, ProposalQueryType, SaveProposalVersionDto, UpdateProposalDto } from './dto/proposal.dto';
+import { buildDocx, buildPdf } from './utils/proposal-export.utils';
+
+export const PROPOSAL_EXPORT_FORMATS = ['markdown', 'html', 'pdf', 'docx'] as const;
+export type ProposalExportFormat = (typeof PROPOSAL_EXPORT_FORMATS)[number];
 
 export interface ProposalSection {
     key: ProposalSectionKey;
@@ -171,7 +175,7 @@ export class ProposalsService {
         return { key: key as ProposalSectionKey, title: SECTION_TITLES[key as ProposalSectionKey], content: result.output.content, generated_by_ai: true, approved: false, model: result.model, generated_at: result.generatedAt.toISOString() };
     }
 
-    async export(orgId: string, id: string, format: 'markdown' | 'html', version?: number): Promise<{ filename: string; contentType: string; body: string }> {
+    async export(orgId: string, id: string, format: ProposalExportFormat, version?: number): Promise<{ filename: string; contentType: string; body: string | Buffer }> {
         const proposal = await this.get(orgId, id, version);
         const sections = proposal.version.sections as unknown as ProposalSection[];
         const header = [
@@ -184,7 +188,10 @@ export class ProposalsService {
         const markdown = `${header}\n\n${body}\n\n---\n\n_${AI_DISCLAIMER} This document is a draft prepared with the Procurement Intelligence platform and is not an official submission._\n`;
         const slug = proposal.title.replace(/[^\p{L}\p{N}]+/gu, '-').slice(0, 60);
 
-        if (format === 'markdown') return { filename: `${slug}-v${proposal.version.version}.md`, contentType: 'text/markdown; charset=utf-8', body: markdown };
+        const base = `${slug}-v${proposal.version.version}`;
+        if (format === 'markdown') return { filename: `${base}.md`, contentType: 'text/markdown; charset=utf-8', body: markdown };
+        if (format === 'pdf') return { filename: `${base}.pdf`, contentType: 'application/pdf', body: await buildPdf(proposal.title, markdown) };
+        if (format === 'docx') return { filename: `${base}.docx`, contentType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', body: await buildDocx(proposal.title, markdown) };
         return { filename: `${slug}-v${proposal.version.version}.html`, contentType: 'text/html; charset=utf-8', body: this.markdownToHtml(markdown, proposal.title) };
     }
 

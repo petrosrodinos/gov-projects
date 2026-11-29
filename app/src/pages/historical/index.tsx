@@ -1,8 +1,9 @@
-import { useMemo, type FC } from "react";
+import { useMemo, type FC, type ReactNode } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { AlertTriangle, ListFilter, SearchX, Table2 } from "lucide-react";
 import { PageContainer, PageHeader } from "@/components/ui/page-header";
 import { Button } from "@/components/ui/button";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ChartCard, SimpleAreaChart, CHART_COLORS } from "@/components/ui/charts";
@@ -24,6 +25,8 @@ import { HistoricalFilterBar } from "@/pages/competitions/components/historical-
 import { AwardsTable, ContractsTable } from "@/pages/competitions/components/records-tables";
 import { AwardRatePanel, BudgetVsFinalPanel, RepeatBuyersPanel, StatsKpiRow, ValueDistribution, WinningSuppliersPanel } from "./components/stats-panels";
 
+const VIEWS = ["overview", "trend", "winners", "records"];
+
 const isoMonthsAgo = (months: number) => {
   const d = new Date();
   d.setMonth(d.getMonth() - months);
@@ -35,12 +38,21 @@ const HistoricalPage: FC = () => {
   const filters = useMemo(() => parseHistoricalFilters(searchParams), [searchParams]);
   const dataset: StatsDataset = searchParams.get("dataset") === StatsDatasets.AWARDS ? StatsDatasets.AWARDS : StatsDatasets.CONTRACTS;
   const metric: AnalyticsMetric = searchParams.get("metric") === AnalyticsMetrics.VALUE ? AnalyticsMetrics.VALUE : AnalyticsMetrics.COUNT;
+  const view = VIEWS.includes(searchParams.get("view") ?? "") ? searchParams.get("view")! : "overview";
   const page = Math.max(1, Number(searchParams.get("page")) || 1);
   const limit = [25, 50, 100].includes(Number(searchParams.get("limit"))) ? Number(searchParams.get("limit")) : 25;
 
   const baseQuery = useMemo(() => toHistoricalQuery(filters), [filters]);
   const statsQuery = useMemo(() => ({ ...baseQuery, dataset }), [baseQuery, dataset]);
-  const recordsQuery = useMemo(() => toHistoricalQuery(filters, { page, limit, sort: HistoricalSorts.DATE_DESC }), [filters, page, limit]);
+  const recordsQuery = useMemo(
+    () =>
+      toHistoricalQuery(filters, {
+        page,
+        limit,
+        sort: HistoricalSorts.DATE_DESC,
+      }),
+    [filters, page, limit],
+  );
 
   const stats = useGetHistoricalStats(statsQuery);
   const contracts = useGetHistoricalContracts(recordsQuery, dataset === StatsDatasets.CONTRACTS);
@@ -48,7 +60,13 @@ const HistoricalPage: FC = () => {
   const records = dataset === StatsDatasets.CONTRACTS ? contracts : awards;
   const recordRows: { cpv_codes: string[] }[] = useMemo(() => records.data?.data ?? [], [records.data]);
   const { data: cpvLabels } = useCpvLabels(useMemo(() => Array.from(new Set(recordRows.flatMap((r) => r.cpv_codes.slice(0, 2)))), [recordRows]));
-  const buyers = useAnalyticsAuthorities({ months: 36, limit: 10, cpv: baseQuery.cpv, region: baseQuery.region, project_id: baseQuery.project_id });
+  const buyers = useAnalyticsAuthorities({
+    months: 36,
+    limit: 10,
+    cpv: baseQuery.cpv,
+    region: baseQuery.region,
+    project_id: baseQuery.project_id,
+  });
 
   const setParam = (key: string, value: string | null, resetPage = true) => {
     const next = new URLSearchParams(searchParams);
@@ -57,17 +75,56 @@ const HistoricalPage: FC = () => {
     if (resetPage) next.delete("page");
     setSearchParams(next, { replace: key !== "page" });
   };
-  const onFilterChange = (patch: Partial<HistoricalFilters>) => setSearchParams(applyHistoricalFilterPatch(searchParams, patch), { replace: true });
+  const onFilterChange = (patch: Partial<HistoricalFilters>) =>
+    setSearchParams(applyHistoricalFilterPatch(searchParams, patch), {
+      replace: true,
+    });
 
   const activePreset = HistoricalPeriodPresetOptions.find((p) => (p.months === null ? !filters.date_from && !filters.date_to : filters.date_from === isoMonthsAgo(p.months) && !filters.date_to))?.id;
-  const timeline = (stats.data?.timeline ?? []).map((t) => ({ period: t.period, count: t.count, total: t.total }));
+  const timeline = (stats.data?.timeline ?? []).map((t) => ({
+    period: t.period,
+    count: t.count,
+    total: t.total,
+  }));
   const explorerLink = (() => {
     const next = new URLSearchParams(searchParams);
-    ["dataset", "metric", "page", "limit"].forEach((k) => next.delete(k));
+    ["dataset", "metric", "page", "limit", "view"].forEach((k) => next.delete(k));
     next.set("tab", dataset);
     return `${Routes.competitions.root}?${next.toString()}`;
   })();
   const s = stats.data;
+
+  const statsGate = (content: ReactNode) =>
+    stats.isError ? (
+      <EmptyState icon={AlertTriangle} title="Statistics unavailable" description={stats.error.message} action={<Button onClick={() => stats.refetch()}>Try again</Button>} />
+    ) : (
+      <div className={cn("space-y-6 transition-opacity", stats.isFetching && !stats.isPending && "opacity-70")} aria-busy={stats.isFetching}>
+        {s?.sampled && (
+          <p className="flex items-center gap-2 rounded-md bg-info-soft px-3 py-2 text-[13px]">
+            <AlertTriangle className="size-4 shrink-0 text-info" aria-hidden />
+            Statistics are computed on the 50.000 most recent matching records. Narrow the filters for exact figures.
+          </p>
+        )}
+        {stats.isPending ? (
+          <div className="grid gap-4 lg:grid-cols-3">
+            {Array.from({ length: 3 }).map((_, i) => (
+              <Skeleton key={i} className="h-56 w-full rounded-lg" />
+            ))}
+          </div>
+        ) : s && s.count === 0 ? (
+          <div className="rounded-lg border border-border bg-card">
+            <EmptyState icon={SearchX} title="No comparable procurements found" description="Widen the period, remove CPV codes or clear the keyword to find similar procurements." />
+          </div>
+        ) : s ? (
+          <>
+            {content}
+            <p className="text-caption text-muted-foreground">
+              Computed {formatDateTime(s.generated_at)} from official {dataset === StatsDatasets.CONTRACTS ? "contract" : "award"} records. Missing values are excluded, never estimated.
+            </p>
+          </>
+        ) : null}
+      </div>
+    );
 
   return (
     <PageContainer>
@@ -86,7 +143,11 @@ const HistoricalPage: FC = () => {
       <HistoricalFilterBar
         filters={filters}
         onChange={onFilterChange}
-        onClear={() => setSearchParams(clearHistoricalFilters(searchParams), { replace: true })}
+        onClear={() =>
+          setSearchParams(clearHistoricalFilters(searchParams), {
+            replace: true,
+          })
+        }
         leading={
           <div className="flex min-w-0 flex-col gap-1.5">
             <Label className="text-[12px] font-medium text-muted-foreground">Dataset</Label>
@@ -107,7 +168,19 @@ const HistoricalPage: FC = () => {
         trailing={
           <div className="flex flex-wrap items-center gap-1" role="group" aria-label="Period">
             {HistoricalPeriodPresetOptions.map((p) => (
-              <Button key={p.id} type="button" size="sm" variant={activePreset === p.id ? "secondary" : "ghost"} aria-pressed={activePreset === p.id} onClick={() => onFilterChange({ date_from: p.months === null ? undefined : isoMonthsAgo(p.months), date_to: undefined })}>
+              <Button
+                key={p.id}
+                type="button"
+                size="sm"
+                variant={activePreset === p.id ? "secondary" : "ghost"}
+                aria-pressed={activePreset === p.id}
+                onClick={() =>
+                  onFilterChange({
+                    date_from: p.months === null ? undefined : isoMonthsAgo(p.months),
+                    date_to: undefined,
+                  })
+                }
+              >
                 {p.label}
               </Button>
             ))}
@@ -115,44 +188,52 @@ const HistoricalPage: FC = () => {
         }
       />
 
-      {stats.isError ? (
-        <EmptyState icon={AlertTriangle} title="Statistics unavailable" description={stats.error.message} action={<Button onClick={() => stats.refetch()}>Try again</Button>} />
-      ) : (
-        <div className={cn("space-y-6 transition-opacity", stats.isFetching && !stats.isPending && "opacity-70")} aria-busy={stats.isFetching}>
-          {s?.sampled && (
-            <p className="flex items-center gap-2 rounded-md bg-info-soft px-3 py-2 text-[13px]">
-              <AlertTriangle className="size-4 shrink-0 text-info" aria-hidden />
-              Statistics are computed on the 50.000 most recent matching records. Narrow the filters for exact figures.
-            </p>
+      <Tabs value={view} onValueChange={(v) => setParam("view", v, false)} className="space-y-4">
+        <div className="scrollbar-none -mx-4 overflow-x-auto px-4 md:mx-0 md:px-0">
+          <TabsList className="w-max">
+            <TabsTrigger value="overview">Overview</TabsTrigger>
+            <TabsTrigger value="trend">Trend</TabsTrigger>
+            <TabsTrigger value="winners">Winners &amp; buyers</TabsTrigger>
+            <TabsTrigger value="records">Records</TabsTrigger>
+          </TabsList>
+        </div>
+
+        <TabsContent value="overview" className="mt-0">
+          {statsGate(
+            s && (
+              <>
+                <StatsKpiRow stats={s} loading={false} />
+                <div className="grid gap-4 lg:grid-cols-3">
+                  <ValueDistribution stats={s} />
+                  <BudgetVsFinalPanel stats={s} />
+                  <AwardRatePanel stats={s} />
+                </div>
+              </>
+            ),
           )}
-          <StatsKpiRow stats={s} loading={stats.isPending} />
+        </TabsContent>
 
-          {stats.isPending ? (
-            <div className="grid gap-4 lg:grid-cols-3">
-              {Array.from({ length: 3 }).map((_, i) => (
-                <Skeleton key={i} className="h-56 w-full rounded-lg" />
-              ))}
-            </div>
-          ) : s && s.count === 0 ? (
-            <div className="rounded-lg border border-border bg-card">
-              <EmptyState icon={SearchX} title="No comparable procurements found" description="Widen the period, remove CPV codes or clear the keyword to find similar procurements." />
-            </div>
-          ) : s ? (
-            <>
-              <div className="grid gap-4 lg:grid-cols-3">
-                <ValueDistribution stats={s} />
-                <BudgetVsFinalPanel stats={s} />
-                <AwardRatePanel stats={s} />
-              </div>
-
+        <TabsContent value="trend" className="mt-0">
+          {statsGate(
+            s && (
               <ChartCard
                 title={metric === AnalyticsMetrics.COUNT ? "How often it is procured" : "Value procured over time"}
                 description={`Monthly ${metric === AnalyticsMetrics.COUNT ? "number of" : "total value of"} ${dataset === StatsDatasets.CONTRACTS ? "signed contracts" : "award decisions"}`}
                 table={{
                   columns: [
                     { key: "period", label: "Month" },
-                    { key: "count", label: "Competitions", format: "number", align: "right" },
-                    { key: "total", label: "Total value", format: "money", align: "right" },
+                    {
+                      key: "count",
+                      label: "Competitions",
+                      format: "number",
+                      align: "right",
+                    },
+                    {
+                      key: "total",
+                      label: "Total value",
+                      format: "money",
+                      align: "right",
+                    },
                   ],
                   rows: timeline,
                 }}
@@ -178,50 +259,55 @@ const HistoricalPage: FC = () => {
                   <EmptyState icon={SearchX} title="No dated records" />
                 )}
               </ChartCard>
+            ),
+          )}
+        </TabsContent>
 
+        <TabsContent value="winners" className="mt-0">
+          {statsGate(
+            s && (
               <div className="grid gap-4 lg:grid-cols-2">
                 <WinningSuppliersPanel stats={s} />
                 <RepeatBuyersPanel rows={buyers.data} loading={buyers.isPending} />
               </div>
-              <p className="text-caption text-muted-foreground">
-                Computed {formatDateTime(s.generated_at)} from official {dataset === StatsDatasets.CONTRACTS ? "contract" : "award"} records. Missing values are excluded, never estimated.
-              </p>
-            </>
-          ) : null}
-        </div>
-      )}
+            ),
+          )}
+        </TabsContent>
 
-      <section className="space-y-3" aria-label="Matching records">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-section-title inline-flex items-center gap-2 text-[18px] font-semibold">
-            <ListFilter className="size-4 text-muted-foreground" aria-hidden /> Records
-          </h2>
-          {records.data && <span className="text-[13px] tabular-nums text-muted-foreground">{formatNumber(records.data.pagination.total)} matching</span>}
-        </div>
-        {records.isError ? (
-          <EmptyState icon={AlertTriangle} title="Could not load records" description={records.error.message} action={<Button onClick={() => records.refetch()}>Try again</Button>} />
-        ) : records.isPending ? (
-          <TableSkeleton rows={8} />
-        ) : recordRows.length === 0 ? (
-          <div className="rounded-lg border border-border bg-card">
-            <EmptyState icon={SearchX} title="No records match these filters" />
-          </div>
-        ) : (
-          <div className={cn("transition-opacity", records.isFetching && "opacity-70")}>
-            {dataset === StatsDatasets.CONTRACTS ? <ContractsTable rows={contracts.data?.data ?? []} cpvLabels={cpvLabels} /> : <AwardsTable rows={awards.data?.data ?? []} cpvLabels={cpvLabels} />}
-          </div>
-        )}
-        {records.data && records.data.pagination.total > 0 && (
-          <PaginationBar
-            page={records.data.pagination.page}
-            totalPages={records.data.pagination.total_pages}
-            total={records.data.pagination.total}
-            limit={records.data.pagination.limit}
-            onPageChange={(p) => setParam("page", String(p), false)}
-            onLimitChange={(l) => setParam("limit", String(l))}
-          />
-        )}
-      </section>
+        <TabsContent value="records" className="mt-0">
+          <section className="space-y-3" aria-label="Matching records">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-section-title inline-flex items-center gap-2 text-[18px] font-semibold">
+                <ListFilter className="size-4 text-muted-foreground" aria-hidden /> Records
+              </h2>
+              {records.data && <span className="text-[13px] tabular-nums text-muted-foreground">{formatNumber(records.data.pagination.total)} matching</span>}
+            </div>
+            {records.isError ? (
+              <EmptyState icon={AlertTriangle} title="Could not load records" description={records.error.message} action={<Button onClick={() => records.refetch()}>Try again</Button>} />
+            ) : records.isPending ? (
+              <TableSkeleton rows={8} />
+            ) : recordRows.length === 0 ? (
+              <div className="rounded-lg border border-border bg-card">
+                <EmptyState icon={SearchX} title="No records match these filters" />
+              </div>
+            ) : (
+              <div className={cn("transition-opacity", records.isFetching && "opacity-70")}>
+                {dataset === StatsDatasets.CONTRACTS ? <ContractsTable rows={contracts.data?.data ?? []} cpvLabels={cpvLabels} /> : <AwardsTable rows={awards.data?.data ?? []} cpvLabels={cpvLabels} />}
+              </div>
+            )}
+            {records.data && records.data.pagination.total > 0 && (
+              <PaginationBar
+                page={records.data.pagination.page}
+                totalPages={records.data.pagination.total_pages}
+                total={records.data.pagination.total}
+                limit={records.data.pagination.limit}
+                onPageChange={(p) => setParam("page", String(p), false)}
+                onLimitChange={(l) => setParam("limit", String(l))}
+              />
+            )}
+          </section>
+        </TabsContent>
+      </Tabs>
     </PageContainer>
   );
 };

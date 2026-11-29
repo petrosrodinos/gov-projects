@@ -110,11 +110,19 @@ const SidebarMenuCollapsedDropdown = ({ item, href }: { item: NavCollapsible; hr
   );
 };
 
+/** True when `path` is `url` itself or a nested sub-page of it (e.g. /proposals/:id under /proposals). */
+const isPathWithin = (path: string, url?: string) => {
+  if (!url) return false;
+  const base = url.split("?")[0].replace(/\/+$/, "");
+  if (base === "") return path === "/"; // never let a root url match everything
+  return path === base || path.startsWith(`${base}/`);
+};
+
 function checkIsActive(href: string, item: NavItem, mainNav = false) {
+  const path = href.split("?")[0].replace(/\/+$/, "") || "/";
   return (
-    href === item.url || // /endpint?search=param
-    href.split("?")[0] === item.url || // endpoint
-    !!item?.items?.filter((i) => i.url === href).length || // if child nav is active
-    (mainNav && href.split("/")[1] !== "" && href.split("/")[1] === item?.url?.split("/")[1])
+    isPathWithin(path, item.url) || // the page itself or any sub-page
+    !!item?.items?.some((i) => isPathWithin(path, i.url)) || // if a child nav is active
+    (mainNav && path.split("/")[1] !== "" && path.split("/")[1] === item?.url?.split("/")[1])
   );
 }

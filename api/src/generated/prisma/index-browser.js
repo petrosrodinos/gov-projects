@@ -668,6 +668,7 @@ exports.Prisma.OpportunityTrackingScalarFieldEnum = {
   id: 'id',
   organization_id: 'organization_id',
   opportunity_id: 'opportunity_id',
+  consultation_id: 'consultation_id',
   workflow_status: 'workflow_status',
   is_saved: 'is_saved',
   assignee_id: 'assignee_id',

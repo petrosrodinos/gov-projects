@@ -22,6 +22,7 @@ import { getRegionLabel } from "@/config/constants/dropdowns/shared/region.optio
 import { useGetConsultation } from "@/features/consultations/hooks/use-consultations";
 import { CommentSummaryPanel } from "./components/comment-summary-panel";
 import { CommentsSection } from "./components/comments-section";
+import { ConsultationSaveButton } from "../../components/consultation-save-button";
 
 const ConsultationDetailPage: FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -92,13 +93,16 @@ const ConsultationDetailPage: FC = () => {
             )
           }
           actions={
-            c.official_url && (
-              <Button asChild variant="outline">
-                <a href={c.official_url} target="_blank" rel="noopener noreferrer">
-                  View on official portal <ExternalLink />
-                </a>
-              </Button>
-            )
+            <div className="flex flex-wrap items-center gap-2">
+              <ConsultationSaveButton id={c.id} saved={!!c.tracking?.is_saved} variant="block" className="w-auto" />
+              {c.official_url && (
+                <Button asChild variant="outline">
+                  <a href={c.official_url} target="_blank" rel="noopener noreferrer">
+                    View on official portal <ExternalLink />
+                  </a>
+                </Button>
+              )}
+            </div>
           }
         />
         <div className="space-y-0.5">

@@ -93,7 +93,8 @@ export class OrganizationsService {
         if (!self && !hasOrgRole(org.role, OrgRole.ADMIN)) throw new ForbiddenException('Insufficient organization permissions');
         const membership = await this.getMembership(org.id, targetUserId);
         if (membership.role === OrgRole.OWNER) {
-            if (!self && !hasOrgRole(org.role, OrgRole.OWNER)) throw new ForbiddenException('Only owners can remove owners');
+            if (self) throw new ForbiddenException('Owners cannot leave the organization. Transfer ownership first.');
+            if (!hasOrgRole(org.role, OrgRole.OWNER)) throw new ForbiddenException('Only owners can remove owners');
             await this.assertNotLastOwner(org.id);
         }
         await this.prisma.$transaction([

@@ -81,10 +81,11 @@ export class CompetitorsService {
     async supplierProfile(id: string) {
         const supplier = await this.prisma.supplier.findUnique({ where: { id }, select: { id: true, name: true, country_code: true, nuts_code: true, created_at: true } });
         if (!supplier) throw new NotFoundException('Supplier not found');
-        const [contracts, awards, contractAgg] = await Promise.all([
+        const [contracts, awards, contractAgg, awardAgg] = await Promise.all([
             this.prisma.contract.findMany({ where: { suppliers: { some: { supplier_id: id } }, cancelled: false }, orderBy: { signed_date: 'desc' }, take: 25, select: { id: true, reference_number: true, title: true, contract_value: true, signed_date: true, cpv_codes: true, official_url: true, authority: { select: { id: true, name: true } } } }),
             this.prisma.award.findMany({ where: { suppliers: { some: { supplier_id: id } }, cancelled: false }, orderBy: { award_date: 'desc' }, take: 25, select: { id: true, reference_number: true, title: true, award_value: true, award_date: true, cpv_codes: true, official_url: true, authority: { select: { id: true, name: true } } } }),
             this.prisma.contract.aggregate({ where: { suppliers: { some: { supplier_id: id } }, cancelled: false }, _count: true, _sum: { contract_value: true }, _avg: { contract_value: true } }),
+            this.prisma.award.aggregate({ where: { suppliers: { some: { supplier_id: id } }, cancelled: false }, _count: true, _sum: { award_value: true } }),
         ]);
         const authorities = new Map<string, { id: string; name: string; count: number }>();
         [...contracts, ...awards].forEach((r) => {
@@ -95,7 +96,7 @@ export class CompetitorsService {
         });
         return {
             ...supplier,
-            stats: { contracts: contractAgg._count, total_contract_value: round(contractAgg._sum.contract_value ?? 0), average_contract: round(contractAgg._avg.contract_value ?? null) },
+            stats: { contracts: contractAgg._count, total_contract_value: round(contractAgg._sum.contract_value ?? 0), average_contract: round(contractAgg._avg.contract_value ?? null), awards: awardAgg._count, total_award_value: round(awardAgg._sum.award_value ?? 0) },
             top_authorities: [...authorities.values()].sort((a, b) => b.count - a.count).slice(0, 10),
             recent_contracts: contracts,
             recent_awards: awards,

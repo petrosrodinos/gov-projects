@@ -86,14 +86,65 @@ export class ReferenceService {
     }
 
     searchSuppliers(q: string | undefined, limit?: number) {
-        const run = () =>
-            this.prisma.supplier.findMany({
+        // Source data contains junk placeholder names (e.g. "."); hide anything without at least 2 letters/digits.
+        const run = async () => {
+            const rows = await this.prisma.supplier.findMany({
                 where: q ? { normalized_name: { contains: normalizeText(q) } } : {},
-                select: { id: true, name: true },
+                select: { id: true, name: true, nuts_code: true },
                 orderBy: { name: 'asc' },
                 take: limit,
             });
-        return q || limit ? run() : this.redis.remember('ref:suppliers:all', 3600, run);
+            return rows.filter((r) => (r.name.match(/[\p{L}\p{N}]/gu) ?? []).length >= 2);
+        };
+        return q || limit ? run() : this.redis.remember('ref:suppliers:all:v2', 3600, run);
+    }
+
+    /** Per-supplier contract/award aggregates and CPV divisions (cancelled records excluded), keyed by supplier id on the client. Cached. */
+    supplierStats() {
+        return this.redis.remember('ref:suppliers:stats:v2', 3600, async () => {
+            const [contracts, awards, divisions] = await Promise.all([
+                this.prisma.$queryRaw<{ supplier_id: string; contracts: number; total_value: number; last_signed: Date | null }[]>`
+                    SELECT cs.supplier_id,
+                           COUNT(*)::int AS contracts,
+                           COALESCE(SUM(c.contract_value), 0)::float8 AS total_value,
+                           MAX(c.signed_date) AS last_signed
+                    FROM contract_suppliers cs
+                    JOIN contracts c ON c.id = cs.contract_id
+                    WHERE c.cancelled = false
+                    GROUP BY cs.supplier_id`,
+                this.prisma.$queryRaw<{ supplier_id: string; awards: number }[]>`
+                    SELECT aws.supplier_id, COUNT(*)::int AS awards
+                    FROM award_suppliers aws
+                    JOIN awards a ON a.id = aws.award_id
+                    WHERE a.cancelled = false
+                    GROUP BY aws.supplier_id`,
+                this.prisma.$queryRaw<{ supplier_id: string; divisions: string[] }[]>`
+                    SELECT supplier_id, ARRAY_AGG(DISTINCT division) AS divisions
+                    FROM (
+                        SELECT cs.supplier_id, LEFT(code, 2) AS division
+                        FROM contract_suppliers cs
+                        JOIN contracts c ON c.id = cs.contract_id AND c.cancelled = false
+                        CROSS JOIN LATERAL unnest(c.cpv_codes) AS code
+                        UNION
+                        SELECT aws.supplier_id, LEFT(code, 2)
+                        FROM award_suppliers aws
+                        JOIN awards a ON a.id = aws.award_id AND a.cancelled = false
+                        CROSS JOIN LATERAL unnest(a.cpv_codes) AS code
+                    ) d
+                    GROUP BY supplier_id`,
+            ]);
+            type Stat = { id: string; contracts: number; total_value: number; average_contract: number | null; awards: number; last_signed: Date | null; cpv_divisions: string[] };
+            const stats = new Map<string, Stat>();
+            const get = (id: string): Stat => {
+                const s = stats.get(id) ?? { id, contracts: 0, total_value: 0, average_contract: null, awards: 0, last_signed: null, cpv_divisions: [] };
+                stats.set(id, s);
+                return s;
+            };
+            contracts.forEach((r) => Object.assign(get(r.supplier_id), { contracts: r.contracts, total_value: r.total_value, average_contract: r.contracts ? r.total_value / r.contracts : null, last_signed: r.last_signed }));
+            awards.forEach((r) => (get(r.supplier_id).awards = r.awards));
+            divisions.forEach((r) => (get(r.supplier_id).cpv_divisions = r.divisions));
+            return [...stats.values()];
+        });
     }
 
     sources() {

@@ -52,7 +52,7 @@ export class DashboardService {
             this.prisma.opportunity.count({ where: { status: ProcurementStatus.ACTIVE, submission_deadline: { gt: now }, matches: { some: { ...matchScope, score: { gte: 80 } } } } }),
             this.prisma.opportunity.count({ where: { status: ProcurementStatus.ACTIVE, submission_deadline: { gte: now, lte: new Date(now.getTime() + 14 * DAY_MS) }, OR: [relevant, tracked] } }),
             this.prisma.opportunityTracking.count({ where: { organization_id: orgId, workflow_status: { in: [WorkflowStatus.BID, WorkflowStatus.PROPOSAL, WorkflowStatus.SUBMITTED] } } }),
-            this.prisma.opportunityTracking.count({ where: { organization_id: orgId, is_saved: true } }),
+            this.prisma.opportunityTracking.count({ where: { organization_id: orgId, is_saved: true, opportunity_id: { not: null } } }),
             this.prisma.opportunity.aggregate({ where: { status: ProcurementStatus.ACTIVE, submission_deadline: { gt: now }, ...relevant }, _sum: { estimated_value: true }, _count: true }),
             this.relevantConsultations(orgId),
             this.prisma.project.findMany({ where: { organization_id: orgId, status: ProjectStatus.ACTIVE }, select: { id: true, name: true, color: true }, orderBy: { created_at: 'asc' } }),

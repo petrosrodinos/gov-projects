@@ -718,6 +718,7 @@ model Consultation {
   documents       ProcurementDocument[]
   comments        ConsultationComment[]
   comment_summary ConsultationCommentSummary?
+  trackings       OpportunityTracking[]
 
   @@unique([source_code, source_record_id])
   @@index([status, comment_deadline])
@@ -1112,10 +1113,13 @@ model OpportunityMatch {
 }
 
 // Per-organization workspace state for an opportunity (save, assign, workflow).
+/// An organization's own state for a procurement item: saved / assigned / workflow. One row targets EITHER an
+/// opportunity OR a consultation (enforced by a CHECK constraint in the migration), so saving works the same for both.
 model OpportunityTracking {
   id              String         @id @default(uuid())
   organization_id String
-  opportunity_id  String
+  opportunity_id  String?
+  consultation_id String?
   workflow_status WorkflowStatus @default(NEW)
   is_saved        Boolean        @default(false)
   assignee_id     String?
@@ -1126,13 +1130,16 @@ model OpportunityTracking {
   created_at      DateTime       @default(now())
   updated_at      DateTime       @updatedAt
 
-  organization Organization @relation(fields: [organization_id], references: [id], onDelete: Cascade)
-  opportunity  Opportunity  @relation(fields: [opportunity_id], references: [id], onDelete: Cascade)
-  assignee     User?        @relation("TrackingAssignee", fields: [assignee_id], references: [id], onDelete: SetNull)
+  organization Organization  @relation(fields: [organization_id], references: [id], onDelete: Cascade)
+  opportunity  Opportunity?  @relation(fields: [opportunity_id], references: [id], onDelete: Cascade)
+  consultation Consultation? @relation(fields: [consultation_id], references: [id], onDelete: Cascade)
+  assignee     User?         @relation("TrackingAssignee", fields: [assignee_id], references: [id], onDelete: SetNull)
 
   @@unique([organization_id, opportunity_id])
+  @@unique([organization_id, consultation_id])
   @@index([organization_id, workflow_status])
   @@index([assignee_id])
+  @@index([consultation_id])
   @@map("opportunity_trackings")
 }
 

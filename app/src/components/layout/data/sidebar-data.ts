@@ -22,6 +22,7 @@ import {
   Layers,
   HeartPulse,
   BookOpen,
+  Landmark,
 } from "lucide-react";
 import { type NavGroup } from "../types";
 import { Routes } from "@/routes/routes";
@@ -38,6 +39,7 @@ export const workspaceNav: NavGroup = {
     { title: "Competitions", url: Routes.competitions.root, icon: Gavel },
     { title: "Historical Intelligence", url: Routes.historical, icon: History },
     { title: "Market Analytics", url: Routes.analytics, icon: BarChart3 },
+    { title: "Authorities & Suppliers", url: Routes.directory, icon: Landmark },
   ],
 };
 

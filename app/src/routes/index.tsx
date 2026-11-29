@@ -23,6 +23,7 @@ const OpportunityDetailPage = lazy(() => import("@/pages/opportunities/pages/det
 const ConsultationsPage = lazy(() => import("@/pages/consultations"));
 const ConsultationDetailPage = lazy(() => import("@/pages/consultations/pages/detail"));
 const SavedSearchesPage = lazy(() => import("@/pages/saved-searches"));
+const DirectoryPage = lazy(() => import("@/pages/directory"));
 const SupplierDetailPage = lazy(() => import("@/pages/suppliers/pages/detail"));
 const AuthorityDetailPage = lazy(() => import("@/pages/authorities/pages/detail"));
 
@@ -114,7 +115,8 @@ export default function AppRoutes() {
         <Route path={Routes.consultations.root} element={<ConsultationsPage />} />
         <Route path="/consultations/:id" element={<ConsultationDetailPage />} />
         <Route path={Routes.savedSearches} element={<SavedSearchesPage />} />
-        <Route path="/suppliers/:id" element={<SupplierDetailPage />} />
+        <Route path="/directory" element={<DirectoryPage />} />
+        <Route path="/suppliers/:id"element={<SupplierDetailPage />} />
         <Route path="/authorities/:id" element={<AuthorityDetailPage />} />
 
         <Route path={Routes.competitions.root} element={<CompetitionsPage />} />

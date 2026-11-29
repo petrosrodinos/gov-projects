@@ -1,15 +1,17 @@
 import type { FC } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Bookmark, BookmarkCheck, Eye, FileText, MoreHorizontal, Sparkles } from "lucide-react";
+import { Bookmark, BookmarkCheck, Check, Eye, FileText, MoreHorizontal, Sparkles, UserPlus, UserX } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { SaveButton } from "@/components/ui/save-button";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { useGetMembers } from "@/features/organizations/hooks/use-organizations";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { Routes } from "@/routes/routes";
 import { useCreateBidAnalysis, useCreateProposalForOpportunity, useUpdateOpportunityTracking } from "@/features/opportunities/hooks/use-opportunities";
 import type { OpportunityListItem } from "@/features/procurement/interfaces/procurement.interfaces";
 import { useCanEdit } from "@/pages/opportunities/hooks/use-can-edit";
 import { isBiddable, opportunityTabUrl } from "@/pages/opportunities/utils/opportunity-display";
-import { AssigneePicker } from "./assignee-picker";
+import { AssigneeAvatar, AssigneePicker } from "./assignee-picker";
 
 /** View · Save · Assign · Bid analysis (ai) · Generate proposal (ai) — per DESIGN.MD opportunity-card footer. */
 export const OpportunityActions: FC<{ item: OpportunityListItem; layout?: "card" | "row" }> = ({ item, layout = "card" }) => {
@@ -18,6 +20,8 @@ export const OpportunityActions: FC<{ item: OpportunityListItem; layout?: "card"
   const tracking = useUpdateOpportunityTracking();
   const bid = useCreateBidAnalysis(item.id);
   const proposal = useCreateProposalForOpportunity();
+  const { data: members, isPending: membersPending } = useGetMembers();
+  const assignee = item.tracking?.assignee;
   const biddable = isBiddable(item);
   const saved = !!item.tracking?.is_saved;
   const savingFlag = tracking.isPending && tracking.variables?.is_saved !== undefined;
@@ -53,29 +57,62 @@ export const OpportunityActions: FC<{ item: OpportunityListItem; layout?: "card"
     );
   };
 
+  if (layout === "row") {
+    return (
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button type="button" variant="ghost" size="icon" className="size-8" loading={savingFlag || assigning} aria-label={`Actions for ${item.title}`}>
+            {!(savingFlag || assigning) && <MoreHorizontal />}
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="w-52">
+          <DropdownMenuItem asChild>
+            <Link to={Routes.opportunities.detail(item.id)}>
+              <Eye className="size-4" /> View
+            </Link>
+          </DropdownMenuItem>
+          <DropdownMenuItem disabled={!canEdit} onSelect={() => tracking.mutate({ id: item.id, is_saved: !saved })}>
+            {saved ? <BookmarkCheck className="size-4 text-primary" /> : <Bookmark className="size-4" />}
+            {saved ? "Remove from saved" : "Save"}
+          </DropdownMenuItem>
+          <DropdownMenuSub>
+            <DropdownMenuSubTrigger disabled={!canEdit}>
+              <UserPlus className="size-4" /> {assignee ? `Assigned: ${assignee.full_name ?? assignee.email}` : "Assign"}
+            </DropdownMenuSubTrigger>
+            <DropdownMenuSubContent className="max-h-64 w-60 overflow-y-auto">
+              {(members ?? []).map((m) => (
+                <DropdownMenuItem key={m.user_id} onSelect={() => tracking.mutate({ id: item.id, assignee_id: m.user_id })}>
+                  <AssigneeAvatar user={{ id: m.user_id, full_name: m.full_name, email: m.email }} />
+                  <span className="min-w-0 flex-1 truncate">{m.full_name ?? m.email}</span>
+                  {assignee?.id === m.user_id && <Check className="size-4" />}
+                </DropdownMenuItem>
+              ))}
+              {!members?.length && <div className="px-2 py-1.5 text-caption text-muted-foreground">{membersPending ? "Loading…" : "No members found."}</div>}
+              {assignee && (
+                <>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onSelect={() => tracking.mutate({ id: item.id, assignee_id: null })}>
+                    <UserX className="size-4" /> Unassign
+                  </DropdownMenuItem>
+                </>
+              )}
+            </DropdownMenuSubContent>
+          </DropdownMenuSub>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    );
+  }
+
   return (
     <div className="flex flex-wrap items-center gap-1.5">
       <Button asChild variant="ghost" size="sm" className="h-8 px-2">
         <Link to={Routes.opportunities.detail(item.id)} aria-label={`View ${item.title}`}>
-          <Eye /> <span className={layout === "row" ? "sr-only" : undefined}>View</span>
+          <Eye /> View
         </Link>
       </Button>
-      <Button
-        type="button"
-        variant="ghost"
-        size="sm"
-        className="h-8 px-2"
-        disabled={!canEdit}
-        loading={savingFlag}
-        aria-pressed={saved}
-        aria-label={saved ? "Remove from saved" : "Save opportunity"}
-        onClick={() => tracking.mutate({ id: item.id, is_saved: !saved })}
-      >
-        {!savingFlag && (saved ? <BookmarkCheck className="text-primary" /> : <Bookmark />)}
-        <span className={layout === "row" ? "sr-only" : "hidden sm:inline"}>{saved ? "Saved" : "Save"}</span>
-      </Button>
+      <SaveButton itemLabel="opportunity" saved={saved} disabled={!canEdit} loading={savingFlag} onToggle={() => tracking.mutate({ id: item.id, is_saved: !saved })} />
       <AssigneePicker value={item.tracking?.assignee} disabled={!canEdit} loading={assigning} onChange={(userId) => tracking.mutate({ id: item.id, assignee_id: userId })} />
-      {layout === "card" && biddable && (
+      {biddable && (
         <div className="ml-auto flex items-center gap-1.5">
           {aiButton("Bid analysis", runBid, bid.isPending, <Sparkles />)}
           {aiButton("Generate proposal", generate, proposal.isPending, <FileText />, "hidden sm:inline-flex")}

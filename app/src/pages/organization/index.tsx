@@ -122,8 +122,8 @@ const OrganizationPage: FC = () => {
   if (isPending) {
     return (
       <PageContainer className="max-w-6xl">
-        <Skeleton className="h-8 w-56" />
-        <Skeleton className="h-9 w-72" />
+        <PageHeader title="Organization" description="Your company profile, members and audit trail." />
+        <OrganizationNav />
         {Array.from({ length: 3 }).map((_, i) => (
           <Skeleton key={i} className="h-64 w-full rounded-lg" />
         ))}
@@ -134,7 +134,8 @@ const OrganizationPage: FC = () => {
   if (isError || !org) {
     return (
       <PageContainer className="max-w-6xl">
-        <PageHeader title="Organization" />
+        <PageHeader title="Organization" description="Your company profile, members and audit trail." />
+        <OrganizationNav />
         <div className="rounded-lg border border-border bg-card">
           <EmptyState icon={Building2} title="Could not load the organization" description={error?.message} action={<Button variant="outline" onClick={() => refetch()}>Try again</Button>} />
         </div>

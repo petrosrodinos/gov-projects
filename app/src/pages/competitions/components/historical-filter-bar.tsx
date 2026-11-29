@@ -2,6 +2,7 @@ import { useEffect, useState, type FC, type ReactNode } from "react";
 import { Search, SlidersHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { DateRangePicker } from "@/components/ui/date-picker";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
@@ -124,10 +125,7 @@ const FilterFields: FC<{ filters: HistoricalFilters; onChange: HistoricalFilterB
       {field(
         "from",
         "Date range",
-        <div className="grid grid-cols-2 gap-2">
-          <Input id={`${idPrefix}-from`} type="date" aria-label="From date" value={filters.date_from ?? ""} max={filters.date_to} onChange={(e) => onChange({ date_from: e.target.value || undefined })} className="h-9 bg-card tabular-nums" />
-          <Input type="date" aria-label="To date" value={filters.date_to ?? ""} min={filters.date_from} onChange={(e) => onChange({ date_to: e.target.value || undefined })} className="h-9 bg-card tabular-nums" />
-        </div>,
+        <DateRangePicker id={`${idPrefix}-from`} value={{ from: filters.date_from, to: filters.date_to }} onChange={(r) => onChange({ date_from: r.from, date_to: r.to })} />,
       )}
       {field("cpv", "CPV codes (includes sub-categories)", <CpvPicker value={filters.cpv} onChange={(cpv) => onChange({ cpv })} placeholder="Add CPV" />, "sm:col-span-2 lg:col-span-4")}
     </div>

@@ -1,12 +1,11 @@
-import { useState, type FC } from "react";
+import type { FC } from "react";
 import { Link } from "react-router-dom";
-import { Eye, PencilLine, Sparkles } from "lucide-react";
+import { Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Markdown } from "@/components/ui/markdown";
+import { RichTextEditor } from "@/components/ui/rich-text-editor";
 import { AiBadge } from "@/components/ui/ai-panel";
 import { formatDateTime, formatMoney } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -28,13 +27,10 @@ interface SectionEditorProps {
   opportunityId?: string;
 }
 
-/** One proposal section: Markdown textarea with preview, AI regenerate and approval. */
+/** One proposal section: rich text editor (stores Markdown), AI regenerate and approval. */
 export const SectionEditor: FC<SectionEditorProps> = ({ section, index, readOnly, regenerating, onContentChange, onApprovedChange, onRegenerate, price, onPriceChange, opportunityId }) => {
-  const [preview, setPreview] = useState(readOnly);
   const draft = section.generated_by_ai && !section.approved;
   const isPricing = section.key === PRICING_SECTION_KEY;
-  const showPreview = preview || readOnly;
-  const contentId = `${sectionAnchor(section.key)}-content`;
 
   return (
     <section id={sectionAnchor(section.key)} aria-labelledby={`${sectionAnchor(section.key)}-title`} className={cn("scroll-mt-4 rounded-lg border border-border bg-card p-4 sm:p-5", draft && "border-l-4 border-l-ai")}>
@@ -56,11 +52,6 @@ export const SectionEditor: FC<SectionEditorProps> = ({ section, index, readOnly
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-1">
-          {!readOnly && (
-            <Button type="button" variant="ghost" size="sm" onClick={() => setPreview((p) => !p)} aria-pressed={preview}>
-              {preview ? <PencilLine /> : <Eye />} {preview ? "Edit" : "Preview"}
-            </Button>
-          )}
           {!readOnly && (
             <Button type="button" variant="ai" size="sm" onClick={onRegenerate} loading={regenerating}>
               {!regenerating && <Sparkles />} {regenerating ? "Generating…" : "Regenerate with AI"}
@@ -99,19 +90,10 @@ export const SectionEditor: FC<SectionEditorProps> = ({ section, index, readOnly
         </div>
       )}
 
-      {showPreview ? (
-        section.content.trim() ? (
-          <Markdown content={section.content} className="rounded-md border border-border/60 px-3 py-2" />
-        ) : (
-          <p className="rounded-md border border-dashed border-border px-3 py-6 text-center text-[13px] italic text-muted-foreground">Not written yet.</p>
-        )
+      {readOnly && !section.content.trim() ? (
+        <p className="rounded-md border border-dashed border-border px-3 py-6 text-center text-[13px] italic text-muted-foreground">Not written yet.</p>
       ) : (
-        <>
-          <Label htmlFor={contentId} className="sr-only">
-            {section.title} content (Markdown)
-          </Label>
-          <Textarea id={contentId} value={section.content} onChange={(e) => onContentChange(e.target.value)} disabled={regenerating} placeholder="Write this section… Markdown supported (## headings, - lists, **bold**)." className="field-sizing-content min-h-40 max-h-[70vh] font-[inherit] leading-relaxed" />
-        </>
+        <RichTextEditor value={section.content} onChange={onContentChange} label={`${section.title} content`} placeholder="Write this section…" readOnly={readOnly} disabled={regenerating} />
       )}
 
       <footer className="mt-3 flex items-center justify-between gap-2">

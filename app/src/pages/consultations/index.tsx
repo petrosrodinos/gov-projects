@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, type FC } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { AlertTriangle, ExternalLink, MessagesSquare, Search } from "lucide-react";
+import { AlertTriangle, Bookmark, ExternalLink, MessagesSquare, Search } from "lucide-react";
 import { PageContainer, PageHeader } from "@/components/ui/page-header";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -17,6 +17,7 @@ import { CardGridSkeleton, TableSkeleton } from "@/components/ui/table-skeleton"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Routes } from "@/routes/routes";
 import { formatDate, formatNumber } from "@/lib/format";
+import { cn } from "@/lib/utils";
 import { getDropdownOptionLabel } from "@/lib/dropdown-option-label.utils";
 import { ConsultationStatusFilterOptions, ConsultationStatusFormOptions } from "@/config/constants/dropdowns/procurement/procurement-status-form.options";
 import { ConsultationSortOptions } from "@/config/constants/dropdowns/procurement/opportunity-filter.options";
@@ -24,6 +25,7 @@ import { useGetConsultations } from "@/features/consultations/hooks/use-consulta
 import { useGetProjects } from "@/features/projects/hooks/use-projects";
 import { useCpvLabels } from "@/features/reference/hooks/use-reference";
 import type { ConsultationListItem, ConsultationQuery } from "@/features/consultations/interfaces/consultations.interfaces";
+import { ConsultationSaveButton } from "./components/consultation-save-button";
 
 const DEFAULT_STATUS = "OPEN";
 const csv = (v: string | null) => (v ? v.split(",").filter(Boolean) : []);
@@ -44,6 +46,7 @@ const ConsultationCard: FC<{ c: ConsultationListItem; labels?: Record<string, st
       <Money value={c.estimated_value} className="text-sm font-semibold" />
       <CpvTagList codes={c.cpv_codes} labels={labels} />
     </div>
+    <ConsultationSaveButton id={c.id} saved={!!c.tracking?.is_saved} className="-ml-2" />
   </article>
 );
 
@@ -53,6 +56,7 @@ const ConsultationsPage: FC = () => {
   const status = statusParam === null ? DEFAULT_STATUS : statusParam === "any" ? "all" : statusParam;
   const q = sp.get("q") ?? "";
   const projectId = sp.get("project_id") ?? undefined;
+  const savedOnly = sp.get("saved") === "true";
   const cpv = csv(sp.get("cpv"));
   const orderBy = (sp.get("order_by") === "deadline" ? "deadline" : "published_at") as ConsultationQuery["order_by"];
   const page = Math.max(1, Number(sp.get("page")) || 1);
@@ -80,13 +84,13 @@ const ConsultationsPage: FC = () => {
     return () => clearTimeout(t);
   }, [draft, q, set]);
 
-  const query = useMemo<ConsultationQuery>(() => ({ q: q || undefined, status: status === "all" ? undefined : [status], project_id: projectId, cpv, order_by: orderBy, page, limit }), [q, status, projectId, cpv.join(","), orderBy, page, limit]); // eslint-disable-line react-hooks/exhaustive-deps
+  const query = useMemo<ConsultationQuery>(() => ({ q: q || undefined, status: status === "all" ? undefined : [status], project_id: projectId, saved: savedOnly || undefined, cpv, order_by: orderBy, page, limit }), [q, status, projectId, savedOnly, cpv.join(","), orderBy, page, limit]); // eslint-disable-line react-hooks/exhaustive-deps
   const { data, isPending, isError, error, refetch } = useGetConsultations(query);
   const { data: projects = [] } = useGetProjects();
   const codes = useMemo(() => Array.from(new Set([...cpv, ...(data?.data ?? []).flatMap((c) => c.cpv_codes.slice(0, 2))])), [data, cpv]);
   const { data: labels } = useCpvLabels(codes);
   const items = data?.data ?? [];
-  const hasFilters = !!q || status !== DEFAULT_STATUS || !!projectId || cpv.length > 0;
+  const hasFilters = !!q || status !== DEFAULT_STATUS || !!projectId || savedOnly || cpv.length > 0;
 
   return (
     <PageContainer>
@@ -139,6 +143,15 @@ const ConsultationsPage: FC = () => {
                 ))}
               </SelectContent>
             </Select>
+            <Button
+              type="button"
+              variant="outline"
+              aria-pressed={savedOnly}
+              onClick={() => set({ saved: savedOnly ? undefined : "true" })}
+              className={cn("col-span-2 h-9 font-normal md:col-span-1", savedOnly && "border-primary bg-primary-soft text-primary hover:bg-primary-soft hover:text-primary")}
+            >
+              <Bookmark /> Saved
+            </Button>
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -182,7 +195,7 @@ const ConsultationsPage: FC = () => {
                     <TableHead className="text-right">Est. value</TableHead>
                     <TableHead>CPV</TableHead>
                     <TableHead>
-                      <span className="sr-only">Official link</span>
+                      <span className="sr-only">Actions</span>
                     </TableHead>
                   </TableRow>
                 </TableHeader>
@@ -215,11 +228,14 @@ const ConsultationsPage: FC = () => {
                         <CpvTagList codes={c.cpv_codes} labels={labels} max={1} />
                       </TableCell>
                       <TableCell className="align-top">
-                        {c.official_url && (
-                          <a href={c.official_url} target="_blank" rel="noopener noreferrer" className="inline-flex text-primary" aria-label={`Open ${c.title} on the official portal`}>
-                            <ExternalLink className="size-4" />
-                          </a>
-                        )}
+                        <div className="flex items-center gap-1">
+                          <ConsultationSaveButton id={c.id} saved={!!c.tracking?.is_saved} />
+                          {c.official_url && (
+                            <a href={c.official_url} target="_blank" rel="noopener noreferrer" className="inline-flex p-1.5 text-primary" aria-label={`Open ${c.title} on the official portal`}>
+                              <ExternalLink className="size-4" />
+                            </a>
+                          )}
+                        </div>
                       </TableCell>
                     </TableRow>
                   ))}

@@ -9,7 +9,7 @@ import { CurrentOrg } from '@/shared/decorators/current-org.decorator';
 import { CurrentUser } from '@/shared/decorators/current-user.decorator';
 import { ZodValidationPipe } from '@/shared/pipes/zod.validation.pipe';
 import type { OrgContext } from '@/shared/interfaces/org-context.interface';
-import { ProposalsService } from './proposals.service';
+import { PROPOSAL_EXPORT_FORMATS, ProposalExportFormat, ProposalsService } from './proposals.service';
 import { CreateProposalDto, ProposalQuerySchema, RegenerateSectionDto, SaveProposalVersionDto, UpdateProposalDto, type ProposalQueryType } from './dto/proposal.dto';
 
 @ApiTags('Proposals')
@@ -62,9 +62,10 @@ export class ProposalsController {
     }
 
     @Get(':id/export')
-    @ApiOperation({ summary: 'Export proposal as Markdown or HTML' })
+    @ApiOperation({ summary: 'Export proposal as Markdown, HTML, PDF or Word (docx)' })
     async export(@CurrentOrg('id') orgId: string, @Param('id', ParseUUIDPipe) id: string, @Query('format') format: string, @Query('version') version: string | undefined, @Res() res: Response) {
-        const file = await this.proposals.export(orgId, id, format === 'markdown' ? 'markdown' : 'html', version ? Number(version) : undefined);
+        const resolved = (PROPOSAL_EXPORT_FORMATS as readonly string[]).includes(format) ? (format as ProposalExportFormat) : 'html';
+        const file = await this.proposals.export(orgId, id, resolved, version ? Number(version) : undefined);
         res.setHeader('Content-Type', file.contentType);
         res.setHeader('Content-Disposition', `attachment; filename*=UTF-8''${encodeURIComponent(file.filename)}`);
         res.send(file.body);

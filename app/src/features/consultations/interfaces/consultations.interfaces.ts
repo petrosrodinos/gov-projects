@@ -13,6 +13,8 @@ export interface ConsultationQuery {
   published_from?: string;
   published_to?: string;
   project_id?: string;
+  /** Only consultations the organization saved. */
+  saved?: boolean;
   order_by?: "published_at" | "deadline";
 }
 
@@ -31,6 +33,8 @@ export interface ConsultationListItem {
   retrieved_at: string;
   opportunity_id: string | null;
   authority: { id: string; name: string } | null;
+  /** The organization's own state for this consultation (same tracking as opportunities); null when never saved. */
+  tracking: { is_saved: boolean } | null;
 }
 
 export interface ConsultationDetail extends Omit<ConsultationListItem, "authority"> {

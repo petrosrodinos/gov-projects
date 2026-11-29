@@ -9,6 +9,8 @@ import { PaginationBar } from "@/components/ui/pagination-bar";
 import { TableSkeleton } from "@/components/ui/table-skeleton";
 import { EmptyState } from "@/components/ui/empty-state";
 import { CompetitionDatasetOptions, HistoricalSortOptions } from "@/config/constants/dropdowns/market/market-form.options";
+import { CompetitionDatasetFlowNote, getCompetitionDatasetDescription } from "@/config/constants/dropdowns/market/competition-dataset-description.options";
+import { InfoTip } from "@/components/ui/info-tip";
 import { formatNumber } from "@/lib/format";
 import { Routes } from "@/routes/routes";
 import { useCpvLabels } from "@/features/reference/hooks/use-reference";
@@ -67,15 +69,25 @@ const CompetitionsPage: FC = () => {
         }
       />
 
-      <Tabs value={tab} onValueChange={(v) => setParam("tab", v)}>
-        <TabsList>
-          {CompetitionDatasetOptions.map((o) => (
-            <TabsTrigger key={o.id} value={o.id}>
-              {o.label}
-            </TabsTrigger>
-          ))}
-        </TabsList>
-      </Tabs>
+      <div className="space-y-2">
+        <Tabs value={tab} onValueChange={(v) => setParam("tab", v)}>
+          <TabsList>
+            {CompetitionDatasetOptions.map((o) => (
+              <span key={o.id} className="inline-flex items-center rounded-md transition-all has-[[data-state=active]]:bg-background has-[[data-state=active]]:shadow">
+                <TabsTrigger value={o.id} className="pr-1.5 data-[state=active]:bg-transparent data-[state=active]:shadow-none">
+                  {o.label}
+                </TabsTrigger>
+                <InfoTip label={`What are ${o.label.toLowerCase()}?`} className="mr-2.5">
+                  {getCompetitionDatasetDescription(o.id)}
+                </InfoTip>
+              </span>
+            ))}
+          </TabsList>
+        </Tabs>
+        <p className="max-w-3xl text-caption text-muted-foreground">
+          {getCompetitionDatasetDescription(tab)} <span className="text-muted-foreground/80">{CompetitionDatasetFlowNote}</span>
+        </p>
+      </div>
 
       <HistoricalFilterBar
         filters={filters}

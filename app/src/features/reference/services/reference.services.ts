@@ -1,6 +1,6 @@
 import axiosInstance, { apiErrorMessage } from "@/config/api/axios";
 import { ApiRoutes } from "@/config/api/routes";
-import type { AuthorityOption, AuthorityTypeOption, CpvDetail, CpvItem, SourceStatus, SupplierOption, TechSpecsResult } from "../interfaces/reference.interfaces";
+import type { AuthorityOption, AuthorityTypeOption, CpvDetail, CpvItem, SourceStatus, SupplierOption, SupplierStats, TechSpecsResult } from "../interfaces/reference.interfaces";
 
 export const searchCpv = async (q: string, limit = 20): Promise<CpvItem[]> => {
   try {
@@ -61,7 +61,15 @@ export const getAllSuppliers = async (): Promise<SupplierOption[]> => {
   }
 };
 
-export const getSources = async (): Promise<SourceStatus[]> => {
+export const getSupplierStats = async (): Promise<SupplierStats[]> => {
+  try {
+    return (await axiosInstance.get(ApiRoutes.reference.supplierStats)).data;
+  } catch (error) {
+    throw new Error(apiErrorMessage(error, "Failed to load supplier statistics."));
+  }
+};
+
+export const getSources =async (): Promise<SourceStatus[]> => {
   try {
     return (await axiosInstance.get(ApiRoutes.reference.sources)).data;
   } catch (error) {

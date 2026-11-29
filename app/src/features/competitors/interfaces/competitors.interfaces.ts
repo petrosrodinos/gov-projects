@@ -70,7 +70,7 @@ export interface SupplierProfile {
   country_code: string;
   nuts_code: string | null;
   created_at: string;
-  stats: { contracts: number; total_contract_value: number | null; average_contract: number | null };
+  stats: { contracts: number; total_contract_value: number | null; average_contract: number | null; awards: number; total_award_value: number | null };
   top_authorities: (NamedRef & { count: number })[];
   recent_contracts: SupplierContract[];
   recent_awards: SupplierAward[];

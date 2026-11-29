@@ -4,6 +4,7 @@ import { AiUsageStatusBadge } from "@/components/ui/ai-usage-status-badge";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Input } from "@/components/ui/input";
+import { DateRangePicker } from "@/components/ui/date-picker";
 import { PaginationBar } from "@/components/ui/pagination-bar";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -154,14 +155,7 @@ export const AiUsageLogTable: FC<AiUsageLogTableProps> = ({ scope, query, onQuer
           ) : (
             <FilterSelect label="Filter by member" value={query.user_id} allLabel="All members" options={userOptions} onChange={(v) => setFilter({ user_id: v })} />
           )}
-          <label className="flex items-center gap-2 text-[13px] text-muted-foreground">
-            <span className="w-9 shrink-0">From</span>
-            <Input type="date" value={query.from ?? ""} max={query.to} onChange={(e) => setFilter({ from: e.target.value || undefined })} aria-label="From date (UTC)" className="h-9 bg-card" />
-          </label>
-          <label className="flex items-center gap-2 text-[13px] text-muted-foreground">
-            <span className="w-9 shrink-0">To</span>
-            <Input type="date" value={query.to ?? ""} min={query.from} onChange={(e) => setFilter({ to: e.target.value || undefined })} aria-label="To date (UTC)" className="h-9 bg-card" />
-          </label>
+          <DateRangePicker label="Date range (UTC)" value={{ from: query.from, to: query.to }} onChange={(r) => setFilter({ from: r.from, to: r.to })} className="w-full sm:w-72" />
         </div>
       </header>
 

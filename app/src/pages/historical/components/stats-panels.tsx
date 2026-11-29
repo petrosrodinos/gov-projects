@@ -5,7 +5,7 @@ import { KpiCard } from "@/components/ui/kpi-card";
 import { Money, DataUnavailable } from "@/components/ui/data-unavailable";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { formatMoney, formatNumber, formatPercent } from "@/lib/format";
+import { formatDate, formatMoney, formatNumber, formatPercent } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { Routes } from "@/routes/routes";
 import type { HistoricalStats } from "@/features/historical/interfaces/historical.interfaces";
@@ -81,11 +81,13 @@ export const ValueDistribution: FC<{ stats: HistoricalStats }> = ({ stats }) => 
 };
 
 export const AwardRatePanel: FC<{ stats: HistoricalStats }> = ({ stats }) => {
-  const { tenders, awarded, rate } = stats.award_rate;
+  const { tenders, awarded, rate, partial, awards_from } = stats.award_rate;
   return (
     <Panel title="Award rate" description="Share of tender notices in scope that reached an award, contract or payment." icon={Award}>
       {tenders === 0 || rate === null ? (
         <DataUnavailable reason="No tender notices match this scope." />
+      ) : partial ? (
+        <DataUnavailable reason={`Award records only cover ${awards_from ? `dates from ${formatDate(awards_from)}` : "a short recent window"}, so a rate for ${formatNumber(tenders)} tenders would be misleading.`} />
       ) : (
         <div className="space-y-3">
           <div className="flex items-baseline gap-2">

@@ -16,6 +16,7 @@ import type {
   SyncJobQuery,
   SyncJobWithSource,
   SystemHealth,
+  TriggerBackfillDto,
   TriggerSyncDto,
   UpdateAdminUserDto,
 } from "../interfaces/admin.interfaces";
@@ -98,6 +99,17 @@ export const triggerSourceSync = async ({ code, job_type }: TriggerSyncDto): Pro
       throw new SyncAlreadyRunningError(apiErrorMessage(error, "A synchronization for this source is already queued or running."));
     }
     throw new Error(apiErrorMessage(error, "Failed to queue synchronization."));
+  }
+};
+
+export const triggerSourceBackfill = async ({ code, ...body }: TriggerBackfillDto): Promise<{ sync_job_id: string; dateFrom: string; dateTo: string }> => {
+  try {
+    return (await axiosInstance.post(ApiRoutes.admin.sourceBackfill(code), body)).data;
+  } catch (error) {
+    if (axios.isAxiosError(error) && error.response?.status === 409) {
+      throw new SyncAlreadyRunningError(apiErrorMessage(error, "A synchronization for this source is already queued or running."));
+    }
+    throw new Error(apiErrorMessage(error, "Failed to queue backfill."));
   }
 };
 

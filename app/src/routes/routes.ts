@@ -21,6 +21,7 @@ export const Routes = {
   competitions: { root: "/competitions", contract: (id: string) => `/competitions/contracts/${id}`, award: (id: string) => `/competitions/awards/${id}` },
   historical: "/historical",
   analytics: "/analytics",
+  directory: "/directory",
   suppliers: { detail: (id: string) => `/suppliers/${id}` },
   authorities: { detail: (id: string) => `/authorities/${id}` },
   assistant: "/assistant",

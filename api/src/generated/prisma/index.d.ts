@@ -181,7 +181,8 @@ export type SavedSearch = $Result.DefaultSelection<Prisma.$SavedSearchPayload>
 export type OpportunityMatch = $Result.DefaultSelection<Prisma.$OpportunityMatchPayload>
 /**
  * Model OpportunityTracking
- * 
+ * An organization's own state for a procurement item: saved / assigned / workflow. One row targets EITHER an
+ * opportunity OR a consultation (enforced by a CHECK constraint in the migration), so saving works the same for both.
  */
 export type OpportunityTracking = $Result.DefaultSelection<Prisma.$OpportunityTrackingPayload>
 /**
@@ -6230,12 +6231,14 @@ export namespace Prisma {
     source_records: number
     documents: number
     comments: number
+    trackings: number
   }
 
   export type ConsultationCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     source_records?: boolean | ConsultationCountOutputTypeCountSource_recordsArgs
     documents?: boolean | ConsultationCountOutputTypeCountDocumentsArgs
     comments?: boolean | ConsultationCountOutputTypeCountCommentsArgs
+    trackings?: boolean | ConsultationCountOutputTypeCountTrackingsArgs
   }
 
   // Custom InputTypes
@@ -6268,6 +6271,13 @@ export namespace Prisma {
    */
   export type ConsultationCountOutputTypeCountCommentsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: ConsultationCommentWhereInput
+  }
+
+  /**
+   * ConsultationCountOutputType without action
+   */
+  export type ConsultationCountOutputTypeCountTrackingsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: OpportunityTrackingWhereInput
   }
 
 
@@ -29116,6 +29126,7 @@ export namespace Prisma {
     documents?: boolean | Consultation$documentsArgs<ExtArgs>
     comments?: boolean | Consultation$commentsArgs<ExtArgs>
     comment_summary?: boolean | Consultation$comment_summaryArgs<ExtArgs>
+    trackings?: boolean | Consultation$trackingsArgs<ExtArgs>
     _count?: boolean | ConsultationCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["consultation"]>
 
@@ -29218,6 +29229,7 @@ export namespace Prisma {
     documents?: boolean | Consultation$documentsArgs<ExtArgs>
     comments?: boolean | Consultation$commentsArgs<ExtArgs>
     comment_summary?: boolean | Consultation$comment_summaryArgs<ExtArgs>
+    trackings?: boolean | Consultation$trackingsArgs<ExtArgs>
     _count?: boolean | ConsultationCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type ConsultationIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -29238,6 +29250,7 @@ export namespace Prisma {
       documents: Prisma.$ProcurementDocumentPayload<ExtArgs>[]
       comments: Prisma.$ConsultationCommentPayload<ExtArgs>[]
       comment_summary: Prisma.$ConsultationCommentSummaryPayload<ExtArgs> | null
+      trackings: Prisma.$OpportunityTrackingPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -29675,6 +29688,7 @@ export namespace Prisma {
     documents<T extends Consultation$documentsArgs<ExtArgs> = {}>(args?: Subset<T, Consultation$documentsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ProcurementDocumentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     comments<T extends Consultation$commentsArgs<ExtArgs> = {}>(args?: Subset<T, Consultation$commentsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ConsultationCommentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     comment_summary<T extends Consultation$comment_summaryArgs<ExtArgs> = {}>(args?: Subset<T, Consultation$comment_summaryArgs<ExtArgs>>): Prisma__ConsultationCommentSummaryClient<$Result.GetResult<Prisma.$ConsultationCommentSummaryPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    trackings<T extends Consultation$trackingsArgs<ExtArgs> = {}>(args?: Subset<T, Consultation$trackingsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$OpportunityTrackingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -30257,6 +30271,30 @@ export namespace Prisma {
      */
     include?: ConsultationCommentSummaryInclude<ExtArgs> | null
     where?: ConsultationCommentSummaryWhereInput
+  }
+
+  /**
+   * Consultation.trackings
+   */
+  export type Consultation$trackingsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the OpportunityTracking
+     */
+    select?: OpportunityTrackingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the OpportunityTracking
+     */
+    omit?: OpportunityTrackingOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: OpportunityTrackingInclude<ExtArgs> | null
+    where?: OpportunityTrackingWhereInput
+    orderBy?: OpportunityTrackingOrderByWithRelationInput | OpportunityTrackingOrderByWithRelationInput[]
+    cursor?: OpportunityTrackingWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: OpportunityTrackingScalarFieldEnum | OpportunityTrackingScalarFieldEnum[]
   }
 
   /**
@@ -48825,6 +48863,7 @@ export namespace Prisma {
     id: string | null
     organization_id: string | null
     opportunity_id: string | null
+    consultation_id: string | null
     workflow_status: $Enums.WorkflowStatus | null
     is_saved: boolean | null
     assignee_id: string | null
@@ -48840,6 +48879,7 @@ export namespace Prisma {
     id: string | null
     organization_id: string | null
     opportunity_id: string | null
+    consultation_id: string | null
     workflow_status: $Enums.WorkflowStatus | null
     is_saved: boolean | null
     assignee_id: string | null
@@ -48855,6 +48895,7 @@ export namespace Prisma {
     id: number
     organization_id: number
     opportunity_id: number
+    consultation_id: number
     workflow_status: number
     is_saved: number
     assignee_id: number
@@ -48872,6 +48913,7 @@ export namespace Prisma {
     id?: true
     organization_id?: true
     opportunity_id?: true
+    consultation_id?: true
     workflow_status?: true
     is_saved?: true
     assignee_id?: true
@@ -48887,6 +48929,7 @@ export namespace Prisma {
     id?: true
     organization_id?: true
     opportunity_id?: true
+    consultation_id?: true
     workflow_status?: true
     is_saved?: true
     assignee_id?: true
@@ -48902,6 +48945,7 @@ export namespace Prisma {
     id?: true
     organization_id?: true
     opportunity_id?: true
+    consultation_id?: true
     workflow_status?: true
     is_saved?: true
     assignee_id?: true
@@ -48989,7 +49033,8 @@ export namespace Prisma {
   export type OpportunityTrackingGroupByOutputType = {
     id: string
     organization_id: string
-    opportunity_id: string
+    opportunity_id: string | null
+    consultation_id: string | null
     workflow_status: $Enums.WorkflowStatus
     is_saved: boolean
     assignee_id: string | null
@@ -49022,6 +49067,7 @@ export namespace Prisma {
     id?: boolean
     organization_id?: boolean
     opportunity_id?: boolean
+    consultation_id?: boolean
     workflow_status?: boolean
     is_saved?: boolean
     assignee_id?: boolean
@@ -49032,7 +49078,8 @@ export namespace Prisma {
     created_at?: boolean
     updated_at?: boolean
     organization?: boolean | OrganizationDefaultArgs<ExtArgs>
-    opportunity?: boolean | OpportunityDefaultArgs<ExtArgs>
+    opportunity?: boolean | OpportunityTracking$opportunityArgs<ExtArgs>
+    consultation?: boolean | OpportunityTracking$consultationArgs<ExtArgs>
     assignee?: boolean | OpportunityTracking$assigneeArgs<ExtArgs>
   }, ExtArgs["result"]["opportunityTracking"]>
 
@@ -49040,6 +49087,7 @@ export namespace Prisma {
     id?: boolean
     organization_id?: boolean
     opportunity_id?: boolean
+    consultation_id?: boolean
     workflow_status?: boolean
     is_saved?: boolean
     assignee_id?: boolean
@@ -49050,7 +49098,8 @@ export namespace Prisma {
     created_at?: boolean
     updated_at?: boolean
     organization?: boolean | OrganizationDefaultArgs<ExtArgs>
-    opportunity?: boolean | OpportunityDefaultArgs<ExtArgs>
+    opportunity?: boolean | OpportunityTracking$opportunityArgs<ExtArgs>
+    consultation?: boolean | OpportunityTracking$consultationArgs<ExtArgs>
     assignee?: boolean | OpportunityTracking$assigneeArgs<ExtArgs>
   }, ExtArgs["result"]["opportunityTracking"]>
 
@@ -49058,6 +49107,7 @@ export namespace Prisma {
     id?: boolean
     organization_id?: boolean
     opportunity_id?: boolean
+    consultation_id?: boolean
     workflow_status?: boolean
     is_saved?: boolean
     assignee_id?: boolean
@@ -49068,7 +49118,8 @@ export namespace Prisma {
     created_at?: boolean
     updated_at?: boolean
     organization?: boolean | OrganizationDefaultArgs<ExtArgs>
-    opportunity?: boolean | OpportunityDefaultArgs<ExtArgs>
+    opportunity?: boolean | OpportunityTracking$opportunityArgs<ExtArgs>
+    consultation?: boolean | OpportunityTracking$consultationArgs<ExtArgs>
     assignee?: boolean | OpportunityTracking$assigneeArgs<ExtArgs>
   }, ExtArgs["result"]["opportunityTracking"]>
 
@@ -49076,6 +49127,7 @@ export namespace Prisma {
     id?: boolean
     organization_id?: boolean
     opportunity_id?: boolean
+    consultation_id?: boolean
     workflow_status?: boolean
     is_saved?: boolean
     assignee_id?: boolean
@@ -49087,20 +49139,23 @@ export namespace Prisma {
     updated_at?: boolean
   }
 
-  export type OpportunityTrackingOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "organization_id" | "opportunity_id" | "workflow_status" | "is_saved" | "assignee_id" | "bid_decision" | "decided_by_id" | "decided_at" | "decision_note" | "created_at" | "updated_at", ExtArgs["result"]["opportunityTracking"]>
+  export type OpportunityTrackingOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "organization_id" | "opportunity_id" | "consultation_id" | "workflow_status" | "is_saved" | "assignee_id" | "bid_decision" | "decided_by_id" | "decided_at" | "decision_note" | "created_at" | "updated_at", ExtArgs["result"]["opportunityTracking"]>
   export type OpportunityTrackingInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     organization?: boolean | OrganizationDefaultArgs<ExtArgs>
-    opportunity?: boolean | OpportunityDefaultArgs<ExtArgs>
+    opportunity?: boolean | OpportunityTracking$opportunityArgs<ExtArgs>
+    consultation?: boolean | OpportunityTracking$consultationArgs<ExtArgs>
     assignee?: boolean | OpportunityTracking$assigneeArgs<ExtArgs>
   }
   export type OpportunityTrackingIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     organization?: boolean | OrganizationDefaultArgs<ExtArgs>
-    opportunity?: boolean | OpportunityDefaultArgs<ExtArgs>
+    opportunity?: boolean | OpportunityTracking$opportunityArgs<ExtArgs>
+    consultation?: boolean | OpportunityTracking$consultationArgs<ExtArgs>
     assignee?: boolean | OpportunityTracking$assigneeArgs<ExtArgs>
   }
   export type OpportunityTrackingIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     organization?: boolean | OrganizationDefaultArgs<ExtArgs>
-    opportunity?: boolean | OpportunityDefaultArgs<ExtArgs>
+    opportunity?: boolean | OpportunityTracking$opportunityArgs<ExtArgs>
+    consultation?: boolean | OpportunityTracking$consultationArgs<ExtArgs>
     assignee?: boolean | OpportunityTracking$assigneeArgs<ExtArgs>
   }
 
@@ -49108,13 +49163,15 @@ export namespace Prisma {
     name: "OpportunityTracking"
     objects: {
       organization: Prisma.$OrganizationPayload<ExtArgs>
-      opportunity: Prisma.$OpportunityPayload<ExtArgs>
+      opportunity: Prisma.$OpportunityPayload<ExtArgs> | null
+      consultation: Prisma.$ConsultationPayload<ExtArgs> | null
       assignee: Prisma.$UserPayload<ExtArgs> | null
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
       organization_id: string
-      opportunity_id: string
+      opportunity_id: string | null
+      consultation_id: string | null
       workflow_status: $Enums.WorkflowStatus
       is_saved: boolean
       assignee_id: string | null
@@ -49519,7 +49576,8 @@ export namespace Prisma {
   export interface Prisma__OpportunityTrackingClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: "PrismaPromise"
     organization<T extends OrganizationDefaultArgs<ExtArgs> = {}>(args?: Subset<T, OrganizationDefaultArgs<ExtArgs>>): Prisma__OrganizationClient<$Result.GetResult<Prisma.$OrganizationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
-    opportunity<T extends OpportunityDefaultArgs<ExtArgs> = {}>(args?: Subset<T, OpportunityDefaultArgs<ExtArgs>>): Prisma__OpportunityClient<$Result.GetResult<Prisma.$OpportunityPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    opportunity<T extends OpportunityTracking$opportunityArgs<ExtArgs> = {}>(args?: Subset<T, OpportunityTracking$opportunityArgs<ExtArgs>>): Prisma__OpportunityClient<$Result.GetResult<Prisma.$OpportunityPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    consultation<T extends OpportunityTracking$consultationArgs<ExtArgs> = {}>(args?: Subset<T, OpportunityTracking$consultationArgs<ExtArgs>>): Prisma__ConsultationClient<$Result.GetResult<Prisma.$ConsultationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     assignee<T extends OpportunityTracking$assigneeArgs<ExtArgs> = {}>(args?: Subset<T, OpportunityTracking$assigneeArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -49553,6 +49611,7 @@ export namespace Prisma {
     readonly id: FieldRef<"OpportunityTracking", 'String'>
     readonly organization_id: FieldRef<"OpportunityTracking", 'String'>
     readonly opportunity_id: FieldRef<"OpportunityTracking", 'String'>
+    readonly consultation_id: FieldRef<"OpportunityTracking", 'String'>
     readonly workflow_status: FieldRef<"OpportunityTracking", 'WorkflowStatus'>
     readonly is_saved: FieldRef<"OpportunityTracking", 'Boolean'>
     readonly assignee_id: FieldRef<"OpportunityTracking", 'String'>
@@ -49960,6 +50019,44 @@ export namespace Prisma {
      * Limit how many OpportunityTrackings to delete.
      */
     limit?: number
+  }
+
+  /**
+   * OpportunityTracking.opportunity
+   */
+  export type OpportunityTracking$opportunityArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Opportunity
+     */
+    select?: OpportunitySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Opportunity
+     */
+    omit?: OpportunityOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: OpportunityInclude<ExtArgs> | null
+    where?: OpportunityWhereInput
+  }
+
+  /**
+   * OpportunityTracking.consultation
+   */
+  export type OpportunityTracking$consultationArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Consultation
+     */
+    select?: ConsultationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Consultation
+     */
+    omit?: ConsultationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ConsultationInclude<ExtArgs> | null
+    where?: ConsultationWhereInput
   }
 
   /**
@@ -66496,6 +66593,7 @@ export namespace Prisma {
     id: 'id',
     organization_id: 'organization_id',
     opportunity_id: 'opportunity_id',
+    consultation_id: 'consultation_id',
     workflow_status: 'workflow_status',
     is_saved: 'is_saved',
     assignee_id: 'assignee_id',
@@ -69120,6 +69218,7 @@ export namespace Prisma {
     documents?: ProcurementDocumentListRelationFilter
     comments?: ConsultationCommentListRelationFilter
     comment_summary?: XOR<ConsultationCommentSummaryNullableScalarRelationFilter, ConsultationCommentSummaryWhereInput> | null
+    trackings?: OpportunityTrackingListRelationFilter
   }
 
   export type ConsultationOrderByWithRelationInput = {
@@ -69155,6 +69254,7 @@ export namespace Prisma {
     documents?: ProcurementDocumentOrderByRelationAggregateInput
     comments?: ConsultationCommentOrderByRelationAggregateInput
     comment_summary?: ConsultationCommentSummaryOrderByWithRelationInput
+    trackings?: OpportunityTrackingOrderByRelationAggregateInput
   }
 
   export type ConsultationWhereUniqueInput = Prisma.AtLeast<{
@@ -69194,6 +69294,7 @@ export namespace Prisma {
     documents?: ProcurementDocumentListRelationFilter
     comments?: ConsultationCommentListRelationFilter
     comment_summary?: XOR<ConsultationCommentSummaryNullableScalarRelationFilter, ConsultationCommentSummaryWhereInput> | null
+    trackings?: OpportunityTrackingListRelationFilter
   }, "id" | "source_code_source_record_id">
 
   export type ConsultationOrderByWithAggregationInput = {
@@ -70795,7 +70896,8 @@ export namespace Prisma {
     NOT?: OpportunityTrackingWhereInput | OpportunityTrackingWhereInput[]
     id?: StringFilter<"OpportunityTracking"> | string
     organization_id?: StringFilter<"OpportunityTracking"> | string
-    opportunity_id?: StringFilter<"OpportunityTracking"> | string
+    opportunity_id?: StringNullableFilter<"OpportunityTracking"> | string | null
+    consultation_id?: StringNullableFilter<"OpportunityTracking"> | string | null
     workflow_status?: EnumWorkflowStatusFilter<"OpportunityTracking"> | $Enums.WorkflowStatus
     is_saved?: BoolFilter<"OpportunityTracking"> | boolean
     assignee_id?: StringNullableFilter<"OpportunityTracking"> | string | null
@@ -70806,14 +70908,16 @@ export namespace Prisma {
     created_at?: DateTimeFilter<"OpportunityTracking"> | Date | string
     updated_at?: DateTimeFilter<"OpportunityTracking"> | Date | string
     organization?: XOR<OrganizationScalarRelationFilter, OrganizationWhereInput>
-    opportunity?: XOR<OpportunityScalarRelationFilter, OpportunityWhereInput>
+    opportunity?: XOR<OpportunityNullableScalarRelationFilter, OpportunityWhereInput> | null
+    consultation?: XOR<ConsultationNullableScalarRelationFilter, ConsultationWhereInput> | null
     assignee?: XOR<UserNullableScalarRelationFilter, UserWhereInput> | null
   }
 
   export type OpportunityTrackingOrderByWithRelationInput = {
     id?: SortOrder
     organization_id?: SortOrder
-    opportunity_id?: SortOrder
+    opportunity_id?: SortOrderInput | SortOrder
+    consultation_id?: SortOrderInput | SortOrder
     workflow_status?: SortOrder
     is_saved?: SortOrder
     assignee_id?: SortOrderInput | SortOrder
@@ -70825,17 +70929,20 @@ export namespace Prisma {
     updated_at?: SortOrder
     organization?: OrganizationOrderByWithRelationInput
     opportunity?: OpportunityOrderByWithRelationInput
+    consultation?: ConsultationOrderByWithRelationInput
     assignee?: UserOrderByWithRelationInput
   }
 
   export type OpportunityTrackingWhereUniqueInput = Prisma.AtLeast<{
     id?: string
     organization_id_opportunity_id?: OpportunityTrackingOrganization_idOpportunity_idCompoundUniqueInput
+    organization_id_consultation_id?: OpportunityTrackingOrganization_idConsultation_idCompoundUniqueInput
     AND?: OpportunityTrackingWhereInput | OpportunityTrackingWhereInput[]
     OR?: OpportunityTrackingWhereInput[]
     NOT?: OpportunityTrackingWhereInput | OpportunityTrackingWhereInput[]
     organization_id?: StringFilter<"OpportunityTracking"> | string
-    opportunity_id?: StringFilter<"OpportunityTracking"> | string
+    opportunity_id?: StringNullableFilter<"OpportunityTracking"> | string | null
+    consultation_id?: StringNullableFilter<"OpportunityTracking"> | string | null
     workflow_status?: EnumWorkflowStatusFilter<"OpportunityTracking"> | $Enums.WorkflowStatus
     is_saved?: BoolFilter<"OpportunityTracking"> | boolean
     assignee_id?: StringNullableFilter<"OpportunityTracking"> | string | null
@@ -70846,14 +70953,16 @@ export namespace Prisma {
     created_at?: DateTimeFilter<"OpportunityTracking"> | Date | string
     updated_at?: DateTimeFilter<"OpportunityTracking"> | Date | string
     organization?: XOR<OrganizationScalarRelationFilter, OrganizationWhereInput>
-    opportunity?: XOR<OpportunityScalarRelationFilter, OpportunityWhereInput>
+    opportunity?: XOR<OpportunityNullableScalarRelationFilter, OpportunityWhereInput> | null
+    consultation?: XOR<ConsultationNullableScalarRelationFilter, ConsultationWhereInput> | null
     assignee?: XOR<UserNullableScalarRelationFilter, UserWhereInput> | null
-  }, "id" | "organization_id_opportunity_id">
+  }, "id" | "organization_id_opportunity_id" | "organization_id_consultation_id">
 
   export type OpportunityTrackingOrderByWithAggregationInput = {
     id?: SortOrder
     organization_id?: SortOrder
-    opportunity_id?: SortOrder
+    opportunity_id?: SortOrderInput | SortOrder
+    consultation_id?: SortOrderInput | SortOrder
     workflow_status?: SortOrder
     is_saved?: SortOrder
     assignee_id?: SortOrderInput | SortOrder
@@ -70874,7 +70983,8 @@ export namespace Prisma {
     NOT?: OpportunityTrackingScalarWhereWithAggregatesInput | OpportunityTrackingScalarWhereWithAggregatesInput[]
     id?: StringWithAggregatesFilter<"OpportunityTracking"> | string
     organization_id?: StringWithAggregatesFilter<"OpportunityTracking"> | string
-    opportunity_id?: StringWithAggregatesFilter<"OpportunityTracking"> | string
+    opportunity_id?: StringNullableWithAggregatesFilter<"OpportunityTracking"> | string | null
+    consultation_id?: StringNullableWithAggregatesFilter<"OpportunityTracking"> | string | null
     workflow_status?: EnumWorkflowStatusWithAggregatesFilter<"OpportunityTracking"> | $Enums.WorkflowStatus
     is_saved?: BoolWithAggregatesFilter<"OpportunityTracking"> | boolean
     assignee_id?: StringNullableWithAggregatesFilter<"OpportunityTracking"> | string | null
@@ -74383,6 +74493,7 @@ export namespace Prisma {
     documents?: ProcurementDocumentCreateNestedManyWithoutConsultationInput
     comments?: ConsultationCommentCreateNestedManyWithoutConsultationInput
     comment_summary?: ConsultationCommentSummaryCreateNestedOneWithoutConsultationInput
+    trackings?: OpportunityTrackingCreateNestedManyWithoutConsultationInput
   }
 
   export type ConsultationUncheckedCreateInput = {
@@ -74416,6 +74527,7 @@ export namespace Prisma {
     documents?: ProcurementDocumentUncheckedCreateNestedManyWithoutConsultationInput
     comments?: ConsultationCommentUncheckedCreateNestedManyWithoutConsultationInput
     comment_summary?: ConsultationCommentSummaryUncheckedCreateNestedOneWithoutConsultationInput
+    trackings?: OpportunityTrackingUncheckedCreateNestedManyWithoutConsultationInput
   }
 
   export type ConsultationUpdateInput = {
@@ -74449,6 +74561,7 @@ export namespace Prisma {
     documents?: ProcurementDocumentUpdateManyWithoutConsultationNestedInput
     comments?: ConsultationCommentUpdateManyWithoutConsultationNestedInput
     comment_summary?: ConsultationCommentSummaryUpdateOneWithoutConsultationNestedInput
+    trackings?: OpportunityTrackingUpdateManyWithoutConsultationNestedInput
   }
 
   export type ConsultationUncheckedUpdateInput = {
@@ -74482,6 +74595,7 @@ export namespace Prisma {
     documents?: ProcurementDocumentUncheckedUpdateManyWithoutConsultationNestedInput
     comments?: ConsultationCommentUncheckedUpdateManyWithoutConsultationNestedInput
     comment_summary?: ConsultationCommentSummaryUncheckedUpdateOneWithoutConsultationNestedInput
+    trackings?: OpportunityTrackingUncheckedUpdateManyWithoutConsultationNestedInput
   }
 
   export type ConsultationCreateManyInput = {
@@ -76281,14 +76395,16 @@ export namespace Prisma {
     created_at?: Date | string
     updated_at?: Date | string
     organization: OrganizationCreateNestedOneWithoutTrackingsInput
-    opportunity: OpportunityCreateNestedOneWithoutTrackingsInput
+    opportunity?: OpportunityCreateNestedOneWithoutTrackingsInput
+    consultation?: ConsultationCreateNestedOneWithoutTrackingsInput
     assignee?: UserCreateNestedOneWithoutAssigned_trackingsInput
   }
 
   export type OpportunityTrackingUncheckedCreateInput = {
     id?: string
     organization_id: string
-    opportunity_id: string
+    opportunity_id?: string | null
+    consultation_id?: string | null
     workflow_status?: $Enums.WorkflowStatus
     is_saved?: boolean
     assignee_id?: string | null
@@ -76311,14 +76427,16 @@ export namespace Prisma {
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
     organization?: OrganizationUpdateOneRequiredWithoutTrackingsNestedInput
-    opportunity?: OpportunityUpdateOneRequiredWithoutTrackingsNestedInput
+    opportunity?: OpportunityUpdateOneWithoutTrackingsNestedInput
+    consultation?: ConsultationUpdateOneWithoutTrackingsNestedInput
     assignee?: UserUpdateOneWithoutAssigned_trackingsNestedInput
   }
 
   export type OpportunityTrackingUncheckedUpdateInput = {
     id?: StringFieldUpdateOperationsInput | string
     organization_id?: StringFieldUpdateOperationsInput | string
-    opportunity_id?: StringFieldUpdateOperationsInput | string
+    opportunity_id?: NullableStringFieldUpdateOperationsInput | string | null
+    consultation_id?: NullableStringFieldUpdateOperationsInput | string | null
     workflow_status?: EnumWorkflowStatusFieldUpdateOperationsInput | $Enums.WorkflowStatus
     is_saved?: BoolFieldUpdateOperationsInput | boolean
     assignee_id?: NullableStringFieldUpdateOperationsInput | string | null
@@ -76333,7 +76451,8 @@ export namespace Prisma {
   export type OpportunityTrackingCreateManyInput = {
     id?: string
     organization_id: string
-    opportunity_id: string
+    opportunity_id?: string | null
+    consultation_id?: string | null
     workflow_status?: $Enums.WorkflowStatus
     is_saved?: boolean
     assignee_id?: string | null
@@ -76360,7 +76479,8 @@ export namespace Prisma {
   export type OpportunityTrackingUncheckedUpdateManyInput = {
     id?: StringFieldUpdateOperationsInput | string
     organization_id?: StringFieldUpdateOperationsInput | string
-    opportunity_id?: StringFieldUpdateOperationsInput | string
+    opportunity_id?: NullableStringFieldUpdateOperationsInput | string | null
+    consultation_id?: NullableStringFieldUpdateOperationsInput | string | null
     workflow_status?: EnumWorkflowStatusFieldUpdateOperationsInput | $Enums.WorkflowStatus
     is_saved?: BoolFieldUpdateOperationsInput | boolean
     assignee_id?: NullableStringFieldUpdateOperationsInput | string | null
@@ -80810,10 +80930,16 @@ export namespace Prisma {
     opportunity_id: string
   }
 
+  export type OpportunityTrackingOrganization_idConsultation_idCompoundUniqueInput = {
+    organization_id: string
+    consultation_id: string
+  }
+
   export type OpportunityTrackingCountOrderByAggregateInput = {
     id?: SortOrder
     organization_id?: SortOrder
     opportunity_id?: SortOrder
+    consultation_id?: SortOrder
     workflow_status?: SortOrder
     is_saved?: SortOrder
     assignee_id?: SortOrder
@@ -80829,6 +80955,7 @@ export namespace Prisma {
     id?: SortOrder
     organization_id?: SortOrder
     opportunity_id?: SortOrder
+    consultation_id?: SortOrder
     workflow_status?: SortOrder
     is_saved?: SortOrder
     assignee_id?: SortOrder
@@ -80844,6 +80971,7 @@ export namespace Prisma {
     id?: SortOrder
     organization_id?: SortOrder
     opportunity_id?: SortOrder
+    consultation_id?: SortOrder
     workflow_status?: SortOrder
     is_saved?: SortOrder
     assignee_id?: SortOrder
@@ -84954,6 +85082,13 @@ export namespace Prisma {
     connect?: ConsultationCommentSummaryWhereUniqueInput
   }
 
+  export type OpportunityTrackingCreateNestedManyWithoutConsultationInput = {
+    create?: XOR<OpportunityTrackingCreateWithoutConsultationInput, OpportunityTrackingUncheckedCreateWithoutConsultationInput> | OpportunityTrackingCreateWithoutConsultationInput[] | OpportunityTrackingUncheckedCreateWithoutConsultationInput[]
+    connectOrCreate?: OpportunityTrackingCreateOrConnectWithoutConsultationInput | OpportunityTrackingCreateOrConnectWithoutConsultationInput[]
+    createMany?: OpportunityTrackingCreateManyConsultationInputEnvelope
+    connect?: OpportunityTrackingWhereUniqueInput | OpportunityTrackingWhereUniqueInput[]
+  }
+
   export type SourceRecordUncheckedCreateNestedManyWithoutConsultationInput = {
     create?: XOR<SourceRecordCreateWithoutConsultationInput, SourceRecordUncheckedCreateWithoutConsultationInput> | SourceRecordCreateWithoutConsultationInput[] | SourceRecordUncheckedCreateWithoutConsultationInput[]
     connectOrCreate?: SourceRecordCreateOrConnectWithoutConsultationInput | SourceRecordCreateOrConnectWithoutConsultationInput[]
@@ -84979,6 +85114,13 @@ export namespace Prisma {
     create?: XOR<ConsultationCommentSummaryCreateWithoutConsultationInput, ConsultationCommentSummaryUncheckedCreateWithoutConsultationInput>
     connectOrCreate?: ConsultationCommentSummaryCreateOrConnectWithoutConsultationInput
     connect?: ConsultationCommentSummaryWhereUniqueInput
+  }
+
+  export type OpportunityTrackingUncheckedCreateNestedManyWithoutConsultationInput = {
+    create?: XOR<OpportunityTrackingCreateWithoutConsultationInput, OpportunityTrackingUncheckedCreateWithoutConsultationInput> | OpportunityTrackingCreateWithoutConsultationInput[] | OpportunityTrackingUncheckedCreateWithoutConsultationInput[]
+    connectOrCreate?: OpportunityTrackingCreateOrConnectWithoutConsultationInput | OpportunityTrackingCreateOrConnectWithoutConsultationInput[]
+    createMany?: OpportunityTrackingCreateManyConsultationInputEnvelope
+    connect?: OpportunityTrackingWhereUniqueInput | OpportunityTrackingWhereUniqueInput[]
   }
 
   export type EnumConsultationStatusFieldUpdateOperationsInput = {
@@ -85062,6 +85204,20 @@ export namespace Prisma {
     update?: XOR<XOR<ConsultationCommentSummaryUpdateToOneWithWhereWithoutConsultationInput, ConsultationCommentSummaryUpdateWithoutConsultationInput>, ConsultationCommentSummaryUncheckedUpdateWithoutConsultationInput>
   }
 
+  export type OpportunityTrackingUpdateManyWithoutConsultationNestedInput = {
+    create?: XOR<OpportunityTrackingCreateWithoutConsultationInput, OpportunityTrackingUncheckedCreateWithoutConsultationInput> | OpportunityTrackingCreateWithoutConsultationInput[] | OpportunityTrackingUncheckedCreateWithoutConsultationInput[]
+    connectOrCreate?: OpportunityTrackingCreateOrConnectWithoutConsultationInput | OpportunityTrackingCreateOrConnectWithoutConsultationInput[]
+    upsert?: OpportunityTrackingUpsertWithWhereUniqueWithoutConsultationInput | OpportunityTrackingUpsertWithWhereUniqueWithoutConsultationInput[]
+    createMany?: OpportunityTrackingCreateManyConsultationInputEnvelope
+    set?: OpportunityTrackingWhereUniqueInput | OpportunityTrackingWhereUniqueInput[]
+    disconnect?: OpportunityTrackingWhereUniqueInput | OpportunityTrackingWhereUniqueInput[]
+    delete?: OpportunityTrackingWhereUniqueInput | OpportunityTrackingWhereUniqueInput[]
+    connect?: OpportunityTrackingWhereUniqueInput | OpportunityTrackingWhereUniqueInput[]
+    update?: OpportunityTrackingUpdateWithWhereUniqueWithoutConsultationInput | OpportunityTrackingUpdateWithWhereUniqueWithoutConsultationInput[]
+    updateMany?: OpportunityTrackingUpdateManyWithWhereWithoutConsultationInput | OpportunityTrackingUpdateManyWithWhereWithoutConsultationInput[]
+    deleteMany?: OpportunityTrackingScalarWhereInput | OpportunityTrackingScalarWhereInput[]
+  }
+
   export type SourceRecordUncheckedUpdateManyWithoutConsultationNestedInput = {
     create?: XOR<SourceRecordCreateWithoutConsultationInput, SourceRecordUncheckedCreateWithoutConsultationInput> | SourceRecordCreateWithoutConsultationInput[] | SourceRecordUncheckedCreateWithoutConsultationInput[]
     connectOrCreate?: SourceRecordCreateOrConnectWithoutConsultationInput | SourceRecordCreateOrConnectWithoutConsultationInput[]
@@ -85112,6 +85268,20 @@ export namespace Prisma {
     delete?: ConsultationCommentSummaryWhereInput | boolean
     connect?: ConsultationCommentSummaryWhereUniqueInput
     update?: XOR<XOR<ConsultationCommentSummaryUpdateToOneWithWhereWithoutConsultationInput, ConsultationCommentSummaryUpdateWithoutConsultationInput>, ConsultationCommentSummaryUncheckedUpdateWithoutConsultationInput>
+  }
+
+  export type OpportunityTrackingUncheckedUpdateManyWithoutConsultationNestedInput = {
+    create?: XOR<OpportunityTrackingCreateWithoutConsultationInput, OpportunityTrackingUncheckedCreateWithoutConsultationInput> | OpportunityTrackingCreateWithoutConsultationInput[] | OpportunityTrackingUncheckedCreateWithoutConsultationInput[]
+    connectOrCreate?: OpportunityTrackingCreateOrConnectWithoutConsultationInput | OpportunityTrackingCreateOrConnectWithoutConsultationInput[]
+    upsert?: OpportunityTrackingUpsertWithWhereUniqueWithoutConsultationInput | OpportunityTrackingUpsertWithWhereUniqueWithoutConsultationInput[]
+    createMany?: OpportunityTrackingCreateManyConsultationInputEnvelope
+    set?: OpportunityTrackingWhereUniqueInput | OpportunityTrackingWhereUniqueInput[]
+    disconnect?: OpportunityTrackingWhereUniqueInput | OpportunityTrackingWhereUniqueInput[]
+    delete?: OpportunityTrackingWhereUniqueInput | OpportunityTrackingWhereUniqueInput[]
+    connect?: OpportunityTrackingWhereUniqueInput | OpportunityTrackingWhereUniqueInput[]
+    update?: OpportunityTrackingUpdateWithWhereUniqueWithoutConsultationInput | OpportunityTrackingUpdateWithWhereUniqueWithoutConsultationInput[]
+    updateMany?: OpportunityTrackingUpdateManyWithWhereWithoutConsultationInput | OpportunityTrackingUpdateManyWithWhereWithoutConsultationInput[]
+    deleteMany?: OpportunityTrackingScalarWhereInput | OpportunityTrackingScalarWhereInput[]
   }
 
   export type ConsultationCreateNestedOneWithoutCommentsInput = {
@@ -86259,6 +86429,12 @@ export namespace Prisma {
     connect?: OpportunityWhereUniqueInput
   }
 
+  export type ConsultationCreateNestedOneWithoutTrackingsInput = {
+    create?: XOR<ConsultationCreateWithoutTrackingsInput, ConsultationUncheckedCreateWithoutTrackingsInput>
+    connectOrCreate?: ConsultationCreateOrConnectWithoutTrackingsInput
+    connect?: ConsultationWhereUniqueInput
+  }
+
   export type UserCreateNestedOneWithoutAssigned_trackingsInput = {
     create?: XOR<UserCreateWithoutAssigned_trackingsInput, UserUncheckedCreateWithoutAssigned_trackingsInput>
     connectOrCreate?: UserCreateOrConnectWithoutAssigned_trackingsInput
@@ -86281,12 +86457,24 @@ export namespace Prisma {
     update?: XOR<XOR<OrganizationUpdateToOneWithWhereWithoutTrackingsInput, OrganizationUpdateWithoutTrackingsInput>, OrganizationUncheckedUpdateWithoutTrackingsInput>
   }
 
-  export type OpportunityUpdateOneRequiredWithoutTrackingsNestedInput = {
+  export type OpportunityUpdateOneWithoutTrackingsNestedInput = {
     create?: XOR<OpportunityCreateWithoutTrackingsInput, OpportunityUncheckedCreateWithoutTrackingsInput>
     connectOrCreate?: OpportunityCreateOrConnectWithoutTrackingsInput
     upsert?: OpportunityUpsertWithoutTrackingsInput
+    disconnect?: OpportunityWhereInput | boolean
+    delete?: OpportunityWhereInput | boolean
     connect?: OpportunityWhereUniqueInput
     update?: XOR<XOR<OpportunityUpdateToOneWithWhereWithoutTrackingsInput, OpportunityUpdateWithoutTrackingsInput>, OpportunityUncheckedUpdateWithoutTrackingsInput>
+  }
+
+  export type ConsultationUpdateOneWithoutTrackingsNestedInput = {
+    create?: XOR<ConsultationCreateWithoutTrackingsInput, ConsultationUncheckedCreateWithoutTrackingsInput>
+    connectOrCreate?: ConsultationCreateOrConnectWithoutTrackingsInput
+    upsert?: ConsultationUpsertWithoutTrackingsInput
+    disconnect?: ConsultationWhereInput | boolean
+    delete?: ConsultationWhereInput | boolean
+    connect?: ConsultationWhereUniqueInput
+    update?: XOR<XOR<ConsultationUpdateToOneWithWhereWithoutTrackingsInput, ConsultationUpdateWithoutTrackingsInput>, ConsultationUncheckedUpdateWithoutTrackingsInput>
   }
 
   export type UserUpdateOneWithoutAssigned_trackingsNestedInput = {
@@ -87901,13 +88089,15 @@ export namespace Prisma {
     created_at?: Date | string
     updated_at?: Date | string
     organization: OrganizationCreateNestedOneWithoutTrackingsInput
-    opportunity: OpportunityCreateNestedOneWithoutTrackingsInput
+    opportunity?: OpportunityCreateNestedOneWithoutTrackingsInput
+    consultation?: ConsultationCreateNestedOneWithoutTrackingsInput
   }
 
   export type OpportunityTrackingUncheckedCreateWithoutAssigneeInput = {
     id?: string
     organization_id: string
-    opportunity_id: string
+    opportunity_id?: string | null
+    consultation_id?: string | null
     workflow_status?: $Enums.WorkflowStatus
     is_saved?: boolean
     bid_decision?: $Enums.BidDecision | null
@@ -88600,7 +88790,8 @@ export namespace Prisma {
     NOT?: OpportunityTrackingScalarWhereInput | OpportunityTrackingScalarWhereInput[]
     id?: StringFilter<"OpportunityTracking"> | string
     organization_id?: StringFilter<"OpportunityTracking"> | string
-    opportunity_id?: StringFilter<"OpportunityTracking"> | string
+    opportunity_id?: StringNullableFilter<"OpportunityTracking"> | string | null
+    consultation_id?: StringNullableFilter<"OpportunityTracking"> | string | null
     workflow_status?: EnumWorkflowStatusFilter<"OpportunityTracking"> | $Enums.WorkflowStatus
     is_saved?: BoolFilter<"OpportunityTracking"> | boolean
     assignee_id?: StringNullableFilter<"OpportunityTracking"> | string | null
@@ -89637,13 +89828,15 @@ export namespace Prisma {
     decision_note?: string | null
     created_at?: Date | string
     updated_at?: Date | string
-    opportunity: OpportunityCreateNestedOneWithoutTrackingsInput
+    opportunity?: OpportunityCreateNestedOneWithoutTrackingsInput
+    consultation?: ConsultationCreateNestedOneWithoutTrackingsInput
     assignee?: UserCreateNestedOneWithoutAssigned_trackingsInput
   }
 
   export type OpportunityTrackingUncheckedCreateWithoutOrganizationInput = {
     id?: string
-    opportunity_id: string
+    opportunity_id?: string | null
+    consultation_id?: string | null
     workflow_status?: $Enums.WorkflowStatus
     is_saved?: boolean
     assignee_id?: string | null
@@ -92298,6 +92491,7 @@ export namespace Prisma {
     documents?: ProcurementDocumentCreateNestedManyWithoutConsultationInput
     comments?: ConsultationCommentCreateNestedManyWithoutConsultationInput
     comment_summary?: ConsultationCommentSummaryCreateNestedOneWithoutConsultationInput
+    trackings?: OpportunityTrackingCreateNestedManyWithoutConsultationInput
   }
 
   export type ConsultationUncheckedCreateWithoutSource_recordsInput = {
@@ -92330,6 +92524,7 @@ export namespace Prisma {
     documents?: ProcurementDocumentUncheckedCreateNestedManyWithoutConsultationInput
     comments?: ConsultationCommentUncheckedCreateNestedManyWithoutConsultationInput
     comment_summary?: ConsultationCommentSummaryUncheckedCreateNestedOneWithoutConsultationInput
+    trackings?: OpportunityTrackingUncheckedCreateNestedManyWithoutConsultationInput
   }
 
   export type ConsultationCreateOrConnectWithoutSource_recordsInput = {
@@ -92769,6 +92964,7 @@ export namespace Prisma {
     documents?: ProcurementDocumentUpdateManyWithoutConsultationNestedInput
     comments?: ConsultationCommentUpdateManyWithoutConsultationNestedInput
     comment_summary?: ConsultationCommentSummaryUpdateOneWithoutConsultationNestedInput
+    trackings?: OpportunityTrackingUpdateManyWithoutConsultationNestedInput
   }
 
   export type ConsultationUncheckedUpdateWithoutSource_recordsInput = {
@@ -92801,6 +92997,7 @@ export namespace Prisma {
     documents?: ProcurementDocumentUncheckedUpdateManyWithoutConsultationNestedInput
     comments?: ConsultationCommentUncheckedUpdateManyWithoutConsultationNestedInput
     comment_summary?: ConsultationCommentSummaryUncheckedUpdateOneWithoutConsultationNestedInput
+    trackings?: OpportunityTrackingUncheckedUpdateManyWithoutConsultationNestedInput
   }
 
   export type AwardUpsertWithoutSource_recordsInput = {
@@ -93298,6 +93495,7 @@ export namespace Prisma {
     documents?: ProcurementDocumentCreateNestedManyWithoutConsultationInput
     comments?: ConsultationCommentCreateNestedManyWithoutConsultationInput
     comment_summary?: ConsultationCommentSummaryCreateNestedOneWithoutConsultationInput
+    trackings?: OpportunityTrackingCreateNestedManyWithoutConsultationInput
   }
 
   export type ConsultationUncheckedCreateWithoutAuthorityInput = {
@@ -93330,6 +93528,7 @@ export namespace Prisma {
     documents?: ProcurementDocumentUncheckedCreateNestedManyWithoutConsultationInput
     comments?: ConsultationCommentUncheckedCreateNestedManyWithoutConsultationInput
     comment_summary?: ConsultationCommentSummaryUncheckedCreateNestedOneWithoutConsultationInput
+    trackings?: OpportunityTrackingUncheckedCreateNestedManyWithoutConsultationInput
   }
 
   export type ConsultationCreateOrConnectWithoutAuthorityInput = {
@@ -94137,6 +94336,7 @@ export namespace Prisma {
     documents?: ProcurementDocumentCreateNestedManyWithoutConsultationInput
     comments?: ConsultationCommentCreateNestedManyWithoutConsultationInput
     comment_summary?: ConsultationCommentSummaryCreateNestedOneWithoutConsultationInput
+    trackings?: OpportunityTrackingCreateNestedManyWithoutConsultationInput
   }
 
   export type ConsultationUncheckedCreateWithoutOpportunityInput = {
@@ -94169,6 +94369,7 @@ export namespace Prisma {
     documents?: ProcurementDocumentUncheckedCreateNestedManyWithoutConsultationInput
     comments?: ConsultationCommentUncheckedCreateNestedManyWithoutConsultationInput
     comment_summary?: ConsultationCommentSummaryUncheckedCreateNestedOneWithoutConsultationInput
+    trackings?: OpportunityTrackingUncheckedCreateNestedManyWithoutConsultationInput
   }
 
   export type ConsultationCreateOrConnectWithoutOpportunityInput = {
@@ -94388,12 +94589,14 @@ export namespace Prisma {
     created_at?: Date | string
     updated_at?: Date | string
     organization: OrganizationCreateNestedOneWithoutTrackingsInput
+    consultation?: ConsultationCreateNestedOneWithoutTrackingsInput
     assignee?: UserCreateNestedOneWithoutAssigned_trackingsInput
   }
 
   export type OpportunityTrackingUncheckedCreateWithoutOpportunityInput = {
     id?: string
     organization_id: string
+    consultation_id?: string | null
     workflow_status?: $Enums.WorkflowStatus
     is_saved?: boolean
     assignee_id?: string | null
@@ -95365,6 +95568,46 @@ export namespace Prisma {
     create: XOR<ConsultationCommentSummaryCreateWithoutConsultationInput, ConsultationCommentSummaryUncheckedCreateWithoutConsultationInput>
   }
 
+  export type OpportunityTrackingCreateWithoutConsultationInput = {
+    id?: string
+    workflow_status?: $Enums.WorkflowStatus
+    is_saved?: boolean
+    bid_decision?: $Enums.BidDecision | null
+    decided_by_id?: string | null
+    decided_at?: Date | string | null
+    decision_note?: string | null
+    created_at?: Date | string
+    updated_at?: Date | string
+    organization: OrganizationCreateNestedOneWithoutTrackingsInput
+    opportunity?: OpportunityCreateNestedOneWithoutTrackingsInput
+    assignee?: UserCreateNestedOneWithoutAssigned_trackingsInput
+  }
+
+  export type OpportunityTrackingUncheckedCreateWithoutConsultationInput = {
+    id?: string
+    organization_id: string
+    opportunity_id?: string | null
+    workflow_status?: $Enums.WorkflowStatus
+    is_saved?: boolean
+    assignee_id?: string | null
+    bid_decision?: $Enums.BidDecision | null
+    decided_by_id?: string | null
+    decided_at?: Date | string | null
+    decision_note?: string | null
+    created_at?: Date | string
+    updated_at?: Date | string
+  }
+
+  export type OpportunityTrackingCreateOrConnectWithoutConsultationInput = {
+    where: OpportunityTrackingWhereUniqueInput
+    create: XOR<OpportunityTrackingCreateWithoutConsultationInput, OpportunityTrackingUncheckedCreateWithoutConsultationInput>
+  }
+
+  export type OpportunityTrackingCreateManyConsultationInputEnvelope = {
+    data: OpportunityTrackingCreateManyConsultationInput | OpportunityTrackingCreateManyConsultationInput[]
+    skipDuplicates?: boolean
+  }
+
   export type AuthorityUpsertWithoutConsultationsInput = {
     update: XOR<AuthorityUpdateWithoutConsultationsInput, AuthorityUncheckedUpdateWithoutConsultationsInput>
     create: XOR<AuthorityCreateWithoutConsultationsInput, AuthorityUncheckedCreateWithoutConsultationsInput>
@@ -95650,6 +95893,22 @@ export namespace Prisma {
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type OpportunityTrackingUpsertWithWhereUniqueWithoutConsultationInput = {
+    where: OpportunityTrackingWhereUniqueInput
+    update: XOR<OpportunityTrackingUpdateWithoutConsultationInput, OpportunityTrackingUncheckedUpdateWithoutConsultationInput>
+    create: XOR<OpportunityTrackingCreateWithoutConsultationInput, OpportunityTrackingUncheckedCreateWithoutConsultationInput>
+  }
+
+  export type OpportunityTrackingUpdateWithWhereUniqueWithoutConsultationInput = {
+    where: OpportunityTrackingWhereUniqueInput
+    data: XOR<OpportunityTrackingUpdateWithoutConsultationInput, OpportunityTrackingUncheckedUpdateWithoutConsultationInput>
+  }
+
+  export type OpportunityTrackingUpdateManyWithWhereWithoutConsultationInput = {
+    where: OpportunityTrackingScalarWhereInput
+    data: XOR<OpportunityTrackingUpdateManyMutationInput, OpportunityTrackingUncheckedUpdateManyWithoutConsultationInput>
+  }
+
   export type ConsultationCreateWithoutCommentsInput = {
     id?: string
     country_code?: string
@@ -95680,6 +95939,7 @@ export namespace Prisma {
     source_records?: SourceRecordCreateNestedManyWithoutConsultationInput
     documents?: ProcurementDocumentCreateNestedManyWithoutConsultationInput
     comment_summary?: ConsultationCommentSummaryCreateNestedOneWithoutConsultationInput
+    trackings?: OpportunityTrackingCreateNestedManyWithoutConsultationInput
   }
 
   export type ConsultationUncheckedCreateWithoutCommentsInput = {
@@ -95712,6 +95972,7 @@ export namespace Prisma {
     source_records?: SourceRecordUncheckedCreateNestedManyWithoutConsultationInput
     documents?: ProcurementDocumentUncheckedCreateNestedManyWithoutConsultationInput
     comment_summary?: ConsultationCommentSummaryUncheckedCreateNestedOneWithoutConsultationInput
+    trackings?: OpportunityTrackingUncheckedCreateNestedManyWithoutConsultationInput
   }
 
   export type ConsultationCreateOrConnectWithoutCommentsInput = {
@@ -95760,6 +96021,7 @@ export namespace Prisma {
     source_records?: SourceRecordUpdateManyWithoutConsultationNestedInput
     documents?: ProcurementDocumentUpdateManyWithoutConsultationNestedInput
     comment_summary?: ConsultationCommentSummaryUpdateOneWithoutConsultationNestedInput
+    trackings?: OpportunityTrackingUpdateManyWithoutConsultationNestedInput
   }
 
   export type ConsultationUncheckedUpdateWithoutCommentsInput = {
@@ -95792,6 +96054,7 @@ export namespace Prisma {
     source_records?: SourceRecordUncheckedUpdateManyWithoutConsultationNestedInput
     documents?: ProcurementDocumentUncheckedUpdateManyWithoutConsultationNestedInput
     comment_summary?: ConsultationCommentSummaryUncheckedUpdateOneWithoutConsultationNestedInput
+    trackings?: OpportunityTrackingUncheckedUpdateManyWithoutConsultationNestedInput
   }
 
   export type ConsultationCreateWithoutComment_summaryInput = {
@@ -95824,6 +96087,7 @@ export namespace Prisma {
     source_records?: SourceRecordCreateNestedManyWithoutConsultationInput
     documents?: ProcurementDocumentCreateNestedManyWithoutConsultationInput
     comments?: ConsultationCommentCreateNestedManyWithoutConsultationInput
+    trackings?: OpportunityTrackingCreateNestedManyWithoutConsultationInput
   }
 
   export type ConsultationUncheckedCreateWithoutComment_summaryInput = {
@@ -95856,6 +96120,7 @@ export namespace Prisma {
     source_records?: SourceRecordUncheckedCreateNestedManyWithoutConsultationInput
     documents?: ProcurementDocumentUncheckedCreateNestedManyWithoutConsultationInput
     comments?: ConsultationCommentUncheckedCreateNestedManyWithoutConsultationInput
+    trackings?: OpportunityTrackingUncheckedCreateNestedManyWithoutConsultationInput
   }
 
   export type ConsultationCreateOrConnectWithoutComment_summaryInput = {
@@ -95904,6 +96169,7 @@ export namespace Prisma {
     source_records?: SourceRecordUpdateManyWithoutConsultationNestedInput
     documents?: ProcurementDocumentUpdateManyWithoutConsultationNestedInput
     comments?: ConsultationCommentUpdateManyWithoutConsultationNestedInput
+    trackings?: OpportunityTrackingUpdateManyWithoutConsultationNestedInput
   }
 
   export type ConsultationUncheckedUpdateWithoutComment_summaryInput = {
@@ -95936,6 +96202,7 @@ export namespace Prisma {
     source_records?: SourceRecordUncheckedUpdateManyWithoutConsultationNestedInput
     documents?: ProcurementDocumentUncheckedUpdateManyWithoutConsultationNestedInput
     comments?: ConsultationCommentUncheckedUpdateManyWithoutConsultationNestedInput
+    trackings?: OpportunityTrackingUncheckedUpdateManyWithoutConsultationNestedInput
   }
 
   export type AuthorityCreateWithoutAwardsInput = {
@@ -97897,6 +98164,7 @@ export namespace Prisma {
     source_records?: SourceRecordCreateNestedManyWithoutConsultationInput
     comments?: ConsultationCommentCreateNestedManyWithoutConsultationInput
     comment_summary?: ConsultationCommentSummaryCreateNestedOneWithoutConsultationInput
+    trackings?: OpportunityTrackingCreateNestedManyWithoutConsultationInput
   }
 
   export type ConsultationUncheckedCreateWithoutDocumentsInput = {
@@ -97929,6 +98197,7 @@ export namespace Prisma {
     source_records?: SourceRecordUncheckedCreateNestedManyWithoutConsultationInput
     comments?: ConsultationCommentUncheckedCreateNestedManyWithoutConsultationInput
     comment_summary?: ConsultationCommentSummaryUncheckedCreateNestedOneWithoutConsultationInput
+    trackings?: OpportunityTrackingUncheckedCreateNestedManyWithoutConsultationInput
   }
 
   export type ConsultationCreateOrConnectWithoutDocumentsInput = {
@@ -98174,6 +98443,7 @@ export namespace Prisma {
     source_records?: SourceRecordUpdateManyWithoutConsultationNestedInput
     comments?: ConsultationCommentUpdateManyWithoutConsultationNestedInput
     comment_summary?: ConsultationCommentSummaryUpdateOneWithoutConsultationNestedInput
+    trackings?: OpportunityTrackingUpdateManyWithoutConsultationNestedInput
   }
 
   export type ConsultationUncheckedUpdateWithoutDocumentsInput = {
@@ -98206,6 +98476,7 @@ export namespace Prisma {
     source_records?: SourceRecordUncheckedUpdateManyWithoutConsultationNestedInput
     comments?: ConsultationCommentUncheckedUpdateManyWithoutConsultationNestedInput
     comment_summary?: ConsultationCommentSummaryUncheckedUpdateOneWithoutConsultationNestedInput
+    trackings?: OpportunityTrackingUncheckedUpdateManyWithoutConsultationNestedInput
   }
 
   export type DocumentChunkUpsertWithWhereUniqueWithoutDocumentInput = {
@@ -100809,6 +101080,77 @@ export namespace Prisma {
     create: XOR<OpportunityCreateWithoutTrackingsInput, OpportunityUncheckedCreateWithoutTrackingsInput>
   }
 
+  export type ConsultationCreateWithoutTrackingsInput = {
+    id?: string
+    country_code?: string
+    source_code: string
+    source_record_id: string
+    reference_number?: string | null
+    title: string
+    normalized_title: string
+    description?: string | null
+    status?: $Enums.ConsultationStatus
+    authority_name?: string | null
+    published_at?: Date | string | null
+    comment_deadline?: Date | string | null
+    cpv_codes?: ConsultationCreatecpv_codesInput | string[]
+    estimated_value?: number | null
+    consultation_type?: string | null
+    official_url?: string | null
+    retrieved_at?: Date | string
+    source_updated_at?: Date | string | null
+    content_hash: string
+    comments_synced_at?: Date | string | null
+    comment_count?: number
+    summary_lock_until?: Date | string | null
+    created_at?: Date | string
+    updated_at?: Date | string
+    authority?: AuthorityCreateNestedOneWithoutConsultationsInput
+    opportunity?: OpportunityCreateNestedOneWithoutConsultationsInput
+    source_records?: SourceRecordCreateNestedManyWithoutConsultationInput
+    documents?: ProcurementDocumentCreateNestedManyWithoutConsultationInput
+    comments?: ConsultationCommentCreateNestedManyWithoutConsultationInput
+    comment_summary?: ConsultationCommentSummaryCreateNestedOneWithoutConsultationInput
+  }
+
+  export type ConsultationUncheckedCreateWithoutTrackingsInput = {
+    id?: string
+    country_code?: string
+    source_code: string
+    source_record_id: string
+    reference_number?: string | null
+    title: string
+    normalized_title: string
+    description?: string | null
+    status?: $Enums.ConsultationStatus
+    authority_id?: string | null
+    authority_name?: string | null
+    published_at?: Date | string | null
+    comment_deadline?: Date | string | null
+    cpv_codes?: ConsultationCreatecpv_codesInput | string[]
+    estimated_value?: number | null
+    consultation_type?: string | null
+    official_url?: string | null
+    opportunity_id?: string | null
+    retrieved_at?: Date | string
+    source_updated_at?: Date | string | null
+    content_hash: string
+    comments_synced_at?: Date | string | null
+    comment_count?: number
+    summary_lock_until?: Date | string | null
+    created_at?: Date | string
+    updated_at?: Date | string
+    source_records?: SourceRecordUncheckedCreateNestedManyWithoutConsultationInput
+    documents?: ProcurementDocumentUncheckedCreateNestedManyWithoutConsultationInput
+    comments?: ConsultationCommentUncheckedCreateNestedManyWithoutConsultationInput
+    comment_summary?: ConsultationCommentSummaryUncheckedCreateNestedOneWithoutConsultationInput
+  }
+
+  export type ConsultationCreateOrConnectWithoutTrackingsInput = {
+    where: ConsultationWhereUniqueInput
+    create: XOR<ConsultationCreateWithoutTrackingsInput, ConsultationUncheckedCreateWithoutTrackingsInput>
+  }
+
   export type UserCreateWithoutAssigned_trackingsInput = {
     id?: string
     email: string
@@ -101108,6 +101450,83 @@ export namespace Prisma {
     comments?: CommentUncheckedUpdateManyWithoutOpportunityNestedInput
     tasks?: TaskUncheckedUpdateManyWithoutOpportunityNestedInput
     notifications?: NotificationUncheckedUpdateManyWithoutOpportunityNestedInput
+  }
+
+  export type ConsultationUpsertWithoutTrackingsInput = {
+    update: XOR<ConsultationUpdateWithoutTrackingsInput, ConsultationUncheckedUpdateWithoutTrackingsInput>
+    create: XOR<ConsultationCreateWithoutTrackingsInput, ConsultationUncheckedCreateWithoutTrackingsInput>
+    where?: ConsultationWhereInput
+  }
+
+  export type ConsultationUpdateToOneWithWhereWithoutTrackingsInput = {
+    where?: ConsultationWhereInput
+    data: XOR<ConsultationUpdateWithoutTrackingsInput, ConsultationUncheckedUpdateWithoutTrackingsInput>
+  }
+
+  export type ConsultationUpdateWithoutTrackingsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    country_code?: StringFieldUpdateOperationsInput | string
+    source_code?: StringFieldUpdateOperationsInput | string
+    source_record_id?: StringFieldUpdateOperationsInput | string
+    reference_number?: NullableStringFieldUpdateOperationsInput | string | null
+    title?: StringFieldUpdateOperationsInput | string
+    normalized_title?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: EnumConsultationStatusFieldUpdateOperationsInput | $Enums.ConsultationStatus
+    authority_name?: NullableStringFieldUpdateOperationsInput | string | null
+    published_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    comment_deadline?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    cpv_codes?: ConsultationUpdatecpv_codesInput | string[]
+    estimated_value?: NullableFloatFieldUpdateOperationsInput | number | null
+    consultation_type?: NullableStringFieldUpdateOperationsInput | string | null
+    official_url?: NullableStringFieldUpdateOperationsInput | string | null
+    retrieved_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    source_updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    content_hash?: StringFieldUpdateOperationsInput | string
+    comments_synced_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    comment_count?: IntFieldUpdateOperationsInput | number
+    summary_lock_until?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    authority?: AuthorityUpdateOneWithoutConsultationsNestedInput
+    opportunity?: OpportunityUpdateOneWithoutConsultationsNestedInput
+    source_records?: SourceRecordUpdateManyWithoutConsultationNestedInput
+    documents?: ProcurementDocumentUpdateManyWithoutConsultationNestedInput
+    comments?: ConsultationCommentUpdateManyWithoutConsultationNestedInput
+    comment_summary?: ConsultationCommentSummaryUpdateOneWithoutConsultationNestedInput
+  }
+
+  export type ConsultationUncheckedUpdateWithoutTrackingsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    country_code?: StringFieldUpdateOperationsInput | string
+    source_code?: StringFieldUpdateOperationsInput | string
+    source_record_id?: StringFieldUpdateOperationsInput | string
+    reference_number?: NullableStringFieldUpdateOperationsInput | string | null
+    title?: StringFieldUpdateOperationsInput | string
+    normalized_title?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: EnumConsultationStatusFieldUpdateOperationsInput | $Enums.ConsultationStatus
+    authority_id?: NullableStringFieldUpdateOperationsInput | string | null
+    authority_name?: NullableStringFieldUpdateOperationsInput | string | null
+    published_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    comment_deadline?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    cpv_codes?: ConsultationUpdatecpv_codesInput | string[]
+    estimated_value?: NullableFloatFieldUpdateOperationsInput | number | null
+    consultation_type?: NullableStringFieldUpdateOperationsInput | string | null
+    official_url?: NullableStringFieldUpdateOperationsInput | string | null
+    opportunity_id?: NullableStringFieldUpdateOperationsInput | string | null
+    retrieved_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    source_updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    content_hash?: StringFieldUpdateOperationsInput | string
+    comments_synced_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    comment_count?: IntFieldUpdateOperationsInput | number
+    summary_lock_until?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    source_records?: SourceRecordUncheckedUpdateManyWithoutConsultationNestedInput
+    documents?: ProcurementDocumentUncheckedUpdateManyWithoutConsultationNestedInput
+    comments?: ConsultationCommentUncheckedUpdateManyWithoutConsultationNestedInput
+    comment_summary?: ConsultationCommentSummaryUncheckedUpdateOneWithoutConsultationNestedInput
   }
 
   export type UserUpsertWithoutAssigned_trackingsInput = {
@@ -107286,7 +107705,8 @@ export namespace Prisma {
   export type OpportunityTrackingCreateManyAssigneeInput = {
     id?: string
     organization_id: string
-    opportunity_id: string
+    opportunity_id?: string | null
+    consultation_id?: string | null
     workflow_status?: $Enums.WorkflowStatus
     is_saved?: boolean
     bid_decision?: $Enums.BidDecision | null
@@ -107684,13 +108104,15 @@ export namespace Prisma {
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
     organization?: OrganizationUpdateOneRequiredWithoutTrackingsNestedInput
-    opportunity?: OpportunityUpdateOneRequiredWithoutTrackingsNestedInput
+    opportunity?: OpportunityUpdateOneWithoutTrackingsNestedInput
+    consultation?: ConsultationUpdateOneWithoutTrackingsNestedInput
   }
 
   export type OpportunityTrackingUncheckedUpdateWithoutAssigneeInput = {
     id?: StringFieldUpdateOperationsInput | string
     organization_id?: StringFieldUpdateOperationsInput | string
-    opportunity_id?: StringFieldUpdateOperationsInput | string
+    opportunity_id?: NullableStringFieldUpdateOperationsInput | string | null
+    consultation_id?: NullableStringFieldUpdateOperationsInput | string | null
     workflow_status?: EnumWorkflowStatusFieldUpdateOperationsInput | $Enums.WorkflowStatus
     is_saved?: BoolFieldUpdateOperationsInput | boolean
     bid_decision?: NullableEnumBidDecisionFieldUpdateOperationsInput | $Enums.BidDecision | null
@@ -107704,7 +108126,8 @@ export namespace Prisma {
   export type OpportunityTrackingUncheckedUpdateManyWithoutAssigneeInput = {
     id?: StringFieldUpdateOperationsInput | string
     organization_id?: StringFieldUpdateOperationsInput | string
-    opportunity_id?: StringFieldUpdateOperationsInput | string
+    opportunity_id?: NullableStringFieldUpdateOperationsInput | string | null
+    consultation_id?: NullableStringFieldUpdateOperationsInput | string | null
     workflow_status?: EnumWorkflowStatusFieldUpdateOperationsInput | $Enums.WorkflowStatus
     is_saved?: BoolFieldUpdateOperationsInput | boolean
     bid_decision?: NullableEnumBidDecisionFieldUpdateOperationsInput | $Enums.BidDecision | null
@@ -108341,7 +108764,8 @@ export namespace Prisma {
 
   export type OpportunityTrackingCreateManyOrganizationInput = {
     id?: string
-    opportunity_id: string
+    opportunity_id?: string | null
+    consultation_id?: string | null
     workflow_status?: $Enums.WorkflowStatus
     is_saved?: boolean
     assignee_id?: string | null
@@ -108773,13 +109197,15 @@ export namespace Prisma {
     decision_note?: NullableStringFieldUpdateOperationsInput | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
-    opportunity?: OpportunityUpdateOneRequiredWithoutTrackingsNestedInput
+    opportunity?: OpportunityUpdateOneWithoutTrackingsNestedInput
+    consultation?: ConsultationUpdateOneWithoutTrackingsNestedInput
     assignee?: UserUpdateOneWithoutAssigned_trackingsNestedInput
   }
 
   export type OpportunityTrackingUncheckedUpdateWithoutOrganizationInput = {
     id?: StringFieldUpdateOperationsInput | string
-    opportunity_id?: StringFieldUpdateOperationsInput | string
+    opportunity_id?: NullableStringFieldUpdateOperationsInput | string | null
+    consultation_id?: NullableStringFieldUpdateOperationsInput | string | null
     workflow_status?: EnumWorkflowStatusFieldUpdateOperationsInput | $Enums.WorkflowStatus
     is_saved?: BoolFieldUpdateOperationsInput | boolean
     assignee_id?: NullableStringFieldUpdateOperationsInput | string | null
@@ -108793,7 +109219,8 @@ export namespace Prisma {
 
   export type OpportunityTrackingUncheckedUpdateManyWithoutOrganizationInput = {
     id?: StringFieldUpdateOperationsInput | string
-    opportunity_id?: StringFieldUpdateOperationsInput | string
+    opportunity_id?: NullableStringFieldUpdateOperationsInput | string | null
+    consultation_id?: NullableStringFieldUpdateOperationsInput | string | null
     workflow_status?: EnumWorkflowStatusFieldUpdateOperationsInput | $Enums.WorkflowStatus
     is_saved?: BoolFieldUpdateOperationsInput | boolean
     assignee_id?: NullableStringFieldUpdateOperationsInput | string | null
@@ -110126,6 +110553,7 @@ export namespace Prisma {
     documents?: ProcurementDocumentUpdateManyWithoutConsultationNestedInput
     comments?: ConsultationCommentUpdateManyWithoutConsultationNestedInput
     comment_summary?: ConsultationCommentSummaryUpdateOneWithoutConsultationNestedInput
+    trackings?: OpportunityTrackingUpdateManyWithoutConsultationNestedInput
   }
 
   export type ConsultationUncheckedUpdateWithoutAuthorityInput = {
@@ -110158,6 +110586,7 @@ export namespace Prisma {
     documents?: ProcurementDocumentUncheckedUpdateManyWithoutConsultationNestedInput
     comments?: ConsultationCommentUncheckedUpdateManyWithoutConsultationNestedInput
     comment_summary?: ConsultationCommentSummaryUncheckedUpdateOneWithoutConsultationNestedInput
+    trackings?: OpportunityTrackingUncheckedUpdateManyWithoutConsultationNestedInput
   }
 
   export type ConsultationUncheckedUpdateManyWithoutAuthorityInput = {
@@ -110715,6 +111144,7 @@ export namespace Prisma {
   export type OpportunityTrackingCreateManyOpportunityInput = {
     id?: string
     organization_id: string
+    consultation_id?: string | null
     workflow_status?: $Enums.WorkflowStatus
     is_saved?: boolean
     assignee_id?: string | null
@@ -110985,6 +111415,7 @@ export namespace Prisma {
     documents?: ProcurementDocumentUpdateManyWithoutConsultationNestedInput
     comments?: ConsultationCommentUpdateManyWithoutConsultationNestedInput
     comment_summary?: ConsultationCommentSummaryUpdateOneWithoutConsultationNestedInput
+    trackings?: OpportunityTrackingUpdateManyWithoutConsultationNestedInput
   }
 
   export type ConsultationUncheckedUpdateWithoutOpportunityInput = {
@@ -111017,6 +111448,7 @@ export namespace Prisma {
     documents?: ProcurementDocumentUncheckedUpdateManyWithoutConsultationNestedInput
     comments?: ConsultationCommentUncheckedUpdateManyWithoutConsultationNestedInput
     comment_summary?: ConsultationCommentSummaryUncheckedUpdateOneWithoutConsultationNestedInput
+    trackings?: OpportunityTrackingUncheckedUpdateManyWithoutConsultationNestedInput
   }
 
   export type ConsultationUncheckedUpdateManyWithoutOpportunityInput = {
@@ -111302,12 +111734,14 @@ export namespace Prisma {
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
     organization?: OrganizationUpdateOneRequiredWithoutTrackingsNestedInput
+    consultation?: ConsultationUpdateOneWithoutTrackingsNestedInput
     assignee?: UserUpdateOneWithoutAssigned_trackingsNestedInput
   }
 
   export type OpportunityTrackingUncheckedUpdateWithoutOpportunityInput = {
     id?: StringFieldUpdateOperationsInput | string
     organization_id?: StringFieldUpdateOperationsInput | string
+    consultation_id?: NullableStringFieldUpdateOperationsInput | string | null
     workflow_status?: EnumWorkflowStatusFieldUpdateOperationsInput | $Enums.WorkflowStatus
     is_saved?: BoolFieldUpdateOperationsInput | boolean
     assignee_id?: NullableStringFieldUpdateOperationsInput | string | null
@@ -111322,6 +111756,7 @@ export namespace Prisma {
   export type OpportunityTrackingUncheckedUpdateManyWithoutOpportunityInput = {
     id?: StringFieldUpdateOperationsInput | string
     organization_id?: StringFieldUpdateOperationsInput | string
+    consultation_id?: NullableStringFieldUpdateOperationsInput | string | null
     workflow_status?: EnumWorkflowStatusFieldUpdateOperationsInput | $Enums.WorkflowStatus
     is_saved?: BoolFieldUpdateOperationsInput | boolean
     assignee_id?: NullableStringFieldUpdateOperationsInput | string | null
@@ -111726,6 +112161,21 @@ export namespace Prisma {
     created_at?: Date | string
   }
 
+  export type OpportunityTrackingCreateManyConsultationInput = {
+    id?: string
+    organization_id: string
+    opportunity_id?: string | null
+    workflow_status?: $Enums.WorkflowStatus
+    is_saved?: boolean
+    assignee_id?: string | null
+    bid_decision?: $Enums.BidDecision | null
+    decided_by_id?: string | null
+    decided_at?: Date | string | null
+    decision_note?: string | null
+    created_at?: Date | string
+    updated_at?: Date | string
+  }
+
   export type SourceRecordUpdateWithoutConsultationInput = {
     id?: StringFieldUpdateOperationsInput | string
     dataset?: StringFieldUpdateOperationsInput | string
@@ -111869,6 +112319,51 @@ export namespace Prisma {
     body?: StringFieldUpdateOperationsInput | string
     posted_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type OpportunityTrackingUpdateWithoutConsultationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    workflow_status?: EnumWorkflowStatusFieldUpdateOperationsInput | $Enums.WorkflowStatus
+    is_saved?: BoolFieldUpdateOperationsInput | boolean
+    bid_decision?: NullableEnumBidDecisionFieldUpdateOperationsInput | $Enums.BidDecision | null
+    decided_by_id?: NullableStringFieldUpdateOperationsInput | string | null
+    decided_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    decision_note?: NullableStringFieldUpdateOperationsInput | string | null
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    organization?: OrganizationUpdateOneRequiredWithoutTrackingsNestedInput
+    opportunity?: OpportunityUpdateOneWithoutTrackingsNestedInput
+    assignee?: UserUpdateOneWithoutAssigned_trackingsNestedInput
+  }
+
+  export type OpportunityTrackingUncheckedUpdateWithoutConsultationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    organization_id?: StringFieldUpdateOperationsInput | string
+    opportunity_id?: NullableStringFieldUpdateOperationsInput | string | null
+    workflow_status?: EnumWorkflowStatusFieldUpdateOperationsInput | $Enums.WorkflowStatus
+    is_saved?: BoolFieldUpdateOperationsInput | boolean
+    assignee_id?: NullableStringFieldUpdateOperationsInput | string | null
+    bid_decision?: NullableEnumBidDecisionFieldUpdateOperationsInput | $Enums.BidDecision | null
+    decided_by_id?: NullableStringFieldUpdateOperationsInput | string | null
+    decided_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    decision_note?: NullableStringFieldUpdateOperationsInput | string | null
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type OpportunityTrackingUncheckedUpdateManyWithoutConsultationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    organization_id?: StringFieldUpdateOperationsInput | string
+    opportunity_id?: NullableStringFieldUpdateOperationsInput | string | null
+    workflow_status?: EnumWorkflowStatusFieldUpdateOperationsInput | $Enums.WorkflowStatus
+    is_saved?: BoolFieldUpdateOperationsInput | boolean
+    assignee_id?: NullableStringFieldUpdateOperationsInput | string | null
+    bid_decision?: NullableEnumBidDecisionFieldUpdateOperationsInput | $Enums.BidDecision | null
+    decided_by_id?: NullableStringFieldUpdateOperationsInput | string | null
+    decided_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    decision_note?: NullableStringFieldUpdateOperationsInput | string | null
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type AwardSupplierCreateManyAwardInput = {

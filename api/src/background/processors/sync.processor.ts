@@ -3,7 +3,7 @@ import { Processor, WorkerHost } from '@nestjs/bullmq';
 import { InjectQueue } from '@nestjs/bullmq';
 import { Job, Queue } from 'bullmq';
 import { NotificationJobNames, Queues, SyncJobNames } from '@/core/queues/queues.constants';
-import { SyncService } from '@/modules/ingestion/services/sync.service';
+import { SyncService, type BackfillWindow } from '@/modules/ingestion/services/sync.service';
 import { SourceHealthService } from '@/modules/ingestion/services/source-health.service';
 import { StatusRefreshService } from '@/modules/ingestion/services/status-refresh.service';
 import { ConsultationCommentsService } from '@/modules/market/services/consultation-comments.service';
@@ -27,8 +27,8 @@ export class SyncProcessor extends WorkerHost {
     async process(job: Job): Promise<unknown> {
         switch (job.name) {
             case SyncJobNames.RUN_SOURCE: {
-                const { code, syncJobId, triggeredBy, jobType } = job.data as { code: SourceCode; syncJobId?: string; triggeredBy?: string; jobType?: string };
-                await this.sync.runSource(code, { syncJobId, triggeredBy: triggeredBy ?? 'scheduler', jobType });
+                const { code, syncJobId, triggeredBy, jobType, datasets, backfill } = job.data as { code: SourceCode; syncJobId?: string; triggeredBy?: string; jobType?: string; datasets?: string[]; backfill?: BackfillWindow };
+                await this.sync.runSource(code, { syncJobId, triggeredBy: triggeredBy ?? 'scheduler', jobType, datasets, backfill });
                 return { ok: true };
             }
             case SyncJobNames.HEALTH_CHECK:

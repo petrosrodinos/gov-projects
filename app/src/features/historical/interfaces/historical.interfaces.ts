@@ -156,7 +156,7 @@ export interface HistoricalStats {
   minimum: number | null;
   maximum: number | null;
   budget_vs_final: { records_with_budget: number; median_ratio: number | null; below_budget: number; above_budget: number };
-  award_rate: { tenders: number; awarded: number; rate: number | null };
+  award_rate: { tenders: number; awarded: number; rate: number | null; partial: boolean; awards_from: string | null };
   distinct_authorities: number;
   top_suppliers: { id: string; name: string; wins: number; total: number }[];
   timeline: { period: string; count: number; total: number }[];

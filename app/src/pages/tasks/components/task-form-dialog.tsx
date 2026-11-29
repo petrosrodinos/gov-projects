@@ -1,4 +1,5 @@
 import { useEffect, useMemo, type FC } from "react";
+import { DatePicker } from "@/components/ui/date-picker";
 import { Link } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -145,7 +146,7 @@ export const TaskFormDialog: FC<TaskFormDialogProps> = ({ open, onClose, task, d
                     <FormItem>
                       <FormLabel>Due date</FormLabel>
                       <FormControl>
-                        <Input type="date" {...field} />
+                        <DatePicker value={field.value} onChange={(v) => field.onChange(v ?? "")} label="Due date" />
                       </FormControl>
                       <FormMessage />
                     </FormItem>

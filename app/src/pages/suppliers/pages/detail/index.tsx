@@ -123,10 +123,12 @@ const SupplierDetailPage: FC = () => {
         </p>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
         <KpiCard label="Public contracts" value={formatNumber(s.stats.contracts)} icon={Factory} />
         <KpiCard label="Total contract value" value={<Money value={s.stats.total_contract_value} compact />} caption="Sum of signed contracts" />
         <KpiCard label="Average contract" value={<Money value={s.stats.average_contract} compact />} />
+        <KpiCard label="Awards" value={formatNumber(s.stats.awards)} />
+        <KpiCard label="Total award value" value={<Money value={s.stats.total_award_value} compact />} caption="Sum of award decisions" />
       </div>
 
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_320px]">

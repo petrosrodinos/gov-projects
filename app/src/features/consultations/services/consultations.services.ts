@@ -25,6 +25,14 @@ export const getConsultation = async (id: string): Promise<ConsultationDetail> =
   }
 };
 
+export const updateConsultationTracking = async ({ id, is_saved }: { id: string; is_saved: boolean }): Promise<{ is_saved: boolean }> => {
+  try {
+    return (await axiosInstance.patch(ApiRoutes.consultations.tracking(id), { is_saved })).data;
+  } catch (error) {
+    throw new Error(apiErrorMessage(error, "Failed to update consultation."));
+  }
+};
+
 export const getConsultationComments = async (id: string, page: number, limit = 10): Promise<ConsultationCommentsPage> => {
   try {
     return (await axiosInstance.get(ApiRoutes.consultations.comments(id), { params: { page, limit } })).data;

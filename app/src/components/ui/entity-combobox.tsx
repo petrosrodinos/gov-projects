@@ -1,5 +1,6 @@
 import { useMemo, useState, type FC, type ReactNode } from "react";
-import { Check, ChevronsUpDown, Loader2, X } from "lucide-react";
+import { Check, ChevronsUpDown, X } from "lucide-react";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
@@ -25,8 +26,6 @@ export interface EntityComboboxProps {
   onOpenChange?: (open: boolean) => void;
   onChange: (option: { id: string; name: string } | null) => void;
   className?: string;
-  /** Max rows rendered at once; the rest are reachable by typing. */
-  maxRendered?: number;
 }
 
 const normalize = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim();
@@ -35,7 +34,7 @@ const normalize = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLow
  * Searchable single-entity picker (Popover + Command). Receives the full option list and
  * filters it client-side (accent-insensitive, so Greek names match without tonos).
  */
-export const EntityCombobox: FC<EntityComboboxProps> = ({ id, icon, placeholder, value, valueLabel, options, loading, onOpenChange, onChange, className, maxRendered = 200 }) => {
+export const EntityCombobox: FC<EntityComboboxProps> = ({ id, icon, placeholder, value, valueLabel, options, loading, onOpenChange, onChange, className }) => {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
 
@@ -46,7 +45,6 @@ export const EntityCombobox: FC<EntityComboboxProps> = ({ id, icon, placeholder,
     const q = normalize(query);
     return q ? indexed.filter((r) => r.key.includes(q)).map((r) => r.o) : options;
   }, [indexed, options, query]);
-  const visible = filtered.slice(0, maxRendered);
 
   const handleOpenChange = (next: boolean) => {
     setOpen(next);
@@ -72,14 +70,16 @@ export const EntityCombobox: FC<EntityComboboxProps> = ({ id, icon, placeholder,
             <CommandInput placeholder="Search…" value={query} onValueChange={setQuery} />
             <CommandList className="max-h-64">
               {loading ? (
-                <div className="flex justify-center py-5 text-muted-foreground">
-                  <Loader2 className="size-4 animate-spin" aria-label="Loading" />
+                <div className="space-y-2 p-2" role="status" aria-label="Loading">
+                  {Array.from({ length: 6 }).map((_, i) => (
+                    <Skeleton key={i} className="h-8 w-full" />
+                  ))}
                 </div>
               ) : (
                 <>
                   <CommandEmpty>No matches.</CommandEmpty>
                   <CommandGroup>
-                    {visible.map((o) => (
+                    {filtered.map((o) => (
                       <CommandItem
                         key={o.id}
                         value={o.id}
@@ -97,7 +97,6 @@ export const EntityCombobox: FC<EntityComboboxProps> = ({ id, icon, placeholder,
                       </CommandItem>
                     ))}
                   </CommandGroup>
-                  {filtered.length > visible.length && <div className="px-3 py-2 text-caption text-muted-foreground">Showing {visible.length} of {filtered.length} — keep typing to narrow down.</div>}
                 </>
               )}
             </CommandList>

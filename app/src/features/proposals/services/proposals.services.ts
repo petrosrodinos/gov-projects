@@ -82,7 +82,7 @@ const filenameFrom = (header: string | undefined, fallback: string) => {
 export const exportProposal = async ({ id, format, version }: { id: string; format: ProposalExportFormat; version?: number }): Promise<ProposalExportFile> => {
   try {
     const response = await axiosInstance.get(ApiRoutes.proposals.export(id), { params: { format, ...(version ? { version } : {}) }, responseType: "blob" });
-    return { blob: response.data as Blob, filename: filenameFrom(response.headers["content-disposition"] as string | undefined, `proposal.${format === "markdown" ? "md" : "html"}`) };
+    return { blob: response.data as Blob, filename: filenameFrom(response.headers["content-disposition"] as string | undefined, `proposal.${format === "markdown" ? "md" : format}`) };
   } catch (error) {
     throw new Error(apiErrorMessage(error, "Export failed. Please try again."));
   }

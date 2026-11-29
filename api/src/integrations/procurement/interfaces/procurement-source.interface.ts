@@ -197,6 +197,8 @@ export interface SourceBatch {
 export interface SyncContext {
     backfillDays: number;
     maxPages: number;
+    /** Inclusive upper bound for date-windowed discovery (manual backfills); defaults to today. */
+    dateTo?: Date;
     signal?: AbortSignal;
 }
 

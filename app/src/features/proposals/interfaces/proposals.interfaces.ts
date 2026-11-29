@@ -6,7 +6,7 @@ export type ProposalStatus = (typeof ProposalStatuses)[keyof typeof ProposalStat
 /** Statuses in which a proposal can no longer be edited (api proposals.service saveVersion). */
 export const READ_ONLY_PROPOSAL_STATUSES: ProposalStatus[] = [ProposalStatuses.SUBMITTED, ProposalStatuses.ARCHIVED];
 
-export const ProposalExportFormats = { MARKDOWN: "markdown", HTML: "html" } as const;
+export const ProposalExportFormats = { MARKDOWN: "markdown", HTML: "html", PDF: "pdf", DOCX: "docx" } as const;
 export type ProposalExportFormat = (typeof ProposalExportFormats)[keyof typeof ProposalExportFormats];
 
 export const PRICING_SECTION_KEY = "pricing";

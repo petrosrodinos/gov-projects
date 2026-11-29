@@ -20,6 +20,7 @@ export const AuditActions = {
     OPPORTUNITY_STATUS_CHANGED: 'opportunity.status_changed',
     OPPORTUNITY_ASSIGNED: 'opportunity.assigned',
     OPPORTUNITY_SAVED: 'opportunity.saved',
+    CONSULTATION_SAVED: 'consultation.saved',
     BID_DECISION: 'opportunity.bid_decision',
     BID_ANALYSIS_CREATED: 'ai.bid_analysis',
     PRICE_RECOMMENDATION: 'ai.price_recommendation',

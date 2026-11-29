@@ -39,10 +39,10 @@ export const AnalyticsMonthsOptions: { id: string; label: string }[] = [
 ];
 
 /** CPV grouping depth for market analytics. */
-export const CpvLevelOptions: { id: string; label: string }[] = [
-  { id: "2", label: "Division (2 digits)" },
-  { id: "3", label: "Group (3 digits)" },
-  { id: "5", label: "Class (5 digits)" },
+export const CpvLevelOptions: { id: string; label: string; description: string }[] = [
+  { id: "2", label: "Division (2 digits)", description: "Broadest: whole sectors, e.g. 45 Construction work" },
+  { id: "3", label: "Group (3 digits)", description: "Mid-level: subdivisions of a sector, e.g. 452 Building & civil engineering" },
+  { id: "5", label: "Class (5 digits)", description: "Most specific: narrow categories, e.g. 45233 Road construction" },
 ];
 
 /** Trend / timeline chart metric toggle. */

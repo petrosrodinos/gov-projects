@@ -1,4 +1,4 @@
-import { Controller, Get, HttpCode, Param, ParseUUIDPipe, Post, Query, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Param, ParseUUIDPipe, Patch, Post, Query, UseGuards } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 import { ApiBearerAuth, ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { JwtGuard } from '@/shared/guards/jwt.guard';
@@ -28,6 +28,8 @@ import { AnalyticsService } from './services/analytics.service';
 import { CompetitorsService } from './services/competitors.service';
 import { ConsultationsService } from './services/consultations.service';
 import { ConsultationCommentsService } from './services/consultation-comments.service';
+import { UpdateConsultationTrackingDto } from './dto/update-consultation-tracking.dto';
+import type { OrgContext } from '@/shared/interfaces/org-context.interface';
 import { ReferenceService } from './services/reference.service';
 
 @ApiTags('Market intelligence')
@@ -51,8 +53,15 @@ export class MarketController {
     }
 
     @Get('consultations/:id')
-    consultation(@Param('id', ParseUUIDPipe) id: string) {
-        return this.consultations.findOne(id);
+    consultation(@CurrentOrg('id') orgId: string, @Param('id', ParseUUIDPipe) id: string) {
+        return this.consultations.findOne(id, orgId);
+    }
+
+    @Patch('consultations/:id/tracking')
+    @OrgRoles(OrgRole.MEMBER)
+    @ApiOperation({ summary: 'Save or unsave a consultation (same tracking as opportunities)' })
+    updateConsultationTracking(@CurrentOrg() org: OrgContext, @CurrentUser('id') userId: string, @Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateConsultationTrackingDto) {
+        return this.consultations.setSaved(org, userId, id, dto.is_saved);
     }
 
     @Get('consultations/:id/comments')
@@ -198,6 +207,12 @@ export class ReferenceController {
     @Get('suppliers')
     suppliers(@Query(new ZodValidationPipe(LookupQuerySchema)) q: { q?: string; limit?: number }) {
         return this.reference.searchSuppliers(q.q, q.limit);
+    }
+
+    @Get('suppliers/stats')
+    @ApiOperation({ summary: 'Contract/award totals per supplier' })
+    supplierStats() {
+        return this.reference.supplierStats();
     }
 
     @Get('sources')

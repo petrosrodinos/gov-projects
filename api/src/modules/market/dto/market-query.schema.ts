@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { ConsultationStatus, ContractType, ProcedureType } from 'generated/prisma';
-import { csv, paginationFields } from '@/shared/utils/pagination/pagination.utils';
+import { booleanString, csv, paginationFields } from '@/shared/utils/pagination/pagination.utils';
 
 const enumList = <T extends Record<string, string>>(e: T) => csv().pipe(z.array(z.nativeEnum(e)).optional());
 
@@ -58,6 +58,7 @@ export const ConsultationQuerySchema = z.object({
     published_from: z.coerce.date().optional(),
     published_to: z.coerce.date().optional(),
     project_id: z.string().uuid().optional(),
+    saved: booleanString().describe("Only consultations the organization saved"),
     order_by: z.enum(['published_at', 'deadline']).optional().default('published_at'),
 });
 export type ConsultationQueryType = z.infer<typeof ConsultationQuerySchema>;

@@ -1,6 +1,6 @@
 import type { FC } from "react";
 import { useNavigate } from "react-router-dom";
-import { Bookmark, BookmarkCheck, Calculator, FileText, MessageSquareText, Sparkles } from "lucide-react";
+import { Calculator, FileText, MessageSquareText, Sparkles } from "lucide-react";
 import { SectionCard, Field, FieldList } from "@/components/ui/section-card";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { DeadlineIndicator } from "@/components/ui/deadline-indicator";
@@ -8,6 +8,7 @@ import { DataUnavailable, Money } from "@/components/ui/data-unavailable";
 import { DecisionBadge } from "@/components/ui/decision-badge";
 import { WorkflowStepper } from "@/components/ui/workflow-stepper";
 import { Button } from "@/components/ui/button";
+import { SaveButton } from "@/components/ui/save-button";
 import { Routes } from "@/routes/routes";
 import { useUiStore } from "@/stores/ui";
 import { formatDate, formatDateTime } from "@/lib/format";
@@ -115,18 +116,7 @@ export const DetailRail: FC<{ opportunity: OpportunityDetail; onNavigateTab: (ta
               onChange={(userId) => tracking.mutate({ id: o.id, assignee_id: userId })}
             />
           </div>
-          <Button
-            type="button"
-            variant="outline"
-            className="w-full"
-            aria-pressed={saved}
-            disabled={!canEdit}
-            loading={tracking.isPending && tracking.variables?.is_saved !== undefined}
-            onClick={() => tracking.mutate({ id: o.id, is_saved: !saved })}
-          >
-            {saved ? <BookmarkCheck className="text-primary" /> : <Bookmark />}
-            {saved ? "Saved" : "Save opportunity"}
-          </Button>
+          <SaveButton variant="block" itemLabel="opportunity" saved={saved} disabled={!canEdit} loading={tracking.isPending && tracking.variables?.is_saved !== undefined} onToggle={() => tracking.mutate({ id: o.id, is_saved: !saved })} />
           <div className="space-y-1.5">
             <span className="text-caption text-muted-foreground">Workflow</span>
             <WorkflowStepper

@@ -41,7 +41,8 @@ const OrganizationMembersPage: FC = () => {
   const removingSelf = !!removing && removing.user_id === me?.id;
   // Owners can only be changed by owners; never offer OWNER to non-owners.
   const canChangeRole = (m: Member) => isAdmin && (isOwner || m.role !== "OWNER");
-  const canRemove = (m: Member) => m.user_id === me?.id || (isAdmin && (isOwner || m.role !== "OWNER"));
+  // Owners cannot leave; members can leave; admins can remove others (owners only by owners).
+  const canRemove = (m: Member) => (m.user_id === me?.id ? m.role !== "OWNER" : isAdmin && (isOwner || m.role !== "OWNER"));
   const roleOptions = OrgRoleFormOptions.filter((r) => r.id !== "OWNER" || isOwner);
 
   const memberName = (m: Member) => m.full_name ?? m.email;

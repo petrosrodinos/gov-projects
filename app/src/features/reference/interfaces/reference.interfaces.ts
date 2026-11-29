@@ -18,6 +18,18 @@ export interface AuthorityOption {
 export interface SupplierOption {
   id: string;
   name: string;
+  nuts_code: string | null;
+}
+
+export interface SupplierStats {
+  id: string;
+  contracts: number;
+  total_value: number;
+  average_contract: number | null;
+  awards: number;
+  last_signed: string | null;
+  /** Two-digit CPV divisions of this supplier's contracts and awards. */
+  cpv_divisions: string[];
 }
 
 export interface AuthorityTypeOption {

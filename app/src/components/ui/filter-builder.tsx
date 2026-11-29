@@ -2,6 +2,7 @@ import { Plus, Trash2, FolderPlus } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { DateRangePicker } from "@/components/ui/date-picker";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { TagInput } from "@/components/ui/tag-input";
 import { MultiSelect } from "@/components/ui/multi-select";
@@ -186,11 +187,7 @@ function ConditionRow({ condition, onChange, onRemove, sources }: { condition: F
           (condition.operator === "after_now" ? (
             <span className="inline-flex h-9 items-center text-[13px] text-muted-foreground">No value needed</span>
           ) : condition.operator === "between" ? (
-            <div className="flex items-center gap-2">
-              <Input type="date" value={String(range.from ?? "")} onChange={(e) => onChange({ ...condition, value: { ...range, from: e.target.value || undefined } })} aria-label="From date" />
-              <span className="text-muted-foreground">–</span>
-              <Input type="date" value={String(range.to ?? "")} onChange={(e) => onChange({ ...condition, value: { ...range, to: e.target.value || undefined } })} aria-label="To date" />
-            </div>
+            <DateRangePicker value={{ from: range.from ? String(range.from) : undefined, to: range.to ? String(range.to) : undefined }} onChange={(r) => onChange({ ...condition, value: r })} className="sm:w-72" />
           ) : (
             <Input type="number" min={1} max={730} value={typeof condition.value === "number" ? condition.value : 14} onChange={(e) => onChange({ ...condition, value: Number(e.target.value) || 1 })} aria-label="Days" className="sm:w-32" />
           ))}

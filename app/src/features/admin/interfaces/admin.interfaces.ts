@@ -219,6 +219,27 @@ export interface TriggerSyncDto {
   job_type: ManualSyncJobType;
 }
 
+export const BackfillDatasets = {
+  NOTICE: "notice",
+  REQUEST: "request",
+  AUCTION: "auction",
+  CONTRACT: "contract",
+  PAYMENT: "payment",
+} as const;
+export type BackfillDataset = (typeof BackfillDatasets)[keyof typeof BackfillDatasets];
+
+export interface TriggerBackfillDto {
+  code: string;
+  date_from: string;
+  date_to?: string;
+  datasets?: BackfillDataset[];
+}
+
+export interface BackfillParams {
+  backfill?: { dateFrom: string; dateTo: string };
+  datasets?: BackfillDataset[] | null;
+}
+
 export interface SyncJobQuery {
   page?: number;
   limit?: number;

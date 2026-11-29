@@ -1,7 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "@/hooks/use-toast";
 import { useOrganizationStore } from "@/stores/organization";
-import { generateConsultationCommentSummary, getConsultation, getConsultationCommentSummary, getConsultationComments, getConsultations } from "../services/consultations.services";
+import { generateConsultationCommentSummary, getConsultation, getConsultationCommentSummary, getConsultationComments, getConsultations, updateConsultationTracking } from "../services/consultations.services";
 import type { ConsultationQuery } from "../interfaces/consultations.interfaces";
 
 export const useGetConsultations = (query: ConsultationQuery) => {
@@ -38,5 +38,19 @@ export const useGenerateConsultationCommentSummary = (id: string | undefined) =>
       queryClient.invalidateQueries({ queryKey: ["consultation-comment-summary", orgId, id] });
       toast({ title: "Summary not generated", description: error.message, variant: "error" });
     },
+  });
+};
+
+/** Save / unsave a consultation: the same tracking (and the same toast copy) as saving an opportunity. */
+export const useUpdateConsultationTracking = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: updateConsultationTracking,
+    onSuccess: (_, vars) => {
+      queryClient.invalidateQueries({ queryKey: ["consultations"] });
+      queryClient.invalidateQueries({ queryKey: ["consultation"] });
+      toast({ title: vars.is_saved ? "Consultation saved" : "Removed from saved", duration: 1800 });
+    },
+    onError: (error: Error) => toast({ title: "Could not update consultation", description: error.message, variant: "error" }),
   });
 };

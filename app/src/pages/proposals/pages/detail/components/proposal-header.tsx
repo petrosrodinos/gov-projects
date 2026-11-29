@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-import { ProposalStatusDescriptionOptions, ProposalStatusFormOptions } from "@/config/constants/dropdowns/proposals/proposal-status-form.options";
+import { getProposalStatusLabel, ProposalStatusDescriptionOptions, ProposalStatusFormOptions } from "@/config/constants/dropdowns/proposals/proposal-status-form.options";
 import { formatRelative } from "@/lib/format";
 import { Routes } from "@/routes/routes";
 import { ProposalExportFormats, ProposalStatuses, READ_ONLY_PROPOSAL_STATUSES, type ProposalExportFormat, type ProposalStatus } from "@/features/proposals/interfaces/proposals.interfaces";
@@ -122,9 +122,10 @@ export const ProposalHeader: FC<ProposalHeaderProps> = (p) => {
         <div className="flex flex-wrap items-center gap-2">
           <Select value={p.status} onValueChange={(v) => p.onStatusChange(v as ProposalStatus)} disabled={!p.canEditMeta || p.savingMeta}>
             <SelectTrigger className="h-9 w-[150px] bg-card" aria-label="Proposal status">
-              <SelectValue />
+              {/* Show only the label — the items also contain a description line that must not leak into the trigger. */}
+              <SelectValue>{getProposalStatusLabel(p.status)}</SelectValue>
             </SelectTrigger>
-            <SelectContent>
+            <SelectContent className="min-w-[260px]">
               {ProposalStatusFormOptions.map((o) => {
                 const adminOnly = o.id === ProposalStatuses.APPROVED && !p.canApprove;
                 const lockedByDirty = p.isDirty && READ_ONLY_PROPOSAL_STATUSES.includes(o.id);
@@ -149,6 +150,8 @@ export const ProposalHeader: FC<ProposalHeaderProps> = (p) => {
             <DropdownMenuContent align="end">
               <DropdownMenuLabel className="text-caption font-normal text-muted-foreground">{p.isDirty ? "Exports the last saved version" : `Exports version ${p.viewingVersion}`}</DropdownMenuLabel>
               <DropdownMenuSeparator />
+              <DropdownMenuItem onSelect={() => p.onExport(ProposalExportFormats.PDF)}>PDF (.pdf)</DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => p.onExport(ProposalExportFormats.DOCX)}>Word (.docx)</DropdownMenuItem>
               <DropdownMenuItem onSelect={() => p.onExport(ProposalExportFormats.MARKDOWN)}>Markdown (.md)</DropdownMenuItem>
               <DropdownMenuItem onSelect={() => p.onExport(ProposalExportFormats.HTML)}>HTML (.html)</DropdownMenuItem>
             </DropdownMenuContent>
