@@ -39,6 +39,34 @@ export const AnalyticsQuerySchema = z.object({
 });
 export type AnalyticsQueryType = z.infer<typeof AnalyticsQuerySchema>;
 
+/** Shared filters for the market network views (flow, relationships, ecosystems). */
+export const NetworkQuerySchema = z.object({
+    /** Look-back window in months; 0 = all time. */
+    months: z.coerce.number().int().min(0).max(120).optional().default(0),
+    project_id: z.string().uuid().optional(),
+    /** CPV codes or digit prefixes (e.g. "45" for a whole division). */
+    cpv: csv(),
+    region: csv(),
+    authority_type: z.string().max(200).optional(),
+    min_value: z.coerce.number().min(0).optional(),
+    /** Size flows by signed contract value or by payments made. */
+    measure: z.enum(['value', 'paid']).optional().default('value'),
+    /** Keep only the N largest buyers and N largest suppliers (by value); omitted = everyone. */
+    top: z.coerce.number().int().min(1).max(5000).optional(),
+});
+export type NetworkQueryType = z.infer<typeof NetworkQuerySchema>;
+
+export const NetworkEgoQuerySchema = NetworkQuerySchema.extend({
+    /** Authority or supplier in the centre; defaults to the largest buyer in scope. */
+    focus: z.string().uuid().optional(),
+    /** Nodes whose own connections are also shown (max 10). */
+    expand: csv().pipe(z.array(z.string().uuid()).max(10).optional()),
+});
+export type NetworkEgoQueryType = z.infer<typeof NetworkEgoQuerySchema>;
+
+export const NetworkNodeQuerySchema = NetworkQuerySchema.extend({ id: z.string().uuid() });
+export type NetworkNodeQueryType = z.infer<typeof NetworkNodeQuerySchema>;
+
 export const CompetitorQuerySchema = z.object({
     months: z.coerce.number().int().min(1).max(120).optional().default(24),
     project_id: z.string().uuid().optional(),

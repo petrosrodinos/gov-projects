@@ -159,15 +159,7 @@ export class AnalyticsService {
             .map(([period, values]) => ({ period, competitions: values.length, total_value: round(values.reduce((s, v) => s + v, 0)), average_value: round(mean(values)) }));
     }
 
-    private async cpvLabels(prefixes: string[]): Promise<Map<string, { code: string; label: string }>> {
-        const map = new Map<string, { code: string; label: string }>();
-        if (!prefixes.length) return map;
-        const digits = prefixes.map((p) => p.padEnd(8, '0'));
-        const rows = await this.prisma.cpv.findMany({ where: { digits: { in: digits } }, select: { code: true, digits: true, description_en: true, description_el: true } });
-        rows.forEach((r) => {
-            const prefix = prefixes.find((p) => p.padEnd(8, '0') === r.digits);
-            if (prefix) map.set(prefix, { code: r.code, label: r.description_en ?? r.description_el });
-        });
-        return map;
+    private cpvLabels(prefixes: string[]): Promise<Map<string, { code: string; label: string }>> {
+        return this.scope.cpvLabels(prefixes);
     }
 }

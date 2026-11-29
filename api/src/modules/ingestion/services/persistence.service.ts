@@ -489,6 +489,47 @@ export class PersistenceService {
         }
     }
 
+    /**
+     * Links already-stored awards/contracts that have no opportunity yet (they were imported before their tender,
+     * e.g. during a historical backfill). Reference match only; advances the opportunity lifecycle like live ingestion.
+     * Keyset-paginated by id so rows that never match are not re-scanned. Emits no notifications.
+     */
+    async relinkBatch(kind: 'award' | 'contract', afterId: string | null, take = 500): Promise<{ scanned: number; linked: number; lastId: string | null }> {
+        const where = { opportunity_id: null, cancelled: false, NOT: { related_references: { isEmpty: true } }, ...(afterId && { id: { gt: afterId } }) };
+        const rows =
+            kind === 'award'
+                ? (await this.prisma.award.findMany({ where, orderBy: { id: 'asc' }, take, select: { id: true, related_references: true, award_value: true, award_date: true } })).map((r) => ({ id: r.id, refs: r.related_references, value: r.award_value, date: r.award_date }))
+                : (await this.prisma.contract.findMany({ where, orderBy: { id: 'asc' }, take, select: { id: true, related_references: true, contract_value: true, signed_date: true } })).map((r) => ({ id: r.id, refs: r.related_references, value: r.contract_value, date: r.signed_date }));
+        if (!rows.length) return { scanned: 0, linked: 0, lastId: afterId };
+
+        const candidates = await this.resolver.findByReferences(Array.from(new Set(rows.flatMap((r) => r.refs))));
+        let linked = 0;
+        for (const row of rows) {
+            const match = this.resolver.matchByReference(candidates, row.refs);
+            if (!match) continue;
+            try {
+                if (kind === 'award') {
+                    await this.prisma.award.update({ where: { id: row.id }, data: { opportunity_id: match.id } });
+                    await this.advanceOpportunity(match.id, ProcurementStatus.AWARDED, { award_value: row.value, award_date: row.date }, emptyResult());
+                } else {
+                    await this.prisma.contract.update({ where: { id: row.id }, data: { opportunity_id: match.id } });
+                    await this.advanceOpportunity(match.id, ProcurementStatus.CONTRACTED, { contract_date: row.date, award_value: row.value }, emptyResult());
+                }
+                linked++;
+            } catch (error) {
+                this.logger.warn(`Relink failed for ${kind} ${row.id}: ${error.message}`);
+            }
+        }
+        return { scanned: rows.length, linked, lastId: rows[rows.length - 1].id };
+    }
+
+    /** Number of stored awards/contracts still waiting to be linked to an opportunity. */
+    async countUnlinked(): Promise<number> {
+        const where = { opportunity_id: null, cancelled: false, NOT: { related_references: { isEmpty: true } } };
+        const [awards, contracts] = await Promise.all([this.prisma.award.count({ where }), this.prisma.contract.count({ where })]);
+        return awards + contracts;
+    }
+
     /** Builds a matcher linking award/contract records to their canonical opportunity. */
     private async buildLinker(records: (NormalizedAward | NormalizedContract)[], authorityOf: (r: NormalizedRecord) => string | null) {
         const refs = Array.from(new Set(records.flatMap((r) => r.relatedReferences)));

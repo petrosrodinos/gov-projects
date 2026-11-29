@@ -90,6 +90,20 @@ enum SourceHealth {
   UNKNOWN
 }
 
+enum BackfillStatus {
+  PENDING // configured, not started
+  RUNNING
+  PAUSED
+  COMPLETED
+  FAILED
+  CANCELLED
+}
+
+enum BackfillDayStatus {
+  DONE
+  FAILED
+}
+
 enum SyncStatus {
   QUEUED
   RUNNING
@@ -423,6 +437,7 @@ model ProcurementSource {
 
   system         ProcurementSystem  @relation(fields: [system_id], references: [id])
   sync_jobs      SyncJob[]
+  backfill_runs  BackfillRun[]
   checkpoints    SyncCheckpoint[]
   errors         IntegrationError[]
   source_records SourceRecord[]
@@ -1452,4 +1467,91 @@ model AuditLog {
   @@index([user_id, created_at])
   @@index([action])
   @@map("audit_logs")
+}
+
+/// A manually started, resumable historical import for one source over a day window.
+/// Executed as short slices on the sync queue so it survives restarts and can be paused/edited between slices.
+model BackfillRun {
+  id                  String         @id @default(uuid())
+  source_id           String
+  name                String?
+  status              BackfillStatus @default(PENDING)
+  date_from           DateTime       @db.Date
+  date_to             DateTime       @db.Date
+  datasets            String[]
+  newest_first        Boolean        @default(true)
+  requests_per_minute Int            @default(200)
+  slice_pages         Int            @default(100)
+  max_day_attempts    Int            @default(3)
+  relink_when_done    Boolean        @default(true)
+  records_fetched     Int            @default(0)
+  records_created     Int            @default(0)
+  records_updated     Int            @default(0)
+  records_skipped     Int            @default(0)
+  records_failed      Int            @default(0)
+  requests_made       Int            @default(0)
+  error               String?
+  created_by          String?
+  started_at          DateTime?
+  paused_at           DateTime?
+  finished_at         DateTime?
+  last_activity_at    DateTime?
+  created_at          DateTime       @default(now())
+  updated_at          DateTime       @updatedAt
+
+  source        ProcurementSource @relation(fields: [source_id], references: [id], onDelete: Cascade)
+  dataset_state BackfillDataset[]
+  days          BackfillDay[]
+
+  @@index([source_id, status])
+  @@index([created_at])
+  @@map("backfill_runs")
+}
+
+/// Per-dataset progress of a run (notice, auction, ... plus the pseudo-dataset "relink").
+model BackfillDataset {
+  id              String         @id @default(uuid())
+  run_id          String
+  dataset         String
+  position        Int            @default(0)
+  status          BackfillStatus @default(PENDING)
+  total_days      Int            @default(0)
+  days_done       Int            @default(0)
+  days_failed     Int            @default(0)
+  current_day     DateTime?      @db.Date
+  cursor          Json? // phase state (e.g. relink position)
+  records_fetched Int            @default(0)
+  records_created Int            @default(0)
+  records_updated Int            @default(0)
+  records_skipped Int            @default(0)
+  records_failed  Int            @default(0)
+  requests_made   Int            @default(0)
+  last_error      String?
+  started_at      DateTime?
+  finished_at     DateTime?
+  updated_at      DateTime       @updatedAt
+
+  run BackfillRun @relation(fields: [run_id], references: [id], onDelete: Cascade)
+
+  @@unique([run_id, dataset])
+  @@map("backfill_datasets")
+}
+
+/// Ledger of processed days; drives resume (skip DONE), retry (FAILED) and the admin failure list.
+model BackfillDay {
+  run_id          String
+  dataset         String
+  day             DateTime          @db.Date
+  status          BackfillDayStatus
+  records_fetched Int               @default(0)
+  requests_made   Int               @default(0)
+  attempts        Int               @default(1)
+  error           String?
+  updated_at      DateTime          @updatedAt
+
+  run BackfillRun @relation(fields: [run_id], references: [id], onDelete: Cascade)
+
+  @@id([run_id, dataset, day])
+  @@index([run_id, status])
+  @@map("backfill_days")
 }

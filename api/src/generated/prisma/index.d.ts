@@ -250,6 +250,22 @@ export type SearchLog = $Result.DefaultSelection<Prisma.$SearchLogPayload>
  * 
  */
 export type AuditLog = $Result.DefaultSelection<Prisma.$AuditLogPayload>
+/**
+ * Model BackfillRun
+ * A manually started, resumable historical import for one source over a day window.
+ * Executed as short slices on the sync queue so it survives restarts and can be paused/edited between slices.
+ */
+export type BackfillRun = $Result.DefaultSelection<Prisma.$BackfillRunPayload>
+/**
+ * Model BackfillDataset
+ * Per-dataset progress of a run (notice, auction, ... plus the pseudo-dataset "relink").
+ */
+export type BackfillDataset = $Result.DefaultSelection<Prisma.$BackfillDatasetPayload>
+/**
+ * Model BackfillDay
+ * Ledger of processed days; drives resume (skip DONE), retry (FAILED) and the admin failure list.
+ */
+export type BackfillDay = $Result.DefaultSelection<Prisma.$BackfillDayPayload>
 
 /**
  * Enums
@@ -351,6 +367,26 @@ export const SourceHealth: {
 };
 
 export type SourceHealth = (typeof SourceHealth)[keyof typeof SourceHealth]
+
+
+export const BackfillStatus: {
+  PENDING: 'PENDING',
+  RUNNING: 'RUNNING',
+  PAUSED: 'PAUSED',
+  COMPLETED: 'COMPLETED',
+  FAILED: 'FAILED',
+  CANCELLED: 'CANCELLED'
+};
+
+export type BackfillStatus = (typeof BackfillStatus)[keyof typeof BackfillStatus]
+
+
+export const BackfillDayStatus: {
+  DONE: 'DONE',
+  FAILED: 'FAILED'
+};
+
+export type BackfillDayStatus = (typeof BackfillDayStatus)[keyof typeof BackfillDayStatus]
 
 
 export const SyncStatus: {
@@ -549,6 +585,14 @@ export const ContractType: typeof $Enums.ContractType
 export type SourceHealth = $Enums.SourceHealth
 
 export const SourceHealth: typeof $Enums.SourceHealth
+
+export type BackfillStatus = $Enums.BackfillStatus
+
+export const BackfillStatus: typeof $Enums.BackfillStatus
+
+export type BackfillDayStatus = $Enums.BackfillDayStatus
+
+export const BackfillDayStatus: typeof $Enums.BackfillDayStatus
 
 export type SyncStatus = $Enums.SyncStatus
 
@@ -1204,6 +1248,36 @@ export class PrismaClient<
     * ```
     */
   get auditLog(): Prisma.AuditLogDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.backfillRun`: Exposes CRUD operations for the **BackfillRun** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more BackfillRuns
+    * const backfillRuns = await prisma.backfillRun.findMany()
+    * ```
+    */
+  get backfillRun(): Prisma.BackfillRunDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.backfillDataset`: Exposes CRUD operations for the **BackfillDataset** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more BackfillDatasets
+    * const backfillDatasets = await prisma.backfillDataset.findMany()
+    * ```
+    */
+  get backfillDataset(): Prisma.BackfillDatasetDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.backfillDay`: Exposes CRUD operations for the **BackfillDay** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more BackfillDays
+    * const backfillDays = await prisma.backfillDay.findMany()
+    * ```
+    */
+  get backfillDay(): Prisma.BackfillDayDelegate<ExtArgs, ClientOptions>;
 }
 
 export namespace Prisma {
@@ -1697,7 +1771,10 @@ export namespace Prisma {
     AiMessage: 'AiMessage',
     AiUsageLog: 'AiUsageLog',
     SearchLog: 'SearchLog',
-    AuditLog: 'AuditLog'
+    AuditLog: 'AuditLog',
+    BackfillRun: 'BackfillRun',
+    BackfillDataset: 'BackfillDataset',
+    BackfillDay: 'BackfillDay'
   };
 
   export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -1713,7 +1790,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "user" | "passwordResetToken" | "document" | "organization" | "membership" | "invitation" | "country" | "procurementSystem" | "procurementSource" | "syncCheckpoint" | "syncJob" | "integrationError" | "sourceRecord" | "cpv" | "authority" | "supplier" | "opportunity" | "consultation" | "consultationComment" | "consultationCommentSummary" | "award" | "awardSupplier" | "contract" | "contractSupplier" | "payment" | "procurementDocument" | "documentChunk" | "opportunityAnalysis" | "documentAnalysis" | "project" | "projectFilter" | "savedSearch" | "opportunityMatch" | "opportunityTracking" | "comment" | "task" | "bidAnalysis" | "priceAnalysis" | "proposal" | "proposalVersion" | "notification" | "notificationRule" | "aiConversation" | "aiMessage" | "aiUsageLog" | "searchLog" | "auditLog"
+      modelProps: "user" | "passwordResetToken" | "document" | "organization" | "membership" | "invitation" | "country" | "procurementSystem" | "procurementSource" | "syncCheckpoint" | "syncJob" | "integrationError" | "sourceRecord" | "cpv" | "authority" | "supplier" | "opportunity" | "consultation" | "consultationComment" | "consultationCommentSummary" | "award" | "awardSupplier" | "contract" | "contractSupplier" | "payment" | "procurementDocument" | "documentChunk" | "opportunityAnalysis" | "documentAnalysis" | "project" | "projectFilter" | "savedSearch" | "opportunityMatch" | "opportunityTracking" | "comment" | "task" | "bidAnalysis" | "priceAnalysis" | "proposal" | "proposalVersion" | "notification" | "notificationRule" | "aiConversation" | "aiMessage" | "aiUsageLog" | "searchLog" | "auditLog" | "backfillRun" | "backfillDataset" | "backfillDay"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -5195,6 +5272,228 @@ export namespace Prisma {
           }
         }
       }
+      BackfillRun: {
+        payload: Prisma.$BackfillRunPayload<ExtArgs>
+        fields: Prisma.BackfillRunFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.BackfillRunFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$BackfillRunPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.BackfillRunFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$BackfillRunPayload>
+          }
+          findFirst: {
+            args: Prisma.BackfillRunFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$BackfillRunPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.BackfillRunFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$BackfillRunPayload>
+          }
+          findMany: {
+            args: Prisma.BackfillRunFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$BackfillRunPayload>[]
+          }
+          create: {
+            args: Prisma.BackfillRunCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$BackfillRunPayload>
+          }
+          createMany: {
+            args: Prisma.BackfillRunCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.BackfillRunCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$BackfillRunPayload>[]
+          }
+          delete: {
+            args: Prisma.BackfillRunDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$BackfillRunPayload>
+          }
+          update: {
+            args: Prisma.BackfillRunUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$BackfillRunPayload>
+          }
+          deleteMany: {
+            args: Prisma.BackfillRunDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.BackfillRunUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.BackfillRunUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$BackfillRunPayload>[]
+          }
+          upsert: {
+            args: Prisma.BackfillRunUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$BackfillRunPayload>
+          }
+          aggregate: {
+            args: Prisma.BackfillRunAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateBackfillRun>
+          }
+          groupBy: {
+            args: Prisma.BackfillRunGroupByArgs<ExtArgs>
+            result: $Utils.Optional<BackfillRunGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.BackfillRunCountArgs<ExtArgs>
+            result: $Utils.Optional<BackfillRunCountAggregateOutputType> | number
+          }
+        }
+      }
+      BackfillDataset: {
+        payload: Prisma.$BackfillDatasetPayload<ExtArgs>
+        fields: Prisma.BackfillDatasetFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.BackfillDatasetFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$BackfillDatasetPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.BackfillDatasetFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$BackfillDatasetPayload>
+          }
+          findFirst: {
+            args: Prisma.BackfillDatasetFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$BackfillDatasetPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.BackfillDatasetFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$BackfillDatasetPayload>
+          }
+          findMany: {
+            args: Prisma.BackfillDatasetFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$BackfillDatasetPayload>[]
+          }
+          create: {
+            args: Prisma.BackfillDatasetCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$BackfillDatasetPayload>
+          }
+          createMany: {
+            args: Prisma.BackfillDatasetCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.BackfillDatasetCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$BackfillDatasetPayload>[]
+          }
+          delete: {
+            args: Prisma.BackfillDatasetDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$BackfillDatasetPayload>
+          }
+          update: {
+            args: Prisma.BackfillDatasetUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$BackfillDatasetPayload>
+          }
+          deleteMany: {
+            args: Prisma.BackfillDatasetDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.BackfillDatasetUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.BackfillDatasetUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$BackfillDatasetPayload>[]
+          }
+          upsert: {
+            args: Prisma.BackfillDatasetUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$BackfillDatasetPayload>
+          }
+          aggregate: {
+            args: Prisma.BackfillDatasetAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateBackfillDataset>
+          }
+          groupBy: {
+            args: Prisma.BackfillDatasetGroupByArgs<ExtArgs>
+            result: $Utils.Optional<BackfillDatasetGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.BackfillDatasetCountArgs<ExtArgs>
+            result: $Utils.Optional<BackfillDatasetCountAggregateOutputType> | number
+          }
+        }
+      }
+      BackfillDay: {
+        payload: Prisma.$BackfillDayPayload<ExtArgs>
+        fields: Prisma.BackfillDayFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.BackfillDayFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$BackfillDayPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.BackfillDayFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$BackfillDayPayload>
+          }
+          findFirst: {
+            args: Prisma.BackfillDayFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$BackfillDayPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.BackfillDayFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$BackfillDayPayload>
+          }
+          findMany: {
+            args: Prisma.BackfillDayFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$BackfillDayPayload>[]
+          }
+          create: {
+            args: Prisma.BackfillDayCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$BackfillDayPayload>
+          }
+          createMany: {
+            args: Prisma.BackfillDayCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.BackfillDayCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$BackfillDayPayload>[]
+          }
+          delete: {
+            args: Prisma.BackfillDayDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$BackfillDayPayload>
+          }
+          update: {
+            args: Prisma.BackfillDayUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$BackfillDayPayload>
+          }
+          deleteMany: {
+            args: Prisma.BackfillDayDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.BackfillDayUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.BackfillDayUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$BackfillDayPayload>[]
+          }
+          upsert: {
+            args: Prisma.BackfillDayUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$BackfillDayPayload>
+          }
+          aggregate: {
+            args: Prisma.BackfillDayAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateBackfillDay>
+          }
+          groupBy: {
+            args: Prisma.BackfillDayGroupByArgs<ExtArgs>
+            result: $Utils.Optional<BackfillDayGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.BackfillDayCountArgs<ExtArgs>
+            result: $Utils.Optional<BackfillDayCountAggregateOutputType> | number
+          }
+        }
+      }
     }
   } & {
     other: {
@@ -5365,6 +5664,9 @@ export namespace Prisma {
     aiUsageLog?: AiUsageLogOmit
     searchLog?: SearchLogOmit
     auditLog?: AuditLogOmit
+    backfillRun?: BackfillRunOmit
+    backfillDataset?: BackfillDatasetOmit
+    backfillDay?: BackfillDayOmit
   }
 
   /* Types for Logging */
@@ -5876,6 +6178,7 @@ export namespace Prisma {
 
   export type ProcurementSourceCountOutputType = {
     sync_jobs: number
+    backfill_runs: number
     checkpoints: number
     errors: number
     source_records: number
@@ -5883,6 +6186,7 @@ export namespace Prisma {
 
   export type ProcurementSourceCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     sync_jobs?: boolean | ProcurementSourceCountOutputTypeCountSync_jobsArgs
+    backfill_runs?: boolean | ProcurementSourceCountOutputTypeCountBackfill_runsArgs
     checkpoints?: boolean | ProcurementSourceCountOutputTypeCountCheckpointsArgs
     errors?: boolean | ProcurementSourceCountOutputTypeCountErrorsArgs
     source_records?: boolean | ProcurementSourceCountOutputTypeCountSource_recordsArgs
@@ -5904,6 +6208,13 @@ export namespace Prisma {
    */
   export type ProcurementSourceCountOutputTypeCountSync_jobsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: SyncJobWhereInput
+  }
+
+  /**
+   * ProcurementSourceCountOutputType without action
+   */
+  export type ProcurementSourceCountOutputTypeCountBackfill_runsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: BackfillRunWhereInput
   }
 
   /**
@@ -6594,6 +6905,46 @@ export namespace Prisma {
    */
   export type AiConversationCountOutputTypeCountMessagesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: AiMessageWhereInput
+  }
+
+
+  /**
+   * Count Type BackfillRunCountOutputType
+   */
+
+  export type BackfillRunCountOutputType = {
+    dataset_state: number
+    days: number
+  }
+
+  export type BackfillRunCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    dataset_state?: boolean | BackfillRunCountOutputTypeCountDataset_stateArgs
+    days?: boolean | BackfillRunCountOutputTypeCountDaysArgs
+  }
+
+  // Custom InputTypes
+  /**
+   * BackfillRunCountOutputType without action
+   */
+  export type BackfillRunCountOutputTypeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BackfillRunCountOutputType
+     */
+    select?: BackfillRunCountOutputTypeSelect<ExtArgs> | null
+  }
+
+  /**
+   * BackfillRunCountOutputType without action
+   */
+  export type BackfillRunCountOutputTypeCountDataset_stateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: BackfillDatasetWhereInput
+  }
+
+  /**
+   * BackfillRunCountOutputType without action
+   */
+  export type BackfillRunCountOutputTypeCountDaysArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: BackfillDayWhereInput
   }
 
 
@@ -17052,6 +17403,7 @@ export namespace Prisma {
     updated_at?: boolean
     system?: boolean | ProcurementSystemDefaultArgs<ExtArgs>
     sync_jobs?: boolean | ProcurementSource$sync_jobsArgs<ExtArgs>
+    backfill_runs?: boolean | ProcurementSource$backfill_runsArgs<ExtArgs>
     checkpoints?: boolean | ProcurementSource$checkpointsArgs<ExtArgs>
     errors?: boolean | ProcurementSource$errorsArgs<ExtArgs>
     source_records?: boolean | ProcurementSource$source_recordsArgs<ExtArgs>
@@ -17136,6 +17488,7 @@ export namespace Prisma {
   export type ProcurementSourceInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     system?: boolean | ProcurementSystemDefaultArgs<ExtArgs>
     sync_jobs?: boolean | ProcurementSource$sync_jobsArgs<ExtArgs>
+    backfill_runs?: boolean | ProcurementSource$backfill_runsArgs<ExtArgs>
     checkpoints?: boolean | ProcurementSource$checkpointsArgs<ExtArgs>
     errors?: boolean | ProcurementSource$errorsArgs<ExtArgs>
     source_records?: boolean | ProcurementSource$source_recordsArgs<ExtArgs>
@@ -17153,6 +17506,7 @@ export namespace Prisma {
     objects: {
       system: Prisma.$ProcurementSystemPayload<ExtArgs>
       sync_jobs: Prisma.$SyncJobPayload<ExtArgs>[]
+      backfill_runs: Prisma.$BackfillRunPayload<ExtArgs>[]
       checkpoints: Prisma.$SyncCheckpointPayload<ExtArgs>[]
       errors: Prisma.$IntegrationErrorPayload<ExtArgs>[]
       source_records: Prisma.$SourceRecordPayload<ExtArgs>[]
@@ -17575,6 +17929,7 @@ export namespace Prisma {
     readonly [Symbol.toStringTag]: "PrismaPromise"
     system<T extends ProcurementSystemDefaultArgs<ExtArgs> = {}>(args?: Subset<T, ProcurementSystemDefaultArgs<ExtArgs>>): Prisma__ProcurementSystemClient<$Result.GetResult<Prisma.$ProcurementSystemPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
     sync_jobs<T extends ProcurementSource$sync_jobsArgs<ExtArgs> = {}>(args?: Subset<T, ProcurementSource$sync_jobsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SyncJobPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    backfill_runs<T extends ProcurementSource$backfill_runsArgs<ExtArgs> = {}>(args?: Subset<T, ProcurementSource$backfill_runsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$BackfillRunPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     checkpoints<T extends ProcurementSource$checkpointsArgs<ExtArgs> = {}>(args?: Subset<T, ProcurementSource$checkpointsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SyncCheckpointPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     errors<T extends ProcurementSource$errorsArgs<ExtArgs> = {}>(args?: Subset<T, ProcurementSource$errorsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$IntegrationErrorPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     source_records<T extends ProcurementSource$source_recordsArgs<ExtArgs> = {}>(args?: Subset<T, ProcurementSource$source_recordsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SourceRecordPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -18050,6 +18405,30 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: SyncJobScalarFieldEnum | SyncJobScalarFieldEnum[]
+  }
+
+  /**
+   * ProcurementSource.backfill_runs
+   */
+  export type ProcurementSource$backfill_runsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BackfillRun
+     */
+    select?: BackfillRunSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the BackfillRun
+     */
+    omit?: BackfillRunOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BackfillRunInclude<ExtArgs> | null
+    where?: BackfillRunWhereInput
+    orderBy?: BackfillRunOrderByWithRelationInput | BackfillRunOrderByWithRelationInput[]
+    cursor?: BackfillRunWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: BackfillRunScalarFieldEnum | BackfillRunScalarFieldEnum[]
   }
 
   /**
@@ -65933,6 +66312,3943 @@ export namespace Prisma {
 
 
   /**
+   * Model BackfillRun
+   */
+
+  export type AggregateBackfillRun = {
+    _count: BackfillRunCountAggregateOutputType | null
+    _avg: BackfillRunAvgAggregateOutputType | null
+    _sum: BackfillRunSumAggregateOutputType | null
+    _min: BackfillRunMinAggregateOutputType | null
+    _max: BackfillRunMaxAggregateOutputType | null
+  }
+
+  export type BackfillRunAvgAggregateOutputType = {
+    requests_per_minute: number | null
+    slice_pages: number | null
+    max_day_attempts: number | null
+    records_fetched: number | null
+    records_created: number | null
+    records_updated: number | null
+    records_skipped: number | null
+    records_failed: number | null
+    requests_made: number | null
+  }
+
+  export type BackfillRunSumAggregateOutputType = {
+    requests_per_minute: number | null
+    slice_pages: number | null
+    max_day_attempts: number | null
+    records_fetched: number | null
+    records_created: number | null
+    records_updated: number | null
+    records_skipped: number | null
+    records_failed: number | null
+    requests_made: number | null
+  }
+
+  export type BackfillRunMinAggregateOutputType = {
+    id: string | null
+    source_id: string | null
+    name: string | null
+    status: $Enums.BackfillStatus | null
+    date_from: Date | null
+    date_to: Date | null
+    newest_first: boolean | null
+    requests_per_minute: number | null
+    slice_pages: number | null
+    max_day_attempts: number | null
+    relink_when_done: boolean | null
+    records_fetched: number | null
+    records_created: number | null
+    records_updated: number | null
+    records_skipped: number | null
+    records_failed: number | null
+    requests_made: number | null
+    error: string | null
+    created_by: string | null
+    started_at: Date | null
+    paused_at: Date | null
+    finished_at: Date | null
+    last_activity_at: Date | null
+    created_at: Date | null
+    updated_at: Date | null
+  }
+
+  export type BackfillRunMaxAggregateOutputType = {
+    id: string | null
+    source_id: string | null
+    name: string | null
+    status: $Enums.BackfillStatus | null
+    date_from: Date | null
+    date_to: Date | null
+    newest_first: boolean | null
+    requests_per_minute: number | null
+    slice_pages: number | null
+    max_day_attempts: number | null
+    relink_when_done: boolean | null
+    records_fetched: number | null
+    records_created: number | null
+    records_updated: number | null
+    records_skipped: number | null
+    records_failed: number | null
+    requests_made: number | null
+    error: string | null
+    created_by: string | null
+    started_at: Date | null
+    paused_at: Date | null
+    finished_at: Date | null
+    last_activity_at: Date | null
+    created_at: Date | null
+    updated_at: Date | null
+  }
+
+  export type BackfillRunCountAggregateOutputType = {
+    id: number
+    source_id: number
+    name: number
+    status: number
+    date_from: number
+    date_to: number
+    datasets: number
+    newest_first: number
+    requests_per_minute: number
+    slice_pages: number
+    max_day_attempts: number
+    relink_when_done: number
+    records_fetched: number
+    records_created: number
+    records_updated: number
+    records_skipped: number
+    records_failed: number
+    requests_made: number
+    error: number
+    created_by: number
+    started_at: number
+    paused_at: number
+    finished_at: number
+    last_activity_at: number
+    created_at: number
+    updated_at: number
+    _all: number
+  }
+
+
+  export type BackfillRunAvgAggregateInputType = {
+    requests_per_minute?: true
+    slice_pages?: true
+    max_day_attempts?: true
+    records_fetched?: true
+    records_created?: true
+    records_updated?: true
+    records_skipped?: true
+    records_failed?: true
+    requests_made?: true
+  }
+
+  export type BackfillRunSumAggregateInputType = {
+    requests_per_minute?: true
+    slice_pages?: true
+    max_day_attempts?: true
+    records_fetched?: true
+    records_created?: true
+    records_updated?: true
+    records_skipped?: true
+    records_failed?: true
+    requests_made?: true
+  }
+
+  export type BackfillRunMinAggregateInputType = {
+    id?: true
+    source_id?: true
+    name?: true
+    status?: true
+    date_from?: true
+    date_to?: true
+    newest_first?: true
+    requests_per_minute?: true
+    slice_pages?: true
+    max_day_attempts?: true
+    relink_when_done?: true
+    records_fetched?: true
+    records_created?: true
+    records_updated?: true
+    records_skipped?: true
+    records_failed?: true
+    requests_made?: true
+    error?: true
+    created_by?: true
+    started_at?: true
+    paused_at?: true
+    finished_at?: true
+    last_activity_at?: true
+    created_at?: true
+    updated_at?: true
+  }
+
+  export type BackfillRunMaxAggregateInputType = {
+    id?: true
+    source_id?: true
+    name?: true
+    status?: true
+    date_from?: true
+    date_to?: true
+    newest_first?: true
+    requests_per_minute?: true
+    slice_pages?: true
+    max_day_attempts?: true
+    relink_when_done?: true
+    records_fetched?: true
+    records_created?: true
+    records_updated?: true
+    records_skipped?: true
+    records_failed?: true
+    requests_made?: true
+    error?: true
+    created_by?: true
+    started_at?: true
+    paused_at?: true
+    finished_at?: true
+    last_activity_at?: true
+    created_at?: true
+    updated_at?: true
+  }
+
+  export type BackfillRunCountAggregateInputType = {
+    id?: true
+    source_id?: true
+    name?: true
+    status?: true
+    date_from?: true
+    date_to?: true
+    datasets?: true
+    newest_first?: true
+    requests_per_minute?: true
+    slice_pages?: true
+    max_day_attempts?: true
+    relink_when_done?: true
+    records_fetched?: true
+    records_created?: true
+    records_updated?: true
+    records_skipped?: true
+    records_failed?: true
+    requests_made?: true
+    error?: true
+    created_by?: true
+    started_at?: true
+    paused_at?: true
+    finished_at?: true
+    last_activity_at?: true
+    created_at?: true
+    updated_at?: true
+    _all?: true
+  }
+
+  export type BackfillRunAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which BackfillRun to aggregate.
+     */
+    where?: BackfillRunWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of BackfillRuns to fetch.
+     */
+    orderBy?: BackfillRunOrderByWithRelationInput | BackfillRunOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: BackfillRunWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` BackfillRuns from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` BackfillRuns.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned BackfillRuns
+    **/
+    _count?: true | BackfillRunCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: BackfillRunAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: BackfillRunSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: BackfillRunMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: BackfillRunMaxAggregateInputType
+  }
+
+  export type GetBackfillRunAggregateType<T extends BackfillRunAggregateArgs> = {
+        [P in keyof T & keyof AggregateBackfillRun]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateBackfillRun[P]>
+      : GetScalarType<T[P], AggregateBackfillRun[P]>
+  }
+
+
+
+
+  export type BackfillRunGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: BackfillRunWhereInput
+    orderBy?: BackfillRunOrderByWithAggregationInput | BackfillRunOrderByWithAggregationInput[]
+    by: BackfillRunScalarFieldEnum[] | BackfillRunScalarFieldEnum
+    having?: BackfillRunScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: BackfillRunCountAggregateInputType | true
+    _avg?: BackfillRunAvgAggregateInputType
+    _sum?: BackfillRunSumAggregateInputType
+    _min?: BackfillRunMinAggregateInputType
+    _max?: BackfillRunMaxAggregateInputType
+  }
+
+  export type BackfillRunGroupByOutputType = {
+    id: string
+    source_id: string
+    name: string | null
+    status: $Enums.BackfillStatus
+    date_from: Date
+    date_to: Date
+    datasets: string[]
+    newest_first: boolean
+    requests_per_minute: number
+    slice_pages: number
+    max_day_attempts: number
+    relink_when_done: boolean
+    records_fetched: number
+    records_created: number
+    records_updated: number
+    records_skipped: number
+    records_failed: number
+    requests_made: number
+    error: string | null
+    created_by: string | null
+    started_at: Date | null
+    paused_at: Date | null
+    finished_at: Date | null
+    last_activity_at: Date | null
+    created_at: Date
+    updated_at: Date
+    _count: BackfillRunCountAggregateOutputType | null
+    _avg: BackfillRunAvgAggregateOutputType | null
+    _sum: BackfillRunSumAggregateOutputType | null
+    _min: BackfillRunMinAggregateOutputType | null
+    _max: BackfillRunMaxAggregateOutputType | null
+  }
+
+  type GetBackfillRunGroupByPayload<T extends BackfillRunGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<BackfillRunGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof BackfillRunGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], BackfillRunGroupByOutputType[P]>
+            : GetScalarType<T[P], BackfillRunGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type BackfillRunSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    source_id?: boolean
+    name?: boolean
+    status?: boolean
+    date_from?: boolean
+    date_to?: boolean
+    datasets?: boolean
+    newest_first?: boolean
+    requests_per_minute?: boolean
+    slice_pages?: boolean
+    max_day_attempts?: boolean
+    relink_when_done?: boolean
+    records_fetched?: boolean
+    records_created?: boolean
+    records_updated?: boolean
+    records_skipped?: boolean
+    records_failed?: boolean
+    requests_made?: boolean
+    error?: boolean
+    created_by?: boolean
+    started_at?: boolean
+    paused_at?: boolean
+    finished_at?: boolean
+    last_activity_at?: boolean
+    created_at?: boolean
+    updated_at?: boolean
+    source?: boolean | ProcurementSourceDefaultArgs<ExtArgs>
+    dataset_state?: boolean | BackfillRun$dataset_stateArgs<ExtArgs>
+    days?: boolean | BackfillRun$daysArgs<ExtArgs>
+    _count?: boolean | BackfillRunCountOutputTypeDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["backfillRun"]>
+
+  export type BackfillRunSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    source_id?: boolean
+    name?: boolean
+    status?: boolean
+    date_from?: boolean
+    date_to?: boolean
+    datasets?: boolean
+    newest_first?: boolean
+    requests_per_minute?: boolean
+    slice_pages?: boolean
+    max_day_attempts?: boolean
+    relink_when_done?: boolean
+    records_fetched?: boolean
+    records_created?: boolean
+    records_updated?: boolean
+    records_skipped?: boolean
+    records_failed?: boolean
+    requests_made?: boolean
+    error?: boolean
+    created_by?: boolean
+    started_at?: boolean
+    paused_at?: boolean
+    finished_at?: boolean
+    last_activity_at?: boolean
+    created_at?: boolean
+    updated_at?: boolean
+    source?: boolean | ProcurementSourceDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["backfillRun"]>
+
+  export type BackfillRunSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    source_id?: boolean
+    name?: boolean
+    status?: boolean
+    date_from?: boolean
+    date_to?: boolean
+    datasets?: boolean
+    newest_first?: boolean
+    requests_per_minute?: boolean
+    slice_pages?: boolean
+    max_day_attempts?: boolean
+    relink_when_done?: boolean
+    records_fetched?: boolean
+    records_created?: boolean
+    records_updated?: boolean
+    records_skipped?: boolean
+    records_failed?: boolean
+    requests_made?: boolean
+    error?: boolean
+    created_by?: boolean
+    started_at?: boolean
+    paused_at?: boolean
+    finished_at?: boolean
+    last_activity_at?: boolean
+    created_at?: boolean
+    updated_at?: boolean
+    source?: boolean | ProcurementSourceDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["backfillRun"]>
+
+  export type BackfillRunSelectScalar = {
+    id?: boolean
+    source_id?: boolean
+    name?: boolean
+    status?: boolean
+    date_from?: boolean
+    date_to?: boolean
+    datasets?: boolean
+    newest_first?: boolean
+    requests_per_minute?: boolean
+    slice_pages?: boolean
+    max_day_attempts?: boolean
+    relink_when_done?: boolean
+    records_fetched?: boolean
+    records_created?: boolean
+    records_updated?: boolean
+    records_skipped?: boolean
+    records_failed?: boolean
+    requests_made?: boolean
+    error?: boolean
+    created_by?: boolean
+    started_at?: boolean
+    paused_at?: boolean
+    finished_at?: boolean
+    last_activity_at?: boolean
+    created_at?: boolean
+    updated_at?: boolean
+  }
+
+  export type BackfillRunOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "source_id" | "name" | "status" | "date_from" | "date_to" | "datasets" | "newest_first" | "requests_per_minute" | "slice_pages" | "max_day_attempts" | "relink_when_done" | "records_fetched" | "records_created" | "records_updated" | "records_skipped" | "records_failed" | "requests_made" | "error" | "created_by" | "started_at" | "paused_at" | "finished_at" | "last_activity_at" | "created_at" | "updated_at", ExtArgs["result"]["backfillRun"]>
+  export type BackfillRunInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    source?: boolean | ProcurementSourceDefaultArgs<ExtArgs>
+    dataset_state?: boolean | BackfillRun$dataset_stateArgs<ExtArgs>
+    days?: boolean | BackfillRun$daysArgs<ExtArgs>
+    _count?: boolean | BackfillRunCountOutputTypeDefaultArgs<ExtArgs>
+  }
+  export type BackfillRunIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    source?: boolean | ProcurementSourceDefaultArgs<ExtArgs>
+  }
+  export type BackfillRunIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    source?: boolean | ProcurementSourceDefaultArgs<ExtArgs>
+  }
+
+  export type $BackfillRunPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "BackfillRun"
+    objects: {
+      source: Prisma.$ProcurementSourcePayload<ExtArgs>
+      dataset_state: Prisma.$BackfillDatasetPayload<ExtArgs>[]
+      days: Prisma.$BackfillDayPayload<ExtArgs>[]
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      source_id: string
+      name: string | null
+      status: $Enums.BackfillStatus
+      date_from: Date
+      date_to: Date
+      datasets: string[]
+      newest_first: boolean
+      requests_per_minute: number
+      slice_pages: number
+      max_day_attempts: number
+      relink_when_done: boolean
+      records_fetched: number
+      records_created: number
+      records_updated: number
+      records_skipped: number
+      records_failed: number
+      requests_made: number
+      error: string | null
+      created_by: string | null
+      started_at: Date | null
+      paused_at: Date | null
+      finished_at: Date | null
+      last_activity_at: Date | null
+      created_at: Date
+      updated_at: Date
+    }, ExtArgs["result"]["backfillRun"]>
+    composites: {}
+  }
+
+  type BackfillRunGetPayload<S extends boolean | null | undefined | BackfillRunDefaultArgs> = $Result.GetResult<Prisma.$BackfillRunPayload, S>
+
+  type BackfillRunCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<BackfillRunFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: BackfillRunCountAggregateInputType | true
+    }
+
+  export interface BackfillRunDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['BackfillRun'], meta: { name: 'BackfillRun' } }
+    /**
+     * Find zero or one BackfillRun that matches the filter.
+     * @param {BackfillRunFindUniqueArgs} args - Arguments to find a BackfillRun
+     * @example
+     * // Get one BackfillRun
+     * const backfillRun = await prisma.backfillRun.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends BackfillRunFindUniqueArgs>(args: SelectSubset<T, BackfillRunFindUniqueArgs<ExtArgs>>): Prisma__BackfillRunClient<$Result.GetResult<Prisma.$BackfillRunPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one BackfillRun that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {BackfillRunFindUniqueOrThrowArgs} args - Arguments to find a BackfillRun
+     * @example
+     * // Get one BackfillRun
+     * const backfillRun = await prisma.backfillRun.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends BackfillRunFindUniqueOrThrowArgs>(args: SelectSubset<T, BackfillRunFindUniqueOrThrowArgs<ExtArgs>>): Prisma__BackfillRunClient<$Result.GetResult<Prisma.$BackfillRunPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first BackfillRun that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {BackfillRunFindFirstArgs} args - Arguments to find a BackfillRun
+     * @example
+     * // Get one BackfillRun
+     * const backfillRun = await prisma.backfillRun.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends BackfillRunFindFirstArgs>(args?: SelectSubset<T, BackfillRunFindFirstArgs<ExtArgs>>): Prisma__BackfillRunClient<$Result.GetResult<Prisma.$BackfillRunPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first BackfillRun that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {BackfillRunFindFirstOrThrowArgs} args - Arguments to find a BackfillRun
+     * @example
+     * // Get one BackfillRun
+     * const backfillRun = await prisma.backfillRun.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends BackfillRunFindFirstOrThrowArgs>(args?: SelectSubset<T, BackfillRunFindFirstOrThrowArgs<ExtArgs>>): Prisma__BackfillRunClient<$Result.GetResult<Prisma.$BackfillRunPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more BackfillRuns that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {BackfillRunFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all BackfillRuns
+     * const backfillRuns = await prisma.backfillRun.findMany()
+     * 
+     * // Get first 10 BackfillRuns
+     * const backfillRuns = await prisma.backfillRun.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const backfillRunWithIdOnly = await prisma.backfillRun.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends BackfillRunFindManyArgs>(args?: SelectSubset<T, BackfillRunFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$BackfillRunPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a BackfillRun.
+     * @param {BackfillRunCreateArgs} args - Arguments to create a BackfillRun.
+     * @example
+     * // Create one BackfillRun
+     * const BackfillRun = await prisma.backfillRun.create({
+     *   data: {
+     *     // ... data to create a BackfillRun
+     *   }
+     * })
+     * 
+     */
+    create<T extends BackfillRunCreateArgs>(args: SelectSubset<T, BackfillRunCreateArgs<ExtArgs>>): Prisma__BackfillRunClient<$Result.GetResult<Prisma.$BackfillRunPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many BackfillRuns.
+     * @param {BackfillRunCreateManyArgs} args - Arguments to create many BackfillRuns.
+     * @example
+     * // Create many BackfillRuns
+     * const backfillRun = await prisma.backfillRun.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends BackfillRunCreateManyArgs>(args?: SelectSubset<T, BackfillRunCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many BackfillRuns and returns the data saved in the database.
+     * @param {BackfillRunCreateManyAndReturnArgs} args - Arguments to create many BackfillRuns.
+     * @example
+     * // Create many BackfillRuns
+     * const backfillRun = await prisma.backfillRun.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many BackfillRuns and only return the `id`
+     * const backfillRunWithIdOnly = await prisma.backfillRun.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends BackfillRunCreateManyAndReturnArgs>(args?: SelectSubset<T, BackfillRunCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$BackfillRunPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a BackfillRun.
+     * @param {BackfillRunDeleteArgs} args - Arguments to delete one BackfillRun.
+     * @example
+     * // Delete one BackfillRun
+     * const BackfillRun = await prisma.backfillRun.delete({
+     *   where: {
+     *     // ... filter to delete one BackfillRun
+     *   }
+     * })
+     * 
+     */
+    delete<T extends BackfillRunDeleteArgs>(args: SelectSubset<T, BackfillRunDeleteArgs<ExtArgs>>): Prisma__BackfillRunClient<$Result.GetResult<Prisma.$BackfillRunPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one BackfillRun.
+     * @param {BackfillRunUpdateArgs} args - Arguments to update one BackfillRun.
+     * @example
+     * // Update one BackfillRun
+     * const backfillRun = await prisma.backfillRun.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends BackfillRunUpdateArgs>(args: SelectSubset<T, BackfillRunUpdateArgs<ExtArgs>>): Prisma__BackfillRunClient<$Result.GetResult<Prisma.$BackfillRunPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more BackfillRuns.
+     * @param {BackfillRunDeleteManyArgs} args - Arguments to filter BackfillRuns to delete.
+     * @example
+     * // Delete a few BackfillRuns
+     * const { count } = await prisma.backfillRun.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends BackfillRunDeleteManyArgs>(args?: SelectSubset<T, BackfillRunDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more BackfillRuns.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {BackfillRunUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many BackfillRuns
+     * const backfillRun = await prisma.backfillRun.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends BackfillRunUpdateManyArgs>(args: SelectSubset<T, BackfillRunUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more BackfillRuns and returns the data updated in the database.
+     * @param {BackfillRunUpdateManyAndReturnArgs} args - Arguments to update many BackfillRuns.
+     * @example
+     * // Update many BackfillRuns
+     * const backfillRun = await prisma.backfillRun.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more BackfillRuns and only return the `id`
+     * const backfillRunWithIdOnly = await prisma.backfillRun.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends BackfillRunUpdateManyAndReturnArgs>(args: SelectSubset<T, BackfillRunUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$BackfillRunPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one BackfillRun.
+     * @param {BackfillRunUpsertArgs} args - Arguments to update or create a BackfillRun.
+     * @example
+     * // Update or create a BackfillRun
+     * const backfillRun = await prisma.backfillRun.upsert({
+     *   create: {
+     *     // ... data to create a BackfillRun
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the BackfillRun we want to update
+     *   }
+     * })
+     */
+    upsert<T extends BackfillRunUpsertArgs>(args: SelectSubset<T, BackfillRunUpsertArgs<ExtArgs>>): Prisma__BackfillRunClient<$Result.GetResult<Prisma.$BackfillRunPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of BackfillRuns.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {BackfillRunCountArgs} args - Arguments to filter BackfillRuns to count.
+     * @example
+     * // Count the number of BackfillRuns
+     * const count = await prisma.backfillRun.count({
+     *   where: {
+     *     // ... the filter for the BackfillRuns we want to count
+     *   }
+     * })
+    **/
+    count<T extends BackfillRunCountArgs>(
+      args?: Subset<T, BackfillRunCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], BackfillRunCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a BackfillRun.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {BackfillRunAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends BackfillRunAggregateArgs>(args: Subset<T, BackfillRunAggregateArgs>): Prisma.PrismaPromise<GetBackfillRunAggregateType<T>>
+
+    /**
+     * Group by BackfillRun.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {BackfillRunGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends BackfillRunGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: BackfillRunGroupByArgs['orderBy'] }
+        : { orderBy?: BackfillRunGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, BackfillRunGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetBackfillRunGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the BackfillRun model
+   */
+  readonly fields: BackfillRunFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for BackfillRun.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__BackfillRunClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    source<T extends ProcurementSourceDefaultArgs<ExtArgs> = {}>(args?: Subset<T, ProcurementSourceDefaultArgs<ExtArgs>>): Prisma__ProcurementSourceClient<$Result.GetResult<Prisma.$ProcurementSourcePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    dataset_state<T extends BackfillRun$dataset_stateArgs<ExtArgs> = {}>(args?: Subset<T, BackfillRun$dataset_stateArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$BackfillDatasetPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    days<T extends BackfillRun$daysArgs<ExtArgs> = {}>(args?: Subset<T, BackfillRun$daysArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$BackfillDayPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the BackfillRun model
+   */
+  interface BackfillRunFieldRefs {
+    readonly id: FieldRef<"BackfillRun", 'String'>
+    readonly source_id: FieldRef<"BackfillRun", 'String'>
+    readonly name: FieldRef<"BackfillRun", 'String'>
+    readonly status: FieldRef<"BackfillRun", 'BackfillStatus'>
+    readonly date_from: FieldRef<"BackfillRun", 'DateTime'>
+    readonly date_to: FieldRef<"BackfillRun", 'DateTime'>
+    readonly datasets: FieldRef<"BackfillRun", 'String[]'>
+    readonly newest_first: FieldRef<"BackfillRun", 'Boolean'>
+    readonly requests_per_minute: FieldRef<"BackfillRun", 'Int'>
+    readonly slice_pages: FieldRef<"BackfillRun", 'Int'>
+    readonly max_day_attempts: FieldRef<"BackfillRun", 'Int'>
+    readonly relink_when_done: FieldRef<"BackfillRun", 'Boolean'>
+    readonly records_fetched: FieldRef<"BackfillRun", 'Int'>
+    readonly records_created: FieldRef<"BackfillRun", 'Int'>
+    readonly records_updated: FieldRef<"BackfillRun", 'Int'>
+    readonly records_skipped: FieldRef<"BackfillRun", 'Int'>
+    readonly records_failed: FieldRef<"BackfillRun", 'Int'>
+    readonly requests_made: FieldRef<"BackfillRun", 'Int'>
+    readonly error: FieldRef<"BackfillRun", 'String'>
+    readonly created_by: FieldRef<"BackfillRun", 'String'>
+    readonly started_at: FieldRef<"BackfillRun", 'DateTime'>
+    readonly paused_at: FieldRef<"BackfillRun", 'DateTime'>
+    readonly finished_at: FieldRef<"BackfillRun", 'DateTime'>
+    readonly last_activity_at: FieldRef<"BackfillRun", 'DateTime'>
+    readonly created_at: FieldRef<"BackfillRun", 'DateTime'>
+    readonly updated_at: FieldRef<"BackfillRun", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * BackfillRun findUnique
+   */
+  export type BackfillRunFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BackfillRun
+     */
+    select?: BackfillRunSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the BackfillRun
+     */
+    omit?: BackfillRunOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BackfillRunInclude<ExtArgs> | null
+    /**
+     * Filter, which BackfillRun to fetch.
+     */
+    where: BackfillRunWhereUniqueInput
+  }
+
+  /**
+   * BackfillRun findUniqueOrThrow
+   */
+  export type BackfillRunFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BackfillRun
+     */
+    select?: BackfillRunSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the BackfillRun
+     */
+    omit?: BackfillRunOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BackfillRunInclude<ExtArgs> | null
+    /**
+     * Filter, which BackfillRun to fetch.
+     */
+    where: BackfillRunWhereUniqueInput
+  }
+
+  /**
+   * BackfillRun findFirst
+   */
+  export type BackfillRunFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BackfillRun
+     */
+    select?: BackfillRunSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the BackfillRun
+     */
+    omit?: BackfillRunOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BackfillRunInclude<ExtArgs> | null
+    /**
+     * Filter, which BackfillRun to fetch.
+     */
+    where?: BackfillRunWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of BackfillRuns to fetch.
+     */
+    orderBy?: BackfillRunOrderByWithRelationInput | BackfillRunOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for BackfillRuns.
+     */
+    cursor?: BackfillRunWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` BackfillRuns from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` BackfillRuns.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of BackfillRuns.
+     */
+    distinct?: BackfillRunScalarFieldEnum | BackfillRunScalarFieldEnum[]
+  }
+
+  /**
+   * BackfillRun findFirstOrThrow
+   */
+  export type BackfillRunFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BackfillRun
+     */
+    select?: BackfillRunSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the BackfillRun
+     */
+    omit?: BackfillRunOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BackfillRunInclude<ExtArgs> | null
+    /**
+     * Filter, which BackfillRun to fetch.
+     */
+    where?: BackfillRunWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of BackfillRuns to fetch.
+     */
+    orderBy?: BackfillRunOrderByWithRelationInput | BackfillRunOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for BackfillRuns.
+     */
+    cursor?: BackfillRunWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` BackfillRuns from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` BackfillRuns.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of BackfillRuns.
+     */
+    distinct?: BackfillRunScalarFieldEnum | BackfillRunScalarFieldEnum[]
+  }
+
+  /**
+   * BackfillRun findMany
+   */
+  export type BackfillRunFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BackfillRun
+     */
+    select?: BackfillRunSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the BackfillRun
+     */
+    omit?: BackfillRunOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BackfillRunInclude<ExtArgs> | null
+    /**
+     * Filter, which BackfillRuns to fetch.
+     */
+    where?: BackfillRunWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of BackfillRuns to fetch.
+     */
+    orderBy?: BackfillRunOrderByWithRelationInput | BackfillRunOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing BackfillRuns.
+     */
+    cursor?: BackfillRunWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` BackfillRuns from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` BackfillRuns.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of BackfillRuns.
+     */
+    distinct?: BackfillRunScalarFieldEnum | BackfillRunScalarFieldEnum[]
+  }
+
+  /**
+   * BackfillRun create
+   */
+  export type BackfillRunCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BackfillRun
+     */
+    select?: BackfillRunSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the BackfillRun
+     */
+    omit?: BackfillRunOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BackfillRunInclude<ExtArgs> | null
+    /**
+     * The data needed to create a BackfillRun.
+     */
+    data: XOR<BackfillRunCreateInput, BackfillRunUncheckedCreateInput>
+  }
+
+  /**
+   * BackfillRun createMany
+   */
+  export type BackfillRunCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many BackfillRuns.
+     */
+    data: BackfillRunCreateManyInput | BackfillRunCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * BackfillRun createManyAndReturn
+   */
+  export type BackfillRunCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BackfillRun
+     */
+    select?: BackfillRunSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the BackfillRun
+     */
+    omit?: BackfillRunOmit<ExtArgs> | null
+    /**
+     * The data used to create many BackfillRuns.
+     */
+    data: BackfillRunCreateManyInput | BackfillRunCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BackfillRunIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * BackfillRun update
+   */
+  export type BackfillRunUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BackfillRun
+     */
+    select?: BackfillRunSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the BackfillRun
+     */
+    omit?: BackfillRunOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BackfillRunInclude<ExtArgs> | null
+    /**
+     * The data needed to update a BackfillRun.
+     */
+    data: XOR<BackfillRunUpdateInput, BackfillRunUncheckedUpdateInput>
+    /**
+     * Choose, which BackfillRun to update.
+     */
+    where: BackfillRunWhereUniqueInput
+  }
+
+  /**
+   * BackfillRun updateMany
+   */
+  export type BackfillRunUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update BackfillRuns.
+     */
+    data: XOR<BackfillRunUpdateManyMutationInput, BackfillRunUncheckedUpdateManyInput>
+    /**
+     * Filter which BackfillRuns to update
+     */
+    where?: BackfillRunWhereInput
+    /**
+     * Limit how many BackfillRuns to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * BackfillRun updateManyAndReturn
+   */
+  export type BackfillRunUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BackfillRun
+     */
+    select?: BackfillRunSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the BackfillRun
+     */
+    omit?: BackfillRunOmit<ExtArgs> | null
+    /**
+     * The data used to update BackfillRuns.
+     */
+    data: XOR<BackfillRunUpdateManyMutationInput, BackfillRunUncheckedUpdateManyInput>
+    /**
+     * Filter which BackfillRuns to update
+     */
+    where?: BackfillRunWhereInput
+    /**
+     * Limit how many BackfillRuns to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BackfillRunIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * BackfillRun upsert
+   */
+  export type BackfillRunUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BackfillRun
+     */
+    select?: BackfillRunSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the BackfillRun
+     */
+    omit?: BackfillRunOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BackfillRunInclude<ExtArgs> | null
+    /**
+     * The filter to search for the BackfillRun to update in case it exists.
+     */
+    where: BackfillRunWhereUniqueInput
+    /**
+     * In case the BackfillRun found by the `where` argument doesn't exist, create a new BackfillRun with this data.
+     */
+    create: XOR<BackfillRunCreateInput, BackfillRunUncheckedCreateInput>
+    /**
+     * In case the BackfillRun was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<BackfillRunUpdateInput, BackfillRunUncheckedUpdateInput>
+  }
+
+  /**
+   * BackfillRun delete
+   */
+  export type BackfillRunDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BackfillRun
+     */
+    select?: BackfillRunSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the BackfillRun
+     */
+    omit?: BackfillRunOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BackfillRunInclude<ExtArgs> | null
+    /**
+     * Filter which BackfillRun to delete.
+     */
+    where: BackfillRunWhereUniqueInput
+  }
+
+  /**
+   * BackfillRun deleteMany
+   */
+  export type BackfillRunDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which BackfillRuns to delete
+     */
+    where?: BackfillRunWhereInput
+    /**
+     * Limit how many BackfillRuns to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * BackfillRun.dataset_state
+   */
+  export type BackfillRun$dataset_stateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BackfillDataset
+     */
+    select?: BackfillDatasetSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the BackfillDataset
+     */
+    omit?: BackfillDatasetOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BackfillDatasetInclude<ExtArgs> | null
+    where?: BackfillDatasetWhereInput
+    orderBy?: BackfillDatasetOrderByWithRelationInput | BackfillDatasetOrderByWithRelationInput[]
+    cursor?: BackfillDatasetWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: BackfillDatasetScalarFieldEnum | BackfillDatasetScalarFieldEnum[]
+  }
+
+  /**
+   * BackfillRun.days
+   */
+  export type BackfillRun$daysArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BackfillDay
+     */
+    select?: BackfillDaySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the BackfillDay
+     */
+    omit?: BackfillDayOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BackfillDayInclude<ExtArgs> | null
+    where?: BackfillDayWhereInput
+    orderBy?: BackfillDayOrderByWithRelationInput | BackfillDayOrderByWithRelationInput[]
+    cursor?: BackfillDayWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: BackfillDayScalarFieldEnum | BackfillDayScalarFieldEnum[]
+  }
+
+  /**
+   * BackfillRun without action
+   */
+  export type BackfillRunDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BackfillRun
+     */
+    select?: BackfillRunSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the BackfillRun
+     */
+    omit?: BackfillRunOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BackfillRunInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model BackfillDataset
+   */
+
+  export type AggregateBackfillDataset = {
+    _count: BackfillDatasetCountAggregateOutputType | null
+    _avg: BackfillDatasetAvgAggregateOutputType | null
+    _sum: BackfillDatasetSumAggregateOutputType | null
+    _min: BackfillDatasetMinAggregateOutputType | null
+    _max: BackfillDatasetMaxAggregateOutputType | null
+  }
+
+  export type BackfillDatasetAvgAggregateOutputType = {
+    position: number | null
+    total_days: number | null
+    days_done: number | null
+    days_failed: number | null
+    records_fetched: number | null
+    records_created: number | null
+    records_updated: number | null
+    records_skipped: number | null
+    records_failed: number | null
+    requests_made: number | null
+  }
+
+  export type BackfillDatasetSumAggregateOutputType = {
+    position: number | null
+    total_days: number | null
+    days_done: number | null
+    days_failed: number | null
+    records_fetched: number | null
+    records_created: number | null
+    records_updated: number | null
+    records_skipped: number | null
+    records_failed: number | null
+    requests_made: number | null
+  }
+
+  export type BackfillDatasetMinAggregateOutputType = {
+    id: string | null
+    run_id: string | null
+    dataset: string | null
+    position: number | null
+    status: $Enums.BackfillStatus | null
+    total_days: number | null
+    days_done: number | null
+    days_failed: number | null
+    current_day: Date | null
+    records_fetched: number | null
+    records_created: number | null
+    records_updated: number | null
+    records_skipped: number | null
+    records_failed: number | null
+    requests_made: number | null
+    last_error: string | null
+    started_at: Date | null
+    finished_at: Date | null
+    updated_at: Date | null
+  }
+
+  export type BackfillDatasetMaxAggregateOutputType = {
+    id: string | null
+    run_id: string | null
+    dataset: string | null
+    position: number | null
+    status: $Enums.BackfillStatus | null
+    total_days: number | null
+    days_done: number | null
+    days_failed: number | null
+    current_day: Date | null
+    records_fetched: number | null
+    records_created: number | null
+    records_updated: number | null
+    records_skipped: number | null
+    records_failed: number | null
+    requests_made: number | null
+    last_error: string | null
+    started_at: Date | null
+    finished_at: Date | null
+    updated_at: Date | null
+  }
+
+  export type BackfillDatasetCountAggregateOutputType = {
+    id: number
+    run_id: number
+    dataset: number
+    position: number
+    status: number
+    total_days: number
+    days_done: number
+    days_failed: number
+    current_day: number
+    cursor: number
+    records_fetched: number
+    records_created: number
+    records_updated: number
+    records_skipped: number
+    records_failed: number
+    requests_made: number
+    last_error: number
+    started_at: number
+    finished_at: number
+    updated_at: number
+    _all: number
+  }
+
+
+  export type BackfillDatasetAvgAggregateInputType = {
+    position?: true
+    total_days?: true
+    days_done?: true
+    days_failed?: true
+    records_fetched?: true
+    records_created?: true
+    records_updated?: true
+    records_skipped?: true
+    records_failed?: true
+    requests_made?: true
+  }
+
+  export type BackfillDatasetSumAggregateInputType = {
+    position?: true
+    total_days?: true
+    days_done?: true
+    days_failed?: true
+    records_fetched?: true
+    records_created?: true
+    records_updated?: true
+    records_skipped?: true
+    records_failed?: true
+    requests_made?: true
+  }
+
+  export type BackfillDatasetMinAggregateInputType = {
+    id?: true
+    run_id?: true
+    dataset?: true
+    position?: true
+    status?: true
+    total_days?: true
+    days_done?: true
+    days_failed?: true
+    current_day?: true
+    records_fetched?: true
+    records_created?: true
+    records_updated?: true
+    records_skipped?: true
+    records_failed?: true
+    requests_made?: true
+    last_error?: true
+    started_at?: true
+    finished_at?: true
+    updated_at?: true
+  }
+
+  export type BackfillDatasetMaxAggregateInputType = {
+    id?: true
+    run_id?: true
+    dataset?: true
+    position?: true
+    status?: true
+    total_days?: true
+    days_done?: true
+    days_failed?: true
+    current_day?: true
+    records_fetched?: true
+    records_created?: true
+    records_updated?: true
+    records_skipped?: true
+    records_failed?: true
+    requests_made?: true
+    last_error?: true
+    started_at?: true
+    finished_at?: true
+    updated_at?: true
+  }
+
+  export type BackfillDatasetCountAggregateInputType = {
+    id?: true
+    run_id?: true
+    dataset?: true
+    position?: true
+    status?: true
+    total_days?: true
+    days_done?: true
+    days_failed?: true
+    current_day?: true
+    cursor?: true
+    records_fetched?: true
+    records_created?: true
+    records_updated?: true
+    records_skipped?: true
+    records_failed?: true
+    requests_made?: true
+    last_error?: true
+    started_at?: true
+    finished_at?: true
+    updated_at?: true
+    _all?: true
+  }
+
+  export type BackfillDatasetAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which BackfillDataset to aggregate.
+     */
+    where?: BackfillDatasetWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of BackfillDatasets to fetch.
+     */
+    orderBy?: BackfillDatasetOrderByWithRelationInput | BackfillDatasetOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: BackfillDatasetWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` BackfillDatasets from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` BackfillDatasets.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned BackfillDatasets
+    **/
+    _count?: true | BackfillDatasetCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: BackfillDatasetAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: BackfillDatasetSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: BackfillDatasetMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: BackfillDatasetMaxAggregateInputType
+  }
+
+  export type GetBackfillDatasetAggregateType<T extends BackfillDatasetAggregateArgs> = {
+        [P in keyof T & keyof AggregateBackfillDataset]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateBackfillDataset[P]>
+      : GetScalarType<T[P], AggregateBackfillDataset[P]>
+  }
+
+
+
+
+  export type BackfillDatasetGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: BackfillDatasetWhereInput
+    orderBy?: BackfillDatasetOrderByWithAggregationInput | BackfillDatasetOrderByWithAggregationInput[]
+    by: BackfillDatasetScalarFieldEnum[] | BackfillDatasetScalarFieldEnum
+    having?: BackfillDatasetScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: BackfillDatasetCountAggregateInputType | true
+    _avg?: BackfillDatasetAvgAggregateInputType
+    _sum?: BackfillDatasetSumAggregateInputType
+    _min?: BackfillDatasetMinAggregateInputType
+    _max?: BackfillDatasetMaxAggregateInputType
+  }
+
+  export type BackfillDatasetGroupByOutputType = {
+    id: string
+    run_id: string
+    dataset: string
+    position: number
+    status: $Enums.BackfillStatus
+    total_days: number
+    days_done: number
+    days_failed: number
+    current_day: Date | null
+    cursor: JsonValue | null
+    records_fetched: number
+    records_created: number
+    records_updated: number
+    records_skipped: number
+    records_failed: number
+    requests_made: number
+    last_error: string | null
+    started_at: Date | null
+    finished_at: Date | null
+    updated_at: Date
+    _count: BackfillDatasetCountAggregateOutputType | null
+    _avg: BackfillDatasetAvgAggregateOutputType | null
+    _sum: BackfillDatasetSumAggregateOutputType | null
+    _min: BackfillDatasetMinAggregateOutputType | null
+    _max: BackfillDatasetMaxAggregateOutputType | null
+  }
+
+  type GetBackfillDatasetGroupByPayload<T extends BackfillDatasetGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<BackfillDatasetGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof BackfillDatasetGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], BackfillDatasetGroupByOutputType[P]>
+            : GetScalarType<T[P], BackfillDatasetGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type BackfillDatasetSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    run_id?: boolean
+    dataset?: boolean
+    position?: boolean
+    status?: boolean
+    total_days?: boolean
+    days_done?: boolean
+    days_failed?: boolean
+    current_day?: boolean
+    cursor?: boolean
+    records_fetched?: boolean
+    records_created?: boolean
+    records_updated?: boolean
+    records_skipped?: boolean
+    records_failed?: boolean
+    requests_made?: boolean
+    last_error?: boolean
+    started_at?: boolean
+    finished_at?: boolean
+    updated_at?: boolean
+    run?: boolean | BackfillRunDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["backfillDataset"]>
+
+  export type BackfillDatasetSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    run_id?: boolean
+    dataset?: boolean
+    position?: boolean
+    status?: boolean
+    total_days?: boolean
+    days_done?: boolean
+    days_failed?: boolean
+    current_day?: boolean
+    cursor?: boolean
+    records_fetched?: boolean
+    records_created?: boolean
+    records_updated?: boolean
+    records_skipped?: boolean
+    records_failed?: boolean
+    requests_made?: boolean
+    last_error?: boolean
+    started_at?: boolean
+    finished_at?: boolean
+    updated_at?: boolean
+    run?: boolean | BackfillRunDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["backfillDataset"]>
+
+  export type BackfillDatasetSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    run_id?: boolean
+    dataset?: boolean
+    position?: boolean
+    status?: boolean
+    total_days?: boolean
+    days_done?: boolean
+    days_failed?: boolean
+    current_day?: boolean
+    cursor?: boolean
+    records_fetched?: boolean
+    records_created?: boolean
+    records_updated?: boolean
+    records_skipped?: boolean
+    records_failed?: boolean
+    requests_made?: boolean
+    last_error?: boolean
+    started_at?: boolean
+    finished_at?: boolean
+    updated_at?: boolean
+    run?: boolean | BackfillRunDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["backfillDataset"]>
+
+  export type BackfillDatasetSelectScalar = {
+    id?: boolean
+    run_id?: boolean
+    dataset?: boolean
+    position?: boolean
+    status?: boolean
+    total_days?: boolean
+    days_done?: boolean
+    days_failed?: boolean
+    current_day?: boolean
+    cursor?: boolean
+    records_fetched?: boolean
+    records_created?: boolean
+    records_updated?: boolean
+    records_skipped?: boolean
+    records_failed?: boolean
+    requests_made?: boolean
+    last_error?: boolean
+    started_at?: boolean
+    finished_at?: boolean
+    updated_at?: boolean
+  }
+
+  export type BackfillDatasetOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "run_id" | "dataset" | "position" | "status" | "total_days" | "days_done" | "days_failed" | "current_day" | "cursor" | "records_fetched" | "records_created" | "records_updated" | "records_skipped" | "records_failed" | "requests_made" | "last_error" | "started_at" | "finished_at" | "updated_at", ExtArgs["result"]["backfillDataset"]>
+  export type BackfillDatasetInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    run?: boolean | BackfillRunDefaultArgs<ExtArgs>
+  }
+  export type BackfillDatasetIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    run?: boolean | BackfillRunDefaultArgs<ExtArgs>
+  }
+  export type BackfillDatasetIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    run?: boolean | BackfillRunDefaultArgs<ExtArgs>
+  }
+
+  export type $BackfillDatasetPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "BackfillDataset"
+    objects: {
+      run: Prisma.$BackfillRunPayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      run_id: string
+      dataset: string
+      position: number
+      status: $Enums.BackfillStatus
+      total_days: number
+      days_done: number
+      days_failed: number
+      current_day: Date | null
+      cursor: Prisma.JsonValue | null
+      records_fetched: number
+      records_created: number
+      records_updated: number
+      records_skipped: number
+      records_failed: number
+      requests_made: number
+      last_error: string | null
+      started_at: Date | null
+      finished_at: Date | null
+      updated_at: Date
+    }, ExtArgs["result"]["backfillDataset"]>
+    composites: {}
+  }
+
+  type BackfillDatasetGetPayload<S extends boolean | null | undefined | BackfillDatasetDefaultArgs> = $Result.GetResult<Prisma.$BackfillDatasetPayload, S>
+
+  type BackfillDatasetCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<BackfillDatasetFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: BackfillDatasetCountAggregateInputType | true
+    }
+
+  export interface BackfillDatasetDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['BackfillDataset'], meta: { name: 'BackfillDataset' } }
+    /**
+     * Find zero or one BackfillDataset that matches the filter.
+     * @param {BackfillDatasetFindUniqueArgs} args - Arguments to find a BackfillDataset
+     * @example
+     * // Get one BackfillDataset
+     * const backfillDataset = await prisma.backfillDataset.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends BackfillDatasetFindUniqueArgs>(args: SelectSubset<T, BackfillDatasetFindUniqueArgs<ExtArgs>>): Prisma__BackfillDatasetClient<$Result.GetResult<Prisma.$BackfillDatasetPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one BackfillDataset that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {BackfillDatasetFindUniqueOrThrowArgs} args - Arguments to find a BackfillDataset
+     * @example
+     * // Get one BackfillDataset
+     * const backfillDataset = await prisma.backfillDataset.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends BackfillDatasetFindUniqueOrThrowArgs>(args: SelectSubset<T, BackfillDatasetFindUniqueOrThrowArgs<ExtArgs>>): Prisma__BackfillDatasetClient<$Result.GetResult<Prisma.$BackfillDatasetPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first BackfillDataset that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {BackfillDatasetFindFirstArgs} args - Arguments to find a BackfillDataset
+     * @example
+     * // Get one BackfillDataset
+     * const backfillDataset = await prisma.backfillDataset.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends BackfillDatasetFindFirstArgs>(args?: SelectSubset<T, BackfillDatasetFindFirstArgs<ExtArgs>>): Prisma__BackfillDatasetClient<$Result.GetResult<Prisma.$BackfillDatasetPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first BackfillDataset that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {BackfillDatasetFindFirstOrThrowArgs} args - Arguments to find a BackfillDataset
+     * @example
+     * // Get one BackfillDataset
+     * const backfillDataset = await prisma.backfillDataset.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends BackfillDatasetFindFirstOrThrowArgs>(args?: SelectSubset<T, BackfillDatasetFindFirstOrThrowArgs<ExtArgs>>): Prisma__BackfillDatasetClient<$Result.GetResult<Prisma.$BackfillDatasetPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more BackfillDatasets that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {BackfillDatasetFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all BackfillDatasets
+     * const backfillDatasets = await prisma.backfillDataset.findMany()
+     * 
+     * // Get first 10 BackfillDatasets
+     * const backfillDatasets = await prisma.backfillDataset.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const backfillDatasetWithIdOnly = await prisma.backfillDataset.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends BackfillDatasetFindManyArgs>(args?: SelectSubset<T, BackfillDatasetFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$BackfillDatasetPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a BackfillDataset.
+     * @param {BackfillDatasetCreateArgs} args - Arguments to create a BackfillDataset.
+     * @example
+     * // Create one BackfillDataset
+     * const BackfillDataset = await prisma.backfillDataset.create({
+     *   data: {
+     *     // ... data to create a BackfillDataset
+     *   }
+     * })
+     * 
+     */
+    create<T extends BackfillDatasetCreateArgs>(args: SelectSubset<T, BackfillDatasetCreateArgs<ExtArgs>>): Prisma__BackfillDatasetClient<$Result.GetResult<Prisma.$BackfillDatasetPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many BackfillDatasets.
+     * @param {BackfillDatasetCreateManyArgs} args - Arguments to create many BackfillDatasets.
+     * @example
+     * // Create many BackfillDatasets
+     * const backfillDataset = await prisma.backfillDataset.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends BackfillDatasetCreateManyArgs>(args?: SelectSubset<T, BackfillDatasetCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many BackfillDatasets and returns the data saved in the database.
+     * @param {BackfillDatasetCreateManyAndReturnArgs} args - Arguments to create many BackfillDatasets.
+     * @example
+     * // Create many BackfillDatasets
+     * const backfillDataset = await prisma.backfillDataset.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many BackfillDatasets and only return the `id`
+     * const backfillDatasetWithIdOnly = await prisma.backfillDataset.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends BackfillDatasetCreateManyAndReturnArgs>(args?: SelectSubset<T, BackfillDatasetCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$BackfillDatasetPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a BackfillDataset.
+     * @param {BackfillDatasetDeleteArgs} args - Arguments to delete one BackfillDataset.
+     * @example
+     * // Delete one BackfillDataset
+     * const BackfillDataset = await prisma.backfillDataset.delete({
+     *   where: {
+     *     // ... filter to delete one BackfillDataset
+     *   }
+     * })
+     * 
+     */
+    delete<T extends BackfillDatasetDeleteArgs>(args: SelectSubset<T, BackfillDatasetDeleteArgs<ExtArgs>>): Prisma__BackfillDatasetClient<$Result.GetResult<Prisma.$BackfillDatasetPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one BackfillDataset.
+     * @param {BackfillDatasetUpdateArgs} args - Arguments to update one BackfillDataset.
+     * @example
+     * // Update one BackfillDataset
+     * const backfillDataset = await prisma.backfillDataset.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends BackfillDatasetUpdateArgs>(args: SelectSubset<T, BackfillDatasetUpdateArgs<ExtArgs>>): Prisma__BackfillDatasetClient<$Result.GetResult<Prisma.$BackfillDatasetPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more BackfillDatasets.
+     * @param {BackfillDatasetDeleteManyArgs} args - Arguments to filter BackfillDatasets to delete.
+     * @example
+     * // Delete a few BackfillDatasets
+     * const { count } = await prisma.backfillDataset.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends BackfillDatasetDeleteManyArgs>(args?: SelectSubset<T, BackfillDatasetDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more BackfillDatasets.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {BackfillDatasetUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many BackfillDatasets
+     * const backfillDataset = await prisma.backfillDataset.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends BackfillDatasetUpdateManyArgs>(args: SelectSubset<T, BackfillDatasetUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more BackfillDatasets and returns the data updated in the database.
+     * @param {BackfillDatasetUpdateManyAndReturnArgs} args - Arguments to update many BackfillDatasets.
+     * @example
+     * // Update many BackfillDatasets
+     * const backfillDataset = await prisma.backfillDataset.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more BackfillDatasets and only return the `id`
+     * const backfillDatasetWithIdOnly = await prisma.backfillDataset.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends BackfillDatasetUpdateManyAndReturnArgs>(args: SelectSubset<T, BackfillDatasetUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$BackfillDatasetPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one BackfillDataset.
+     * @param {BackfillDatasetUpsertArgs} args - Arguments to update or create a BackfillDataset.
+     * @example
+     * // Update or create a BackfillDataset
+     * const backfillDataset = await prisma.backfillDataset.upsert({
+     *   create: {
+     *     // ... data to create a BackfillDataset
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the BackfillDataset we want to update
+     *   }
+     * })
+     */
+    upsert<T extends BackfillDatasetUpsertArgs>(args: SelectSubset<T, BackfillDatasetUpsertArgs<ExtArgs>>): Prisma__BackfillDatasetClient<$Result.GetResult<Prisma.$BackfillDatasetPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of BackfillDatasets.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {BackfillDatasetCountArgs} args - Arguments to filter BackfillDatasets to count.
+     * @example
+     * // Count the number of BackfillDatasets
+     * const count = await prisma.backfillDataset.count({
+     *   where: {
+     *     // ... the filter for the BackfillDatasets we want to count
+     *   }
+     * })
+    **/
+    count<T extends BackfillDatasetCountArgs>(
+      args?: Subset<T, BackfillDatasetCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], BackfillDatasetCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a BackfillDataset.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {BackfillDatasetAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends BackfillDatasetAggregateArgs>(args: Subset<T, BackfillDatasetAggregateArgs>): Prisma.PrismaPromise<GetBackfillDatasetAggregateType<T>>
+
+    /**
+     * Group by BackfillDataset.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {BackfillDatasetGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends BackfillDatasetGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: BackfillDatasetGroupByArgs['orderBy'] }
+        : { orderBy?: BackfillDatasetGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, BackfillDatasetGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetBackfillDatasetGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the BackfillDataset model
+   */
+  readonly fields: BackfillDatasetFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for BackfillDataset.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__BackfillDatasetClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    run<T extends BackfillRunDefaultArgs<ExtArgs> = {}>(args?: Subset<T, BackfillRunDefaultArgs<ExtArgs>>): Prisma__BackfillRunClient<$Result.GetResult<Prisma.$BackfillRunPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the BackfillDataset model
+   */
+  interface BackfillDatasetFieldRefs {
+    readonly id: FieldRef<"BackfillDataset", 'String'>
+    readonly run_id: FieldRef<"BackfillDataset", 'String'>
+    readonly dataset: FieldRef<"BackfillDataset", 'String'>
+    readonly position: FieldRef<"BackfillDataset", 'Int'>
+    readonly status: FieldRef<"BackfillDataset", 'BackfillStatus'>
+    readonly total_days: FieldRef<"BackfillDataset", 'Int'>
+    readonly days_done: FieldRef<"BackfillDataset", 'Int'>
+    readonly days_failed: FieldRef<"BackfillDataset", 'Int'>
+    readonly current_day: FieldRef<"BackfillDataset", 'DateTime'>
+    readonly cursor: FieldRef<"BackfillDataset", 'Json'>
+    readonly records_fetched: FieldRef<"BackfillDataset", 'Int'>
+    readonly records_created: FieldRef<"BackfillDataset", 'Int'>
+    readonly records_updated: FieldRef<"BackfillDataset", 'Int'>
+    readonly records_skipped: FieldRef<"BackfillDataset", 'Int'>
+    readonly records_failed: FieldRef<"BackfillDataset", 'Int'>
+    readonly requests_made: FieldRef<"BackfillDataset", 'Int'>
+    readonly last_error: FieldRef<"BackfillDataset", 'String'>
+    readonly started_at: FieldRef<"BackfillDataset", 'DateTime'>
+    readonly finished_at: FieldRef<"BackfillDataset", 'DateTime'>
+    readonly updated_at: FieldRef<"BackfillDataset", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * BackfillDataset findUnique
+   */
+  export type BackfillDatasetFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BackfillDataset
+     */
+    select?: BackfillDatasetSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the BackfillDataset
+     */
+    omit?: BackfillDatasetOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BackfillDatasetInclude<ExtArgs> | null
+    /**
+     * Filter, which BackfillDataset to fetch.
+     */
+    where: BackfillDatasetWhereUniqueInput
+  }
+
+  /**
+   * BackfillDataset findUniqueOrThrow
+   */
+  export type BackfillDatasetFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BackfillDataset
+     */
+    select?: BackfillDatasetSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the BackfillDataset
+     */
+    omit?: BackfillDatasetOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BackfillDatasetInclude<ExtArgs> | null
+    /**
+     * Filter, which BackfillDataset to fetch.
+     */
+    where: BackfillDatasetWhereUniqueInput
+  }
+
+  /**
+   * BackfillDataset findFirst
+   */
+  export type BackfillDatasetFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BackfillDataset
+     */
+    select?: BackfillDatasetSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the BackfillDataset
+     */
+    omit?: BackfillDatasetOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BackfillDatasetInclude<ExtArgs> | null
+    /**
+     * Filter, which BackfillDataset to fetch.
+     */
+    where?: BackfillDatasetWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of BackfillDatasets to fetch.
+     */
+    orderBy?: BackfillDatasetOrderByWithRelationInput | BackfillDatasetOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for BackfillDatasets.
+     */
+    cursor?: BackfillDatasetWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` BackfillDatasets from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` BackfillDatasets.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of BackfillDatasets.
+     */
+    distinct?: BackfillDatasetScalarFieldEnum | BackfillDatasetScalarFieldEnum[]
+  }
+
+  /**
+   * BackfillDataset findFirstOrThrow
+   */
+  export type BackfillDatasetFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BackfillDataset
+     */
+    select?: BackfillDatasetSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the BackfillDataset
+     */
+    omit?: BackfillDatasetOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BackfillDatasetInclude<ExtArgs> | null
+    /**
+     * Filter, which BackfillDataset to fetch.
+     */
+    where?: BackfillDatasetWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of BackfillDatasets to fetch.
+     */
+    orderBy?: BackfillDatasetOrderByWithRelationInput | BackfillDatasetOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for BackfillDatasets.
+     */
+    cursor?: BackfillDatasetWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` BackfillDatasets from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` BackfillDatasets.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of BackfillDatasets.
+     */
+    distinct?: BackfillDatasetScalarFieldEnum | BackfillDatasetScalarFieldEnum[]
+  }
+
+  /**
+   * BackfillDataset findMany
+   */
+  export type BackfillDatasetFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BackfillDataset
+     */
+    select?: BackfillDatasetSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the BackfillDataset
+     */
+    omit?: BackfillDatasetOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BackfillDatasetInclude<ExtArgs> | null
+    /**
+     * Filter, which BackfillDatasets to fetch.
+     */
+    where?: BackfillDatasetWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of BackfillDatasets to fetch.
+     */
+    orderBy?: BackfillDatasetOrderByWithRelationInput | BackfillDatasetOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing BackfillDatasets.
+     */
+    cursor?: BackfillDatasetWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` BackfillDatasets from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` BackfillDatasets.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of BackfillDatasets.
+     */
+    distinct?: BackfillDatasetScalarFieldEnum | BackfillDatasetScalarFieldEnum[]
+  }
+
+  /**
+   * BackfillDataset create
+   */
+  export type BackfillDatasetCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BackfillDataset
+     */
+    select?: BackfillDatasetSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the BackfillDataset
+     */
+    omit?: BackfillDatasetOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BackfillDatasetInclude<ExtArgs> | null
+    /**
+     * The data needed to create a BackfillDataset.
+     */
+    data: XOR<BackfillDatasetCreateInput, BackfillDatasetUncheckedCreateInput>
+  }
+
+  /**
+   * BackfillDataset createMany
+   */
+  export type BackfillDatasetCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many BackfillDatasets.
+     */
+    data: BackfillDatasetCreateManyInput | BackfillDatasetCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * BackfillDataset createManyAndReturn
+   */
+  export type BackfillDatasetCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BackfillDataset
+     */
+    select?: BackfillDatasetSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the BackfillDataset
+     */
+    omit?: BackfillDatasetOmit<ExtArgs> | null
+    /**
+     * The data used to create many BackfillDatasets.
+     */
+    data: BackfillDatasetCreateManyInput | BackfillDatasetCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BackfillDatasetIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * BackfillDataset update
+   */
+  export type BackfillDatasetUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BackfillDataset
+     */
+    select?: BackfillDatasetSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the BackfillDataset
+     */
+    omit?: BackfillDatasetOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BackfillDatasetInclude<ExtArgs> | null
+    /**
+     * The data needed to update a BackfillDataset.
+     */
+    data: XOR<BackfillDatasetUpdateInput, BackfillDatasetUncheckedUpdateInput>
+    /**
+     * Choose, which BackfillDataset to update.
+     */
+    where: BackfillDatasetWhereUniqueInput
+  }
+
+  /**
+   * BackfillDataset updateMany
+   */
+  export type BackfillDatasetUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update BackfillDatasets.
+     */
+    data: XOR<BackfillDatasetUpdateManyMutationInput, BackfillDatasetUncheckedUpdateManyInput>
+    /**
+     * Filter which BackfillDatasets to update
+     */
+    where?: BackfillDatasetWhereInput
+    /**
+     * Limit how many BackfillDatasets to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * BackfillDataset updateManyAndReturn
+   */
+  export type BackfillDatasetUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BackfillDataset
+     */
+    select?: BackfillDatasetSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the BackfillDataset
+     */
+    omit?: BackfillDatasetOmit<ExtArgs> | null
+    /**
+     * The data used to update BackfillDatasets.
+     */
+    data: XOR<BackfillDatasetUpdateManyMutationInput, BackfillDatasetUncheckedUpdateManyInput>
+    /**
+     * Filter which BackfillDatasets to update
+     */
+    where?: BackfillDatasetWhereInput
+    /**
+     * Limit how many BackfillDatasets to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BackfillDatasetIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * BackfillDataset upsert
+   */
+  export type BackfillDatasetUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BackfillDataset
+     */
+    select?: BackfillDatasetSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the BackfillDataset
+     */
+    omit?: BackfillDatasetOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BackfillDatasetInclude<ExtArgs> | null
+    /**
+     * The filter to search for the BackfillDataset to update in case it exists.
+     */
+    where: BackfillDatasetWhereUniqueInput
+    /**
+     * In case the BackfillDataset found by the `where` argument doesn't exist, create a new BackfillDataset with this data.
+     */
+    create: XOR<BackfillDatasetCreateInput, BackfillDatasetUncheckedCreateInput>
+    /**
+     * In case the BackfillDataset was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<BackfillDatasetUpdateInput, BackfillDatasetUncheckedUpdateInput>
+  }
+
+  /**
+   * BackfillDataset delete
+   */
+  export type BackfillDatasetDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BackfillDataset
+     */
+    select?: BackfillDatasetSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the BackfillDataset
+     */
+    omit?: BackfillDatasetOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BackfillDatasetInclude<ExtArgs> | null
+    /**
+     * Filter which BackfillDataset to delete.
+     */
+    where: BackfillDatasetWhereUniqueInput
+  }
+
+  /**
+   * BackfillDataset deleteMany
+   */
+  export type BackfillDatasetDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which BackfillDatasets to delete
+     */
+    where?: BackfillDatasetWhereInput
+    /**
+     * Limit how many BackfillDatasets to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * BackfillDataset without action
+   */
+  export type BackfillDatasetDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BackfillDataset
+     */
+    select?: BackfillDatasetSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the BackfillDataset
+     */
+    omit?: BackfillDatasetOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BackfillDatasetInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model BackfillDay
+   */
+
+  export type AggregateBackfillDay = {
+    _count: BackfillDayCountAggregateOutputType | null
+    _avg: BackfillDayAvgAggregateOutputType | null
+    _sum: BackfillDaySumAggregateOutputType | null
+    _min: BackfillDayMinAggregateOutputType | null
+    _max: BackfillDayMaxAggregateOutputType | null
+  }
+
+  export type BackfillDayAvgAggregateOutputType = {
+    records_fetched: number | null
+    requests_made: number | null
+    attempts: number | null
+  }
+
+  export type BackfillDaySumAggregateOutputType = {
+    records_fetched: number | null
+    requests_made: number | null
+    attempts: number | null
+  }
+
+  export type BackfillDayMinAggregateOutputType = {
+    run_id: string | null
+    dataset: string | null
+    day: Date | null
+    status: $Enums.BackfillDayStatus | null
+    records_fetched: number | null
+    requests_made: number | null
+    attempts: number | null
+    error: string | null
+    updated_at: Date | null
+  }
+
+  export type BackfillDayMaxAggregateOutputType = {
+    run_id: string | null
+    dataset: string | null
+    day: Date | null
+    status: $Enums.BackfillDayStatus | null
+    records_fetched: number | null
+    requests_made: number | null
+    attempts: number | null
+    error: string | null
+    updated_at: Date | null
+  }
+
+  export type BackfillDayCountAggregateOutputType = {
+    run_id: number
+    dataset: number
+    day: number
+    status: number
+    records_fetched: number
+    requests_made: number
+    attempts: number
+    error: number
+    updated_at: number
+    _all: number
+  }
+
+
+  export type BackfillDayAvgAggregateInputType = {
+    records_fetched?: true
+    requests_made?: true
+    attempts?: true
+  }
+
+  export type BackfillDaySumAggregateInputType = {
+    records_fetched?: true
+    requests_made?: true
+    attempts?: true
+  }
+
+  export type BackfillDayMinAggregateInputType = {
+    run_id?: true
+    dataset?: true
+    day?: true
+    status?: true
+    records_fetched?: true
+    requests_made?: true
+    attempts?: true
+    error?: true
+    updated_at?: true
+  }
+
+  export type BackfillDayMaxAggregateInputType = {
+    run_id?: true
+    dataset?: true
+    day?: true
+    status?: true
+    records_fetched?: true
+    requests_made?: true
+    attempts?: true
+    error?: true
+    updated_at?: true
+  }
+
+  export type BackfillDayCountAggregateInputType = {
+    run_id?: true
+    dataset?: true
+    day?: true
+    status?: true
+    records_fetched?: true
+    requests_made?: true
+    attempts?: true
+    error?: true
+    updated_at?: true
+    _all?: true
+  }
+
+  export type BackfillDayAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which BackfillDay to aggregate.
+     */
+    where?: BackfillDayWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of BackfillDays to fetch.
+     */
+    orderBy?: BackfillDayOrderByWithRelationInput | BackfillDayOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: BackfillDayWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` BackfillDays from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` BackfillDays.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned BackfillDays
+    **/
+    _count?: true | BackfillDayCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: BackfillDayAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: BackfillDaySumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: BackfillDayMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: BackfillDayMaxAggregateInputType
+  }
+
+  export type GetBackfillDayAggregateType<T extends BackfillDayAggregateArgs> = {
+        [P in keyof T & keyof AggregateBackfillDay]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateBackfillDay[P]>
+      : GetScalarType<T[P], AggregateBackfillDay[P]>
+  }
+
+
+
+
+  export type BackfillDayGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: BackfillDayWhereInput
+    orderBy?: BackfillDayOrderByWithAggregationInput | BackfillDayOrderByWithAggregationInput[]
+    by: BackfillDayScalarFieldEnum[] | BackfillDayScalarFieldEnum
+    having?: BackfillDayScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: BackfillDayCountAggregateInputType | true
+    _avg?: BackfillDayAvgAggregateInputType
+    _sum?: BackfillDaySumAggregateInputType
+    _min?: BackfillDayMinAggregateInputType
+    _max?: BackfillDayMaxAggregateInputType
+  }
+
+  export type BackfillDayGroupByOutputType = {
+    run_id: string
+    dataset: string
+    day: Date
+    status: $Enums.BackfillDayStatus
+    records_fetched: number
+    requests_made: number
+    attempts: number
+    error: string | null
+    updated_at: Date
+    _count: BackfillDayCountAggregateOutputType | null
+    _avg: BackfillDayAvgAggregateOutputType | null
+    _sum: BackfillDaySumAggregateOutputType | null
+    _min: BackfillDayMinAggregateOutputType | null
+    _max: BackfillDayMaxAggregateOutputType | null
+  }
+
+  type GetBackfillDayGroupByPayload<T extends BackfillDayGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<BackfillDayGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof BackfillDayGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], BackfillDayGroupByOutputType[P]>
+            : GetScalarType<T[P], BackfillDayGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type BackfillDaySelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    run_id?: boolean
+    dataset?: boolean
+    day?: boolean
+    status?: boolean
+    records_fetched?: boolean
+    requests_made?: boolean
+    attempts?: boolean
+    error?: boolean
+    updated_at?: boolean
+    run?: boolean | BackfillRunDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["backfillDay"]>
+
+  export type BackfillDaySelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    run_id?: boolean
+    dataset?: boolean
+    day?: boolean
+    status?: boolean
+    records_fetched?: boolean
+    requests_made?: boolean
+    attempts?: boolean
+    error?: boolean
+    updated_at?: boolean
+    run?: boolean | BackfillRunDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["backfillDay"]>
+
+  export type BackfillDaySelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    run_id?: boolean
+    dataset?: boolean
+    day?: boolean
+    status?: boolean
+    records_fetched?: boolean
+    requests_made?: boolean
+    attempts?: boolean
+    error?: boolean
+    updated_at?: boolean
+    run?: boolean | BackfillRunDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["backfillDay"]>
+
+  export type BackfillDaySelectScalar = {
+    run_id?: boolean
+    dataset?: boolean
+    day?: boolean
+    status?: boolean
+    records_fetched?: boolean
+    requests_made?: boolean
+    attempts?: boolean
+    error?: boolean
+    updated_at?: boolean
+  }
+
+  export type BackfillDayOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"run_id" | "dataset" | "day" | "status" | "records_fetched" | "requests_made" | "attempts" | "error" | "updated_at", ExtArgs["result"]["backfillDay"]>
+  export type BackfillDayInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    run?: boolean | BackfillRunDefaultArgs<ExtArgs>
+  }
+  export type BackfillDayIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    run?: boolean | BackfillRunDefaultArgs<ExtArgs>
+  }
+  export type BackfillDayIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    run?: boolean | BackfillRunDefaultArgs<ExtArgs>
+  }
+
+  export type $BackfillDayPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "BackfillDay"
+    objects: {
+      run: Prisma.$BackfillRunPayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      run_id: string
+      dataset: string
+      day: Date
+      status: $Enums.BackfillDayStatus
+      records_fetched: number
+      requests_made: number
+      attempts: number
+      error: string | null
+      updated_at: Date
+    }, ExtArgs["result"]["backfillDay"]>
+    composites: {}
+  }
+
+  type BackfillDayGetPayload<S extends boolean | null | undefined | BackfillDayDefaultArgs> = $Result.GetResult<Prisma.$BackfillDayPayload, S>
+
+  type BackfillDayCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<BackfillDayFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: BackfillDayCountAggregateInputType | true
+    }
+
+  export interface BackfillDayDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['BackfillDay'], meta: { name: 'BackfillDay' } }
+    /**
+     * Find zero or one BackfillDay that matches the filter.
+     * @param {BackfillDayFindUniqueArgs} args - Arguments to find a BackfillDay
+     * @example
+     * // Get one BackfillDay
+     * const backfillDay = await prisma.backfillDay.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends BackfillDayFindUniqueArgs>(args: SelectSubset<T, BackfillDayFindUniqueArgs<ExtArgs>>): Prisma__BackfillDayClient<$Result.GetResult<Prisma.$BackfillDayPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one BackfillDay that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {BackfillDayFindUniqueOrThrowArgs} args - Arguments to find a BackfillDay
+     * @example
+     * // Get one BackfillDay
+     * const backfillDay = await prisma.backfillDay.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends BackfillDayFindUniqueOrThrowArgs>(args: SelectSubset<T, BackfillDayFindUniqueOrThrowArgs<ExtArgs>>): Prisma__BackfillDayClient<$Result.GetResult<Prisma.$BackfillDayPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first BackfillDay that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {BackfillDayFindFirstArgs} args - Arguments to find a BackfillDay
+     * @example
+     * // Get one BackfillDay
+     * const backfillDay = await prisma.backfillDay.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends BackfillDayFindFirstArgs>(args?: SelectSubset<T, BackfillDayFindFirstArgs<ExtArgs>>): Prisma__BackfillDayClient<$Result.GetResult<Prisma.$BackfillDayPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first BackfillDay that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {BackfillDayFindFirstOrThrowArgs} args - Arguments to find a BackfillDay
+     * @example
+     * // Get one BackfillDay
+     * const backfillDay = await prisma.backfillDay.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends BackfillDayFindFirstOrThrowArgs>(args?: SelectSubset<T, BackfillDayFindFirstOrThrowArgs<ExtArgs>>): Prisma__BackfillDayClient<$Result.GetResult<Prisma.$BackfillDayPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more BackfillDays that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {BackfillDayFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all BackfillDays
+     * const backfillDays = await prisma.backfillDay.findMany()
+     * 
+     * // Get first 10 BackfillDays
+     * const backfillDays = await prisma.backfillDay.findMany({ take: 10 })
+     * 
+     * // Only select the `run_id`
+     * const backfillDayWithRun_idOnly = await prisma.backfillDay.findMany({ select: { run_id: true } })
+     * 
+     */
+    findMany<T extends BackfillDayFindManyArgs>(args?: SelectSubset<T, BackfillDayFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$BackfillDayPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a BackfillDay.
+     * @param {BackfillDayCreateArgs} args - Arguments to create a BackfillDay.
+     * @example
+     * // Create one BackfillDay
+     * const BackfillDay = await prisma.backfillDay.create({
+     *   data: {
+     *     // ... data to create a BackfillDay
+     *   }
+     * })
+     * 
+     */
+    create<T extends BackfillDayCreateArgs>(args: SelectSubset<T, BackfillDayCreateArgs<ExtArgs>>): Prisma__BackfillDayClient<$Result.GetResult<Prisma.$BackfillDayPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many BackfillDays.
+     * @param {BackfillDayCreateManyArgs} args - Arguments to create many BackfillDays.
+     * @example
+     * // Create many BackfillDays
+     * const backfillDay = await prisma.backfillDay.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends BackfillDayCreateManyArgs>(args?: SelectSubset<T, BackfillDayCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many BackfillDays and returns the data saved in the database.
+     * @param {BackfillDayCreateManyAndReturnArgs} args - Arguments to create many BackfillDays.
+     * @example
+     * // Create many BackfillDays
+     * const backfillDay = await prisma.backfillDay.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many BackfillDays and only return the `run_id`
+     * const backfillDayWithRun_idOnly = await prisma.backfillDay.createManyAndReturn({
+     *   select: { run_id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends BackfillDayCreateManyAndReturnArgs>(args?: SelectSubset<T, BackfillDayCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$BackfillDayPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a BackfillDay.
+     * @param {BackfillDayDeleteArgs} args - Arguments to delete one BackfillDay.
+     * @example
+     * // Delete one BackfillDay
+     * const BackfillDay = await prisma.backfillDay.delete({
+     *   where: {
+     *     // ... filter to delete one BackfillDay
+     *   }
+     * })
+     * 
+     */
+    delete<T extends BackfillDayDeleteArgs>(args: SelectSubset<T, BackfillDayDeleteArgs<ExtArgs>>): Prisma__BackfillDayClient<$Result.GetResult<Prisma.$BackfillDayPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one BackfillDay.
+     * @param {BackfillDayUpdateArgs} args - Arguments to update one BackfillDay.
+     * @example
+     * // Update one BackfillDay
+     * const backfillDay = await prisma.backfillDay.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends BackfillDayUpdateArgs>(args: SelectSubset<T, BackfillDayUpdateArgs<ExtArgs>>): Prisma__BackfillDayClient<$Result.GetResult<Prisma.$BackfillDayPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more BackfillDays.
+     * @param {BackfillDayDeleteManyArgs} args - Arguments to filter BackfillDays to delete.
+     * @example
+     * // Delete a few BackfillDays
+     * const { count } = await prisma.backfillDay.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends BackfillDayDeleteManyArgs>(args?: SelectSubset<T, BackfillDayDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more BackfillDays.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {BackfillDayUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many BackfillDays
+     * const backfillDay = await prisma.backfillDay.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends BackfillDayUpdateManyArgs>(args: SelectSubset<T, BackfillDayUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more BackfillDays and returns the data updated in the database.
+     * @param {BackfillDayUpdateManyAndReturnArgs} args - Arguments to update many BackfillDays.
+     * @example
+     * // Update many BackfillDays
+     * const backfillDay = await prisma.backfillDay.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more BackfillDays and only return the `run_id`
+     * const backfillDayWithRun_idOnly = await prisma.backfillDay.updateManyAndReturn({
+     *   select: { run_id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends BackfillDayUpdateManyAndReturnArgs>(args: SelectSubset<T, BackfillDayUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$BackfillDayPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one BackfillDay.
+     * @param {BackfillDayUpsertArgs} args - Arguments to update or create a BackfillDay.
+     * @example
+     * // Update or create a BackfillDay
+     * const backfillDay = await prisma.backfillDay.upsert({
+     *   create: {
+     *     // ... data to create a BackfillDay
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the BackfillDay we want to update
+     *   }
+     * })
+     */
+    upsert<T extends BackfillDayUpsertArgs>(args: SelectSubset<T, BackfillDayUpsertArgs<ExtArgs>>): Prisma__BackfillDayClient<$Result.GetResult<Prisma.$BackfillDayPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of BackfillDays.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {BackfillDayCountArgs} args - Arguments to filter BackfillDays to count.
+     * @example
+     * // Count the number of BackfillDays
+     * const count = await prisma.backfillDay.count({
+     *   where: {
+     *     // ... the filter for the BackfillDays we want to count
+     *   }
+     * })
+    **/
+    count<T extends BackfillDayCountArgs>(
+      args?: Subset<T, BackfillDayCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], BackfillDayCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a BackfillDay.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {BackfillDayAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends BackfillDayAggregateArgs>(args: Subset<T, BackfillDayAggregateArgs>): Prisma.PrismaPromise<GetBackfillDayAggregateType<T>>
+
+    /**
+     * Group by BackfillDay.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {BackfillDayGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends BackfillDayGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: BackfillDayGroupByArgs['orderBy'] }
+        : { orderBy?: BackfillDayGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, BackfillDayGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetBackfillDayGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the BackfillDay model
+   */
+  readonly fields: BackfillDayFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for BackfillDay.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__BackfillDayClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    run<T extends BackfillRunDefaultArgs<ExtArgs> = {}>(args?: Subset<T, BackfillRunDefaultArgs<ExtArgs>>): Prisma__BackfillRunClient<$Result.GetResult<Prisma.$BackfillRunPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the BackfillDay model
+   */
+  interface BackfillDayFieldRefs {
+    readonly run_id: FieldRef<"BackfillDay", 'String'>
+    readonly dataset: FieldRef<"BackfillDay", 'String'>
+    readonly day: FieldRef<"BackfillDay", 'DateTime'>
+    readonly status: FieldRef<"BackfillDay", 'BackfillDayStatus'>
+    readonly records_fetched: FieldRef<"BackfillDay", 'Int'>
+    readonly requests_made: FieldRef<"BackfillDay", 'Int'>
+    readonly attempts: FieldRef<"BackfillDay", 'Int'>
+    readonly error: FieldRef<"BackfillDay", 'String'>
+    readonly updated_at: FieldRef<"BackfillDay", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * BackfillDay findUnique
+   */
+  export type BackfillDayFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BackfillDay
+     */
+    select?: BackfillDaySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the BackfillDay
+     */
+    omit?: BackfillDayOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BackfillDayInclude<ExtArgs> | null
+    /**
+     * Filter, which BackfillDay to fetch.
+     */
+    where: BackfillDayWhereUniqueInput
+  }
+
+  /**
+   * BackfillDay findUniqueOrThrow
+   */
+  export type BackfillDayFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BackfillDay
+     */
+    select?: BackfillDaySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the BackfillDay
+     */
+    omit?: BackfillDayOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BackfillDayInclude<ExtArgs> | null
+    /**
+     * Filter, which BackfillDay to fetch.
+     */
+    where: BackfillDayWhereUniqueInput
+  }
+
+  /**
+   * BackfillDay findFirst
+   */
+  export type BackfillDayFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BackfillDay
+     */
+    select?: BackfillDaySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the BackfillDay
+     */
+    omit?: BackfillDayOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BackfillDayInclude<ExtArgs> | null
+    /**
+     * Filter, which BackfillDay to fetch.
+     */
+    where?: BackfillDayWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of BackfillDays to fetch.
+     */
+    orderBy?: BackfillDayOrderByWithRelationInput | BackfillDayOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for BackfillDays.
+     */
+    cursor?: BackfillDayWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` BackfillDays from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` BackfillDays.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of BackfillDays.
+     */
+    distinct?: BackfillDayScalarFieldEnum | BackfillDayScalarFieldEnum[]
+  }
+
+  /**
+   * BackfillDay findFirstOrThrow
+   */
+  export type BackfillDayFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BackfillDay
+     */
+    select?: BackfillDaySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the BackfillDay
+     */
+    omit?: BackfillDayOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BackfillDayInclude<ExtArgs> | null
+    /**
+     * Filter, which BackfillDay to fetch.
+     */
+    where?: BackfillDayWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of BackfillDays to fetch.
+     */
+    orderBy?: BackfillDayOrderByWithRelationInput | BackfillDayOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for BackfillDays.
+     */
+    cursor?: BackfillDayWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` BackfillDays from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` BackfillDays.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of BackfillDays.
+     */
+    distinct?: BackfillDayScalarFieldEnum | BackfillDayScalarFieldEnum[]
+  }
+
+  /**
+   * BackfillDay findMany
+   */
+  export type BackfillDayFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BackfillDay
+     */
+    select?: BackfillDaySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the BackfillDay
+     */
+    omit?: BackfillDayOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BackfillDayInclude<ExtArgs> | null
+    /**
+     * Filter, which BackfillDays to fetch.
+     */
+    where?: BackfillDayWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of BackfillDays to fetch.
+     */
+    orderBy?: BackfillDayOrderByWithRelationInput | BackfillDayOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing BackfillDays.
+     */
+    cursor?: BackfillDayWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` BackfillDays from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` BackfillDays.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of BackfillDays.
+     */
+    distinct?: BackfillDayScalarFieldEnum | BackfillDayScalarFieldEnum[]
+  }
+
+  /**
+   * BackfillDay create
+   */
+  export type BackfillDayCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BackfillDay
+     */
+    select?: BackfillDaySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the BackfillDay
+     */
+    omit?: BackfillDayOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BackfillDayInclude<ExtArgs> | null
+    /**
+     * The data needed to create a BackfillDay.
+     */
+    data: XOR<BackfillDayCreateInput, BackfillDayUncheckedCreateInput>
+  }
+
+  /**
+   * BackfillDay createMany
+   */
+  export type BackfillDayCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many BackfillDays.
+     */
+    data: BackfillDayCreateManyInput | BackfillDayCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * BackfillDay createManyAndReturn
+   */
+  export type BackfillDayCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BackfillDay
+     */
+    select?: BackfillDaySelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the BackfillDay
+     */
+    omit?: BackfillDayOmit<ExtArgs> | null
+    /**
+     * The data used to create many BackfillDays.
+     */
+    data: BackfillDayCreateManyInput | BackfillDayCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BackfillDayIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * BackfillDay update
+   */
+  export type BackfillDayUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BackfillDay
+     */
+    select?: BackfillDaySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the BackfillDay
+     */
+    omit?: BackfillDayOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BackfillDayInclude<ExtArgs> | null
+    /**
+     * The data needed to update a BackfillDay.
+     */
+    data: XOR<BackfillDayUpdateInput, BackfillDayUncheckedUpdateInput>
+    /**
+     * Choose, which BackfillDay to update.
+     */
+    where: BackfillDayWhereUniqueInput
+  }
+
+  /**
+   * BackfillDay updateMany
+   */
+  export type BackfillDayUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update BackfillDays.
+     */
+    data: XOR<BackfillDayUpdateManyMutationInput, BackfillDayUncheckedUpdateManyInput>
+    /**
+     * Filter which BackfillDays to update
+     */
+    where?: BackfillDayWhereInput
+    /**
+     * Limit how many BackfillDays to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * BackfillDay updateManyAndReturn
+   */
+  export type BackfillDayUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BackfillDay
+     */
+    select?: BackfillDaySelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the BackfillDay
+     */
+    omit?: BackfillDayOmit<ExtArgs> | null
+    /**
+     * The data used to update BackfillDays.
+     */
+    data: XOR<BackfillDayUpdateManyMutationInput, BackfillDayUncheckedUpdateManyInput>
+    /**
+     * Filter which BackfillDays to update
+     */
+    where?: BackfillDayWhereInput
+    /**
+     * Limit how many BackfillDays to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BackfillDayIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * BackfillDay upsert
+   */
+  export type BackfillDayUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BackfillDay
+     */
+    select?: BackfillDaySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the BackfillDay
+     */
+    omit?: BackfillDayOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BackfillDayInclude<ExtArgs> | null
+    /**
+     * The filter to search for the BackfillDay to update in case it exists.
+     */
+    where: BackfillDayWhereUniqueInput
+    /**
+     * In case the BackfillDay found by the `where` argument doesn't exist, create a new BackfillDay with this data.
+     */
+    create: XOR<BackfillDayCreateInput, BackfillDayUncheckedCreateInput>
+    /**
+     * In case the BackfillDay was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<BackfillDayUpdateInput, BackfillDayUncheckedUpdateInput>
+  }
+
+  /**
+   * BackfillDay delete
+   */
+  export type BackfillDayDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BackfillDay
+     */
+    select?: BackfillDaySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the BackfillDay
+     */
+    omit?: BackfillDayOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BackfillDayInclude<ExtArgs> | null
+    /**
+     * Filter which BackfillDay to delete.
+     */
+    where: BackfillDayWhereUniqueInput
+  }
+
+  /**
+   * BackfillDay deleteMany
+   */
+  export type BackfillDayDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which BackfillDays to delete
+     */
+    where?: BackfillDayWhereInput
+    /**
+     * Limit how many BackfillDays to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * BackfillDay without action
+   */
+  export type BackfillDayDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BackfillDay
+     */
+    select?: BackfillDaySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the BackfillDay
+     */
+    omit?: BackfillDayOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BackfillDayInclude<ExtArgs> | null
+  }
+
+
+  /**
    * Enums
    */
 
@@ -66847,6 +71163,79 @@ export namespace Prisma {
   export type AuditLogScalarFieldEnum = (typeof AuditLogScalarFieldEnum)[keyof typeof AuditLogScalarFieldEnum]
 
 
+  export const BackfillRunScalarFieldEnum: {
+    id: 'id',
+    source_id: 'source_id',
+    name: 'name',
+    status: 'status',
+    date_from: 'date_from',
+    date_to: 'date_to',
+    datasets: 'datasets',
+    newest_first: 'newest_first',
+    requests_per_minute: 'requests_per_minute',
+    slice_pages: 'slice_pages',
+    max_day_attempts: 'max_day_attempts',
+    relink_when_done: 'relink_when_done',
+    records_fetched: 'records_fetched',
+    records_created: 'records_created',
+    records_updated: 'records_updated',
+    records_skipped: 'records_skipped',
+    records_failed: 'records_failed',
+    requests_made: 'requests_made',
+    error: 'error',
+    created_by: 'created_by',
+    started_at: 'started_at',
+    paused_at: 'paused_at',
+    finished_at: 'finished_at',
+    last_activity_at: 'last_activity_at',
+    created_at: 'created_at',
+    updated_at: 'updated_at'
+  };
+
+  export type BackfillRunScalarFieldEnum = (typeof BackfillRunScalarFieldEnum)[keyof typeof BackfillRunScalarFieldEnum]
+
+
+  export const BackfillDatasetScalarFieldEnum: {
+    id: 'id',
+    run_id: 'run_id',
+    dataset: 'dataset',
+    position: 'position',
+    status: 'status',
+    total_days: 'total_days',
+    days_done: 'days_done',
+    days_failed: 'days_failed',
+    current_day: 'current_day',
+    cursor: 'cursor',
+    records_fetched: 'records_fetched',
+    records_created: 'records_created',
+    records_updated: 'records_updated',
+    records_skipped: 'records_skipped',
+    records_failed: 'records_failed',
+    requests_made: 'requests_made',
+    last_error: 'last_error',
+    started_at: 'started_at',
+    finished_at: 'finished_at',
+    updated_at: 'updated_at'
+  };
+
+  export type BackfillDatasetScalarFieldEnum = (typeof BackfillDatasetScalarFieldEnum)[keyof typeof BackfillDatasetScalarFieldEnum]
+
+
+  export const BackfillDayScalarFieldEnum: {
+    run_id: 'run_id',
+    dataset: 'dataset',
+    day: 'day',
+    status: 'status',
+    records_fetched: 'records_fetched',
+    requests_made: 'requests_made',
+    attempts: 'attempts',
+    error: 'error',
+    updated_at: 'updated_at'
+  };
+
+  export type BackfillDayScalarFieldEnum = (typeof BackfillDayScalarFieldEnum)[keyof typeof BackfillDayScalarFieldEnum]
+
+
   export const SortOrder: {
     asc: 'asc',
     desc: 'desc'
@@ -67310,6 +71699,34 @@ export namespace Prisma {
    * Reference to a field of type 'NotificationChannel'
    */
   export type EnumNotificationChannelFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'NotificationChannel'>
+    
+
+
+  /**
+   * Reference to a field of type 'BackfillStatus'
+   */
+  export type EnumBackfillStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'BackfillStatus'>
+    
+
+
+  /**
+   * Reference to a field of type 'BackfillStatus[]'
+   */
+  export type ListEnumBackfillStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'BackfillStatus[]'>
+    
+
+
+  /**
+   * Reference to a field of type 'BackfillDayStatus'
+   */
+  export type EnumBackfillDayStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'BackfillDayStatus'>
+    
+
+
+  /**
+   * Reference to a field of type 'BackfillDayStatus[]'
+   */
+  export type ListEnumBackfillDayStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'BackfillDayStatus[]'>
     
   /**
    * Deep Input Types
@@ -68087,6 +72504,7 @@ export namespace Prisma {
     updated_at?: DateTimeFilter<"ProcurementSource"> | Date | string
     system?: XOR<ProcurementSystemScalarRelationFilter, ProcurementSystemWhereInput>
     sync_jobs?: SyncJobListRelationFilter
+    backfill_runs?: BackfillRunListRelationFilter
     checkpoints?: SyncCheckpointListRelationFilter
     errors?: IntegrationErrorListRelationFilter
     source_records?: SourceRecordListRelationFilter
@@ -68116,6 +72534,7 @@ export namespace Prisma {
     updated_at?: SortOrder
     system?: ProcurementSystemOrderByWithRelationInput
     sync_jobs?: SyncJobOrderByRelationAggregateInput
+    backfill_runs?: BackfillRunOrderByRelationAggregateInput
     checkpoints?: SyncCheckpointOrderByRelationAggregateInput
     errors?: IntegrationErrorOrderByRelationAggregateInput
     source_records?: SourceRecordOrderByRelationAggregateInput
@@ -68148,6 +72567,7 @@ export namespace Prisma {
     updated_at?: DateTimeFilter<"ProcurementSource"> | Date | string
     system?: XOR<ProcurementSystemScalarRelationFilter, ProcurementSystemWhereInput>
     sync_jobs?: SyncJobListRelationFilter
+    backfill_runs?: BackfillRunListRelationFilter
     checkpoints?: SyncCheckpointListRelationFilter
     errors?: IntegrationErrorListRelationFilter
     source_records?: SourceRecordListRelationFilter
@@ -72283,6 +76703,385 @@ export namespace Prisma {
     created_at?: DateTimeWithAggregatesFilter<"AuditLog"> | Date | string
   }
 
+  export type BackfillRunWhereInput = {
+    AND?: BackfillRunWhereInput | BackfillRunWhereInput[]
+    OR?: BackfillRunWhereInput[]
+    NOT?: BackfillRunWhereInput | BackfillRunWhereInput[]
+    id?: StringFilter<"BackfillRun"> | string
+    source_id?: StringFilter<"BackfillRun"> | string
+    name?: StringNullableFilter<"BackfillRun"> | string | null
+    status?: EnumBackfillStatusFilter<"BackfillRun"> | $Enums.BackfillStatus
+    date_from?: DateTimeFilter<"BackfillRun"> | Date | string
+    date_to?: DateTimeFilter<"BackfillRun"> | Date | string
+    datasets?: StringNullableListFilter<"BackfillRun">
+    newest_first?: BoolFilter<"BackfillRun"> | boolean
+    requests_per_minute?: IntFilter<"BackfillRun"> | number
+    slice_pages?: IntFilter<"BackfillRun"> | number
+    max_day_attempts?: IntFilter<"BackfillRun"> | number
+    relink_when_done?: BoolFilter<"BackfillRun"> | boolean
+    records_fetched?: IntFilter<"BackfillRun"> | number
+    records_created?: IntFilter<"BackfillRun"> | number
+    records_updated?: IntFilter<"BackfillRun"> | number
+    records_skipped?: IntFilter<"BackfillRun"> | number
+    records_failed?: IntFilter<"BackfillRun"> | number
+    requests_made?: IntFilter<"BackfillRun"> | number
+    error?: StringNullableFilter<"BackfillRun"> | string | null
+    created_by?: StringNullableFilter<"BackfillRun"> | string | null
+    started_at?: DateTimeNullableFilter<"BackfillRun"> | Date | string | null
+    paused_at?: DateTimeNullableFilter<"BackfillRun"> | Date | string | null
+    finished_at?: DateTimeNullableFilter<"BackfillRun"> | Date | string | null
+    last_activity_at?: DateTimeNullableFilter<"BackfillRun"> | Date | string | null
+    created_at?: DateTimeFilter<"BackfillRun"> | Date | string
+    updated_at?: DateTimeFilter<"BackfillRun"> | Date | string
+    source?: XOR<ProcurementSourceScalarRelationFilter, ProcurementSourceWhereInput>
+    dataset_state?: BackfillDatasetListRelationFilter
+    days?: BackfillDayListRelationFilter
+  }
+
+  export type BackfillRunOrderByWithRelationInput = {
+    id?: SortOrder
+    source_id?: SortOrder
+    name?: SortOrderInput | SortOrder
+    status?: SortOrder
+    date_from?: SortOrder
+    date_to?: SortOrder
+    datasets?: SortOrder
+    newest_first?: SortOrder
+    requests_per_minute?: SortOrder
+    slice_pages?: SortOrder
+    max_day_attempts?: SortOrder
+    relink_when_done?: SortOrder
+    records_fetched?: SortOrder
+    records_created?: SortOrder
+    records_updated?: SortOrder
+    records_skipped?: SortOrder
+    records_failed?: SortOrder
+    requests_made?: SortOrder
+    error?: SortOrderInput | SortOrder
+    created_by?: SortOrderInput | SortOrder
+    started_at?: SortOrderInput | SortOrder
+    paused_at?: SortOrderInput | SortOrder
+    finished_at?: SortOrderInput | SortOrder
+    last_activity_at?: SortOrderInput | SortOrder
+    created_at?: SortOrder
+    updated_at?: SortOrder
+    source?: ProcurementSourceOrderByWithRelationInput
+    dataset_state?: BackfillDatasetOrderByRelationAggregateInput
+    days?: BackfillDayOrderByRelationAggregateInput
+  }
+
+  export type BackfillRunWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: BackfillRunWhereInput | BackfillRunWhereInput[]
+    OR?: BackfillRunWhereInput[]
+    NOT?: BackfillRunWhereInput | BackfillRunWhereInput[]
+    source_id?: StringFilter<"BackfillRun"> | string
+    name?: StringNullableFilter<"BackfillRun"> | string | null
+    status?: EnumBackfillStatusFilter<"BackfillRun"> | $Enums.BackfillStatus
+    date_from?: DateTimeFilter<"BackfillRun"> | Date | string
+    date_to?: DateTimeFilter<"BackfillRun"> | Date | string
+    datasets?: StringNullableListFilter<"BackfillRun">
+    newest_first?: BoolFilter<"BackfillRun"> | boolean
+    requests_per_minute?: IntFilter<"BackfillRun"> | number
+    slice_pages?: IntFilter<"BackfillRun"> | number
+    max_day_attempts?: IntFilter<"BackfillRun"> | number
+    relink_when_done?: BoolFilter<"BackfillRun"> | boolean
+    records_fetched?: IntFilter<"BackfillRun"> | number
+    records_created?: IntFilter<"BackfillRun"> | number
+    records_updated?: IntFilter<"BackfillRun"> | number
+    records_skipped?: IntFilter<"BackfillRun"> | number
+    records_failed?: IntFilter<"BackfillRun"> | number
+    requests_made?: IntFilter<"BackfillRun"> | number
+    error?: StringNullableFilter<"BackfillRun"> | string | null
+    created_by?: StringNullableFilter<"BackfillRun"> | string | null
+    started_at?: DateTimeNullableFilter<"BackfillRun"> | Date | string | null
+    paused_at?: DateTimeNullableFilter<"BackfillRun"> | Date | string | null
+    finished_at?: DateTimeNullableFilter<"BackfillRun"> | Date | string | null
+    last_activity_at?: DateTimeNullableFilter<"BackfillRun"> | Date | string | null
+    created_at?: DateTimeFilter<"BackfillRun"> | Date | string
+    updated_at?: DateTimeFilter<"BackfillRun"> | Date | string
+    source?: XOR<ProcurementSourceScalarRelationFilter, ProcurementSourceWhereInput>
+    dataset_state?: BackfillDatasetListRelationFilter
+    days?: BackfillDayListRelationFilter
+  }, "id">
+
+  export type BackfillRunOrderByWithAggregationInput = {
+    id?: SortOrder
+    source_id?: SortOrder
+    name?: SortOrderInput | SortOrder
+    status?: SortOrder
+    date_from?: SortOrder
+    date_to?: SortOrder
+    datasets?: SortOrder
+    newest_first?: SortOrder
+    requests_per_minute?: SortOrder
+    slice_pages?: SortOrder
+    max_day_attempts?: SortOrder
+    relink_when_done?: SortOrder
+    records_fetched?: SortOrder
+    records_created?: SortOrder
+    records_updated?: SortOrder
+    records_skipped?: SortOrder
+    records_failed?: SortOrder
+    requests_made?: SortOrder
+    error?: SortOrderInput | SortOrder
+    created_by?: SortOrderInput | SortOrder
+    started_at?: SortOrderInput | SortOrder
+    paused_at?: SortOrderInput | SortOrder
+    finished_at?: SortOrderInput | SortOrder
+    last_activity_at?: SortOrderInput | SortOrder
+    created_at?: SortOrder
+    updated_at?: SortOrder
+    _count?: BackfillRunCountOrderByAggregateInput
+    _avg?: BackfillRunAvgOrderByAggregateInput
+    _max?: BackfillRunMaxOrderByAggregateInput
+    _min?: BackfillRunMinOrderByAggregateInput
+    _sum?: BackfillRunSumOrderByAggregateInput
+  }
+
+  export type BackfillRunScalarWhereWithAggregatesInput = {
+    AND?: BackfillRunScalarWhereWithAggregatesInput | BackfillRunScalarWhereWithAggregatesInput[]
+    OR?: BackfillRunScalarWhereWithAggregatesInput[]
+    NOT?: BackfillRunScalarWhereWithAggregatesInput | BackfillRunScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"BackfillRun"> | string
+    source_id?: StringWithAggregatesFilter<"BackfillRun"> | string
+    name?: StringNullableWithAggregatesFilter<"BackfillRun"> | string | null
+    status?: EnumBackfillStatusWithAggregatesFilter<"BackfillRun"> | $Enums.BackfillStatus
+    date_from?: DateTimeWithAggregatesFilter<"BackfillRun"> | Date | string
+    date_to?: DateTimeWithAggregatesFilter<"BackfillRun"> | Date | string
+    datasets?: StringNullableListFilter<"BackfillRun">
+    newest_first?: BoolWithAggregatesFilter<"BackfillRun"> | boolean
+    requests_per_minute?: IntWithAggregatesFilter<"BackfillRun"> | number
+    slice_pages?: IntWithAggregatesFilter<"BackfillRun"> | number
+    max_day_attempts?: IntWithAggregatesFilter<"BackfillRun"> | number
+    relink_when_done?: BoolWithAggregatesFilter<"BackfillRun"> | boolean
+    records_fetched?: IntWithAggregatesFilter<"BackfillRun"> | number
+    records_created?: IntWithAggregatesFilter<"BackfillRun"> | number
+    records_updated?: IntWithAggregatesFilter<"BackfillRun"> | number
+    records_skipped?: IntWithAggregatesFilter<"BackfillRun"> | number
+    records_failed?: IntWithAggregatesFilter<"BackfillRun"> | number
+    requests_made?: IntWithAggregatesFilter<"BackfillRun"> | number
+    error?: StringNullableWithAggregatesFilter<"BackfillRun"> | string | null
+    created_by?: StringNullableWithAggregatesFilter<"BackfillRun"> | string | null
+    started_at?: DateTimeNullableWithAggregatesFilter<"BackfillRun"> | Date | string | null
+    paused_at?: DateTimeNullableWithAggregatesFilter<"BackfillRun"> | Date | string | null
+    finished_at?: DateTimeNullableWithAggregatesFilter<"BackfillRun"> | Date | string | null
+    last_activity_at?: DateTimeNullableWithAggregatesFilter<"BackfillRun"> | Date | string | null
+    created_at?: DateTimeWithAggregatesFilter<"BackfillRun"> | Date | string
+    updated_at?: DateTimeWithAggregatesFilter<"BackfillRun"> | Date | string
+  }
+
+  export type BackfillDatasetWhereInput = {
+    AND?: BackfillDatasetWhereInput | BackfillDatasetWhereInput[]
+    OR?: BackfillDatasetWhereInput[]
+    NOT?: BackfillDatasetWhereInput | BackfillDatasetWhereInput[]
+    id?: StringFilter<"BackfillDataset"> | string
+    run_id?: StringFilter<"BackfillDataset"> | string
+    dataset?: StringFilter<"BackfillDataset"> | string
+    position?: IntFilter<"BackfillDataset"> | number
+    status?: EnumBackfillStatusFilter<"BackfillDataset"> | $Enums.BackfillStatus
+    total_days?: IntFilter<"BackfillDataset"> | number
+    days_done?: IntFilter<"BackfillDataset"> | number
+    days_failed?: IntFilter<"BackfillDataset"> | number
+    current_day?: DateTimeNullableFilter<"BackfillDataset"> | Date | string | null
+    cursor?: JsonNullableFilter<"BackfillDataset">
+    records_fetched?: IntFilter<"BackfillDataset"> | number
+    records_created?: IntFilter<"BackfillDataset"> | number
+    records_updated?: IntFilter<"BackfillDataset"> | number
+    records_skipped?: IntFilter<"BackfillDataset"> | number
+    records_failed?: IntFilter<"BackfillDataset"> | number
+    requests_made?: IntFilter<"BackfillDataset"> | number
+    last_error?: StringNullableFilter<"BackfillDataset"> | string | null
+    started_at?: DateTimeNullableFilter<"BackfillDataset"> | Date | string | null
+    finished_at?: DateTimeNullableFilter<"BackfillDataset"> | Date | string | null
+    updated_at?: DateTimeFilter<"BackfillDataset"> | Date | string
+    run?: XOR<BackfillRunScalarRelationFilter, BackfillRunWhereInput>
+  }
+
+  export type BackfillDatasetOrderByWithRelationInput = {
+    id?: SortOrder
+    run_id?: SortOrder
+    dataset?: SortOrder
+    position?: SortOrder
+    status?: SortOrder
+    total_days?: SortOrder
+    days_done?: SortOrder
+    days_failed?: SortOrder
+    current_day?: SortOrderInput | SortOrder
+    cursor?: SortOrderInput | SortOrder
+    records_fetched?: SortOrder
+    records_created?: SortOrder
+    records_updated?: SortOrder
+    records_skipped?: SortOrder
+    records_failed?: SortOrder
+    requests_made?: SortOrder
+    last_error?: SortOrderInput | SortOrder
+    started_at?: SortOrderInput | SortOrder
+    finished_at?: SortOrderInput | SortOrder
+    updated_at?: SortOrder
+    run?: BackfillRunOrderByWithRelationInput
+  }
+
+  export type BackfillDatasetWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    run_id_dataset?: BackfillDatasetRun_idDatasetCompoundUniqueInput
+    AND?: BackfillDatasetWhereInput | BackfillDatasetWhereInput[]
+    OR?: BackfillDatasetWhereInput[]
+    NOT?: BackfillDatasetWhereInput | BackfillDatasetWhereInput[]
+    run_id?: StringFilter<"BackfillDataset"> | string
+    dataset?: StringFilter<"BackfillDataset"> | string
+    position?: IntFilter<"BackfillDataset"> | number
+    status?: EnumBackfillStatusFilter<"BackfillDataset"> | $Enums.BackfillStatus
+    total_days?: IntFilter<"BackfillDataset"> | number
+    days_done?: IntFilter<"BackfillDataset"> | number
+    days_failed?: IntFilter<"BackfillDataset"> | number
+    current_day?: DateTimeNullableFilter<"BackfillDataset"> | Date | string | null
+    cursor?: JsonNullableFilter<"BackfillDataset">
+    records_fetched?: IntFilter<"BackfillDataset"> | number
+    records_created?: IntFilter<"BackfillDataset"> | number
+    records_updated?: IntFilter<"BackfillDataset"> | number
+    records_skipped?: IntFilter<"BackfillDataset"> | number
+    records_failed?: IntFilter<"BackfillDataset"> | number
+    requests_made?: IntFilter<"BackfillDataset"> | number
+    last_error?: StringNullableFilter<"BackfillDataset"> | string | null
+    started_at?: DateTimeNullableFilter<"BackfillDataset"> | Date | string | null
+    finished_at?: DateTimeNullableFilter<"BackfillDataset"> | Date | string | null
+    updated_at?: DateTimeFilter<"BackfillDataset"> | Date | string
+    run?: XOR<BackfillRunScalarRelationFilter, BackfillRunWhereInput>
+  }, "id" | "run_id_dataset">
+
+  export type BackfillDatasetOrderByWithAggregationInput = {
+    id?: SortOrder
+    run_id?: SortOrder
+    dataset?: SortOrder
+    position?: SortOrder
+    status?: SortOrder
+    total_days?: SortOrder
+    days_done?: SortOrder
+    days_failed?: SortOrder
+    current_day?: SortOrderInput | SortOrder
+    cursor?: SortOrderInput | SortOrder
+    records_fetched?: SortOrder
+    records_created?: SortOrder
+    records_updated?: SortOrder
+    records_skipped?: SortOrder
+    records_failed?: SortOrder
+    requests_made?: SortOrder
+    last_error?: SortOrderInput | SortOrder
+    started_at?: SortOrderInput | SortOrder
+    finished_at?: SortOrderInput | SortOrder
+    updated_at?: SortOrder
+    _count?: BackfillDatasetCountOrderByAggregateInput
+    _avg?: BackfillDatasetAvgOrderByAggregateInput
+    _max?: BackfillDatasetMaxOrderByAggregateInput
+    _min?: BackfillDatasetMinOrderByAggregateInput
+    _sum?: BackfillDatasetSumOrderByAggregateInput
+  }
+
+  export type BackfillDatasetScalarWhereWithAggregatesInput = {
+    AND?: BackfillDatasetScalarWhereWithAggregatesInput | BackfillDatasetScalarWhereWithAggregatesInput[]
+    OR?: BackfillDatasetScalarWhereWithAggregatesInput[]
+    NOT?: BackfillDatasetScalarWhereWithAggregatesInput | BackfillDatasetScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"BackfillDataset"> | string
+    run_id?: StringWithAggregatesFilter<"BackfillDataset"> | string
+    dataset?: StringWithAggregatesFilter<"BackfillDataset"> | string
+    position?: IntWithAggregatesFilter<"BackfillDataset"> | number
+    status?: EnumBackfillStatusWithAggregatesFilter<"BackfillDataset"> | $Enums.BackfillStatus
+    total_days?: IntWithAggregatesFilter<"BackfillDataset"> | number
+    days_done?: IntWithAggregatesFilter<"BackfillDataset"> | number
+    days_failed?: IntWithAggregatesFilter<"BackfillDataset"> | number
+    current_day?: DateTimeNullableWithAggregatesFilter<"BackfillDataset"> | Date | string | null
+    cursor?: JsonNullableWithAggregatesFilter<"BackfillDataset">
+    records_fetched?: IntWithAggregatesFilter<"BackfillDataset"> | number
+    records_created?: IntWithAggregatesFilter<"BackfillDataset"> | number
+    records_updated?: IntWithAggregatesFilter<"BackfillDataset"> | number
+    records_skipped?: IntWithAggregatesFilter<"BackfillDataset"> | number
+    records_failed?: IntWithAggregatesFilter<"BackfillDataset"> | number
+    requests_made?: IntWithAggregatesFilter<"BackfillDataset"> | number
+    last_error?: StringNullableWithAggregatesFilter<"BackfillDataset"> | string | null
+    started_at?: DateTimeNullableWithAggregatesFilter<"BackfillDataset"> | Date | string | null
+    finished_at?: DateTimeNullableWithAggregatesFilter<"BackfillDataset"> | Date | string | null
+    updated_at?: DateTimeWithAggregatesFilter<"BackfillDataset"> | Date | string
+  }
+
+  export type BackfillDayWhereInput = {
+    AND?: BackfillDayWhereInput | BackfillDayWhereInput[]
+    OR?: BackfillDayWhereInput[]
+    NOT?: BackfillDayWhereInput | BackfillDayWhereInput[]
+    run_id?: StringFilter<"BackfillDay"> | string
+    dataset?: StringFilter<"BackfillDay"> | string
+    day?: DateTimeFilter<"BackfillDay"> | Date | string
+    status?: EnumBackfillDayStatusFilter<"BackfillDay"> | $Enums.BackfillDayStatus
+    records_fetched?: IntFilter<"BackfillDay"> | number
+    requests_made?: IntFilter<"BackfillDay"> | number
+    attempts?: IntFilter<"BackfillDay"> | number
+    error?: StringNullableFilter<"BackfillDay"> | string | null
+    updated_at?: DateTimeFilter<"BackfillDay"> | Date | string
+    run?: XOR<BackfillRunScalarRelationFilter, BackfillRunWhereInput>
+  }
+
+  export type BackfillDayOrderByWithRelationInput = {
+    run_id?: SortOrder
+    dataset?: SortOrder
+    day?: SortOrder
+    status?: SortOrder
+    records_fetched?: SortOrder
+    requests_made?: SortOrder
+    attempts?: SortOrder
+    error?: SortOrderInput | SortOrder
+    updated_at?: SortOrder
+    run?: BackfillRunOrderByWithRelationInput
+  }
+
+  export type BackfillDayWhereUniqueInput = Prisma.AtLeast<{
+    run_id_dataset_day?: BackfillDayRun_idDatasetDayCompoundUniqueInput
+    AND?: BackfillDayWhereInput | BackfillDayWhereInput[]
+    OR?: BackfillDayWhereInput[]
+    NOT?: BackfillDayWhereInput | BackfillDayWhereInput[]
+    run_id?: StringFilter<"BackfillDay"> | string
+    dataset?: StringFilter<"BackfillDay"> | string
+    day?: DateTimeFilter<"BackfillDay"> | Date | string
+    status?: EnumBackfillDayStatusFilter<"BackfillDay"> | $Enums.BackfillDayStatus
+    records_fetched?: IntFilter<"BackfillDay"> | number
+    requests_made?: IntFilter<"BackfillDay"> | number
+    attempts?: IntFilter<"BackfillDay"> | number
+    error?: StringNullableFilter<"BackfillDay"> | string | null
+    updated_at?: DateTimeFilter<"BackfillDay"> | Date | string
+    run?: XOR<BackfillRunScalarRelationFilter, BackfillRunWhereInput>
+  }, "run_id_dataset_day">
+
+  export type BackfillDayOrderByWithAggregationInput = {
+    run_id?: SortOrder
+    dataset?: SortOrder
+    day?: SortOrder
+    status?: SortOrder
+    records_fetched?: SortOrder
+    requests_made?: SortOrder
+    attempts?: SortOrder
+    error?: SortOrderInput | SortOrder
+    updated_at?: SortOrder
+    _count?: BackfillDayCountOrderByAggregateInput
+    _avg?: BackfillDayAvgOrderByAggregateInput
+    _max?: BackfillDayMaxOrderByAggregateInput
+    _min?: BackfillDayMinOrderByAggregateInput
+    _sum?: BackfillDaySumOrderByAggregateInput
+  }
+
+  export type BackfillDayScalarWhereWithAggregatesInput = {
+    AND?: BackfillDayScalarWhereWithAggregatesInput | BackfillDayScalarWhereWithAggregatesInput[]
+    OR?: BackfillDayScalarWhereWithAggregatesInput[]
+    NOT?: BackfillDayScalarWhereWithAggregatesInput | BackfillDayScalarWhereWithAggregatesInput[]
+    run_id?: StringWithAggregatesFilter<"BackfillDay"> | string
+    dataset?: StringWithAggregatesFilter<"BackfillDay"> | string
+    day?: DateTimeWithAggregatesFilter<"BackfillDay"> | Date | string
+    status?: EnumBackfillDayStatusWithAggregatesFilter<"BackfillDay"> | $Enums.BackfillDayStatus
+    records_fetched?: IntWithAggregatesFilter<"BackfillDay"> | number
+    requests_made?: IntWithAggregatesFilter<"BackfillDay"> | number
+    attempts?: IntWithAggregatesFilter<"BackfillDay"> | number
+    error?: StringNullableWithAggregatesFilter<"BackfillDay"> | string | null
+    updated_at?: DateTimeWithAggregatesFilter<"BackfillDay"> | Date | string
+  }
+
   export type UserCreateInput = {
     id?: string
     email: string
@@ -73157,6 +77956,7 @@ export namespace Prisma {
     updated_at?: Date | string
     system: ProcurementSystemCreateNestedOneWithoutSourcesInput
     sync_jobs?: SyncJobCreateNestedManyWithoutSourceInput
+    backfill_runs?: BackfillRunCreateNestedManyWithoutSourceInput
     checkpoints?: SyncCheckpointCreateNestedManyWithoutSourceInput
     errors?: IntegrationErrorCreateNestedManyWithoutSourceInput
     source_records?: SourceRecordCreateNestedManyWithoutSourceInput
@@ -73185,6 +77985,7 @@ export namespace Prisma {
     created_at?: Date | string
     updated_at?: Date | string
     sync_jobs?: SyncJobUncheckedCreateNestedManyWithoutSourceInput
+    backfill_runs?: BackfillRunUncheckedCreateNestedManyWithoutSourceInput
     checkpoints?: SyncCheckpointUncheckedCreateNestedManyWithoutSourceInput
     errors?: IntegrationErrorUncheckedCreateNestedManyWithoutSourceInput
     source_records?: SourceRecordUncheckedCreateNestedManyWithoutSourceInput
@@ -73213,6 +78014,7 @@ export namespace Prisma {
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
     system?: ProcurementSystemUpdateOneRequiredWithoutSourcesNestedInput
     sync_jobs?: SyncJobUpdateManyWithoutSourceNestedInput
+    backfill_runs?: BackfillRunUpdateManyWithoutSourceNestedInput
     checkpoints?: SyncCheckpointUpdateManyWithoutSourceNestedInput
     errors?: IntegrationErrorUpdateManyWithoutSourceNestedInput
     source_records?: SourceRecordUpdateManyWithoutSourceNestedInput
@@ -73241,6 +78043,7 @@ export namespace Prisma {
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
     sync_jobs?: SyncJobUncheckedUpdateManyWithoutSourceNestedInput
+    backfill_runs?: BackfillRunUncheckedUpdateManyWithoutSourceNestedInput
     checkpoints?: SyncCheckpointUncheckedUpdateManyWithoutSourceNestedInput
     errors?: IntegrationErrorUncheckedUpdateManyWithoutSourceNestedInput
     source_records?: SourceRecordUncheckedUpdateManyWithoutSourceNestedInput
@@ -77869,6 +82672,459 @@ export namespace Prisma {
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type BackfillRunCreateInput = {
+    id?: string
+    name?: string | null
+    status?: $Enums.BackfillStatus
+    date_from: Date | string
+    date_to: Date | string
+    datasets?: BackfillRunCreatedatasetsInput | string[]
+    newest_first?: boolean
+    requests_per_minute?: number
+    slice_pages?: number
+    max_day_attempts?: number
+    relink_when_done?: boolean
+    records_fetched?: number
+    records_created?: number
+    records_updated?: number
+    records_skipped?: number
+    records_failed?: number
+    requests_made?: number
+    error?: string | null
+    created_by?: string | null
+    started_at?: Date | string | null
+    paused_at?: Date | string | null
+    finished_at?: Date | string | null
+    last_activity_at?: Date | string | null
+    created_at?: Date | string
+    updated_at?: Date | string
+    source: ProcurementSourceCreateNestedOneWithoutBackfill_runsInput
+    dataset_state?: BackfillDatasetCreateNestedManyWithoutRunInput
+    days?: BackfillDayCreateNestedManyWithoutRunInput
+  }
+
+  export type BackfillRunUncheckedCreateInput = {
+    id?: string
+    source_id: string
+    name?: string | null
+    status?: $Enums.BackfillStatus
+    date_from: Date | string
+    date_to: Date | string
+    datasets?: BackfillRunCreatedatasetsInput | string[]
+    newest_first?: boolean
+    requests_per_minute?: number
+    slice_pages?: number
+    max_day_attempts?: number
+    relink_when_done?: boolean
+    records_fetched?: number
+    records_created?: number
+    records_updated?: number
+    records_skipped?: number
+    records_failed?: number
+    requests_made?: number
+    error?: string | null
+    created_by?: string | null
+    started_at?: Date | string | null
+    paused_at?: Date | string | null
+    finished_at?: Date | string | null
+    last_activity_at?: Date | string | null
+    created_at?: Date | string
+    updated_at?: Date | string
+    dataset_state?: BackfillDatasetUncheckedCreateNestedManyWithoutRunInput
+    days?: BackfillDayUncheckedCreateNestedManyWithoutRunInput
+  }
+
+  export type BackfillRunUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: EnumBackfillStatusFieldUpdateOperationsInput | $Enums.BackfillStatus
+    date_from?: DateTimeFieldUpdateOperationsInput | Date | string
+    date_to?: DateTimeFieldUpdateOperationsInput | Date | string
+    datasets?: BackfillRunUpdatedatasetsInput | string[]
+    newest_first?: BoolFieldUpdateOperationsInput | boolean
+    requests_per_minute?: IntFieldUpdateOperationsInput | number
+    slice_pages?: IntFieldUpdateOperationsInput | number
+    max_day_attempts?: IntFieldUpdateOperationsInput | number
+    relink_when_done?: BoolFieldUpdateOperationsInput | boolean
+    records_fetched?: IntFieldUpdateOperationsInput | number
+    records_created?: IntFieldUpdateOperationsInput | number
+    records_updated?: IntFieldUpdateOperationsInput | number
+    records_skipped?: IntFieldUpdateOperationsInput | number
+    records_failed?: IntFieldUpdateOperationsInput | number
+    requests_made?: IntFieldUpdateOperationsInput | number
+    error?: NullableStringFieldUpdateOperationsInput | string | null
+    created_by?: NullableStringFieldUpdateOperationsInput | string | null
+    started_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    paused_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    finished_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    last_activity_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    source?: ProcurementSourceUpdateOneRequiredWithoutBackfill_runsNestedInput
+    dataset_state?: BackfillDatasetUpdateManyWithoutRunNestedInput
+    days?: BackfillDayUpdateManyWithoutRunNestedInput
+  }
+
+  export type BackfillRunUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    source_id?: StringFieldUpdateOperationsInput | string
+    name?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: EnumBackfillStatusFieldUpdateOperationsInput | $Enums.BackfillStatus
+    date_from?: DateTimeFieldUpdateOperationsInput | Date | string
+    date_to?: DateTimeFieldUpdateOperationsInput | Date | string
+    datasets?: BackfillRunUpdatedatasetsInput | string[]
+    newest_first?: BoolFieldUpdateOperationsInput | boolean
+    requests_per_minute?: IntFieldUpdateOperationsInput | number
+    slice_pages?: IntFieldUpdateOperationsInput | number
+    max_day_attempts?: IntFieldUpdateOperationsInput | number
+    relink_when_done?: BoolFieldUpdateOperationsInput | boolean
+    records_fetched?: IntFieldUpdateOperationsInput | number
+    records_created?: IntFieldUpdateOperationsInput | number
+    records_updated?: IntFieldUpdateOperationsInput | number
+    records_skipped?: IntFieldUpdateOperationsInput | number
+    records_failed?: IntFieldUpdateOperationsInput | number
+    requests_made?: IntFieldUpdateOperationsInput | number
+    error?: NullableStringFieldUpdateOperationsInput | string | null
+    created_by?: NullableStringFieldUpdateOperationsInput | string | null
+    started_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    paused_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    finished_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    last_activity_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    dataset_state?: BackfillDatasetUncheckedUpdateManyWithoutRunNestedInput
+    days?: BackfillDayUncheckedUpdateManyWithoutRunNestedInput
+  }
+
+  export type BackfillRunCreateManyInput = {
+    id?: string
+    source_id: string
+    name?: string | null
+    status?: $Enums.BackfillStatus
+    date_from: Date | string
+    date_to: Date | string
+    datasets?: BackfillRunCreatedatasetsInput | string[]
+    newest_first?: boolean
+    requests_per_minute?: number
+    slice_pages?: number
+    max_day_attempts?: number
+    relink_when_done?: boolean
+    records_fetched?: number
+    records_created?: number
+    records_updated?: number
+    records_skipped?: number
+    records_failed?: number
+    requests_made?: number
+    error?: string | null
+    created_by?: string | null
+    started_at?: Date | string | null
+    paused_at?: Date | string | null
+    finished_at?: Date | string | null
+    last_activity_at?: Date | string | null
+    created_at?: Date | string
+    updated_at?: Date | string
+  }
+
+  export type BackfillRunUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: EnumBackfillStatusFieldUpdateOperationsInput | $Enums.BackfillStatus
+    date_from?: DateTimeFieldUpdateOperationsInput | Date | string
+    date_to?: DateTimeFieldUpdateOperationsInput | Date | string
+    datasets?: BackfillRunUpdatedatasetsInput | string[]
+    newest_first?: BoolFieldUpdateOperationsInput | boolean
+    requests_per_minute?: IntFieldUpdateOperationsInput | number
+    slice_pages?: IntFieldUpdateOperationsInput | number
+    max_day_attempts?: IntFieldUpdateOperationsInput | number
+    relink_when_done?: BoolFieldUpdateOperationsInput | boolean
+    records_fetched?: IntFieldUpdateOperationsInput | number
+    records_created?: IntFieldUpdateOperationsInput | number
+    records_updated?: IntFieldUpdateOperationsInput | number
+    records_skipped?: IntFieldUpdateOperationsInput | number
+    records_failed?: IntFieldUpdateOperationsInput | number
+    requests_made?: IntFieldUpdateOperationsInput | number
+    error?: NullableStringFieldUpdateOperationsInput | string | null
+    created_by?: NullableStringFieldUpdateOperationsInput | string | null
+    started_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    paused_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    finished_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    last_activity_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type BackfillRunUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    source_id?: StringFieldUpdateOperationsInput | string
+    name?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: EnumBackfillStatusFieldUpdateOperationsInput | $Enums.BackfillStatus
+    date_from?: DateTimeFieldUpdateOperationsInput | Date | string
+    date_to?: DateTimeFieldUpdateOperationsInput | Date | string
+    datasets?: BackfillRunUpdatedatasetsInput | string[]
+    newest_first?: BoolFieldUpdateOperationsInput | boolean
+    requests_per_minute?: IntFieldUpdateOperationsInput | number
+    slice_pages?: IntFieldUpdateOperationsInput | number
+    max_day_attempts?: IntFieldUpdateOperationsInput | number
+    relink_when_done?: BoolFieldUpdateOperationsInput | boolean
+    records_fetched?: IntFieldUpdateOperationsInput | number
+    records_created?: IntFieldUpdateOperationsInput | number
+    records_updated?: IntFieldUpdateOperationsInput | number
+    records_skipped?: IntFieldUpdateOperationsInput | number
+    records_failed?: IntFieldUpdateOperationsInput | number
+    requests_made?: IntFieldUpdateOperationsInput | number
+    error?: NullableStringFieldUpdateOperationsInput | string | null
+    created_by?: NullableStringFieldUpdateOperationsInput | string | null
+    started_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    paused_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    finished_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    last_activity_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type BackfillDatasetCreateInput = {
+    id?: string
+    dataset: string
+    position?: number
+    status?: $Enums.BackfillStatus
+    total_days?: number
+    days_done?: number
+    days_failed?: number
+    current_day?: Date | string | null
+    cursor?: NullableJsonNullValueInput | InputJsonValue
+    records_fetched?: number
+    records_created?: number
+    records_updated?: number
+    records_skipped?: number
+    records_failed?: number
+    requests_made?: number
+    last_error?: string | null
+    started_at?: Date | string | null
+    finished_at?: Date | string | null
+    updated_at?: Date | string
+    run: BackfillRunCreateNestedOneWithoutDataset_stateInput
+  }
+
+  export type BackfillDatasetUncheckedCreateInput = {
+    id?: string
+    run_id: string
+    dataset: string
+    position?: number
+    status?: $Enums.BackfillStatus
+    total_days?: number
+    days_done?: number
+    days_failed?: number
+    current_day?: Date | string | null
+    cursor?: NullableJsonNullValueInput | InputJsonValue
+    records_fetched?: number
+    records_created?: number
+    records_updated?: number
+    records_skipped?: number
+    records_failed?: number
+    requests_made?: number
+    last_error?: string | null
+    started_at?: Date | string | null
+    finished_at?: Date | string | null
+    updated_at?: Date | string
+  }
+
+  export type BackfillDatasetUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    dataset?: StringFieldUpdateOperationsInput | string
+    position?: IntFieldUpdateOperationsInput | number
+    status?: EnumBackfillStatusFieldUpdateOperationsInput | $Enums.BackfillStatus
+    total_days?: IntFieldUpdateOperationsInput | number
+    days_done?: IntFieldUpdateOperationsInput | number
+    days_failed?: IntFieldUpdateOperationsInput | number
+    current_day?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    cursor?: NullableJsonNullValueInput | InputJsonValue
+    records_fetched?: IntFieldUpdateOperationsInput | number
+    records_created?: IntFieldUpdateOperationsInput | number
+    records_updated?: IntFieldUpdateOperationsInput | number
+    records_skipped?: IntFieldUpdateOperationsInput | number
+    records_failed?: IntFieldUpdateOperationsInput | number
+    requests_made?: IntFieldUpdateOperationsInput | number
+    last_error?: NullableStringFieldUpdateOperationsInput | string | null
+    started_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    finished_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    run?: BackfillRunUpdateOneRequiredWithoutDataset_stateNestedInput
+  }
+
+  export type BackfillDatasetUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    run_id?: StringFieldUpdateOperationsInput | string
+    dataset?: StringFieldUpdateOperationsInput | string
+    position?: IntFieldUpdateOperationsInput | number
+    status?: EnumBackfillStatusFieldUpdateOperationsInput | $Enums.BackfillStatus
+    total_days?: IntFieldUpdateOperationsInput | number
+    days_done?: IntFieldUpdateOperationsInput | number
+    days_failed?: IntFieldUpdateOperationsInput | number
+    current_day?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    cursor?: NullableJsonNullValueInput | InputJsonValue
+    records_fetched?: IntFieldUpdateOperationsInput | number
+    records_created?: IntFieldUpdateOperationsInput | number
+    records_updated?: IntFieldUpdateOperationsInput | number
+    records_skipped?: IntFieldUpdateOperationsInput | number
+    records_failed?: IntFieldUpdateOperationsInput | number
+    requests_made?: IntFieldUpdateOperationsInput | number
+    last_error?: NullableStringFieldUpdateOperationsInput | string | null
+    started_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    finished_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type BackfillDatasetCreateManyInput = {
+    id?: string
+    run_id: string
+    dataset: string
+    position?: number
+    status?: $Enums.BackfillStatus
+    total_days?: number
+    days_done?: number
+    days_failed?: number
+    current_day?: Date | string | null
+    cursor?: NullableJsonNullValueInput | InputJsonValue
+    records_fetched?: number
+    records_created?: number
+    records_updated?: number
+    records_skipped?: number
+    records_failed?: number
+    requests_made?: number
+    last_error?: string | null
+    started_at?: Date | string | null
+    finished_at?: Date | string | null
+    updated_at?: Date | string
+  }
+
+  export type BackfillDatasetUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    dataset?: StringFieldUpdateOperationsInput | string
+    position?: IntFieldUpdateOperationsInput | number
+    status?: EnumBackfillStatusFieldUpdateOperationsInput | $Enums.BackfillStatus
+    total_days?: IntFieldUpdateOperationsInput | number
+    days_done?: IntFieldUpdateOperationsInput | number
+    days_failed?: IntFieldUpdateOperationsInput | number
+    current_day?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    cursor?: NullableJsonNullValueInput | InputJsonValue
+    records_fetched?: IntFieldUpdateOperationsInput | number
+    records_created?: IntFieldUpdateOperationsInput | number
+    records_updated?: IntFieldUpdateOperationsInput | number
+    records_skipped?: IntFieldUpdateOperationsInput | number
+    records_failed?: IntFieldUpdateOperationsInput | number
+    requests_made?: IntFieldUpdateOperationsInput | number
+    last_error?: NullableStringFieldUpdateOperationsInput | string | null
+    started_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    finished_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type BackfillDatasetUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    run_id?: StringFieldUpdateOperationsInput | string
+    dataset?: StringFieldUpdateOperationsInput | string
+    position?: IntFieldUpdateOperationsInput | number
+    status?: EnumBackfillStatusFieldUpdateOperationsInput | $Enums.BackfillStatus
+    total_days?: IntFieldUpdateOperationsInput | number
+    days_done?: IntFieldUpdateOperationsInput | number
+    days_failed?: IntFieldUpdateOperationsInput | number
+    current_day?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    cursor?: NullableJsonNullValueInput | InputJsonValue
+    records_fetched?: IntFieldUpdateOperationsInput | number
+    records_created?: IntFieldUpdateOperationsInput | number
+    records_updated?: IntFieldUpdateOperationsInput | number
+    records_skipped?: IntFieldUpdateOperationsInput | number
+    records_failed?: IntFieldUpdateOperationsInput | number
+    requests_made?: IntFieldUpdateOperationsInput | number
+    last_error?: NullableStringFieldUpdateOperationsInput | string | null
+    started_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    finished_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type BackfillDayCreateInput = {
+    dataset: string
+    day: Date | string
+    status: $Enums.BackfillDayStatus
+    records_fetched?: number
+    requests_made?: number
+    attempts?: number
+    error?: string | null
+    updated_at?: Date | string
+    run: BackfillRunCreateNestedOneWithoutDaysInput
+  }
+
+  export type BackfillDayUncheckedCreateInput = {
+    run_id: string
+    dataset: string
+    day: Date | string
+    status: $Enums.BackfillDayStatus
+    records_fetched?: number
+    requests_made?: number
+    attempts?: number
+    error?: string | null
+    updated_at?: Date | string
+  }
+
+  export type BackfillDayUpdateInput = {
+    dataset?: StringFieldUpdateOperationsInput | string
+    day?: DateTimeFieldUpdateOperationsInput | Date | string
+    status?: EnumBackfillDayStatusFieldUpdateOperationsInput | $Enums.BackfillDayStatus
+    records_fetched?: IntFieldUpdateOperationsInput | number
+    requests_made?: IntFieldUpdateOperationsInput | number
+    attempts?: IntFieldUpdateOperationsInput | number
+    error?: NullableStringFieldUpdateOperationsInput | string | null
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    run?: BackfillRunUpdateOneRequiredWithoutDaysNestedInput
+  }
+
+  export type BackfillDayUncheckedUpdateInput = {
+    run_id?: StringFieldUpdateOperationsInput | string
+    dataset?: StringFieldUpdateOperationsInput | string
+    day?: DateTimeFieldUpdateOperationsInput | Date | string
+    status?: EnumBackfillDayStatusFieldUpdateOperationsInput | $Enums.BackfillDayStatus
+    records_fetched?: IntFieldUpdateOperationsInput | number
+    requests_made?: IntFieldUpdateOperationsInput | number
+    attempts?: IntFieldUpdateOperationsInput | number
+    error?: NullableStringFieldUpdateOperationsInput | string | null
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type BackfillDayCreateManyInput = {
+    run_id: string
+    dataset: string
+    day: Date | string
+    status: $Enums.BackfillDayStatus
+    records_fetched?: number
+    requests_made?: number
+    attempts?: number
+    error?: string | null
+    updated_at?: Date | string
+  }
+
+  export type BackfillDayUpdateManyMutationInput = {
+    dataset?: StringFieldUpdateOperationsInput | string
+    day?: DateTimeFieldUpdateOperationsInput | Date | string
+    status?: EnumBackfillDayStatusFieldUpdateOperationsInput | $Enums.BackfillDayStatus
+    records_fetched?: IntFieldUpdateOperationsInput | number
+    requests_made?: IntFieldUpdateOperationsInput | number
+    attempts?: IntFieldUpdateOperationsInput | number
+    error?: NullableStringFieldUpdateOperationsInput | string | null
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type BackfillDayUncheckedUpdateManyInput = {
+    run_id?: StringFieldUpdateOperationsInput | string
+    dataset?: StringFieldUpdateOperationsInput | string
+    day?: DateTimeFieldUpdateOperationsInput | Date | string
+    status?: EnumBackfillDayStatusFieldUpdateOperationsInput | $Enums.BackfillDayStatus
+    records_fetched?: IntFieldUpdateOperationsInput | number
+    requests_made?: IntFieldUpdateOperationsInput | number
+    attempts?: IntFieldUpdateOperationsInput | number
+    error?: NullableStringFieldUpdateOperationsInput | string | null
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type StringFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel>
     in?: string[] | ListStringFieldRefInput<$PrismaModel>
@@ -78778,6 +84034,12 @@ export namespace Prisma {
     none?: SyncJobWhereInput
   }
 
+  export type BackfillRunListRelationFilter = {
+    every?: BackfillRunWhereInput
+    some?: BackfillRunWhereInput
+    none?: BackfillRunWhereInput
+  }
+
   export type SyncCheckpointListRelationFilter = {
     every?: SyncCheckpointWhereInput
     some?: SyncCheckpointWhereInput
@@ -78797,6 +84059,10 @@ export namespace Prisma {
   }
 
   export type SyncJobOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type BackfillRunOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -81820,6 +87086,326 @@ export namespace Prisma {
     created_at?: SortOrder
   }
 
+  export type EnumBackfillStatusFilter<$PrismaModel = never> = {
+    equals?: $Enums.BackfillStatus | EnumBackfillStatusFieldRefInput<$PrismaModel>
+    in?: $Enums.BackfillStatus[] | ListEnumBackfillStatusFieldRefInput<$PrismaModel>
+    notIn?: $Enums.BackfillStatus[] | ListEnumBackfillStatusFieldRefInput<$PrismaModel>
+    not?: NestedEnumBackfillStatusFilter<$PrismaModel> | $Enums.BackfillStatus
+  }
+
+  export type BackfillDatasetListRelationFilter = {
+    every?: BackfillDatasetWhereInput
+    some?: BackfillDatasetWhereInput
+    none?: BackfillDatasetWhereInput
+  }
+
+  export type BackfillDayListRelationFilter = {
+    every?: BackfillDayWhereInput
+    some?: BackfillDayWhereInput
+    none?: BackfillDayWhereInput
+  }
+
+  export type BackfillDatasetOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type BackfillDayOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type BackfillRunCountOrderByAggregateInput = {
+    id?: SortOrder
+    source_id?: SortOrder
+    name?: SortOrder
+    status?: SortOrder
+    date_from?: SortOrder
+    date_to?: SortOrder
+    datasets?: SortOrder
+    newest_first?: SortOrder
+    requests_per_minute?: SortOrder
+    slice_pages?: SortOrder
+    max_day_attempts?: SortOrder
+    relink_when_done?: SortOrder
+    records_fetched?: SortOrder
+    records_created?: SortOrder
+    records_updated?: SortOrder
+    records_skipped?: SortOrder
+    records_failed?: SortOrder
+    requests_made?: SortOrder
+    error?: SortOrder
+    created_by?: SortOrder
+    started_at?: SortOrder
+    paused_at?: SortOrder
+    finished_at?: SortOrder
+    last_activity_at?: SortOrder
+    created_at?: SortOrder
+    updated_at?: SortOrder
+  }
+
+  export type BackfillRunAvgOrderByAggregateInput = {
+    requests_per_minute?: SortOrder
+    slice_pages?: SortOrder
+    max_day_attempts?: SortOrder
+    records_fetched?: SortOrder
+    records_created?: SortOrder
+    records_updated?: SortOrder
+    records_skipped?: SortOrder
+    records_failed?: SortOrder
+    requests_made?: SortOrder
+  }
+
+  export type BackfillRunMaxOrderByAggregateInput = {
+    id?: SortOrder
+    source_id?: SortOrder
+    name?: SortOrder
+    status?: SortOrder
+    date_from?: SortOrder
+    date_to?: SortOrder
+    newest_first?: SortOrder
+    requests_per_minute?: SortOrder
+    slice_pages?: SortOrder
+    max_day_attempts?: SortOrder
+    relink_when_done?: SortOrder
+    records_fetched?: SortOrder
+    records_created?: SortOrder
+    records_updated?: SortOrder
+    records_skipped?: SortOrder
+    records_failed?: SortOrder
+    requests_made?: SortOrder
+    error?: SortOrder
+    created_by?: SortOrder
+    started_at?: SortOrder
+    paused_at?: SortOrder
+    finished_at?: SortOrder
+    last_activity_at?: SortOrder
+    created_at?: SortOrder
+    updated_at?: SortOrder
+  }
+
+  export type BackfillRunMinOrderByAggregateInput = {
+    id?: SortOrder
+    source_id?: SortOrder
+    name?: SortOrder
+    status?: SortOrder
+    date_from?: SortOrder
+    date_to?: SortOrder
+    newest_first?: SortOrder
+    requests_per_minute?: SortOrder
+    slice_pages?: SortOrder
+    max_day_attempts?: SortOrder
+    relink_when_done?: SortOrder
+    records_fetched?: SortOrder
+    records_created?: SortOrder
+    records_updated?: SortOrder
+    records_skipped?: SortOrder
+    records_failed?: SortOrder
+    requests_made?: SortOrder
+    error?: SortOrder
+    created_by?: SortOrder
+    started_at?: SortOrder
+    paused_at?: SortOrder
+    finished_at?: SortOrder
+    last_activity_at?: SortOrder
+    created_at?: SortOrder
+    updated_at?: SortOrder
+  }
+
+  export type BackfillRunSumOrderByAggregateInput = {
+    requests_per_minute?: SortOrder
+    slice_pages?: SortOrder
+    max_day_attempts?: SortOrder
+    records_fetched?: SortOrder
+    records_created?: SortOrder
+    records_updated?: SortOrder
+    records_skipped?: SortOrder
+    records_failed?: SortOrder
+    requests_made?: SortOrder
+  }
+
+  export type EnumBackfillStatusWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.BackfillStatus | EnumBackfillStatusFieldRefInput<$PrismaModel>
+    in?: $Enums.BackfillStatus[] | ListEnumBackfillStatusFieldRefInput<$PrismaModel>
+    notIn?: $Enums.BackfillStatus[] | ListEnumBackfillStatusFieldRefInput<$PrismaModel>
+    not?: NestedEnumBackfillStatusWithAggregatesFilter<$PrismaModel> | $Enums.BackfillStatus
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumBackfillStatusFilter<$PrismaModel>
+    _max?: NestedEnumBackfillStatusFilter<$PrismaModel>
+  }
+
+  export type BackfillRunScalarRelationFilter = {
+    is?: BackfillRunWhereInput
+    isNot?: BackfillRunWhereInput
+  }
+
+  export type BackfillDatasetRun_idDatasetCompoundUniqueInput = {
+    run_id: string
+    dataset: string
+  }
+
+  export type BackfillDatasetCountOrderByAggregateInput = {
+    id?: SortOrder
+    run_id?: SortOrder
+    dataset?: SortOrder
+    position?: SortOrder
+    status?: SortOrder
+    total_days?: SortOrder
+    days_done?: SortOrder
+    days_failed?: SortOrder
+    current_day?: SortOrder
+    cursor?: SortOrder
+    records_fetched?: SortOrder
+    records_created?: SortOrder
+    records_updated?: SortOrder
+    records_skipped?: SortOrder
+    records_failed?: SortOrder
+    requests_made?: SortOrder
+    last_error?: SortOrder
+    started_at?: SortOrder
+    finished_at?: SortOrder
+    updated_at?: SortOrder
+  }
+
+  export type BackfillDatasetAvgOrderByAggregateInput = {
+    position?: SortOrder
+    total_days?: SortOrder
+    days_done?: SortOrder
+    days_failed?: SortOrder
+    records_fetched?: SortOrder
+    records_created?: SortOrder
+    records_updated?: SortOrder
+    records_skipped?: SortOrder
+    records_failed?: SortOrder
+    requests_made?: SortOrder
+  }
+
+  export type BackfillDatasetMaxOrderByAggregateInput = {
+    id?: SortOrder
+    run_id?: SortOrder
+    dataset?: SortOrder
+    position?: SortOrder
+    status?: SortOrder
+    total_days?: SortOrder
+    days_done?: SortOrder
+    days_failed?: SortOrder
+    current_day?: SortOrder
+    records_fetched?: SortOrder
+    records_created?: SortOrder
+    records_updated?: SortOrder
+    records_skipped?: SortOrder
+    records_failed?: SortOrder
+    requests_made?: SortOrder
+    last_error?: SortOrder
+    started_at?: SortOrder
+    finished_at?: SortOrder
+    updated_at?: SortOrder
+  }
+
+  export type BackfillDatasetMinOrderByAggregateInput = {
+    id?: SortOrder
+    run_id?: SortOrder
+    dataset?: SortOrder
+    position?: SortOrder
+    status?: SortOrder
+    total_days?: SortOrder
+    days_done?: SortOrder
+    days_failed?: SortOrder
+    current_day?: SortOrder
+    records_fetched?: SortOrder
+    records_created?: SortOrder
+    records_updated?: SortOrder
+    records_skipped?: SortOrder
+    records_failed?: SortOrder
+    requests_made?: SortOrder
+    last_error?: SortOrder
+    started_at?: SortOrder
+    finished_at?: SortOrder
+    updated_at?: SortOrder
+  }
+
+  export type BackfillDatasetSumOrderByAggregateInput = {
+    position?: SortOrder
+    total_days?: SortOrder
+    days_done?: SortOrder
+    days_failed?: SortOrder
+    records_fetched?: SortOrder
+    records_created?: SortOrder
+    records_updated?: SortOrder
+    records_skipped?: SortOrder
+    records_failed?: SortOrder
+    requests_made?: SortOrder
+  }
+
+  export type EnumBackfillDayStatusFilter<$PrismaModel = never> = {
+    equals?: $Enums.BackfillDayStatus | EnumBackfillDayStatusFieldRefInput<$PrismaModel>
+    in?: $Enums.BackfillDayStatus[] | ListEnumBackfillDayStatusFieldRefInput<$PrismaModel>
+    notIn?: $Enums.BackfillDayStatus[] | ListEnumBackfillDayStatusFieldRefInput<$PrismaModel>
+    not?: NestedEnumBackfillDayStatusFilter<$PrismaModel> | $Enums.BackfillDayStatus
+  }
+
+  export type BackfillDayRun_idDatasetDayCompoundUniqueInput = {
+    run_id: string
+    dataset: string
+    day: Date | string
+  }
+
+  export type BackfillDayCountOrderByAggregateInput = {
+    run_id?: SortOrder
+    dataset?: SortOrder
+    day?: SortOrder
+    status?: SortOrder
+    records_fetched?: SortOrder
+    requests_made?: SortOrder
+    attempts?: SortOrder
+    error?: SortOrder
+    updated_at?: SortOrder
+  }
+
+  export type BackfillDayAvgOrderByAggregateInput = {
+    records_fetched?: SortOrder
+    requests_made?: SortOrder
+    attempts?: SortOrder
+  }
+
+  export type BackfillDayMaxOrderByAggregateInput = {
+    run_id?: SortOrder
+    dataset?: SortOrder
+    day?: SortOrder
+    status?: SortOrder
+    records_fetched?: SortOrder
+    requests_made?: SortOrder
+    attempts?: SortOrder
+    error?: SortOrder
+    updated_at?: SortOrder
+  }
+
+  export type BackfillDayMinOrderByAggregateInput = {
+    run_id?: SortOrder
+    dataset?: SortOrder
+    day?: SortOrder
+    status?: SortOrder
+    records_fetched?: SortOrder
+    requests_made?: SortOrder
+    attempts?: SortOrder
+    error?: SortOrder
+    updated_at?: SortOrder
+  }
+
+  export type BackfillDaySumOrderByAggregateInput = {
+    records_fetched?: SortOrder
+    requests_made?: SortOrder
+    attempts?: SortOrder
+  }
+
+  export type EnumBackfillDayStatusWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.BackfillDayStatus | EnumBackfillDayStatusFieldRefInput<$PrismaModel>
+    in?: $Enums.BackfillDayStatus[] | ListEnumBackfillDayStatusFieldRefInput<$PrismaModel>
+    notIn?: $Enums.BackfillDayStatus[] | ListEnumBackfillDayStatusFieldRefInput<$PrismaModel>
+    not?: NestedEnumBackfillDayStatusWithAggregatesFilter<$PrismaModel> | $Enums.BackfillDayStatus
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumBackfillDayStatusFilter<$PrismaModel>
+    _max?: NestedEnumBackfillDayStatusFilter<$PrismaModel>
+  }
+
   export type PasswordResetTokenCreateNestedManyWithoutUserInput = {
     create?: XOR<PasswordResetTokenCreateWithoutUserInput, PasswordResetTokenUncheckedCreateWithoutUserInput> | PasswordResetTokenCreateWithoutUserInput[] | PasswordResetTokenUncheckedCreateWithoutUserInput[]
     connectOrCreate?: PasswordResetTokenCreateOrConnectWithoutUserInput | PasswordResetTokenCreateOrConnectWithoutUserInput[]
@@ -83673,6 +89259,13 @@ export namespace Prisma {
     connect?: SyncJobWhereUniqueInput | SyncJobWhereUniqueInput[]
   }
 
+  export type BackfillRunCreateNestedManyWithoutSourceInput = {
+    create?: XOR<BackfillRunCreateWithoutSourceInput, BackfillRunUncheckedCreateWithoutSourceInput> | BackfillRunCreateWithoutSourceInput[] | BackfillRunUncheckedCreateWithoutSourceInput[]
+    connectOrCreate?: BackfillRunCreateOrConnectWithoutSourceInput | BackfillRunCreateOrConnectWithoutSourceInput[]
+    createMany?: BackfillRunCreateManySourceInputEnvelope
+    connect?: BackfillRunWhereUniqueInput | BackfillRunWhereUniqueInput[]
+  }
+
   export type SyncCheckpointCreateNestedManyWithoutSourceInput = {
     create?: XOR<SyncCheckpointCreateWithoutSourceInput, SyncCheckpointUncheckedCreateWithoutSourceInput> | SyncCheckpointCreateWithoutSourceInput[] | SyncCheckpointUncheckedCreateWithoutSourceInput[]
     connectOrCreate?: SyncCheckpointCreateOrConnectWithoutSourceInput | SyncCheckpointCreateOrConnectWithoutSourceInput[]
@@ -83699,6 +89292,13 @@ export namespace Prisma {
     connectOrCreate?: SyncJobCreateOrConnectWithoutSourceInput | SyncJobCreateOrConnectWithoutSourceInput[]
     createMany?: SyncJobCreateManySourceInputEnvelope
     connect?: SyncJobWhereUniqueInput | SyncJobWhereUniqueInput[]
+  }
+
+  export type BackfillRunUncheckedCreateNestedManyWithoutSourceInput = {
+    create?: XOR<BackfillRunCreateWithoutSourceInput, BackfillRunUncheckedCreateWithoutSourceInput> | BackfillRunCreateWithoutSourceInput[] | BackfillRunUncheckedCreateWithoutSourceInput[]
+    connectOrCreate?: BackfillRunCreateOrConnectWithoutSourceInput | BackfillRunCreateOrConnectWithoutSourceInput[]
+    createMany?: BackfillRunCreateManySourceInputEnvelope
+    connect?: BackfillRunWhereUniqueInput | BackfillRunWhereUniqueInput[]
   }
 
   export type SyncCheckpointUncheckedCreateNestedManyWithoutSourceInput = {
@@ -83756,6 +89356,20 @@ export namespace Prisma {
     deleteMany?: SyncJobScalarWhereInput | SyncJobScalarWhereInput[]
   }
 
+  export type BackfillRunUpdateManyWithoutSourceNestedInput = {
+    create?: XOR<BackfillRunCreateWithoutSourceInput, BackfillRunUncheckedCreateWithoutSourceInput> | BackfillRunCreateWithoutSourceInput[] | BackfillRunUncheckedCreateWithoutSourceInput[]
+    connectOrCreate?: BackfillRunCreateOrConnectWithoutSourceInput | BackfillRunCreateOrConnectWithoutSourceInput[]
+    upsert?: BackfillRunUpsertWithWhereUniqueWithoutSourceInput | BackfillRunUpsertWithWhereUniqueWithoutSourceInput[]
+    createMany?: BackfillRunCreateManySourceInputEnvelope
+    set?: BackfillRunWhereUniqueInput | BackfillRunWhereUniqueInput[]
+    disconnect?: BackfillRunWhereUniqueInput | BackfillRunWhereUniqueInput[]
+    delete?: BackfillRunWhereUniqueInput | BackfillRunWhereUniqueInput[]
+    connect?: BackfillRunWhereUniqueInput | BackfillRunWhereUniqueInput[]
+    update?: BackfillRunUpdateWithWhereUniqueWithoutSourceInput | BackfillRunUpdateWithWhereUniqueWithoutSourceInput[]
+    updateMany?: BackfillRunUpdateManyWithWhereWithoutSourceInput | BackfillRunUpdateManyWithWhereWithoutSourceInput[]
+    deleteMany?: BackfillRunScalarWhereInput | BackfillRunScalarWhereInput[]
+  }
+
   export type SyncCheckpointUpdateManyWithoutSourceNestedInput = {
     create?: XOR<SyncCheckpointCreateWithoutSourceInput, SyncCheckpointUncheckedCreateWithoutSourceInput> | SyncCheckpointCreateWithoutSourceInput[] | SyncCheckpointUncheckedCreateWithoutSourceInput[]
     connectOrCreate?: SyncCheckpointCreateOrConnectWithoutSourceInput | SyncCheckpointCreateOrConnectWithoutSourceInput[]
@@ -83810,6 +89424,20 @@ export namespace Prisma {
     update?: SyncJobUpdateWithWhereUniqueWithoutSourceInput | SyncJobUpdateWithWhereUniqueWithoutSourceInput[]
     updateMany?: SyncJobUpdateManyWithWhereWithoutSourceInput | SyncJobUpdateManyWithWhereWithoutSourceInput[]
     deleteMany?: SyncJobScalarWhereInput | SyncJobScalarWhereInput[]
+  }
+
+  export type BackfillRunUncheckedUpdateManyWithoutSourceNestedInput = {
+    create?: XOR<BackfillRunCreateWithoutSourceInput, BackfillRunUncheckedCreateWithoutSourceInput> | BackfillRunCreateWithoutSourceInput[] | BackfillRunUncheckedCreateWithoutSourceInput[]
+    connectOrCreate?: BackfillRunCreateOrConnectWithoutSourceInput | BackfillRunCreateOrConnectWithoutSourceInput[]
+    upsert?: BackfillRunUpsertWithWhereUniqueWithoutSourceInput | BackfillRunUpsertWithWhereUniqueWithoutSourceInput[]
+    createMany?: BackfillRunCreateManySourceInputEnvelope
+    set?: BackfillRunWhereUniqueInput | BackfillRunWhereUniqueInput[]
+    disconnect?: BackfillRunWhereUniqueInput | BackfillRunWhereUniqueInput[]
+    delete?: BackfillRunWhereUniqueInput | BackfillRunWhereUniqueInput[]
+    connect?: BackfillRunWhereUniqueInput | BackfillRunWhereUniqueInput[]
+    update?: BackfillRunUpdateWithWhereUniqueWithoutSourceInput | BackfillRunUpdateWithWhereUniqueWithoutSourceInput[]
+    updateMany?: BackfillRunUpdateManyWithWhereWithoutSourceInput | BackfillRunUpdateManyWithWhereWithoutSourceInput[]
+    deleteMany?: BackfillRunScalarWhereInput | BackfillRunScalarWhereInput[]
   }
 
   export type SyncCheckpointUncheckedUpdateManyWithoutSourceNestedInput = {
@@ -87194,6 +92822,149 @@ export namespace Prisma {
     update?: XOR<XOR<UserUpdateToOneWithWhereWithoutAudit_logsInput, UserUpdateWithoutAudit_logsInput>, UserUncheckedUpdateWithoutAudit_logsInput>
   }
 
+  export type BackfillRunCreatedatasetsInput = {
+    set: string[]
+  }
+
+  export type ProcurementSourceCreateNestedOneWithoutBackfill_runsInput = {
+    create?: XOR<ProcurementSourceCreateWithoutBackfill_runsInput, ProcurementSourceUncheckedCreateWithoutBackfill_runsInput>
+    connectOrCreate?: ProcurementSourceCreateOrConnectWithoutBackfill_runsInput
+    connect?: ProcurementSourceWhereUniqueInput
+  }
+
+  export type BackfillDatasetCreateNestedManyWithoutRunInput = {
+    create?: XOR<BackfillDatasetCreateWithoutRunInput, BackfillDatasetUncheckedCreateWithoutRunInput> | BackfillDatasetCreateWithoutRunInput[] | BackfillDatasetUncheckedCreateWithoutRunInput[]
+    connectOrCreate?: BackfillDatasetCreateOrConnectWithoutRunInput | BackfillDatasetCreateOrConnectWithoutRunInput[]
+    createMany?: BackfillDatasetCreateManyRunInputEnvelope
+    connect?: BackfillDatasetWhereUniqueInput | BackfillDatasetWhereUniqueInput[]
+  }
+
+  export type BackfillDayCreateNestedManyWithoutRunInput = {
+    create?: XOR<BackfillDayCreateWithoutRunInput, BackfillDayUncheckedCreateWithoutRunInput> | BackfillDayCreateWithoutRunInput[] | BackfillDayUncheckedCreateWithoutRunInput[]
+    connectOrCreate?: BackfillDayCreateOrConnectWithoutRunInput | BackfillDayCreateOrConnectWithoutRunInput[]
+    createMany?: BackfillDayCreateManyRunInputEnvelope
+    connect?: BackfillDayWhereUniqueInput | BackfillDayWhereUniqueInput[]
+  }
+
+  export type BackfillDatasetUncheckedCreateNestedManyWithoutRunInput = {
+    create?: XOR<BackfillDatasetCreateWithoutRunInput, BackfillDatasetUncheckedCreateWithoutRunInput> | BackfillDatasetCreateWithoutRunInput[] | BackfillDatasetUncheckedCreateWithoutRunInput[]
+    connectOrCreate?: BackfillDatasetCreateOrConnectWithoutRunInput | BackfillDatasetCreateOrConnectWithoutRunInput[]
+    createMany?: BackfillDatasetCreateManyRunInputEnvelope
+    connect?: BackfillDatasetWhereUniqueInput | BackfillDatasetWhereUniqueInput[]
+  }
+
+  export type BackfillDayUncheckedCreateNestedManyWithoutRunInput = {
+    create?: XOR<BackfillDayCreateWithoutRunInput, BackfillDayUncheckedCreateWithoutRunInput> | BackfillDayCreateWithoutRunInput[] | BackfillDayUncheckedCreateWithoutRunInput[]
+    connectOrCreate?: BackfillDayCreateOrConnectWithoutRunInput | BackfillDayCreateOrConnectWithoutRunInput[]
+    createMany?: BackfillDayCreateManyRunInputEnvelope
+    connect?: BackfillDayWhereUniqueInput | BackfillDayWhereUniqueInput[]
+  }
+
+  export type EnumBackfillStatusFieldUpdateOperationsInput = {
+    set?: $Enums.BackfillStatus
+  }
+
+  export type BackfillRunUpdatedatasetsInput = {
+    set?: string[]
+    push?: string | string[]
+  }
+
+  export type ProcurementSourceUpdateOneRequiredWithoutBackfill_runsNestedInput = {
+    create?: XOR<ProcurementSourceCreateWithoutBackfill_runsInput, ProcurementSourceUncheckedCreateWithoutBackfill_runsInput>
+    connectOrCreate?: ProcurementSourceCreateOrConnectWithoutBackfill_runsInput
+    upsert?: ProcurementSourceUpsertWithoutBackfill_runsInput
+    connect?: ProcurementSourceWhereUniqueInput
+    update?: XOR<XOR<ProcurementSourceUpdateToOneWithWhereWithoutBackfill_runsInput, ProcurementSourceUpdateWithoutBackfill_runsInput>, ProcurementSourceUncheckedUpdateWithoutBackfill_runsInput>
+  }
+
+  export type BackfillDatasetUpdateManyWithoutRunNestedInput = {
+    create?: XOR<BackfillDatasetCreateWithoutRunInput, BackfillDatasetUncheckedCreateWithoutRunInput> | BackfillDatasetCreateWithoutRunInput[] | BackfillDatasetUncheckedCreateWithoutRunInput[]
+    connectOrCreate?: BackfillDatasetCreateOrConnectWithoutRunInput | BackfillDatasetCreateOrConnectWithoutRunInput[]
+    upsert?: BackfillDatasetUpsertWithWhereUniqueWithoutRunInput | BackfillDatasetUpsertWithWhereUniqueWithoutRunInput[]
+    createMany?: BackfillDatasetCreateManyRunInputEnvelope
+    set?: BackfillDatasetWhereUniqueInput | BackfillDatasetWhereUniqueInput[]
+    disconnect?: BackfillDatasetWhereUniqueInput | BackfillDatasetWhereUniqueInput[]
+    delete?: BackfillDatasetWhereUniqueInput | BackfillDatasetWhereUniqueInput[]
+    connect?: BackfillDatasetWhereUniqueInput | BackfillDatasetWhereUniqueInput[]
+    update?: BackfillDatasetUpdateWithWhereUniqueWithoutRunInput | BackfillDatasetUpdateWithWhereUniqueWithoutRunInput[]
+    updateMany?: BackfillDatasetUpdateManyWithWhereWithoutRunInput | BackfillDatasetUpdateManyWithWhereWithoutRunInput[]
+    deleteMany?: BackfillDatasetScalarWhereInput | BackfillDatasetScalarWhereInput[]
+  }
+
+  export type BackfillDayUpdateManyWithoutRunNestedInput = {
+    create?: XOR<BackfillDayCreateWithoutRunInput, BackfillDayUncheckedCreateWithoutRunInput> | BackfillDayCreateWithoutRunInput[] | BackfillDayUncheckedCreateWithoutRunInput[]
+    connectOrCreate?: BackfillDayCreateOrConnectWithoutRunInput | BackfillDayCreateOrConnectWithoutRunInput[]
+    upsert?: BackfillDayUpsertWithWhereUniqueWithoutRunInput | BackfillDayUpsertWithWhereUniqueWithoutRunInput[]
+    createMany?: BackfillDayCreateManyRunInputEnvelope
+    set?: BackfillDayWhereUniqueInput | BackfillDayWhereUniqueInput[]
+    disconnect?: BackfillDayWhereUniqueInput | BackfillDayWhereUniqueInput[]
+    delete?: BackfillDayWhereUniqueInput | BackfillDayWhereUniqueInput[]
+    connect?: BackfillDayWhereUniqueInput | BackfillDayWhereUniqueInput[]
+    update?: BackfillDayUpdateWithWhereUniqueWithoutRunInput | BackfillDayUpdateWithWhereUniqueWithoutRunInput[]
+    updateMany?: BackfillDayUpdateManyWithWhereWithoutRunInput | BackfillDayUpdateManyWithWhereWithoutRunInput[]
+    deleteMany?: BackfillDayScalarWhereInput | BackfillDayScalarWhereInput[]
+  }
+
+  export type BackfillDatasetUncheckedUpdateManyWithoutRunNestedInput = {
+    create?: XOR<BackfillDatasetCreateWithoutRunInput, BackfillDatasetUncheckedCreateWithoutRunInput> | BackfillDatasetCreateWithoutRunInput[] | BackfillDatasetUncheckedCreateWithoutRunInput[]
+    connectOrCreate?: BackfillDatasetCreateOrConnectWithoutRunInput | BackfillDatasetCreateOrConnectWithoutRunInput[]
+    upsert?: BackfillDatasetUpsertWithWhereUniqueWithoutRunInput | BackfillDatasetUpsertWithWhereUniqueWithoutRunInput[]
+    createMany?: BackfillDatasetCreateManyRunInputEnvelope
+    set?: BackfillDatasetWhereUniqueInput | BackfillDatasetWhereUniqueInput[]
+    disconnect?: BackfillDatasetWhereUniqueInput | BackfillDatasetWhereUniqueInput[]
+    delete?: BackfillDatasetWhereUniqueInput | BackfillDatasetWhereUniqueInput[]
+    connect?: BackfillDatasetWhereUniqueInput | BackfillDatasetWhereUniqueInput[]
+    update?: BackfillDatasetUpdateWithWhereUniqueWithoutRunInput | BackfillDatasetUpdateWithWhereUniqueWithoutRunInput[]
+    updateMany?: BackfillDatasetUpdateManyWithWhereWithoutRunInput | BackfillDatasetUpdateManyWithWhereWithoutRunInput[]
+    deleteMany?: BackfillDatasetScalarWhereInput | BackfillDatasetScalarWhereInput[]
+  }
+
+  export type BackfillDayUncheckedUpdateManyWithoutRunNestedInput = {
+    create?: XOR<BackfillDayCreateWithoutRunInput, BackfillDayUncheckedCreateWithoutRunInput> | BackfillDayCreateWithoutRunInput[] | BackfillDayUncheckedCreateWithoutRunInput[]
+    connectOrCreate?: BackfillDayCreateOrConnectWithoutRunInput | BackfillDayCreateOrConnectWithoutRunInput[]
+    upsert?: BackfillDayUpsertWithWhereUniqueWithoutRunInput | BackfillDayUpsertWithWhereUniqueWithoutRunInput[]
+    createMany?: BackfillDayCreateManyRunInputEnvelope
+    set?: BackfillDayWhereUniqueInput | BackfillDayWhereUniqueInput[]
+    disconnect?: BackfillDayWhereUniqueInput | BackfillDayWhereUniqueInput[]
+    delete?: BackfillDayWhereUniqueInput | BackfillDayWhereUniqueInput[]
+    connect?: BackfillDayWhereUniqueInput | BackfillDayWhereUniqueInput[]
+    update?: BackfillDayUpdateWithWhereUniqueWithoutRunInput | BackfillDayUpdateWithWhereUniqueWithoutRunInput[]
+    updateMany?: BackfillDayUpdateManyWithWhereWithoutRunInput | BackfillDayUpdateManyWithWhereWithoutRunInput[]
+    deleteMany?: BackfillDayScalarWhereInput | BackfillDayScalarWhereInput[]
+  }
+
+  export type BackfillRunCreateNestedOneWithoutDataset_stateInput = {
+    create?: XOR<BackfillRunCreateWithoutDataset_stateInput, BackfillRunUncheckedCreateWithoutDataset_stateInput>
+    connectOrCreate?: BackfillRunCreateOrConnectWithoutDataset_stateInput
+    connect?: BackfillRunWhereUniqueInput
+  }
+
+  export type BackfillRunUpdateOneRequiredWithoutDataset_stateNestedInput = {
+    create?: XOR<BackfillRunCreateWithoutDataset_stateInput, BackfillRunUncheckedCreateWithoutDataset_stateInput>
+    connectOrCreate?: BackfillRunCreateOrConnectWithoutDataset_stateInput
+    upsert?: BackfillRunUpsertWithoutDataset_stateInput
+    connect?: BackfillRunWhereUniqueInput
+    update?: XOR<XOR<BackfillRunUpdateToOneWithWhereWithoutDataset_stateInput, BackfillRunUpdateWithoutDataset_stateInput>, BackfillRunUncheckedUpdateWithoutDataset_stateInput>
+  }
+
+  export type BackfillRunCreateNestedOneWithoutDaysInput = {
+    create?: XOR<BackfillRunCreateWithoutDaysInput, BackfillRunUncheckedCreateWithoutDaysInput>
+    connectOrCreate?: BackfillRunCreateOrConnectWithoutDaysInput
+    connect?: BackfillRunWhereUniqueInput
+  }
+
+  export type EnumBackfillDayStatusFieldUpdateOperationsInput = {
+    set?: $Enums.BackfillDayStatus
+  }
+
+  export type BackfillRunUpdateOneRequiredWithoutDaysNestedInput = {
+    create?: XOR<BackfillRunCreateWithoutDaysInput, BackfillRunUncheckedCreateWithoutDaysInput>
+    connectOrCreate?: BackfillRunCreateOrConnectWithoutDaysInput
+    upsert?: BackfillRunUpsertWithoutDaysInput
+    connect?: BackfillRunWhereUniqueInput
+    update?: XOR<XOR<BackfillRunUpdateToOneWithWhereWithoutDaysInput, BackfillRunUpdateWithoutDaysInput>, BackfillRunUncheckedUpdateWithoutDaysInput>
+  }
+
   export type NestedStringFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel>
     in?: string[] | ListStringFieldRefInput<$PrismaModel>
@@ -87892,6 +93663,40 @@ export namespace Prisma {
     _count?: NestedIntFilter<$PrismaModel>
     _min?: NestedEnumNotificationTypeFilter<$PrismaModel>
     _max?: NestedEnumNotificationTypeFilter<$PrismaModel>
+  }
+
+  export type NestedEnumBackfillStatusFilter<$PrismaModel = never> = {
+    equals?: $Enums.BackfillStatus | EnumBackfillStatusFieldRefInput<$PrismaModel>
+    in?: $Enums.BackfillStatus[] | ListEnumBackfillStatusFieldRefInput<$PrismaModel>
+    notIn?: $Enums.BackfillStatus[] | ListEnumBackfillStatusFieldRefInput<$PrismaModel>
+    not?: NestedEnumBackfillStatusFilter<$PrismaModel> | $Enums.BackfillStatus
+  }
+
+  export type NestedEnumBackfillStatusWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.BackfillStatus | EnumBackfillStatusFieldRefInput<$PrismaModel>
+    in?: $Enums.BackfillStatus[] | ListEnumBackfillStatusFieldRefInput<$PrismaModel>
+    notIn?: $Enums.BackfillStatus[] | ListEnumBackfillStatusFieldRefInput<$PrismaModel>
+    not?: NestedEnumBackfillStatusWithAggregatesFilter<$PrismaModel> | $Enums.BackfillStatus
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumBackfillStatusFilter<$PrismaModel>
+    _max?: NestedEnumBackfillStatusFilter<$PrismaModel>
+  }
+
+  export type NestedEnumBackfillDayStatusFilter<$PrismaModel = never> = {
+    equals?: $Enums.BackfillDayStatus | EnumBackfillDayStatusFieldRefInput<$PrismaModel>
+    in?: $Enums.BackfillDayStatus[] | ListEnumBackfillDayStatusFieldRefInput<$PrismaModel>
+    notIn?: $Enums.BackfillDayStatus[] | ListEnumBackfillDayStatusFieldRefInput<$PrismaModel>
+    not?: NestedEnumBackfillDayStatusFilter<$PrismaModel> | $Enums.BackfillDayStatus
+  }
+
+  export type NestedEnumBackfillDayStatusWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.BackfillDayStatus | EnumBackfillDayStatusFieldRefInput<$PrismaModel>
+    in?: $Enums.BackfillDayStatus[] | ListEnumBackfillDayStatusFieldRefInput<$PrismaModel>
+    notIn?: $Enums.BackfillDayStatus[] | ListEnumBackfillDayStatusFieldRefInput<$PrismaModel>
+    not?: NestedEnumBackfillDayStatusWithAggregatesFilter<$PrismaModel> | $Enums.BackfillDayStatus
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumBackfillDayStatusFilter<$PrismaModel>
+    _max?: NestedEnumBackfillDayStatusFilter<$PrismaModel>
   }
 
   export type PasswordResetTokenCreateWithoutUserInput = {
@@ -91440,6 +97245,7 @@ export namespace Prisma {
     created_at?: Date | string
     updated_at?: Date | string
     sync_jobs?: SyncJobCreateNestedManyWithoutSourceInput
+    backfill_runs?: BackfillRunCreateNestedManyWithoutSourceInput
     checkpoints?: SyncCheckpointCreateNestedManyWithoutSourceInput
     errors?: IntegrationErrorCreateNestedManyWithoutSourceInput
     source_records?: SourceRecordCreateNestedManyWithoutSourceInput
@@ -91467,6 +97273,7 @@ export namespace Prisma {
     created_at?: Date | string
     updated_at?: Date | string
     sync_jobs?: SyncJobUncheckedCreateNestedManyWithoutSourceInput
+    backfill_runs?: BackfillRunUncheckedCreateNestedManyWithoutSourceInput
     checkpoints?: SyncCheckpointUncheckedCreateNestedManyWithoutSourceInput
     errors?: IntegrationErrorUncheckedCreateNestedManyWithoutSourceInput
     source_records?: SourceRecordUncheckedCreateNestedManyWithoutSourceInput
@@ -91624,6 +97431,76 @@ export namespace Prisma {
 
   export type SyncJobCreateManySourceInputEnvelope = {
     data: SyncJobCreateManySourceInput | SyncJobCreateManySourceInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type BackfillRunCreateWithoutSourceInput = {
+    id?: string
+    name?: string | null
+    status?: $Enums.BackfillStatus
+    date_from: Date | string
+    date_to: Date | string
+    datasets?: BackfillRunCreatedatasetsInput | string[]
+    newest_first?: boolean
+    requests_per_minute?: number
+    slice_pages?: number
+    max_day_attempts?: number
+    relink_when_done?: boolean
+    records_fetched?: number
+    records_created?: number
+    records_updated?: number
+    records_skipped?: number
+    records_failed?: number
+    requests_made?: number
+    error?: string | null
+    created_by?: string | null
+    started_at?: Date | string | null
+    paused_at?: Date | string | null
+    finished_at?: Date | string | null
+    last_activity_at?: Date | string | null
+    created_at?: Date | string
+    updated_at?: Date | string
+    dataset_state?: BackfillDatasetCreateNestedManyWithoutRunInput
+    days?: BackfillDayCreateNestedManyWithoutRunInput
+  }
+
+  export type BackfillRunUncheckedCreateWithoutSourceInput = {
+    id?: string
+    name?: string | null
+    status?: $Enums.BackfillStatus
+    date_from: Date | string
+    date_to: Date | string
+    datasets?: BackfillRunCreatedatasetsInput | string[]
+    newest_first?: boolean
+    requests_per_minute?: number
+    slice_pages?: number
+    max_day_attempts?: number
+    relink_when_done?: boolean
+    records_fetched?: number
+    records_created?: number
+    records_updated?: number
+    records_skipped?: number
+    records_failed?: number
+    requests_made?: number
+    error?: string | null
+    created_by?: string | null
+    started_at?: Date | string | null
+    paused_at?: Date | string | null
+    finished_at?: Date | string | null
+    last_activity_at?: Date | string | null
+    created_at?: Date | string
+    updated_at?: Date | string
+    dataset_state?: BackfillDatasetUncheckedCreateNestedManyWithoutRunInput
+    days?: BackfillDayUncheckedCreateNestedManyWithoutRunInput
+  }
+
+  export type BackfillRunCreateOrConnectWithoutSourceInput = {
+    where: BackfillRunWhereUniqueInput
+    create: XOR<BackfillRunCreateWithoutSourceInput, BackfillRunUncheckedCreateWithoutSourceInput>
+  }
+
+  export type BackfillRunCreateManySourceInputEnvelope = {
+    data: BackfillRunCreateManySourceInput | BackfillRunCreateManySourceInput[]
     skipDuplicates?: boolean
   }
 
@@ -91802,6 +97679,54 @@ export namespace Prisma {
     created_at?: DateTimeFilter<"SyncJob"> | Date | string
   }
 
+  export type BackfillRunUpsertWithWhereUniqueWithoutSourceInput = {
+    where: BackfillRunWhereUniqueInput
+    update: XOR<BackfillRunUpdateWithoutSourceInput, BackfillRunUncheckedUpdateWithoutSourceInput>
+    create: XOR<BackfillRunCreateWithoutSourceInput, BackfillRunUncheckedCreateWithoutSourceInput>
+  }
+
+  export type BackfillRunUpdateWithWhereUniqueWithoutSourceInput = {
+    where: BackfillRunWhereUniqueInput
+    data: XOR<BackfillRunUpdateWithoutSourceInput, BackfillRunUncheckedUpdateWithoutSourceInput>
+  }
+
+  export type BackfillRunUpdateManyWithWhereWithoutSourceInput = {
+    where: BackfillRunScalarWhereInput
+    data: XOR<BackfillRunUpdateManyMutationInput, BackfillRunUncheckedUpdateManyWithoutSourceInput>
+  }
+
+  export type BackfillRunScalarWhereInput = {
+    AND?: BackfillRunScalarWhereInput | BackfillRunScalarWhereInput[]
+    OR?: BackfillRunScalarWhereInput[]
+    NOT?: BackfillRunScalarWhereInput | BackfillRunScalarWhereInput[]
+    id?: StringFilter<"BackfillRun"> | string
+    source_id?: StringFilter<"BackfillRun"> | string
+    name?: StringNullableFilter<"BackfillRun"> | string | null
+    status?: EnumBackfillStatusFilter<"BackfillRun"> | $Enums.BackfillStatus
+    date_from?: DateTimeFilter<"BackfillRun"> | Date | string
+    date_to?: DateTimeFilter<"BackfillRun"> | Date | string
+    datasets?: StringNullableListFilter<"BackfillRun">
+    newest_first?: BoolFilter<"BackfillRun"> | boolean
+    requests_per_minute?: IntFilter<"BackfillRun"> | number
+    slice_pages?: IntFilter<"BackfillRun"> | number
+    max_day_attempts?: IntFilter<"BackfillRun"> | number
+    relink_when_done?: BoolFilter<"BackfillRun"> | boolean
+    records_fetched?: IntFilter<"BackfillRun"> | number
+    records_created?: IntFilter<"BackfillRun"> | number
+    records_updated?: IntFilter<"BackfillRun"> | number
+    records_skipped?: IntFilter<"BackfillRun"> | number
+    records_failed?: IntFilter<"BackfillRun"> | number
+    requests_made?: IntFilter<"BackfillRun"> | number
+    error?: StringNullableFilter<"BackfillRun"> | string | null
+    created_by?: StringNullableFilter<"BackfillRun"> | string | null
+    started_at?: DateTimeNullableFilter<"BackfillRun"> | Date | string | null
+    paused_at?: DateTimeNullableFilter<"BackfillRun"> | Date | string | null
+    finished_at?: DateTimeNullableFilter<"BackfillRun"> | Date | string | null
+    last_activity_at?: DateTimeNullableFilter<"BackfillRun"> | Date | string | null
+    created_at?: DateTimeFilter<"BackfillRun"> | Date | string
+    updated_at?: DateTimeFilter<"BackfillRun"> | Date | string
+  }
+
   export type SyncCheckpointUpsertWithWhereUniqueWithoutSourceInput = {
     where: SyncCheckpointWhereUniqueInput
     update: XOR<SyncCheckpointUpdateWithoutSourceInput, SyncCheckpointUncheckedUpdateWithoutSourceInput>
@@ -91922,6 +97847,7 @@ export namespace Prisma {
     updated_at?: Date | string
     system: ProcurementSystemCreateNestedOneWithoutSourcesInput
     sync_jobs?: SyncJobCreateNestedManyWithoutSourceInput
+    backfill_runs?: BackfillRunCreateNestedManyWithoutSourceInput
     errors?: IntegrationErrorCreateNestedManyWithoutSourceInput
     source_records?: SourceRecordCreateNestedManyWithoutSourceInput
   }
@@ -91949,6 +97875,7 @@ export namespace Prisma {
     created_at?: Date | string
     updated_at?: Date | string
     sync_jobs?: SyncJobUncheckedCreateNestedManyWithoutSourceInput
+    backfill_runs?: BackfillRunUncheckedCreateNestedManyWithoutSourceInput
     errors?: IntegrationErrorUncheckedCreateNestedManyWithoutSourceInput
     source_records?: SourceRecordUncheckedCreateNestedManyWithoutSourceInput
   }
@@ -91992,6 +97919,7 @@ export namespace Prisma {
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
     system?: ProcurementSystemUpdateOneRequiredWithoutSourcesNestedInput
     sync_jobs?: SyncJobUpdateManyWithoutSourceNestedInput
+    backfill_runs?: BackfillRunUpdateManyWithoutSourceNestedInput
     errors?: IntegrationErrorUpdateManyWithoutSourceNestedInput
     source_records?: SourceRecordUpdateManyWithoutSourceNestedInput
   }
@@ -92019,6 +97947,7 @@ export namespace Prisma {
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
     sync_jobs?: SyncJobUncheckedUpdateManyWithoutSourceNestedInput
+    backfill_runs?: BackfillRunUncheckedUpdateManyWithoutSourceNestedInput
     errors?: IntegrationErrorUncheckedUpdateManyWithoutSourceNestedInput
     source_records?: SourceRecordUncheckedUpdateManyWithoutSourceNestedInput
   }
@@ -92045,6 +97974,7 @@ export namespace Prisma {
     created_at?: Date | string
     updated_at?: Date | string
     system: ProcurementSystemCreateNestedOneWithoutSourcesInput
+    backfill_runs?: BackfillRunCreateNestedManyWithoutSourceInput
     checkpoints?: SyncCheckpointCreateNestedManyWithoutSourceInput
     errors?: IntegrationErrorCreateNestedManyWithoutSourceInput
     source_records?: SourceRecordCreateNestedManyWithoutSourceInput
@@ -92072,6 +98002,7 @@ export namespace Prisma {
     config?: JsonNullValueInput | InputJsonValue
     created_at?: Date | string
     updated_at?: Date | string
+    backfill_runs?: BackfillRunUncheckedCreateNestedManyWithoutSourceInput
     checkpoints?: SyncCheckpointUncheckedCreateNestedManyWithoutSourceInput
     errors?: IntegrationErrorUncheckedCreateNestedManyWithoutSourceInput
     source_records?: SourceRecordUncheckedCreateNestedManyWithoutSourceInput
@@ -92115,6 +98046,7 @@ export namespace Prisma {
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
     system?: ProcurementSystemUpdateOneRequiredWithoutSourcesNestedInput
+    backfill_runs?: BackfillRunUpdateManyWithoutSourceNestedInput
     checkpoints?: SyncCheckpointUpdateManyWithoutSourceNestedInput
     errors?: IntegrationErrorUpdateManyWithoutSourceNestedInput
     source_records?: SourceRecordUpdateManyWithoutSourceNestedInput
@@ -92142,6 +98074,7 @@ export namespace Prisma {
     config?: JsonNullValueInput | InputJsonValue
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    backfill_runs?: BackfillRunUncheckedUpdateManyWithoutSourceNestedInput
     checkpoints?: SyncCheckpointUncheckedUpdateManyWithoutSourceNestedInput
     errors?: IntegrationErrorUncheckedUpdateManyWithoutSourceNestedInput
     source_records?: SourceRecordUncheckedUpdateManyWithoutSourceNestedInput
@@ -92170,6 +98103,7 @@ export namespace Prisma {
     updated_at?: Date | string
     system: ProcurementSystemCreateNestedOneWithoutSourcesInput
     sync_jobs?: SyncJobCreateNestedManyWithoutSourceInput
+    backfill_runs?: BackfillRunCreateNestedManyWithoutSourceInput
     checkpoints?: SyncCheckpointCreateNestedManyWithoutSourceInput
     source_records?: SourceRecordCreateNestedManyWithoutSourceInput
   }
@@ -92197,6 +98131,7 @@ export namespace Prisma {
     created_at?: Date | string
     updated_at?: Date | string
     sync_jobs?: SyncJobUncheckedCreateNestedManyWithoutSourceInput
+    backfill_runs?: BackfillRunUncheckedCreateNestedManyWithoutSourceInput
     checkpoints?: SyncCheckpointUncheckedCreateNestedManyWithoutSourceInput
     source_records?: SourceRecordUncheckedCreateNestedManyWithoutSourceInput
   }
@@ -92240,6 +98175,7 @@ export namespace Prisma {
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
     system?: ProcurementSystemUpdateOneRequiredWithoutSourcesNestedInput
     sync_jobs?: SyncJobUpdateManyWithoutSourceNestedInput
+    backfill_runs?: BackfillRunUpdateManyWithoutSourceNestedInput
     checkpoints?: SyncCheckpointUpdateManyWithoutSourceNestedInput
     source_records?: SourceRecordUpdateManyWithoutSourceNestedInput
   }
@@ -92267,6 +98203,7 @@ export namespace Prisma {
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
     sync_jobs?: SyncJobUncheckedUpdateManyWithoutSourceNestedInput
+    backfill_runs?: BackfillRunUncheckedUpdateManyWithoutSourceNestedInput
     checkpoints?: SyncCheckpointUncheckedUpdateManyWithoutSourceNestedInput
     source_records?: SourceRecordUncheckedUpdateManyWithoutSourceNestedInput
   }
@@ -92294,6 +98231,7 @@ export namespace Prisma {
     updated_at?: Date | string
     system: ProcurementSystemCreateNestedOneWithoutSourcesInput
     sync_jobs?: SyncJobCreateNestedManyWithoutSourceInput
+    backfill_runs?: BackfillRunCreateNestedManyWithoutSourceInput
     checkpoints?: SyncCheckpointCreateNestedManyWithoutSourceInput
     errors?: IntegrationErrorCreateNestedManyWithoutSourceInput
   }
@@ -92321,6 +98259,7 @@ export namespace Prisma {
     created_at?: Date | string
     updated_at?: Date | string
     sync_jobs?: SyncJobUncheckedCreateNestedManyWithoutSourceInput
+    backfill_runs?: BackfillRunUncheckedCreateNestedManyWithoutSourceInput
     checkpoints?: SyncCheckpointUncheckedCreateNestedManyWithoutSourceInput
     errors?: IntegrationErrorUncheckedCreateNestedManyWithoutSourceInput
   }
@@ -92755,6 +98694,7 @@ export namespace Prisma {
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
     system?: ProcurementSystemUpdateOneRequiredWithoutSourcesNestedInput
     sync_jobs?: SyncJobUpdateManyWithoutSourceNestedInput
+    backfill_runs?: BackfillRunUpdateManyWithoutSourceNestedInput
     checkpoints?: SyncCheckpointUpdateManyWithoutSourceNestedInput
     errors?: IntegrationErrorUpdateManyWithoutSourceNestedInput
   }
@@ -92782,6 +98722,7 @@ export namespace Prisma {
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
     sync_jobs?: SyncJobUncheckedUpdateManyWithoutSourceNestedInput
+    backfill_runs?: BackfillRunUncheckedUpdateManyWithoutSourceNestedInput
     checkpoints?: SyncCheckpointUncheckedUpdateManyWithoutSourceNestedInput
     errors?: IntegrationErrorUncheckedUpdateManyWithoutSourceNestedInput
   }
@@ -107642,6 +113583,565 @@ export namespace Prisma {
     price_analyses?: PriceAnalysisUncheckedUpdateManyWithoutCreated_byNestedInput
   }
 
+  export type ProcurementSourceCreateWithoutBackfill_runsInput = {
+    id?: string
+    code: string
+    name: string
+    description?: string | null
+    base_url: string
+    integration_method: string
+    enabled?: boolean
+    health?: $Enums.SourceHealth
+    last_success_at?: Date | string | null
+    last_failure_at?: Date | string | null
+    last_error?: string | null
+    last_health_check_at?: Date | string | null
+    avg_response_ms?: number | null
+    error_rate?: number
+    records_retrieved?: number
+    consecutive_failures?: number
+    circuit_open_until?: Date | string | null
+    config?: JsonNullValueInput | InputJsonValue
+    created_at?: Date | string
+    updated_at?: Date | string
+    system: ProcurementSystemCreateNestedOneWithoutSourcesInput
+    sync_jobs?: SyncJobCreateNestedManyWithoutSourceInput
+    checkpoints?: SyncCheckpointCreateNestedManyWithoutSourceInput
+    errors?: IntegrationErrorCreateNestedManyWithoutSourceInput
+    source_records?: SourceRecordCreateNestedManyWithoutSourceInput
+  }
+
+  export type ProcurementSourceUncheckedCreateWithoutBackfill_runsInput = {
+    id?: string
+    code: string
+    name: string
+    description?: string | null
+    system_id: string
+    base_url: string
+    integration_method: string
+    enabled?: boolean
+    health?: $Enums.SourceHealth
+    last_success_at?: Date | string | null
+    last_failure_at?: Date | string | null
+    last_error?: string | null
+    last_health_check_at?: Date | string | null
+    avg_response_ms?: number | null
+    error_rate?: number
+    records_retrieved?: number
+    consecutive_failures?: number
+    circuit_open_until?: Date | string | null
+    config?: JsonNullValueInput | InputJsonValue
+    created_at?: Date | string
+    updated_at?: Date | string
+    sync_jobs?: SyncJobUncheckedCreateNestedManyWithoutSourceInput
+    checkpoints?: SyncCheckpointUncheckedCreateNestedManyWithoutSourceInput
+    errors?: IntegrationErrorUncheckedCreateNestedManyWithoutSourceInput
+    source_records?: SourceRecordUncheckedCreateNestedManyWithoutSourceInput
+  }
+
+  export type ProcurementSourceCreateOrConnectWithoutBackfill_runsInput = {
+    where: ProcurementSourceWhereUniqueInput
+    create: XOR<ProcurementSourceCreateWithoutBackfill_runsInput, ProcurementSourceUncheckedCreateWithoutBackfill_runsInput>
+  }
+
+  export type BackfillDatasetCreateWithoutRunInput = {
+    id?: string
+    dataset: string
+    position?: number
+    status?: $Enums.BackfillStatus
+    total_days?: number
+    days_done?: number
+    days_failed?: number
+    current_day?: Date | string | null
+    cursor?: NullableJsonNullValueInput | InputJsonValue
+    records_fetched?: number
+    records_created?: number
+    records_updated?: number
+    records_skipped?: number
+    records_failed?: number
+    requests_made?: number
+    last_error?: string | null
+    started_at?: Date | string | null
+    finished_at?: Date | string | null
+    updated_at?: Date | string
+  }
+
+  export type BackfillDatasetUncheckedCreateWithoutRunInput = {
+    id?: string
+    dataset: string
+    position?: number
+    status?: $Enums.BackfillStatus
+    total_days?: number
+    days_done?: number
+    days_failed?: number
+    current_day?: Date | string | null
+    cursor?: NullableJsonNullValueInput | InputJsonValue
+    records_fetched?: number
+    records_created?: number
+    records_updated?: number
+    records_skipped?: number
+    records_failed?: number
+    requests_made?: number
+    last_error?: string | null
+    started_at?: Date | string | null
+    finished_at?: Date | string | null
+    updated_at?: Date | string
+  }
+
+  export type BackfillDatasetCreateOrConnectWithoutRunInput = {
+    where: BackfillDatasetWhereUniqueInput
+    create: XOR<BackfillDatasetCreateWithoutRunInput, BackfillDatasetUncheckedCreateWithoutRunInput>
+  }
+
+  export type BackfillDatasetCreateManyRunInputEnvelope = {
+    data: BackfillDatasetCreateManyRunInput | BackfillDatasetCreateManyRunInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type BackfillDayCreateWithoutRunInput = {
+    dataset: string
+    day: Date | string
+    status: $Enums.BackfillDayStatus
+    records_fetched?: number
+    requests_made?: number
+    attempts?: number
+    error?: string | null
+    updated_at?: Date | string
+  }
+
+  export type BackfillDayUncheckedCreateWithoutRunInput = {
+    dataset: string
+    day: Date | string
+    status: $Enums.BackfillDayStatus
+    records_fetched?: number
+    requests_made?: number
+    attempts?: number
+    error?: string | null
+    updated_at?: Date | string
+  }
+
+  export type BackfillDayCreateOrConnectWithoutRunInput = {
+    where: BackfillDayWhereUniqueInput
+    create: XOR<BackfillDayCreateWithoutRunInput, BackfillDayUncheckedCreateWithoutRunInput>
+  }
+
+  export type BackfillDayCreateManyRunInputEnvelope = {
+    data: BackfillDayCreateManyRunInput | BackfillDayCreateManyRunInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type ProcurementSourceUpsertWithoutBackfill_runsInput = {
+    update: XOR<ProcurementSourceUpdateWithoutBackfill_runsInput, ProcurementSourceUncheckedUpdateWithoutBackfill_runsInput>
+    create: XOR<ProcurementSourceCreateWithoutBackfill_runsInput, ProcurementSourceUncheckedCreateWithoutBackfill_runsInput>
+    where?: ProcurementSourceWhereInput
+  }
+
+  export type ProcurementSourceUpdateToOneWithWhereWithoutBackfill_runsInput = {
+    where?: ProcurementSourceWhereInput
+    data: XOR<ProcurementSourceUpdateWithoutBackfill_runsInput, ProcurementSourceUncheckedUpdateWithoutBackfill_runsInput>
+  }
+
+  export type ProcurementSourceUpdateWithoutBackfill_runsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    code?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    base_url?: StringFieldUpdateOperationsInput | string
+    integration_method?: StringFieldUpdateOperationsInput | string
+    enabled?: BoolFieldUpdateOperationsInput | boolean
+    health?: EnumSourceHealthFieldUpdateOperationsInput | $Enums.SourceHealth
+    last_success_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    last_failure_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    last_error?: NullableStringFieldUpdateOperationsInput | string | null
+    last_health_check_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    avg_response_ms?: NullableIntFieldUpdateOperationsInput | number | null
+    error_rate?: FloatFieldUpdateOperationsInput | number
+    records_retrieved?: IntFieldUpdateOperationsInput | number
+    consecutive_failures?: IntFieldUpdateOperationsInput | number
+    circuit_open_until?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    config?: JsonNullValueInput | InputJsonValue
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    system?: ProcurementSystemUpdateOneRequiredWithoutSourcesNestedInput
+    sync_jobs?: SyncJobUpdateManyWithoutSourceNestedInput
+    checkpoints?: SyncCheckpointUpdateManyWithoutSourceNestedInput
+    errors?: IntegrationErrorUpdateManyWithoutSourceNestedInput
+    source_records?: SourceRecordUpdateManyWithoutSourceNestedInput
+  }
+
+  export type ProcurementSourceUncheckedUpdateWithoutBackfill_runsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    code?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    system_id?: StringFieldUpdateOperationsInput | string
+    base_url?: StringFieldUpdateOperationsInput | string
+    integration_method?: StringFieldUpdateOperationsInput | string
+    enabled?: BoolFieldUpdateOperationsInput | boolean
+    health?: EnumSourceHealthFieldUpdateOperationsInput | $Enums.SourceHealth
+    last_success_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    last_failure_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    last_error?: NullableStringFieldUpdateOperationsInput | string | null
+    last_health_check_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    avg_response_ms?: NullableIntFieldUpdateOperationsInput | number | null
+    error_rate?: FloatFieldUpdateOperationsInput | number
+    records_retrieved?: IntFieldUpdateOperationsInput | number
+    consecutive_failures?: IntFieldUpdateOperationsInput | number
+    circuit_open_until?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    config?: JsonNullValueInput | InputJsonValue
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    sync_jobs?: SyncJobUncheckedUpdateManyWithoutSourceNestedInput
+    checkpoints?: SyncCheckpointUncheckedUpdateManyWithoutSourceNestedInput
+    errors?: IntegrationErrorUncheckedUpdateManyWithoutSourceNestedInput
+    source_records?: SourceRecordUncheckedUpdateManyWithoutSourceNestedInput
+  }
+
+  export type BackfillDatasetUpsertWithWhereUniqueWithoutRunInput = {
+    where: BackfillDatasetWhereUniqueInput
+    update: XOR<BackfillDatasetUpdateWithoutRunInput, BackfillDatasetUncheckedUpdateWithoutRunInput>
+    create: XOR<BackfillDatasetCreateWithoutRunInput, BackfillDatasetUncheckedCreateWithoutRunInput>
+  }
+
+  export type BackfillDatasetUpdateWithWhereUniqueWithoutRunInput = {
+    where: BackfillDatasetWhereUniqueInput
+    data: XOR<BackfillDatasetUpdateWithoutRunInput, BackfillDatasetUncheckedUpdateWithoutRunInput>
+  }
+
+  export type BackfillDatasetUpdateManyWithWhereWithoutRunInput = {
+    where: BackfillDatasetScalarWhereInput
+    data: XOR<BackfillDatasetUpdateManyMutationInput, BackfillDatasetUncheckedUpdateManyWithoutRunInput>
+  }
+
+  export type BackfillDatasetScalarWhereInput = {
+    AND?: BackfillDatasetScalarWhereInput | BackfillDatasetScalarWhereInput[]
+    OR?: BackfillDatasetScalarWhereInput[]
+    NOT?: BackfillDatasetScalarWhereInput | BackfillDatasetScalarWhereInput[]
+    id?: StringFilter<"BackfillDataset"> | string
+    run_id?: StringFilter<"BackfillDataset"> | string
+    dataset?: StringFilter<"BackfillDataset"> | string
+    position?: IntFilter<"BackfillDataset"> | number
+    status?: EnumBackfillStatusFilter<"BackfillDataset"> | $Enums.BackfillStatus
+    total_days?: IntFilter<"BackfillDataset"> | number
+    days_done?: IntFilter<"BackfillDataset"> | number
+    days_failed?: IntFilter<"BackfillDataset"> | number
+    current_day?: DateTimeNullableFilter<"BackfillDataset"> | Date | string | null
+    cursor?: JsonNullableFilter<"BackfillDataset">
+    records_fetched?: IntFilter<"BackfillDataset"> | number
+    records_created?: IntFilter<"BackfillDataset"> | number
+    records_updated?: IntFilter<"BackfillDataset"> | number
+    records_skipped?: IntFilter<"BackfillDataset"> | number
+    records_failed?: IntFilter<"BackfillDataset"> | number
+    requests_made?: IntFilter<"BackfillDataset"> | number
+    last_error?: StringNullableFilter<"BackfillDataset"> | string | null
+    started_at?: DateTimeNullableFilter<"BackfillDataset"> | Date | string | null
+    finished_at?: DateTimeNullableFilter<"BackfillDataset"> | Date | string | null
+    updated_at?: DateTimeFilter<"BackfillDataset"> | Date | string
+  }
+
+  export type BackfillDayUpsertWithWhereUniqueWithoutRunInput = {
+    where: BackfillDayWhereUniqueInput
+    update: XOR<BackfillDayUpdateWithoutRunInput, BackfillDayUncheckedUpdateWithoutRunInput>
+    create: XOR<BackfillDayCreateWithoutRunInput, BackfillDayUncheckedCreateWithoutRunInput>
+  }
+
+  export type BackfillDayUpdateWithWhereUniqueWithoutRunInput = {
+    where: BackfillDayWhereUniqueInput
+    data: XOR<BackfillDayUpdateWithoutRunInput, BackfillDayUncheckedUpdateWithoutRunInput>
+  }
+
+  export type BackfillDayUpdateManyWithWhereWithoutRunInput = {
+    where: BackfillDayScalarWhereInput
+    data: XOR<BackfillDayUpdateManyMutationInput, BackfillDayUncheckedUpdateManyWithoutRunInput>
+  }
+
+  export type BackfillDayScalarWhereInput = {
+    AND?: BackfillDayScalarWhereInput | BackfillDayScalarWhereInput[]
+    OR?: BackfillDayScalarWhereInput[]
+    NOT?: BackfillDayScalarWhereInput | BackfillDayScalarWhereInput[]
+    run_id?: StringFilter<"BackfillDay"> | string
+    dataset?: StringFilter<"BackfillDay"> | string
+    day?: DateTimeFilter<"BackfillDay"> | Date | string
+    status?: EnumBackfillDayStatusFilter<"BackfillDay"> | $Enums.BackfillDayStatus
+    records_fetched?: IntFilter<"BackfillDay"> | number
+    requests_made?: IntFilter<"BackfillDay"> | number
+    attempts?: IntFilter<"BackfillDay"> | number
+    error?: StringNullableFilter<"BackfillDay"> | string | null
+    updated_at?: DateTimeFilter<"BackfillDay"> | Date | string
+  }
+
+  export type BackfillRunCreateWithoutDataset_stateInput = {
+    id?: string
+    name?: string | null
+    status?: $Enums.BackfillStatus
+    date_from: Date | string
+    date_to: Date | string
+    datasets?: BackfillRunCreatedatasetsInput | string[]
+    newest_first?: boolean
+    requests_per_minute?: number
+    slice_pages?: number
+    max_day_attempts?: number
+    relink_when_done?: boolean
+    records_fetched?: number
+    records_created?: number
+    records_updated?: number
+    records_skipped?: number
+    records_failed?: number
+    requests_made?: number
+    error?: string | null
+    created_by?: string | null
+    started_at?: Date | string | null
+    paused_at?: Date | string | null
+    finished_at?: Date | string | null
+    last_activity_at?: Date | string | null
+    created_at?: Date | string
+    updated_at?: Date | string
+    source: ProcurementSourceCreateNestedOneWithoutBackfill_runsInput
+    days?: BackfillDayCreateNestedManyWithoutRunInput
+  }
+
+  export type BackfillRunUncheckedCreateWithoutDataset_stateInput = {
+    id?: string
+    source_id: string
+    name?: string | null
+    status?: $Enums.BackfillStatus
+    date_from: Date | string
+    date_to: Date | string
+    datasets?: BackfillRunCreatedatasetsInput | string[]
+    newest_first?: boolean
+    requests_per_minute?: number
+    slice_pages?: number
+    max_day_attempts?: number
+    relink_when_done?: boolean
+    records_fetched?: number
+    records_created?: number
+    records_updated?: number
+    records_skipped?: number
+    records_failed?: number
+    requests_made?: number
+    error?: string | null
+    created_by?: string | null
+    started_at?: Date | string | null
+    paused_at?: Date | string | null
+    finished_at?: Date | string | null
+    last_activity_at?: Date | string | null
+    created_at?: Date | string
+    updated_at?: Date | string
+    days?: BackfillDayUncheckedCreateNestedManyWithoutRunInput
+  }
+
+  export type BackfillRunCreateOrConnectWithoutDataset_stateInput = {
+    where: BackfillRunWhereUniqueInput
+    create: XOR<BackfillRunCreateWithoutDataset_stateInput, BackfillRunUncheckedCreateWithoutDataset_stateInput>
+  }
+
+  export type BackfillRunUpsertWithoutDataset_stateInput = {
+    update: XOR<BackfillRunUpdateWithoutDataset_stateInput, BackfillRunUncheckedUpdateWithoutDataset_stateInput>
+    create: XOR<BackfillRunCreateWithoutDataset_stateInput, BackfillRunUncheckedCreateWithoutDataset_stateInput>
+    where?: BackfillRunWhereInput
+  }
+
+  export type BackfillRunUpdateToOneWithWhereWithoutDataset_stateInput = {
+    where?: BackfillRunWhereInput
+    data: XOR<BackfillRunUpdateWithoutDataset_stateInput, BackfillRunUncheckedUpdateWithoutDataset_stateInput>
+  }
+
+  export type BackfillRunUpdateWithoutDataset_stateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: EnumBackfillStatusFieldUpdateOperationsInput | $Enums.BackfillStatus
+    date_from?: DateTimeFieldUpdateOperationsInput | Date | string
+    date_to?: DateTimeFieldUpdateOperationsInput | Date | string
+    datasets?: BackfillRunUpdatedatasetsInput | string[]
+    newest_first?: BoolFieldUpdateOperationsInput | boolean
+    requests_per_minute?: IntFieldUpdateOperationsInput | number
+    slice_pages?: IntFieldUpdateOperationsInput | number
+    max_day_attempts?: IntFieldUpdateOperationsInput | number
+    relink_when_done?: BoolFieldUpdateOperationsInput | boolean
+    records_fetched?: IntFieldUpdateOperationsInput | number
+    records_created?: IntFieldUpdateOperationsInput | number
+    records_updated?: IntFieldUpdateOperationsInput | number
+    records_skipped?: IntFieldUpdateOperationsInput | number
+    records_failed?: IntFieldUpdateOperationsInput | number
+    requests_made?: IntFieldUpdateOperationsInput | number
+    error?: NullableStringFieldUpdateOperationsInput | string | null
+    created_by?: NullableStringFieldUpdateOperationsInput | string | null
+    started_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    paused_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    finished_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    last_activity_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    source?: ProcurementSourceUpdateOneRequiredWithoutBackfill_runsNestedInput
+    days?: BackfillDayUpdateManyWithoutRunNestedInput
+  }
+
+  export type BackfillRunUncheckedUpdateWithoutDataset_stateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    source_id?: StringFieldUpdateOperationsInput | string
+    name?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: EnumBackfillStatusFieldUpdateOperationsInput | $Enums.BackfillStatus
+    date_from?: DateTimeFieldUpdateOperationsInput | Date | string
+    date_to?: DateTimeFieldUpdateOperationsInput | Date | string
+    datasets?: BackfillRunUpdatedatasetsInput | string[]
+    newest_first?: BoolFieldUpdateOperationsInput | boolean
+    requests_per_minute?: IntFieldUpdateOperationsInput | number
+    slice_pages?: IntFieldUpdateOperationsInput | number
+    max_day_attempts?: IntFieldUpdateOperationsInput | number
+    relink_when_done?: BoolFieldUpdateOperationsInput | boolean
+    records_fetched?: IntFieldUpdateOperationsInput | number
+    records_created?: IntFieldUpdateOperationsInput | number
+    records_updated?: IntFieldUpdateOperationsInput | number
+    records_skipped?: IntFieldUpdateOperationsInput | number
+    records_failed?: IntFieldUpdateOperationsInput | number
+    requests_made?: IntFieldUpdateOperationsInput | number
+    error?: NullableStringFieldUpdateOperationsInput | string | null
+    created_by?: NullableStringFieldUpdateOperationsInput | string | null
+    started_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    paused_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    finished_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    last_activity_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    days?: BackfillDayUncheckedUpdateManyWithoutRunNestedInput
+  }
+
+  export type BackfillRunCreateWithoutDaysInput = {
+    id?: string
+    name?: string | null
+    status?: $Enums.BackfillStatus
+    date_from: Date | string
+    date_to: Date | string
+    datasets?: BackfillRunCreatedatasetsInput | string[]
+    newest_first?: boolean
+    requests_per_minute?: number
+    slice_pages?: number
+    max_day_attempts?: number
+    relink_when_done?: boolean
+    records_fetched?: number
+    records_created?: number
+    records_updated?: number
+    records_skipped?: number
+    records_failed?: number
+    requests_made?: number
+    error?: string | null
+    created_by?: string | null
+    started_at?: Date | string | null
+    paused_at?: Date | string | null
+    finished_at?: Date | string | null
+    last_activity_at?: Date | string | null
+    created_at?: Date | string
+    updated_at?: Date | string
+    source: ProcurementSourceCreateNestedOneWithoutBackfill_runsInput
+    dataset_state?: BackfillDatasetCreateNestedManyWithoutRunInput
+  }
+
+  export type BackfillRunUncheckedCreateWithoutDaysInput = {
+    id?: string
+    source_id: string
+    name?: string | null
+    status?: $Enums.BackfillStatus
+    date_from: Date | string
+    date_to: Date | string
+    datasets?: BackfillRunCreatedatasetsInput | string[]
+    newest_first?: boolean
+    requests_per_minute?: number
+    slice_pages?: number
+    max_day_attempts?: number
+    relink_when_done?: boolean
+    records_fetched?: number
+    records_created?: number
+    records_updated?: number
+    records_skipped?: number
+    records_failed?: number
+    requests_made?: number
+    error?: string | null
+    created_by?: string | null
+    started_at?: Date | string | null
+    paused_at?: Date | string | null
+    finished_at?: Date | string | null
+    last_activity_at?: Date | string | null
+    created_at?: Date | string
+    updated_at?: Date | string
+    dataset_state?: BackfillDatasetUncheckedCreateNestedManyWithoutRunInput
+  }
+
+  export type BackfillRunCreateOrConnectWithoutDaysInput = {
+    where: BackfillRunWhereUniqueInput
+    create: XOR<BackfillRunCreateWithoutDaysInput, BackfillRunUncheckedCreateWithoutDaysInput>
+  }
+
+  export type BackfillRunUpsertWithoutDaysInput = {
+    update: XOR<BackfillRunUpdateWithoutDaysInput, BackfillRunUncheckedUpdateWithoutDaysInput>
+    create: XOR<BackfillRunCreateWithoutDaysInput, BackfillRunUncheckedCreateWithoutDaysInput>
+    where?: BackfillRunWhereInput
+  }
+
+  export type BackfillRunUpdateToOneWithWhereWithoutDaysInput = {
+    where?: BackfillRunWhereInput
+    data: XOR<BackfillRunUpdateWithoutDaysInput, BackfillRunUncheckedUpdateWithoutDaysInput>
+  }
+
+  export type BackfillRunUpdateWithoutDaysInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: EnumBackfillStatusFieldUpdateOperationsInput | $Enums.BackfillStatus
+    date_from?: DateTimeFieldUpdateOperationsInput | Date | string
+    date_to?: DateTimeFieldUpdateOperationsInput | Date | string
+    datasets?: BackfillRunUpdatedatasetsInput | string[]
+    newest_first?: BoolFieldUpdateOperationsInput | boolean
+    requests_per_minute?: IntFieldUpdateOperationsInput | number
+    slice_pages?: IntFieldUpdateOperationsInput | number
+    max_day_attempts?: IntFieldUpdateOperationsInput | number
+    relink_when_done?: BoolFieldUpdateOperationsInput | boolean
+    records_fetched?: IntFieldUpdateOperationsInput | number
+    records_created?: IntFieldUpdateOperationsInput | number
+    records_updated?: IntFieldUpdateOperationsInput | number
+    records_skipped?: IntFieldUpdateOperationsInput | number
+    records_failed?: IntFieldUpdateOperationsInput | number
+    requests_made?: IntFieldUpdateOperationsInput | number
+    error?: NullableStringFieldUpdateOperationsInput | string | null
+    created_by?: NullableStringFieldUpdateOperationsInput | string | null
+    started_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    paused_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    finished_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    last_activity_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    source?: ProcurementSourceUpdateOneRequiredWithoutBackfill_runsNestedInput
+    dataset_state?: BackfillDatasetUpdateManyWithoutRunNestedInput
+  }
+
+  export type BackfillRunUncheckedUpdateWithoutDaysInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    source_id?: StringFieldUpdateOperationsInput | string
+    name?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: EnumBackfillStatusFieldUpdateOperationsInput | $Enums.BackfillStatus
+    date_from?: DateTimeFieldUpdateOperationsInput | Date | string
+    date_to?: DateTimeFieldUpdateOperationsInput | Date | string
+    datasets?: BackfillRunUpdatedatasetsInput | string[]
+    newest_first?: BoolFieldUpdateOperationsInput | boolean
+    requests_per_minute?: IntFieldUpdateOperationsInput | number
+    slice_pages?: IntFieldUpdateOperationsInput | number
+    max_day_attempts?: IntFieldUpdateOperationsInput | number
+    relink_when_done?: BoolFieldUpdateOperationsInput | boolean
+    records_fetched?: IntFieldUpdateOperationsInput | number
+    records_created?: IntFieldUpdateOperationsInput | number
+    records_updated?: IntFieldUpdateOperationsInput | number
+    records_skipped?: IntFieldUpdateOperationsInput | number
+    records_failed?: IntFieldUpdateOperationsInput | number
+    requests_made?: IntFieldUpdateOperationsInput | number
+    error?: NullableStringFieldUpdateOperationsInput | string | null
+    created_by?: NullableStringFieldUpdateOperationsInput | string | null
+    started_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    paused_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    finished_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    last_activity_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    dataset_state?: BackfillDatasetUncheckedUpdateManyWithoutRunNestedInput
+  }
+
   export type PasswordResetTokenCreateManyUserInput = {
     id?: string
     token_hash: string
@@ -109857,6 +116357,7 @@ export namespace Prisma {
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
     sync_jobs?: SyncJobUpdateManyWithoutSourceNestedInput
+    backfill_runs?: BackfillRunUpdateManyWithoutSourceNestedInput
     checkpoints?: SyncCheckpointUpdateManyWithoutSourceNestedInput
     errors?: IntegrationErrorUpdateManyWithoutSourceNestedInput
     source_records?: SourceRecordUpdateManyWithoutSourceNestedInput
@@ -109884,6 +116385,7 @@ export namespace Prisma {
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
     sync_jobs?: SyncJobUncheckedUpdateManyWithoutSourceNestedInput
+    backfill_runs?: BackfillRunUncheckedUpdateManyWithoutSourceNestedInput
     checkpoints?: SyncCheckpointUncheckedUpdateManyWithoutSourceNestedInput
     errors?: IntegrationErrorUncheckedUpdateManyWithoutSourceNestedInput
     source_records?: SourceRecordUncheckedUpdateManyWithoutSourceNestedInput
@@ -109932,6 +116434,34 @@ export namespace Prisma {
     cursor_after?: NullableJsonNullValueInput | InputJsonValue
     params?: NullableJsonNullValueInput | InputJsonValue
     created_at?: Date | string
+  }
+
+  export type BackfillRunCreateManySourceInput = {
+    id?: string
+    name?: string | null
+    status?: $Enums.BackfillStatus
+    date_from: Date | string
+    date_to: Date | string
+    datasets?: BackfillRunCreatedatasetsInput | string[]
+    newest_first?: boolean
+    requests_per_minute?: number
+    slice_pages?: number
+    max_day_attempts?: number
+    relink_when_done?: boolean
+    records_fetched?: number
+    records_created?: number
+    records_updated?: number
+    records_skipped?: number
+    records_failed?: number
+    requests_made?: number
+    error?: string | null
+    created_by?: string | null
+    started_at?: Date | string | null
+    paused_at?: Date | string | null
+    finished_at?: Date | string | null
+    last_activity_at?: Date | string | null
+    created_at?: Date | string
+    updated_at?: Date | string
   }
 
   export type SyncCheckpointCreateManySourceInput = {
@@ -110035,6 +116565,94 @@ export namespace Prisma {
     cursor_after?: NullableJsonNullValueInput | InputJsonValue
     params?: NullableJsonNullValueInput | InputJsonValue
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type BackfillRunUpdateWithoutSourceInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: EnumBackfillStatusFieldUpdateOperationsInput | $Enums.BackfillStatus
+    date_from?: DateTimeFieldUpdateOperationsInput | Date | string
+    date_to?: DateTimeFieldUpdateOperationsInput | Date | string
+    datasets?: BackfillRunUpdatedatasetsInput | string[]
+    newest_first?: BoolFieldUpdateOperationsInput | boolean
+    requests_per_minute?: IntFieldUpdateOperationsInput | number
+    slice_pages?: IntFieldUpdateOperationsInput | number
+    max_day_attempts?: IntFieldUpdateOperationsInput | number
+    relink_when_done?: BoolFieldUpdateOperationsInput | boolean
+    records_fetched?: IntFieldUpdateOperationsInput | number
+    records_created?: IntFieldUpdateOperationsInput | number
+    records_updated?: IntFieldUpdateOperationsInput | number
+    records_skipped?: IntFieldUpdateOperationsInput | number
+    records_failed?: IntFieldUpdateOperationsInput | number
+    requests_made?: IntFieldUpdateOperationsInput | number
+    error?: NullableStringFieldUpdateOperationsInput | string | null
+    created_by?: NullableStringFieldUpdateOperationsInput | string | null
+    started_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    paused_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    finished_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    last_activity_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    dataset_state?: BackfillDatasetUpdateManyWithoutRunNestedInput
+    days?: BackfillDayUpdateManyWithoutRunNestedInput
+  }
+
+  export type BackfillRunUncheckedUpdateWithoutSourceInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: EnumBackfillStatusFieldUpdateOperationsInput | $Enums.BackfillStatus
+    date_from?: DateTimeFieldUpdateOperationsInput | Date | string
+    date_to?: DateTimeFieldUpdateOperationsInput | Date | string
+    datasets?: BackfillRunUpdatedatasetsInput | string[]
+    newest_first?: BoolFieldUpdateOperationsInput | boolean
+    requests_per_minute?: IntFieldUpdateOperationsInput | number
+    slice_pages?: IntFieldUpdateOperationsInput | number
+    max_day_attempts?: IntFieldUpdateOperationsInput | number
+    relink_when_done?: BoolFieldUpdateOperationsInput | boolean
+    records_fetched?: IntFieldUpdateOperationsInput | number
+    records_created?: IntFieldUpdateOperationsInput | number
+    records_updated?: IntFieldUpdateOperationsInput | number
+    records_skipped?: IntFieldUpdateOperationsInput | number
+    records_failed?: IntFieldUpdateOperationsInput | number
+    requests_made?: IntFieldUpdateOperationsInput | number
+    error?: NullableStringFieldUpdateOperationsInput | string | null
+    created_by?: NullableStringFieldUpdateOperationsInput | string | null
+    started_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    paused_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    finished_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    last_activity_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    dataset_state?: BackfillDatasetUncheckedUpdateManyWithoutRunNestedInput
+    days?: BackfillDayUncheckedUpdateManyWithoutRunNestedInput
+  }
+
+  export type BackfillRunUncheckedUpdateManyWithoutSourceInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: EnumBackfillStatusFieldUpdateOperationsInput | $Enums.BackfillStatus
+    date_from?: DateTimeFieldUpdateOperationsInput | Date | string
+    date_to?: DateTimeFieldUpdateOperationsInput | Date | string
+    datasets?: BackfillRunUpdatedatasetsInput | string[]
+    newest_first?: BoolFieldUpdateOperationsInput | boolean
+    requests_per_minute?: IntFieldUpdateOperationsInput | number
+    slice_pages?: IntFieldUpdateOperationsInput | number
+    max_day_attempts?: IntFieldUpdateOperationsInput | number
+    relink_when_done?: BoolFieldUpdateOperationsInput | boolean
+    records_fetched?: IntFieldUpdateOperationsInput | number
+    records_created?: IntFieldUpdateOperationsInput | number
+    records_updated?: IntFieldUpdateOperationsInput | number
+    records_skipped?: IntFieldUpdateOperationsInput | number
+    records_failed?: IntFieldUpdateOperationsInput | number
+    requests_made?: IntFieldUpdateOperationsInput | number
+    error?: NullableStringFieldUpdateOperationsInput | string | null
+    created_by?: NullableStringFieldUpdateOperationsInput | string | null
+    started_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    paused_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    finished_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    last_activity_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type SyncCheckpointUpdateWithoutSourceInput = {
@@ -113358,6 +119976,138 @@ export namespace Prisma {
     intent?: NullableJsonNullValueInput | InputJsonValue
     model?: NullableStringFieldUpdateOperationsInput | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type BackfillDatasetCreateManyRunInput = {
+    id?: string
+    dataset: string
+    position?: number
+    status?: $Enums.BackfillStatus
+    total_days?: number
+    days_done?: number
+    days_failed?: number
+    current_day?: Date | string | null
+    cursor?: NullableJsonNullValueInput | InputJsonValue
+    records_fetched?: number
+    records_created?: number
+    records_updated?: number
+    records_skipped?: number
+    records_failed?: number
+    requests_made?: number
+    last_error?: string | null
+    started_at?: Date | string | null
+    finished_at?: Date | string | null
+    updated_at?: Date | string
+  }
+
+  export type BackfillDayCreateManyRunInput = {
+    dataset: string
+    day: Date | string
+    status: $Enums.BackfillDayStatus
+    records_fetched?: number
+    requests_made?: number
+    attempts?: number
+    error?: string | null
+    updated_at?: Date | string
+  }
+
+  export type BackfillDatasetUpdateWithoutRunInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    dataset?: StringFieldUpdateOperationsInput | string
+    position?: IntFieldUpdateOperationsInput | number
+    status?: EnumBackfillStatusFieldUpdateOperationsInput | $Enums.BackfillStatus
+    total_days?: IntFieldUpdateOperationsInput | number
+    days_done?: IntFieldUpdateOperationsInput | number
+    days_failed?: IntFieldUpdateOperationsInput | number
+    current_day?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    cursor?: NullableJsonNullValueInput | InputJsonValue
+    records_fetched?: IntFieldUpdateOperationsInput | number
+    records_created?: IntFieldUpdateOperationsInput | number
+    records_updated?: IntFieldUpdateOperationsInput | number
+    records_skipped?: IntFieldUpdateOperationsInput | number
+    records_failed?: IntFieldUpdateOperationsInput | number
+    requests_made?: IntFieldUpdateOperationsInput | number
+    last_error?: NullableStringFieldUpdateOperationsInput | string | null
+    started_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    finished_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type BackfillDatasetUncheckedUpdateWithoutRunInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    dataset?: StringFieldUpdateOperationsInput | string
+    position?: IntFieldUpdateOperationsInput | number
+    status?: EnumBackfillStatusFieldUpdateOperationsInput | $Enums.BackfillStatus
+    total_days?: IntFieldUpdateOperationsInput | number
+    days_done?: IntFieldUpdateOperationsInput | number
+    days_failed?: IntFieldUpdateOperationsInput | number
+    current_day?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    cursor?: NullableJsonNullValueInput | InputJsonValue
+    records_fetched?: IntFieldUpdateOperationsInput | number
+    records_created?: IntFieldUpdateOperationsInput | number
+    records_updated?: IntFieldUpdateOperationsInput | number
+    records_skipped?: IntFieldUpdateOperationsInput | number
+    records_failed?: IntFieldUpdateOperationsInput | number
+    requests_made?: IntFieldUpdateOperationsInput | number
+    last_error?: NullableStringFieldUpdateOperationsInput | string | null
+    started_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    finished_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type BackfillDatasetUncheckedUpdateManyWithoutRunInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    dataset?: StringFieldUpdateOperationsInput | string
+    position?: IntFieldUpdateOperationsInput | number
+    status?: EnumBackfillStatusFieldUpdateOperationsInput | $Enums.BackfillStatus
+    total_days?: IntFieldUpdateOperationsInput | number
+    days_done?: IntFieldUpdateOperationsInput | number
+    days_failed?: IntFieldUpdateOperationsInput | number
+    current_day?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    cursor?: NullableJsonNullValueInput | InputJsonValue
+    records_fetched?: IntFieldUpdateOperationsInput | number
+    records_created?: IntFieldUpdateOperationsInput | number
+    records_updated?: IntFieldUpdateOperationsInput | number
+    records_skipped?: IntFieldUpdateOperationsInput | number
+    records_failed?: IntFieldUpdateOperationsInput | number
+    requests_made?: IntFieldUpdateOperationsInput | number
+    last_error?: NullableStringFieldUpdateOperationsInput | string | null
+    started_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    finished_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type BackfillDayUpdateWithoutRunInput = {
+    dataset?: StringFieldUpdateOperationsInput | string
+    day?: DateTimeFieldUpdateOperationsInput | Date | string
+    status?: EnumBackfillDayStatusFieldUpdateOperationsInput | $Enums.BackfillDayStatus
+    records_fetched?: IntFieldUpdateOperationsInput | number
+    requests_made?: IntFieldUpdateOperationsInput | number
+    attempts?: IntFieldUpdateOperationsInput | number
+    error?: NullableStringFieldUpdateOperationsInput | string | null
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type BackfillDayUncheckedUpdateWithoutRunInput = {
+    dataset?: StringFieldUpdateOperationsInput | string
+    day?: DateTimeFieldUpdateOperationsInput | Date | string
+    status?: EnumBackfillDayStatusFieldUpdateOperationsInput | $Enums.BackfillDayStatus
+    records_fetched?: IntFieldUpdateOperationsInput | number
+    requests_made?: IntFieldUpdateOperationsInput | number
+    attempts?: IntFieldUpdateOperationsInput | number
+    error?: NullableStringFieldUpdateOperationsInput | string | null
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type BackfillDayUncheckedUpdateManyWithoutRunInput = {
+    dataset?: StringFieldUpdateOperationsInput | string
+    day?: DateTimeFieldUpdateOperationsInput | Date | string
+    status?: EnumBackfillDayStatusFieldUpdateOperationsInput | $Enums.BackfillDayStatus
+    records_fetched?: IntFieldUpdateOperationsInput | number
+    requests_made?: IntFieldUpdateOperationsInput | number
+    attempts?: IntFieldUpdateOperationsInput | number
+    error?: NullableStringFieldUpdateOperationsInput | string | null
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
 

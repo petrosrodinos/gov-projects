@@ -37,6 +37,7 @@ export const Routes = {
     overview: "/admin/overview",
     sources: "/admin/sources",
     syncJobs: "/admin/sync-jobs",
+    backfill: "/admin/backfill",
     errors: "/admin/errors",
     aiUsage: "/admin/ai-usage",
     organizations: "/admin/organizations",

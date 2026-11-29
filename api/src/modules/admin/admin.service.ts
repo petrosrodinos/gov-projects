@@ -16,10 +16,10 @@ import { ConsultationsAdapter } from '@/integrations/procurement/adapters/consul
 import { EsidisServicesAdapter, EsidisWorksAdapter } from '@/integrations/procurement/adapters/esidis/esidis.adapter';
 import { CpvAdapter } from '@/integrations/procurement/adapters/cpv/cpv.adapter';
 import { TechSpecsAdapter } from '@/integrations/procurement/adapters/tech-specs/tech-specs.adapter';
-import { SourceCode, SourceCodes } from '@/integrations/procurement/interfaces/procurement-source.interface';
+import { SourceCode } from '@/integrations/procurement/interfaces/procurement-source.interface';
 import { userAuthCacheKey } from '@/modules/auth/strategies/jwt.strategy';
 import { AuditActions, AuditService } from '@/modules/audit/audit.service';
-import type { AdminListQueryType, BackfillType, ErrorQueryType, SyncJobQueryType, UpdateUserType } from './dto/admin-query.schema';
+import type { AdminListQueryType, ErrorQueryType, SyncJobQueryType, UpdateUserType } from './dto/admin-query.schema';
 
 const DAY_MS = 86_400_000;
 
@@ -150,16 +150,6 @@ export class AdminService {
         const result = await this.sync.enqueue(code as SourceCode, actorId, jobType ?? 'INCREMENTAL');
         this.audit.log({ action: AuditActions.SOURCE_SYNC_TRIGGERED, userId: actorId, entityType: 'source', metadata: { code, ...result } });
         return result;
-    }
-
-    /** Queues a windowed backfill. Only KIMDIS exposes a date-filterable API; other sources are rejected. */
-    async triggerBackfill(actorId: string, code: string, dto: BackfillType) {
-        this.registry.definition(code);
-        if (code !== SourceCodes.KIMDIS) throw new BadRequestException('Date-range backfill is only supported for KIMDIS');
-        const backfill = { dateFrom: dto.date_from, dateTo: dto.date_to ?? new Date().toISOString().slice(0, 10) };
-        const result = await this.sync.enqueue(code as SourceCode, actorId, 'BACKFILL', { backfill, datasets: dto.datasets });
-        this.audit.log({ action: AuditActions.SOURCE_SYNC_TRIGGERED, userId: actorId, entityType: 'source', metadata: { code, ...result, ...backfill, datasets: dto.datasets ?? 'all' } });
-        return { ...result, ...backfill, datasets: dto.datasets ?? null };
     }
 
     async checkHealth(code: string) {

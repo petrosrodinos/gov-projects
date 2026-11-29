@@ -12,6 +12,8 @@ const SUPPLIER_SELECT = { suppliers: { select: { supplier: { select: { id: true,
 const STATS_SAMPLE_LIMIT = 50_000;
 const STATS_CACHE_TTL = 1800;
 const AWARD_COVERAGE_GRACE_DAYS = 45;
+/** Source data contains typo dates (e.g. year 0202); anything earlier is ignored for timelines and coverage. */
+const MIN_PLAUSIBLE_DATE = new Date('2000-01-01');
 
 /** Sorted monthly series with empty months zero-filled, from the first month with data up to `end` (default: current month). */
 const fillMonths = (byPeriod: Map<string, { period: string; count: number; total: number }>, end?: Date | string | null) => {
@@ -173,7 +175,7 @@ export class HistoricalService {
             );
             const timeline = new Map<string, { period: string; count: number; total: number }>();
             rows.forEach((r) => {
-                if (!r.date) return;
+                if (!r.date || r.date < MIN_PLAUSIBLE_DATE) return;
                 const period = new Date(r.date).toISOString().slice(0, 7);
                 const e = timeline.get(period) ?? { period, count: 0, total: 0 };
                 e.count++;
@@ -188,7 +190,7 @@ export class HistoricalService {
                 this.prisma.opportunity.count({ where: tenderWhere }),
                 this.prisma.opportunity.count({ where: { ...tenderWhere, status: { in: [ProcurementStatus.AWARDED, ProcurementStatus.CONTRACTED, ProcurementStatus.PAID] } } }),
                 this.prisma.opportunity.aggregate({ where: tenderWhere, _min: { published_at: true } }),
-                this.prisma.award.aggregate({ _min: { award_date: true } }),
+                this.prisma.award.aggregate({ where: { award_date: { gte: MIN_PLAUSIBLE_DATE } }, _min: { award_date: true } }),
             ]);
             // Awards are ingested incrementally; if they start well after the first tender in scope the rate is understated, not real.
             const tendersFrom = tenderSpan._min.published_at;

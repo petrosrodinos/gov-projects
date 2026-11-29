@@ -21,10 +21,12 @@ import { useTopCompetitors } from "@/features/competitors/hooks/use-competitors"
 import { AnalyticsMetrics, type AnalyticsQuery } from "@/features/analytics/interfaces/analytics.interfaces";
 import { AuthorityStatsTable, CpvStatsTable, SectionCard, SupplierStatsTable, TableState } from "./components/analytics-tables";
 import { CompetitorSection } from "./components/competitor-section";
+import { NetworkSection } from "./components/network/network-section";
 
 const MONTHS = ["0", "6", "12", "24", "36"];
+const NETWORK_DEFAULT_MONTHS = "6";
 const LEVELS = ["2", "3", "5"];
-const TABS = ["overview", "categories", "authorities", "suppliers"];
+const TABS = ["overview", "network", "categories", "authorities", "suppliers"];
 
 const Control: FC<{ label: string; id: string; children: ReactNode }> = ({ label, id, children }) => (
   <div className="flex min-w-0 flex-col gap-1.5">
@@ -37,12 +39,14 @@ const Control: FC<{ label: string; id: string; children: ReactNode }> = ({ label
 
 const AnalyticsPage: FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
-  const months = MONTHS.includes(searchParams.get("months") ?? "") ? searchParams.get("months")! : "0";
+  const tabParam = searchParams.get("tab") ?? "";
+  const tab = TABS.includes(tabParam) ? tabParam : "overview";
+  // The network is heavy on all-time data, so it opens on the last 6 months; "All time" is one click away.
+  const defaultMonths = tab === "network" ? NETWORK_DEFAULT_MONTHS : "0";
+  const months = MONTHS.includes(searchParams.get("months") ?? "") ? searchParams.get("months")! : defaultMonths;
   const level = LEVELS.includes(searchParams.get("level") ?? "") ? searchParams.get("level")! : "3";
   const region = searchParams.get("region") ?? "all";
   const projectId = searchParams.get("project_id") ?? "all";
-  const tabParam = searchParams.get("tab") ?? "";
-  const tab = TABS.includes(tabParam) ? tabParam : "overview";
   const metric = searchParams.get("metric") === AnalyticsMetrics.VALUE ? AnalyticsMetrics.VALUE : AnalyticsMetrics.COUNT;
   const { data: projects = [] } = useGetProjects();
 
@@ -104,12 +108,12 @@ const AnalyticsPage: FC = () => {
   })();
 
   return (
-    <PageContainer>
+    <PageContainer className={tab === "network" ? "max-w-none" : undefined}>
       <PageHeader title="Market Analytics" description="Who buys what, how much is spent and which suppliers win — computed from signed public contracts." />
 
       <div className="grid gap-3 rounded-lg border border-border bg-surface-soft p-3 sm:grid-cols-2 lg:grid-cols-4">
         <Control label="Period" id="an-months">
-          <Select value={months} onValueChange={(v) => setParam("months", v, "0")}>
+          <Select value={months} onValueChange={(v) => setParam("months", v, defaultMonths)}>
             <SelectTrigger id="an-months" className="h-9 bg-card">
               <SelectValue />
             </SelectTrigger>
@@ -182,6 +186,7 @@ const AnalyticsPage: FC = () => {
         <div className="scrollbar-none -mx-4 overflow-x-auto px-4 md:mx-0 md:px-0">
           <TabsList className="w-max">
             <TabsTrigger value="overview">Overview</TabsTrigger>
+            <TabsTrigger value="network">Network</TabsTrigger>
             <TabsTrigger value="categories">Categories</TabsTrigger>
             <TabsTrigger value="authorities">Authorities</TabsTrigger>
             <TabsTrigger value="suppliers">Suppliers</TabsTrigger>
@@ -279,6 +284,10 @@ const AnalyticsPage: FC = () => {
               <EmptyState icon={SearchX} title="No contracts in this period" />
             )}
           </ChartCard>
+        </TabsContent>
+
+        <TabsContent value="network" className="mt-0">
+          <NetworkSection months={query.months ?? 0} onMonthsChange={(v) => setParam("months", v, defaultMonths)} projectId={query.project_id} region={query.region} />
         </TabsContent>
 
         <TabsContent value="categories" className="mt-0">

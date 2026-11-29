@@ -10,7 +10,6 @@ import { SyncJobTypes, type AdminSource, type ManualSyncJobType } from "@/featur
 import { formatDateTime } from "@/lib/format";
 import { AdminPageShell } from "@/pages/admin/components/admin-page-shell";
 import { QueryError } from "@/pages/admin/components/admin-ui";
-import { BackfillPanel } from "@/pages/admin/components/backfill-panel";
 import { SourceCard } from "@/pages/admin/components/source-card";
 
 const AdminSourcesPage: FC = () => {
@@ -71,8 +70,6 @@ const AdminSourcesPage: FC = () => {
           ))}
         </div>
       )}
-
-      <BackfillPanel />
 
       <ConfirmationDialog
         isOpen={!!disabling}

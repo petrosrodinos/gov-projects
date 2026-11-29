@@ -3,7 +3,8 @@ import { Processor, WorkerHost } from '@nestjs/bullmq';
 import { InjectQueue } from '@nestjs/bullmq';
 import { Job, Queue } from 'bullmq';
 import { NotificationJobNames, Queues, SyncJobNames } from '@/core/queues/queues.constants';
-import { SyncService, type BackfillWindow } from '@/modules/ingestion/services/sync.service';
+import { BackfillService } from '@/modules/ingestion/services/backfill.service';
+import { SyncService } from '@/modules/ingestion/services/sync.service';
 import { SourceHealthService } from '@/modules/ingestion/services/source-health.service';
 import { StatusRefreshService } from '@/modules/ingestion/services/status-refresh.service';
 import { ConsultationCommentsService } from '@/modules/market/services/consultation-comments.service';
@@ -16,6 +17,7 @@ export class SyncProcessor extends WorkerHost {
 
     constructor(
         private readonly sync: SyncService,
+        private readonly backfill: BackfillService,
         private readonly health: SourceHealthService,
         private readonly statusRefresh: StatusRefreshService,
         private readonly consultationComments: ConsultationCommentsService,
@@ -27,10 +29,17 @@ export class SyncProcessor extends WorkerHost {
     async process(job: Job): Promise<unknown> {
         switch (job.name) {
             case SyncJobNames.RUN_SOURCE: {
-                const { code, syncJobId, triggeredBy, jobType, datasets, backfill } = job.data as { code: SourceCode; syncJobId?: string; triggeredBy?: string; jobType?: string; datasets?: string[]; backfill?: BackfillWindow };
-                await this.sync.runSource(code, { syncJobId, triggeredBy: triggeredBy ?? 'scheduler', jobType, datasets, backfill });
+                const { code, syncJobId, triggeredBy, jobType } = job.data as { code: SourceCode; syncJobId?: string; triggeredBy?: string; jobType?: string };
+                await this.sync.runSource(code, { syncJobId, triggeredBy: triggeredBy ?? 'scheduler', jobType });
                 return { ok: true };
             }
+            case SyncJobNames.BACKFILL_SLICE: {
+                const { runId } = job.data as { runId: string };
+                await this.backfill.runSlice(runId);
+                return { ok: true };
+            }
+            case SyncJobNames.BACKFILL_WATCHDOG:
+                return this.backfill.recoverStalled();
             case SyncJobNames.HEALTH_CHECK:
                 await this.health.checkAll();
                 return { ok: true };

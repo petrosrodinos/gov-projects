@@ -7,6 +7,7 @@ const ADMIN_TABS = [
   { to: Routes.admin.overview, label: "Overview" },
   { to: Routes.admin.sources, label: "Sources" },
   { to: Routes.admin.syncJobs, label: "Sync jobs" },
+  { to: Routes.admin.backfill, label: "Backfill" },
   { to: Routes.admin.errors, label: "Errors" },
   { to: Routes.admin.queues, label: "Queues" },
   { to: Routes.admin.aiUsage, label: "AI usage" },

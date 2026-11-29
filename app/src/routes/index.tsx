@@ -48,6 +48,7 @@ const HowItWorksPage = lazy(() => import("@/pages/how-it-works"));
 
 const AdminOverviewPage = lazy(() => import("@/pages/admin/pages/overview"));
 const AdminSourcesPage = lazy(() => import("@/pages/admin/pages/sources"));
+const AdminBackfillPage = lazy(() => import("@/pages/admin/pages/backfill"));
 const AdminSyncJobsPage = lazy(() => import("@/pages/admin/pages/sync-jobs"));
 const AdminErrorsPage = lazy(() => import("@/pages/admin/pages/errors"));
 const AdminAiUsagePage = lazy(() => import("@/pages/admin/pages/ai-usage"));
@@ -141,6 +142,7 @@ export default function AppRoutes() {
         <Route path={Routes.admin.root} element={<ProtectedRoute requiredRoles={ADMIN_ROLES}><Navigate to={Routes.admin.overview} replace /></ProtectedRoute>} />
         <Route path={Routes.admin.overview} element={<ProtectedRoute requiredRoles={ADMIN_ROLES}><AdminOverviewPage /></ProtectedRoute>} />
         <Route path={Routes.admin.sources} element={<ProtectedRoute requiredRoles={ADMIN_ROLES}><AdminSourcesPage /></ProtectedRoute>} />
+        <Route path={Routes.admin.backfill} element={<ProtectedRoute requiredRoles={ADMIN_ROLES}><AdminBackfillPage /></ProtectedRoute>} />
         <Route path={Routes.admin.syncJobs} element={<ProtectedRoute requiredRoles={ADMIN_ROLES}><AdminSyncJobsPage /></ProtectedRoute>} />
         <Route path={Routes.admin.errors} element={<ProtectedRoute requiredRoles={ADMIN_ROLES}><AdminErrorsPage /></ProtectedRoute>} />
         <Route path={Routes.admin.aiUsage} element={<ProtectedRoute requiredRoles={ADMIN_ROLES}><AdminAiUsagePage /></ProtectedRoute>} />

@@ -18,6 +18,8 @@ export const SyncJobNames = {
     HEALTH_CHECK: 'health-check',
     REFRESH_STATUSES: 'refresh-statuses',
     SYNC_CONSULTATION_COMMENTS: 'sync-consultation-comments',
+    BACKFILL_SLICE: 'backfill-slice',
+    BACKFILL_WATCHDOG: 'backfill-watchdog',
 } as const;
 
 export const MatchingJobNames = {

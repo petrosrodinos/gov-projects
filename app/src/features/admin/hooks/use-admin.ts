@@ -17,7 +17,6 @@ import {
   getSystemHealth,
   resetSourceCircuit,
   retryFailedJobs,
-  triggerSourceBackfill,
   triggerSourceSync,
   updateAdminSource,
   updateAdminUser,
@@ -106,26 +105,6 @@ export const useTriggerSourceSync = () => {
         return;
       }
       toast({ title: "Could not queue synchronization", description: error.message, variant: "error" });
-    },
-  });
-};
-
-export const useTriggerSourceBackfill = () => {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: triggerSourceBackfill,
-    onSuccess: (result, variables) => {
-      queryClient.invalidateQueries({ queryKey: [AdminQueryKeys.sources] });
-      queryClient.invalidateQueries({ queryKey: [AdminQueryKeys.syncJobs] });
-      toast({ title: "Backfill queued", description: `${variables.code} · ${result.dateFrom} → ${result.dateTo}`, duration: 3000 });
-    },
-    onError: (error: Error) => {
-      if (error instanceof SyncAlreadyRunningError) {
-        queryClient.invalidateQueries({ queryKey: [AdminQueryKeys.syncJobs] });
-        toast({ title: "Sync already running", description: error.message, variant: "warning" });
-        return;
-      }
-      toast({ title: "Could not queue backfill", description: error.message, variant: "error" });
     },
   });
 };

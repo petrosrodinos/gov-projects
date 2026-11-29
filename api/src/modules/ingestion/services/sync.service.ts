@@ -21,13 +21,6 @@ export interface RunSourceOptions {
     triggeredBy?: string;
     jobType?: string;
     datasets?: string[];
-    /** Manual historical window (inclusive ISO days). Walks the window without touching the incremental checkpoints. */
-    backfill?: BackfillWindow;
-}
-
-export interface BackfillWindow {
-    dateFrom: string;
-    dateTo: string;
 }
 
 interface RunTotals {
@@ -45,7 +38,6 @@ interface RunTotals {
 
 const LOCK_TTL_SECONDS = 2 * 3600;
 const MATCH_CHUNK = 200;
-const BACKFILL_MAX_PAGES = 100_000;
 
 /**
  * Orchestrates synchronization for one source: incremental, checkpointed, paginated,
@@ -73,13 +65,13 @@ export class SyncService {
     ) {}
 
     /** Queues a sync run (used by scheduler and admin "Sync now"). */
-    async enqueue(code: SourceCode, triggeredBy: string, jobType = 'INCREMENTAL', options: { datasets?: string[]; backfill?: BackfillWindow } = {}): Promise<{ sync_job_id: string }> {
+    async enqueue(code: SourceCode, triggeredBy: string, jobType = 'INCREMENTAL'): Promise<{ sync_job_id: string }> {
         const sourceId = await this.registry.sourceId(code);
         const running = await this.prisma.syncJob.findFirst({ where: { source_id: sourceId, status: { in: [SyncStatus.QUEUED, SyncStatus.RUNNING] }, created_at: { gte: new Date(Date.now() - LOCK_TTL_SECONDS * 1000) } } });
         if (running) throw new ConflictException('A synchronization for this source is already queued or running');
 
-        const job = await this.prisma.syncJob.create({ data: { source_id: sourceId, job_type: jobType, status: SyncStatus.QUEUED, triggered_by: triggeredBy, ...(options.backfill && { params: { backfill: { dateFrom: options.backfill.dateFrom, dateTo: options.backfill.dateTo }, datasets: options.datasets ?? null } }) } });
-        const queued = await this.syncQueue.add(SyncJobNames.RUN_SOURCE, { code, syncJobId: job.id, triggeredBy, jobType, ...options }, { jobId: `sync-${job.id}` });
+        const job = await this.prisma.syncJob.create({ data: { source_id: sourceId, job_type: jobType, status: SyncStatus.QUEUED, triggered_by: triggeredBy } });
+        const queued = await this.syncQueue.add(SyncJobNames.RUN_SOURCE, { code, syncJobId: job.id, triggeredBy, jobType }, { jobId: `sync-${job.id}` });
         await this.prisma.syncJob.update({ where: { id: job.id }, data: { queue_job_id: queued.id } });
         return { sync_job_id: job.id };
     }
@@ -109,10 +101,10 @@ export class SyncService {
         try {
             switch (code) {
                 case SourceCodes.KIMDIS:
-                    await this.runDiscovery(this.kimdis, source.id, job.id, options.datasets, totals, options.backfill);
+                    await this.runDiscovery(this.kimdis, source.id, job.id, options.datasets, totals);
                     break;
                 case SourceCodes.CONSULTATIONS:
-                    await this.runDiscovery(this.consultations, source.id, job.id, options.datasets, totals, options.backfill);
+                    await this.runDiscovery(this.consultations, source.id, job.id, options.datasets, totals);
                     await this.refreshOpenConsultations(source.id, totals);
                     break;
                 case SourceCodes.ESIDIS_SERVICES:
@@ -153,16 +145,15 @@ export class SyncService {
         }
     }
 
-    private async runDiscovery(adapter: ProcurementSourceAdapter, sourceId: string, jobId: string, only: string[] | undefined, totals: RunTotals, backfill?: BackfillWindow) {
+    private async runDiscovery(adapter: ProcurementSourceAdapter, sourceId: string, jobId: string, only: string[] | undefined, totals: RunTotals) {
         const backfillDays = Number(this.configService.get('SYNC_BACKFILL_DAYS') ?? 30);
-        // A manual backfill walks its whole window in one job; incremental runs stay page-budgeted.
-        const maxPages = backfill ? BACKFILL_MAX_PAGES : Number(this.configService.get('SYNC_MAX_PAGES_PER_RUN') ?? 60);
+        const maxPages = Number(this.configService.get('SYNC_MAX_PAGES_PER_RUN') ?? 60);
         const datasets = only?.length ? adapter.datasets.filter((d) => only.includes(d)) : adapter.datasets;
 
         for (const dataset of datasets) {
-            const checkpoint: SyncCheckpointState = backfill ? { lastSuccessfulSync: null, lastSourceDate: null, lastPage: null, sourceCursor: { day: backfill.dateFrom, page: 0 } } : await this.loadCheckpoint(sourceId, dataset);
+            const checkpoint = await this.loadCheckpoint(sourceId, dataset);
             try {
-                for await (const batch of adapter.getUpdates(dataset, checkpoint, { backfillDays, maxPages, ...(backfill && { dateTo: new Date(backfill.dateTo) }) })) {
+                for await (const batch of adapter.getUpdates(dataset, checkpoint, { backfillDays, maxPages })) {
                     const result = await this.persistence.persistBatch(sourceId, adapter.code, batch.records);
                     totals.fetched += batch.fetched;
                     totals.created += result.created;
@@ -172,7 +163,7 @@ export class SyncService {
                     result.changedOpportunityIds.forEach((id) => totals.changedOpportunityIds.add(id));
                     totals.statusChanges.push(...result.statusChanges);
                     totals.newConsultationIds.push(...result.newConsultationIds);
-                    if (!backfill) await this.saveCheckpoint(sourceId, dataset, batch.checkpoint);
+                    await this.saveCheckpoint(sourceId, dataset, batch.checkpoint);
                     totals.cursorAfter[dataset] = batch.checkpoint.sourceCursor ?? { last_source_date: batch.checkpoint.lastSourceDate ?? null };
 
                     // Progress visible in admin while the job runs.
@@ -181,7 +172,7 @@ export class SyncService {
                         data: { records_fetched: totals.fetched, records_created: totals.created, records_updated: totals.updated, records_skipped: totals.skipped, records_failed: totals.failed },
                     });
                 }
-                if (!backfill) await this.prisma.syncCheckpoint.update({ where: { source_id_dataset: { source_id: sourceId, dataset } }, data: { last_successful_sync: new Date() } }).catch(() => undefined);
+                await this.prisma.syncCheckpoint.update({ where: { source_id_dataset: { source_id: sourceId, dataset } }, data: { last_successful_sync: new Date() } }).catch(() => undefined);
             } catch (error) {
                 // Partial failure: keep the checkpoint of stored batches, continue other datasets.
                 totals.errors.push(`${dataset}: ${error.message}`);

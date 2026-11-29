@@ -880,6 +880,70 @@ exports.Prisma.AuditLogScalarFieldEnum = {
   created_at: 'created_at'
 };
 
+exports.Prisma.BackfillRunScalarFieldEnum = {
+  id: 'id',
+  source_id: 'source_id',
+  name: 'name',
+  status: 'status',
+  date_from: 'date_from',
+  date_to: 'date_to',
+  datasets: 'datasets',
+  newest_first: 'newest_first',
+  requests_per_minute: 'requests_per_minute',
+  slice_pages: 'slice_pages',
+  max_day_attempts: 'max_day_attempts',
+  relink_when_done: 'relink_when_done',
+  records_fetched: 'records_fetched',
+  records_created: 'records_created',
+  records_updated: 'records_updated',
+  records_skipped: 'records_skipped',
+  records_failed: 'records_failed',
+  requests_made: 'requests_made',
+  error: 'error',
+  created_by: 'created_by',
+  started_at: 'started_at',
+  paused_at: 'paused_at',
+  finished_at: 'finished_at',
+  last_activity_at: 'last_activity_at',
+  created_at: 'created_at',
+  updated_at: 'updated_at'
+};
+
+exports.Prisma.BackfillDatasetScalarFieldEnum = {
+  id: 'id',
+  run_id: 'run_id',
+  dataset: 'dataset',
+  position: 'position',
+  status: 'status',
+  total_days: 'total_days',
+  days_done: 'days_done',
+  days_failed: 'days_failed',
+  current_day: 'current_day',
+  cursor: 'cursor',
+  records_fetched: 'records_fetched',
+  records_created: 'records_created',
+  records_updated: 'records_updated',
+  records_skipped: 'records_skipped',
+  records_failed: 'records_failed',
+  requests_made: 'requests_made',
+  last_error: 'last_error',
+  started_at: 'started_at',
+  finished_at: 'finished_at',
+  updated_at: 'updated_at'
+};
+
+exports.Prisma.BackfillDayScalarFieldEnum = {
+  run_id: 'run_id',
+  dataset: 'dataset',
+  day: 'day',
+  status: 'status',
+  records_fetched: 'records_fetched',
+  requests_made: 'requests_made',
+  attempts: 'attempts',
+  error: 'error',
+  updated_at: 'updated_at'
+};
+
 exports.Prisma.SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -1099,6 +1163,20 @@ exports.NotificationChannel = exports.$Enums.NotificationChannel = {
   EMAIL: 'EMAIL'
 };
 
+exports.BackfillStatus = exports.$Enums.BackfillStatus = {
+  PENDING: 'PENDING',
+  RUNNING: 'RUNNING',
+  PAUSED: 'PAUSED',
+  COMPLETED: 'COMPLETED',
+  FAILED: 'FAILED',
+  CANCELLED: 'CANCELLED'
+};
+
+exports.BackfillDayStatus = exports.$Enums.BackfillDayStatus = {
+  DONE: 'DONE',
+  FAILED: 'FAILED'
+};
+
 exports.Prisma.ModelName = {
   User: 'User',
   PasswordResetToken: 'PasswordResetToken',
@@ -1146,7 +1224,10 @@ exports.Prisma.ModelName = {
   AiMessage: 'AiMessage',
   AiUsageLog: 'AiUsageLog',
   SearchLog: 'SearchLog',
-  AuditLog: 'AuditLog'
+  AuditLog: 'AuditLog',
+  BackfillRun: 'BackfillRun',
+  BackfillDataset: 'BackfillDataset',
+  BackfillDay: 'BackfillDay'
 };
 
 /**

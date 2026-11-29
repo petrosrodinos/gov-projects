@@ -8,14 +8,12 @@ import type { AuthUser } from '@/shared/interfaces/org-context.interface';
 import { AdminService } from './admin.service';
 import {
     AdminListQuerySchema,
-    BackfillSchema,
     ErrorQuerySchema,
     SyncJobQuerySchema,
     UpdateSourceSchema,
     UpdateUserSchema,
     UsageQuerySchema,
     type AdminListQueryType,
-    type BackfillType,
     type ErrorQueryType,
     type SyncJobQueryType,
     type UpdateUserType,
@@ -65,13 +63,6 @@ export class AdminController {
     @ApiOperation({ summary: 'Queue a manual synchronization' })
     sync(@CurrentUser('id') actorId: string, @Param('code') code: string, @Body() body: { job_type?: string }) {
         return this.admin.triggerSync(actorId, code, body?.job_type === 'BACKFILL' ? 'BACKFILL' : 'INCREMENTAL');
-    }
-
-    @Post('sources/:code/backfill')
-    @HttpCode(202)
-    @ApiOperation({ summary: 'Queue a historical backfill of a source over a date window and selected datasets' })
-    backfill(@CurrentUser('id') actorId: string, @Param('code') code: string, @Body(new ZodValidationPipe(BackfillSchema)) dto: BackfillType) {
-        return this.admin.triggerBackfill(actorId, code, dto);
     }
 
     @Post('sources/:code/health')

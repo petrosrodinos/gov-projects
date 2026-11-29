@@ -17,7 +17,13 @@ import {
     HistoricalQuerySchema,
     HistoricalStatsQuerySchema,
     LookupQuerySchema,
+    NetworkEgoQuerySchema,
+    NetworkNodeQuerySchema,
+    NetworkQuerySchema,
     type AnalyticsQueryType,
+    type NetworkEgoQueryType,
+    type NetworkNodeQueryType,
+    type NetworkQueryType,
     type CompetitorQueryType,
     type ConsultationQueryType,
     type HistoricalQueryType,
@@ -31,6 +37,7 @@ import { ConsultationCommentsService } from './services/consultation-comments.se
 import { UpdateConsultationTrackingDto } from './dto/update-consultation-tracking.dto';
 import type { OrgContext } from '@/shared/interfaces/org-context.interface';
 import { ReferenceService } from './services/reference.service';
+import { NetworkService } from './services/network.service';
 
 @ApiTags('Market intelligence')
 @ApiBearerAuth()
@@ -44,6 +51,7 @@ export class MarketController {
         private readonly competitors: CompetitorsService,
         private readonly consultations: ConsultationsService,
         private readonly consultationComments: ConsultationCommentsService,
+        private readonly network: NetworkService,
     ) {}
 
     @Get('consultations')
@@ -140,6 +148,36 @@ export class MarketController {
     @Get('analytics/trends')
     trends(@CurrentOrg('id') orgId: string, @Query(new ZodValidationPipe(AnalyticsQuerySchema)) q: AnalyticsQueryType) {
         return this.analytics.trends(orgId, q);
+    }
+
+    @Get('analytics/network/flow')
+    @ApiOperation({ summary: 'Money flow: buyer types → CPV divisions → suppliers, with relationship signals per flow' })
+    networkFlow(@CurrentOrg('id') orgId: string, @Query(new ZodValidationPipe(NetworkQuerySchema)) q: NetworkQueryType) {
+        return this.network.flow(orgId, q);
+    }
+
+    @Get('analytics/network/relationships')
+    @ApiOperation({ summary: 'One buyer or supplier with its counterparties (optionally expanded one level)' })
+    networkRelationships(@CurrentOrg('id') orgId: string, @Query(new ZodValidationPipe(NetworkEgoQuerySchema)) q: NetworkEgoQueryType) {
+        return this.network.ego(orgId, q);
+    }
+
+    @Get('analytics/network/ecosystems')
+    @ApiOperation({ summary: 'Top buyers and suppliers grouped into ecosystems that mostly trade with each other' })
+    networkEcosystems(@CurrentOrg('id') orgId: string, @Query(new ZodValidationPipe(NetworkQuerySchema)) q: NetworkQueryType) {
+        return this.network.ecosystems(orgId, q);
+    }
+
+    @Get('analytics/network/insights')
+    @ApiOperation({ summary: 'Network summary, open buyers and concentrated buyer–supplier relationships' })
+    networkInsights(@CurrentOrg('id') orgId: string, @Query(new ZodValidationPipe(NetworkQuerySchema)) q: NetworkQueryType) {
+        return this.network.insights(orgId, q);
+    }
+
+    @Get('analytics/network/node')
+    @ApiOperation({ summary: 'Signals and top partners of one buyer or supplier in the network scope' })
+    networkNode(@CurrentOrg('id') orgId: string, @Query(new ZodValidationPipe(NetworkNodeQuerySchema)) q: NetworkNodeQueryType) {
+        return this.network.node(orgId, q);
     }
 
     @Get('competitors')

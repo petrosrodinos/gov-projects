@@ -79,6 +79,30 @@ export class MarketScopeService {
         };
     }
 
+    async paymentWhere(scope: MarketScope, extra: Prisma.PaymentWhereInput = {}): Promise<Prisma.PaymentWhereInput> {
+        const codes = await this.expandCpvCodes(scope.cpvPrefixes);
+        return {
+            cancelled: false,
+            ...(codes.length && { cpv_codes: { hasSome: codes } }),
+            ...(scope.regions.length && { region_code: { in: scope.regions } }),
+            ...(scope.authorityIds.length && { authority_id: { in: scope.authorityIds } }),
+            ...(scope.keywords.length && { OR: scope.keywords.map((k) => ({ title: { contains: k, mode: 'insensitive' as const } })) }),
+            ...extra,
+        };
+    }
+
+    /** CPV prefix (e.g. "45" or "452") → code and English label (Greek when English is missing). */
+    async cpvLabels(prefixes: string[]): Promise<Map<string, { code: string; label: string }>> {
+        const map = new Map<string, { code: string; label: string }>();
+        if (!prefixes.length) return map;
+        const rows = await this.prisma.cpv.findMany({ where: { digits: { in: prefixes.map((p) => p.padEnd(8, '0')) } }, select: { code: true, digits: true, description_en: true, description_el: true } });
+        rows.forEach((r) => {
+            const prefix = prefixes.find((p) => p.padEnd(8, '0') === r.digits);
+            if (prefix) map.set(prefix, { code: r.code, label: r.description_en ?? r.description_el });
+        });
+        return map;
+    }
+
     async opportunityWhere(scope: MarketScope, extra: Prisma.OpportunityWhereInput = {}): Promise<Prisma.OpportunityWhereInput> {
         const codes = await this.expandCpvCodes(scope.cpvPrefixes);
         return {
