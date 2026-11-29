@@ -17,6 +17,7 @@ import {
   getProjectMatches,
   getProjects,
   rematchProject,
+  suggestProject,
   updateProject,
   updateProjectFilter,
   updateProjectMatch,
@@ -172,3 +173,9 @@ export const useGetProjectAnalytics = (projectId: string | undefined, query: Pro
   const trends = useQuery({ queryKey: [...base, "trends"], queryFn: () => getProjectAnalyticsTrends(projectId!, query), enabled, staleTime: ANALYTICS_STALE });
   return { overview, cpv, authorities, suppliers, trends };
 };
+
+export const useSuggestProject = () =>
+  useMutation({
+    mutationFn: suggestProject,
+    onError: (error: Error) => toast({ title: "AI suggestion failed", description: error.message, variant: "error" }),
+  });

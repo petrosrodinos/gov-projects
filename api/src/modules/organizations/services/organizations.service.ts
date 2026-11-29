@@ -19,6 +19,18 @@ export class OrganizationsService {
         private readonly audit: AuditService,
     ) {}
 
+    /** Keeps only CPV codes that exist in the reference table (AI output is never trusted blindly), with their labels. */
+    async validCpvCodes(codes: string[]): Promise<{ code: string; label: string }[]> {
+        const digits = [...new Set(codes.map((c) => c.replace(/\D/g, '').slice(0, 8).padEnd(8, '0')).filter((d) => d.length === 8 && d !== '00000000'))];
+        if (!digits.length) return [];
+        const rows = await this.prisma.cpv.findMany({ where: { digits: { in: digits } }, select: { code: true, digits: true, description_en: true, description_el: true } });
+        const byDigits = new Map(rows.map((r) => [r.digits, r]));
+        return digits.flatMap((d) => {
+            const r = byDigits.get(d);
+            return r ? [{ code: r.code, label: r.description_en ?? r.description_el }] : [];
+        });
+    }
+
     async listForUser(userId: string) {
         const memberships = await this.prisma.membership.findMany({
             where: { user_id: userId },

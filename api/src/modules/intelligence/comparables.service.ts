@@ -67,7 +67,8 @@ export class ComparablesService {
     async find(subject: ComparableSubject, options: { months?: number; limit?: number } = {}): Promise<{ records: ComparableRecord[]; criteria: ComparableCriteria; stats: ComparableStats }> {
         const months = options.months ?? 36;
         const limit = options.limit ?? 40;
-        const since = new Date(Date.now() - months * 30 * DAY_MS);
+        // months = 0 means all time (no lower date bound).
+        const since = months > 0 ? new Date(Date.now() - months * 30 * DAY_MS) : null;
         const digits = subject.cpv_codes.map((c) => c.split('-')[0]).filter(Boolean);
         if (!digits.length) {
             return { records: [], criteria: { months, cpv_level: 'exact', same_authority_type: false, value_band: null, sources: [] }, stats: this.stats([]) };
@@ -94,7 +95,7 @@ export class ComparablesService {
         const scored = rows
             .map((r) => {
                 const sim = tokenSimilarity(title, r.title);
-                const reasons = [chosen === 'exact' ? 'Same CPV' : chosen === 'group' ? 'Same CPV group' : 'Same CPV division', `Last ${months} months`];
+                const reasons = [chosen === 'exact' ? 'Same CPV' : chosen === 'group' ? 'Same CPV group' : 'Same CPV division', months > 0 ? `Last ${months} months` : 'All time'];
                 let similarity = 0.4 + (chosen === 'exact' ? 0.3 : chosen === 'group' ? 0.2 : 0.05) + sim * 0.3;
                 if (subject.authority_id && r.authority_id === subject.authority_id) {
                     similarity += 0.1;
@@ -140,20 +141,20 @@ export class ComparablesService {
         return Array.from(new Set(digits.map((d) => d.slice(0, length))));
     }
 
-    private async query(subject: ComparableSubject, level: ComparableCriteria['cpv_level'], codes: string[], since: Date, valueBand: [number, number] | null): Promise<ComparableRecord[]> {
+    private async query(subject: ComparableSubject, level: ComparableCriteria['cpv_level'], codes: string[], since: Date | null, valueBand: [number, number] | null): Promise<ComparableRecord[]> {
         if (!codes.length) return [];
         // Exact level uses the GIN-indexed array overlap. Prefix levels cannot use the array
         // index, so they scan a date/value-bounded recent window and match prefixes in-app.
         const contractWhere: Prisma.ContractWhereInput = {
             cancelled: false,
-            signed_date: { gte: since },
+            ...(since && { signed_date: { gte: since } }),
             contract_value: valueBand ? { gte: valueBand[0], lte: valueBand[1] } : { gt: 0 },
             ...(subject.id && { opportunity_id: { not: subject.id } }),
             ...(level === 'exact' && { cpv_codes: { hasSome: codes } }),
         };
         const awardWhere: Prisma.AwardWhereInput = {
             cancelled: false,
-            award_date: { gte: since },
+            ...(since && { award_date: { gte: since } }),
             award_value: valueBand ? { gte: valueBand[0], lte: valueBand[1] } : { gt: 0 },
             ...(subject.id && { opportunity_id: { not: subject.id } }),
             ...(level === 'exact' && { cpv_codes: { hasSome: codes } }),

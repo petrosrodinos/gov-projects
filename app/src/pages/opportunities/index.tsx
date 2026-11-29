@@ -18,7 +18,6 @@ import { cn } from "@/lib/utils";
 import { useGetOpportunities } from "@/features/opportunities/hooks/use-opportunities";
 import { useGetProjects } from "@/features/projects/hooks/use-projects";
 import { useCpvLabels } from "@/features/reference/hooks/use-reference";
-import { getCpvChildren, searchCpv } from "@/features/reference/services/reference.services";
 import type { OpportunitySortKey } from "@/features/opportunities/interfaces/opportunities.interfaces";
 import { SavedSearchFormDialog } from "@/pages/saved-searches/components/saved-search-form-dialog";
 import { useOpportunitySearch } from "./hooks/use-opportunity-search";
@@ -28,6 +27,7 @@ import { AdvancedFilterSheet } from "./components/advanced-filter-sheet";
 import { AppliedFilterChips } from "./components/applied-filter-chips";
 import { OpportunityCard } from "./components/opportunity-card";
 import { OpportunityTable } from "./components/opportunity-table";
+import { SavedSearchPicker } from "./components/saved-search-picker";
 import { useCanEdit } from "./hooks/use-can-edit";
 
 const VIEW_ICONS = { cards: LayoutGrid, table: Rows3 } as const;
@@ -95,14 +95,15 @@ const OpportunitiesPage: FC = () => {
       <div className="hidden space-y-3 rounded-lg border border-border bg-surface-soft p-3 md:block">
         <div className="flex flex-wrap items-center gap-2">
           <div className="flex min-w-[240px] flex-1">{searchInput("opp-search")}</div>
+          <SavedSearchPicker />
           <Button variant="outline" className={cn("h-9", advancedCount > 0 && "border-primary text-primary")} onClick={() => setAdvancedOpen(true)}>
             <SlidersHorizontal /> Advanced{advancedCount > 0 ? ` (${advancedCount})` : ""}
           </Button>
         </div>
-        <OpportunityQuickFilters layout="bar" state={state} update={update} projects={projects} cpvLabels={cpvLabels} />
+        <OpportunityQuickFilters layout="bar" state={state} update={update} projects={projects} />
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-caption font-medium text-muted-foreground">CPV</span>
-          <CpvPicker value={state.cpv} onChange={(cpv) => update({ cpv })} search={searchCpv} loadChildren={getCpvChildren} labels={cpvLabels} placeholder="Add CPV" />
+          <CpvPicker value={state.cpv} onChange={(cpv) => update({ cpv })} placeholder="Add CPV" />
         </div>
       </div>
 
@@ -229,7 +230,8 @@ const OpportunitiesPage: FC = () => {
             <SheetDescription>Results update as you change filters.</SheetDescription>
           </SheetHeader>
           <div className="flex-1 overflow-y-auto px-4 py-4">
-            <OpportunityQuickFilters layout="stacked" state={state} update={update} projects={projects} cpvLabels={cpvLabels} />
+            <SavedSearchPicker className="mb-4 w-full" />
+            <OpportunityQuickFilters layout="stacked" state={state} update={update} projects={projects} />
             <Button
               variant="outline"
               className="mt-4 h-10 w-full"

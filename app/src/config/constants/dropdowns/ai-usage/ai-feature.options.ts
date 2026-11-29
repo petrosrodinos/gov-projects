@@ -2,6 +2,7 @@
 export const AiFeatureOptions: { id: string; label: string }[] = [
   { id: "assistant", label: "AI assistant" },
   { id: "bid_analysis", label: "Bid analysis" },
+  { id: "consultation_comments", label: "Consultation comment summary" },
   { id: "document_analysis", label: "Document analysis" },
   { id: "document_qa", label: "Document Q&A" },
   { id: "embedding", label: "Embeddings" },

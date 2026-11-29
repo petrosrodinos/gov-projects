@@ -21,7 +21,7 @@ import { AnalyticsMetrics, type AnalyticsQuery } from "@/features/analytics/inte
 import { AuthorityStatsTable, CpvStatsTable, SectionCard, SupplierStatsTable, TableState } from "./components/analytics-tables";
 import { CompetitorSection } from "./components/competitor-section";
 
-const MONTHS = ["6", "12", "24", "36"];
+const MONTHS = ["0", "6", "12", "24", "36"];
 const LEVELS = ["2", "3", "5"];
 
 const Control: FC<{ label: string; id: string; children: ReactNode }> = ({ label, id, children }) => (
@@ -35,7 +35,7 @@ const Control: FC<{ label: string; id: string; children: ReactNode }> = ({ label
 
 const AnalyticsPage: FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
-  const months = MONTHS.includes(searchParams.get("months") ?? "") ? searchParams.get("months")! : "12";
+  const months = MONTHS.includes(searchParams.get("months") ?? "") ? searchParams.get("months")! : "0";
   const level = LEVELS.includes(searchParams.get("level") ?? "") ? searchParams.get("level")! : "3";
   const region = searchParams.get("region") ?? "all";
   const projectId = searchParams.get("project_id") ?? "all";
@@ -57,7 +57,7 @@ const AnalyticsPage: FC = () => {
   const cpv = useAnalyticsCpv(cpvQuery);
   const authorities = useAnalyticsAuthorities(query);
   const suppliers = useAnalyticsSuppliers(query);
-  const competitors = useTopCompetitors({ months: Math.max(Number(months), 12), project_id: query.project_id, region: query.region, limit: 10 });
+  const competitors = useTopCompetitors({ months: Number(months) === 0 ? 120 : Math.max(Number(months), 12), project_id: query.project_id, region: query.region, limit: 10 });
 
   const supplierCpvs = useMemo(() => Array.from(new Set([...(suppliers.data ?? []).flatMap((s) => s.categories.slice(0, 3)), ...(competitors.data?.suppliers ?? []).flatMap((s) => s.relevant_cpvs.slice(0, 4))])), [suppliers.data, competitors.data]);
   const { data: cpvLabels } = useCpvLabels(supplierCpvs);
@@ -79,7 +79,7 @@ const AnalyticsPage: FC = () => {
 
       <div className="grid gap-3 rounded-lg border border-border bg-surface-soft p-3 sm:grid-cols-2 lg:grid-cols-4">
         <Control label="Period" id="an-months">
-          <Select value={months} onValueChange={(v) => setParam("months", v, "12")}>
+          <Select value={months} onValueChange={(v) => setParam("months", v, "0")}>
             <SelectTrigger id="an-months" className="h-9 bg-card">
               <SelectValue />
             </SelectTrigger>
@@ -147,7 +147,7 @@ const AnalyticsPage: FC = () => {
 
       <div className="space-y-4">
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          <KpiCard label="Contracts signed" icon={FileSignature} loading={overview.isPending} value={formatNumber(o?.contracts) ?? "0"} caption={`Last ${months} months`} />
+          <KpiCard label="Contracts signed" icon={FileSignature} loading={overview.isPending} value={formatNumber(o?.contracts) ?? "0"} caption={months === "0" ? "All time" : `Last ${months} months`} />
           <KpiCard label="Total value" icon={Wallet} loading={overview.isPending} value={<Money value={o?.total_value} compact />} caption="Excl. VAT" />
           <KpiCard label="Average contract" icon={Sigma} loading={overview.isPending} value={<Money value={o?.average_value} compact />} />
           <KpiCard label="Median contract" icon={Scale} loading={overview.isPending} value={<Money value={o?.median_value} compact />} />

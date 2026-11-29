@@ -72,7 +72,7 @@ export const HistoryTab: FC<{ opportunity: OpportunityDetail }> = ({ opportunity
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-[13px] text-muted-foreground">
-          {formatNumber(stats.count)} comparable records · {getDropdownOptionLabel(ComparableCpvLevelOptions, criteria.cpv_level)} · last {criteria.months} months
+          {formatNumber(stats.count)} comparable records · {getDropdownOptionLabel(ComparableCpvLevelOptions, criteria.cpv_level)} · {criteria.months > 0 ? `last ${criteria.months} months` : "all time"}
           {criteria.value_band && ` · value ${formatMoney(criteria.value_band[0], true)}–${formatMoney(criteria.value_band[1], true)}`}
         </p>
         {windowSelect}

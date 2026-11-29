@@ -20,6 +20,8 @@ import { ConsultationStatusFormOptions } from "@/config/constants/dropdowns/proc
 import { ProcurementDocumentTypeOptions } from "@/config/constants/dropdowns/procurement/opportunity-detail.options";
 import { getRegionLabel } from "@/config/constants/dropdowns/shared/region.options";
 import { useGetConsultation } from "@/features/consultations/hooks/use-consultations";
+import { CommentSummaryPanel } from "./components/comment-summary-panel";
+import { CommentsSection } from "./components/comments-section";
 
 const ConsultationDetailPage: FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -138,6 +140,10 @@ const ConsultationDetailPage: FC = () => {
 
         <div className="min-w-0 space-y-4 lg:order-1">
           <SectionCard title="Description">{c.description ? <p className="whitespace-pre-line break-words text-sm leading-relaxed text-body">{c.description}</p> : <DataUnavailable reason="The official record did not include a description." />}</SectionCard>
+
+          <CommentSummaryPanel consultationId={c.id} />
+
+          <CommentsSection consultationId={c.id} />
 
           <SectionCard title="CPV codes">
             {c.cpv_codes.length ? (

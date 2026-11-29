@@ -3,6 +3,7 @@ import * as Handlebars from 'handlebars';
 import * as fs from 'fs';
 import * as path from 'path';
 import { EmailTemplate } from '../interfaces/mail.interfaces';
+import { APP_NAME } from '@/shared/config/email';
 
 @Injectable()
 export class TemplateService {
@@ -66,7 +67,7 @@ export class TemplateService {
     async renderTemplate(templateName: EmailTemplate, data: any): Promise<string> {
         try {
             const template = await this.loadTemplate(templateName);
-            return template(data);
+            return template({ appName: APP_NAME, ...data });
         } catch (error) {
             this.logger.error(`Failed to render template ${templateName}:`, error);
             throw new Error(`Failed to render template ${templateName}`);

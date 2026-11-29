@@ -15,6 +15,15 @@ export const ProcurementStageFormOptions: { id: ProcurementStage; label: string 
   { id: ProcurementStages.CONTRACT, label: "Contract" },
   { id: ProcurementStages.PAYMENT, label: "Payment" },
 ];
+export const ProcurementStageDescriptionOptions: Record<ProcurementStage, string> = {
+  CONSULTATION: "The authority is asking the market for feedback on a draft. No tender yet, so this is the earliest warning.",
+  REQUEST: "An approved request or plan exists, but the tender is not published yet.",
+  TENDER: "The tender is open and accepting offers. This is the only stage you can bid on.",
+  AWARD: "The authority has announced who won.",
+  CONTRACT: "The contract with the winner has been signed.",
+  PAYMENT: "Payments to the supplier have been recorded.",
+};
+
 export const ProcurementStageFilterOptions: { id: ProcurementStage | "all"; label: string }[] = [{ id: "all", label: "All stages" }, ...ProcurementStageFormOptions];
 
 export const ProcedureTypeFormOptions: { id: ProcedureType; label: string }[] = [

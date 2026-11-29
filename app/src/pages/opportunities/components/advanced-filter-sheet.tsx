@@ -3,7 +3,6 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { FilterBuilder, countConditions, newCondition } from "@/components/ui/filter-builder";
 import { useAuthorityTypes } from "@/features/reference/hooks/use-reference";
-import { getCpvChildren, searchCpv } from "@/features/reference/services/reference.services";
 import type { FilterGroup } from "@/features/procurement/interfaces/procurement.interfaces";
 
 interface AdvancedFilterSheetProps {
@@ -36,7 +35,7 @@ export const AdvancedFilterSheet: FC<AdvancedFilterSheetProps> = ({ open, onOpen
           <SheetDescription>Combine conditions with AND / OR. Nested groups let you express “(A or B) and C”.</SheetDescription>
         </SheetHeader>
         <div className="flex-1 overflow-y-auto px-5 py-4">
-          <FilterBuilder value={draft} onChange={setDraft} searchCpv={searchCpv} loadCpvChildren={getCpvChildren} cpvLabels={cpvLabels} authorityTypes={authorityOptions} />
+          <FilterBuilder value={draft} onChange={setDraft} cpvLabels={cpvLabels} authorityTypes={authorityOptions} />
         </div>
         <SheetFooter className="flex-row justify-between gap-2 border-t border-border px-5 py-3 sm:justify-between">
           <Button

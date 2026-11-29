@@ -40,6 +40,7 @@ export class SchedulerService implements OnApplicationBootstrap {
             await this.syncQueue.upsertJobScheduler(`source:${source.code}`, { pattern: source.schedule!, tz: TZ }, { name: SyncJobNames.RUN_SOURCE, data: { code: source.code, triggeredBy: 'scheduler' } });
         }
         await this.syncQueue.upsertJobScheduler('refresh-statuses', { pattern: '*/15 * * * *', tz: TZ }, { name: SyncJobNames.REFRESH_STATUSES });
+        await this.syncQueue.upsertJobScheduler('consultation-comments', { pattern: '*/15 * * * *', tz: TZ }, { name: SyncJobNames.SYNC_CONSULTATION_COMMENTS });
         await this.syncQueue.upsertJobScheduler('health-check', { pattern: '*/10 * * * *', tz: TZ }, { name: SyncJobNames.HEALTH_CHECK });
         await this.notificationsQueue.upsertJobScheduler('deadline-scan', { pattern: '0 8 * * *', tz: TZ }, { name: NotificationJobNames.DEADLINE_SCAN });
         await this.notificationsQueue.upsertJobScheduler('saved-searches', { pattern: '30 * * * *', tz: TZ }, { name: NotificationJobNames.SAVED_SEARCHES });

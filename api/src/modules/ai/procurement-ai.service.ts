@@ -11,6 +11,8 @@ import { AiQuotaService } from './ai-quota.service';
 import {
     BidAnalysisOutput,
     BidAnalysisSchema,
+    ConsultationCommentSummary,
+    ConsultationCommentSummarySchema,
     DocumentAnalysisOutput,
     DocumentAnalysisSchema,
     DocumentAnswer,
@@ -19,6 +21,10 @@ import {
     GroundedAnswerSchema,
     MatchExplanation,
     MatchExplanationSchema,
+    OrganizationOffer,
+    OrganizationOfferSchema,
+    ProjectSuggestion,
+    ProjectSuggestionSchema,
     OpportunitySummary,
     OpportunitySummarySchema,
     PriceReasoning,
@@ -135,6 +141,29 @@ export class ProcurementAiService {
             context: ctx,
             cacheTtl: 0,
             maxTokens: 2500,
+        });
+    }
+
+    suggestOrganizationOffer(context: string, ctx: AiCallContext): Promise<AiResult<OrganizationOffer>> {
+        return this.run({ feature: 'org_offer', promptVersion: PromptVersions.ORG_OFFER, tier: 'fast', system: SystemPrompts.ORG_OFFER, prompt: context, schema: OrganizationOfferSchema, context: ctx, cacheTtl: 3600 });
+    }
+
+    suggestProject(context: string, ctx: AiCallContext): Promise<AiResult<ProjectSuggestion>> {
+        return this.run({ feature: 'project_setup', promptVersion: PromptVersions.PROJECT_SETUP, tier: 'smart', system: SystemPrompts.PROJECT_SETUP, prompt: context, schema: ProjectSuggestionSchema, context: ctx, cacheTtl: 0, maxTokens: 2500 });
+    }
+
+    /** Shared (org-agnostic) summary of a consultation's public comments. The caller stores the result; no response caching here. */
+    summarizeConsultationComments(context: string, ctx: AiCallContext): Promise<AiResult<ConsultationCommentSummary>> {
+        return this.run({
+            feature: 'consultation_comments',
+            promptVersion: PromptVersions.CONSULTATION_COMMENTS,
+            tier: 'fast',
+            system: SystemPrompts.CONSULTATION_COMMENTS,
+            prompt: context,
+            schema: ConsultationCommentSummarySchema,
+            context: ctx,
+            cacheTtl: 0,
+            maxTokens: 1800,
         });
     }
 

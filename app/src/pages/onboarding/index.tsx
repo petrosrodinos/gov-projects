@@ -2,17 +2,16 @@ import { Fragment, useState, type FC } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Link, useNavigate } from "react-router-dom";
-import { Check, Landmark, LogOut } from "lucide-react";
+import { Check, Landmark, LogOut, Sparkles } from "lucide-react";
+import { toast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { TagInput } from "@/components/ui/tag-input";
-import { MultiSelect } from "@/components/ui/multi-select";
 import { CpvPicker } from "@/components/ui/cpv-picker";
-import { useCreateOrganization, useGetMyOrganizations } from "@/features/organizations/hooks/use-organizations";
-import { getCpvChildren, searchCpv } from "@/features/reference/services/reference.services";
-import { RegionFormOptions } from "@/config/constants/dropdowns/shared/region.options";
+import { useCreateOrganization, useGetMyOrganizations, useSuggestOrganizationOffer } from "@/features/organizations/hooks/use-organizations";
+import { RegionSelect } from "@/components/ui/region-select";
 import { useAuthStore } from "@/stores/auth";
 import { Routes } from "@/routes/routes";
 import { usePageMetadata } from "@/hooks/use-page-metadata";
@@ -25,13 +24,12 @@ const STEPS = [
   { id: 1, title: "What you offer", description: "Used by AI matching and bid analysis" },
 ];
 
-const searchCpvSmall = (q: string) => searchCpv(q, 20);
-
 const OnboardingPage: FC = () => {
   usePageMetadata({ title: `Set up your organization · ${environments.APP_NAME}` });
   const [step, setStep] = useState(0);
   const navigate = useNavigate();
   const create = useCreateOrganization();
+  const suggest = useSuggestOrganizationOffer();
   const { data: orgs } = useGetMyOrganizations();
   const logout = useAuthStore((s) => s.logout);
 
@@ -39,6 +37,23 @@ const OnboardingPage: FC = () => {
     resolver: zodResolver(onboardingSchema),
     defaultValues: { name: "", description: "", website: "", industries: [], services: [], products: [], keywords: [], capabilities: [], certifications: [], cpv_codes: [], geographic_coverage: [] },
   });
+
+  const fillWithAi = () => {
+    const { name, description, website } = form.getValues();
+    if (description.trim().length < 10) {
+      toast({ title: "Add a description first", description: "Describe what your company does (at least a sentence) so AI can suggest what you offer.", variant: "error" });
+      return;
+    }
+    suggest.mutate(
+      { name, description, website: website || undefined },
+      {
+        onSuccess: (offer) => {
+          (["industries", "services", "products", "keywords", "capabilities", "cpv_codes"] as const).forEach((key) => form.setValue(key, offer[key], { shouldDirty: true }));
+          toast({ title: "Suggestions added", description: "Review and edit them before continuing.", duration: 2500 });
+        },
+      },
+    );
+  };
 
   const next = async () => {
     if (await form.trigger(["name", "description"])) setStep(1);
@@ -144,6 +159,14 @@ const OnboardingPage: FC = () => {
               </Fragment>
             ) : (
               <Fragment key="step-offer">
+                <div className="flex items-center justify-between gap-3 rounded-md border border-border bg-muted/40 p-3">
+                  <p className="text-[13px] text-muted-foreground">
+                    {suggest.isPending ? "Generating suggestions from your description…" : "Let AI propose these fields from your organization description. You can edit everything."}
+                  </p>
+                  <Button type="button" variant="outline" size="sm" onClick={() => fillWithAi()} loading={suggest.isPending}>
+                    {!suggest.isPending && <Sparkles />} Fill with AI
+                  </Button>
+                </div>
                 <div className="grid gap-5 md:grid-cols-2">
                   {(
                     [
@@ -177,7 +200,7 @@ const OnboardingPage: FC = () => {
                     <FormItem>
                       <FormLabel>Geographic coverage</FormLabel>
                       <FormControl>
-                        <MultiSelect options={RegionFormOptions} value={field.value} onChange={field.onChange} placeholder="Regions you can serve" className="w-full" />
+                        <RegionSelect value={field.value} onChange={field.onChange} placeholder="Regions you can serve" className="w-full" />
                       </FormControl>
                     </FormItem>
                   )}
@@ -189,7 +212,7 @@ const OnboardingPage: FC = () => {
                     <FormItem>
                       <FormLabel>CPV codes of interest</FormLabel>
                       <FormControl>
-                        <CpvPicker value={field.value} onChange={field.onChange} search={searchCpvSmall} loadChildren={getCpvChildren} placeholder="Add CPV" />
+                        <CpvPicker value={field.value} onChange={field.onChange} placeholder="Add CPV" />
                       </FormControl>
                       <FormDescription>Common Procurement Vocabulary categories you work in. You can refine this later.</FormDescription>
                     </FormItem>

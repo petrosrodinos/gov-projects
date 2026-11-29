@@ -65,6 +65,7 @@ export const HistoryWindowOptions: { id: string; label: string }[] = [
   { id: "24", label: "Last 24 months" },
   { id: "36", label: "Last 36 months" },
   { id: "60", label: "Last 5 years" },
+  { id: "0", label: "All time" },
 ];
 
 export const BidContextLabelOptions: { id: string; label: string }[] = [

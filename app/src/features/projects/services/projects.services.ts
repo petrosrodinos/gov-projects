@@ -17,6 +17,8 @@ import type {
   ProjectFilterInput,
   ProjectMatch,
   ProjectMatchesQuery,
+  ProjectSuggestion,
+  ProjectSuggestionCurrent,
   UpdateProjectDto,
 } from "../interfaces/projects.interfaces";
 
@@ -137,3 +139,11 @@ export const getProjectAnalyticsCpv = (projectId: string, query: ProjectAnalytic
 export const getProjectAnalyticsAuthorities = (projectId: string, query: ProjectAnalyticsQuery) => analyticsGet<AnalyticsAuthorityRow[]>(ApiRoutes.analytics.authorities, projectId, query);
 export const getProjectAnalyticsSuppliers = (projectId: string, query: ProjectAnalyticsQuery) => analyticsGet<AnalyticsSupplierRow[]>(ApiRoutes.analytics.suppliers, projectId, query);
 export const getProjectAnalyticsTrends = (projectId: string, query: ProjectAnalyticsQuery) => analyticsGet<AnalyticsTrendRow[]>(ApiRoutes.analytics.trends, projectId, query);
+
+export const suggestProject = async ({ prompt, current }: { prompt: string; current?: ProjectSuggestionCurrent }): Promise<ProjectSuggestion> => {
+  try {
+    return (await axiosInstance.post(ApiRoutes.projects.suggest, { prompt, current })).data;
+  } catch (error) {
+    throw new Error(apiErrorMessage(error, "Could not generate the project with AI."));
+  }
+};

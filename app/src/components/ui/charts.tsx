@@ -2,6 +2,7 @@ import { useState, type ReactNode } from "react";
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { Table2, BarChart3 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { InfoTip } from "@/components/ui/info-tip";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { formatMoney, formatNumber } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -15,6 +16,8 @@ const fmt = (v: number, f: Format) => (f === "money" ? formatMoney(v, true) : fo
 interface ChartCardProps {
   title: string;
   description?: string;
+  /** Longer explanation shown in a tooltip next to the title. */
+  info?: ReactNode;
   children: ReactNode;
   table: { columns: { key: string; label: string; format?: Format; align?: "right" }[]; rows: Record<string, unknown>[] };
   actions?: ReactNode;
@@ -23,13 +26,16 @@ interface ChartCardProps {
 }
 
 /** Card with a chart and a "View as table" toggle (accessibility per DESIGN.MD). */
-export function ChartCard({ title, description, children, table, actions, className, ariaDescription }: ChartCardProps) {
+export function ChartCard({ title, description, info, children, table, actions, className, ariaDescription }: ChartCardProps) {
   const [asTable, setAsTable] = useState(false);
   return (
     <section className={cn("min-w-0 rounded-lg border border-border bg-card p-5", className)} aria-label={title}>
       <header className="mb-4 flex flex-wrap items-start justify-between gap-2">
         <div>
-          <h2 className="text-card-title">{title}</h2>
+          <h2 className="inline-flex items-center gap-1.5 text-card-title">
+            {title}
+            {info && <InfoTip label={`About ${title}`}>{info}</InfoTip>}
+          </h2>
           {description && <p className="text-caption text-muted-foreground">{description}</p>}
         </div>
         <div className="flex items-center gap-1">

@@ -1,4 +1,5 @@
 import { Body, Controller, Delete, Get, HttpCode, Param, ParseUUIDPipe, Patch, Post, Query, UseGuards } from '@nestjs/common';
+import { Throttle } from '@nestjs/throttler';
 import { ApiBearerAuth, ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { OrgRole } from 'generated/prisma';
 import { JwtGuard } from '@/shared/guards/jwt.guard';
@@ -9,6 +10,7 @@ import { CurrentUser } from '@/shared/decorators/current-user.decorator';
 import { ZodValidationPipe } from '@/shared/pipes/zod.validation.pipe';
 import type { OrgContext } from '@/shared/interfaces/org-context.interface';
 import { ProjectsService } from './projects.service';
+import { SuggestProjectDto } from './dto/suggest-project.dto';
 import { CreateProjectDto, ProjectFilterInputDto } from './dto/create-project.dto';
 import { UpdateProjectDto, UpdateProjectFilterDto } from './dto/update-project.dto';
 import { ProjectMatchesQuerySchema, ProjectQuerySchema, UpdateMatchSchema, type ProjectMatchesQueryType, type ProjectQueryType } from './dto/project-query.schema';
@@ -32,6 +34,14 @@ export class ProjectsController {
     @ApiOperation({ summary: 'Create a monitoring project (optionally with an initial filter)' })
     create(@CurrentOrg() org: OrgContext, @CurrentUser('id') userId: string, @Body() dto: CreateProjectDto) {
         return this.projects.create(org, userId, dto);
+    }
+
+    @Post('suggest')
+    @OrgRoles(OrgRole.MEMBER)
+    @Throttle({ default: { limit: 10, ttl: 60_000 } })
+    @ApiOperation({ summary: 'AI-propose all project fields from a plain-language objective' })
+    suggest(@CurrentOrg('id') orgId: string, @CurrentUser('id') userId: string, @Body() dto: SuggestProjectDto) {
+        return this.projects.suggest(orgId, userId, dto.prompt, dto.current);
     }
 
     @Get(':id')

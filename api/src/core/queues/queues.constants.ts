@@ -17,6 +17,7 @@ export const SyncJobNames = {
     RUN_SOURCE: 'run-source',
     HEALTH_CHECK: 'health-check',
     REFRESH_STATUSES: 'refresh-statuses',
+    SYNC_CONSULTATION_COMMENTS: 'sync-consultation-comments',
 } as const;
 
 export const MatchingJobNames = {

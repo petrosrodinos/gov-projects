@@ -1,6 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { ResendMailService } from '@/integrations/notifications/resend/services/mail.service';
+import { APP_NAME } from '@/shared/config/email';
 import { EmailTemplates } from '@/integrations/notifications/resend/interfaces/mail.interfaces';
 
 export interface PlatformEmail {
@@ -14,7 +15,7 @@ export interface PlatformEmail {
     footer?: string;
 }
 
-export const APP_NAME = 'Procurement Intelligence';
+export { APP_NAME };
 
 /** Facade for transactional platform emails (notifications, invitations). */
 @Injectable()

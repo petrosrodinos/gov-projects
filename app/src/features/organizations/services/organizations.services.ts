@@ -18,6 +18,24 @@ export const createOrganization = async (data: OrganizationProfileDto & { name: 
   }
 };
 
+export interface OfferSuggestion {
+  industries: string[];
+  services: string[];
+  products: string[];
+  keywords: string[];
+  capabilities: string[];
+  cpv_codes: string[];
+  cpv_labels: Record<string, string>;
+}
+
+export const suggestOrganizationOffer = async (data: { name: string; description: string; website?: string }): Promise<OfferSuggestion> => {
+  try {
+    return (await axiosInstance.post(ApiRoutes.organizations.suggestOffer, data)).data;
+  } catch (error) {
+    throw new Error(apiErrorMessage(error, "Could not generate suggestions."));
+  }
+};
+
 export const getCurrentOrganization = async (): Promise<Organization> => {
   try {
     return (await axiosInstance.get(ApiRoutes.organizations.current)).data;

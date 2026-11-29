@@ -13,12 +13,17 @@ interface MultiSelectProps {
   className?: string;
   "aria-label"?: string;
   searchable?: boolean;
+  /** Adds a "Select all / Deselect all" toggle at the top of the list. */
+  selectAll?: boolean;
+  /** Adds a top option (e.g. "Show all") that clears the selection, meaning "no filter". Checked while nothing is selected. */
+  clearLabel?: string;
 }
 
 /** Popover + Command multi-select (shadcn combobox pattern). */
-export function MultiSelect({ options, value: rawValue, onChange, placeholder = "Select…", className, searchable = true, ...rest }: MultiSelectProps) {
+export function MultiSelect({ options, value: rawValue, onChange, placeholder = "Select…", className, searchable = true, selectAll = false, clearLabel, ...rest }: MultiSelectProps) {
   const value: string[] = Array.isArray(rawValue) ? rawValue : [];
   const [open, setOpen] = useState(false);
+  const allSelected = options.length > 0 && options.every((o) => value.includes(o.id));
   const selected = options.filter((o) => value.includes(o.id));
   const summary = selected.length === 0 ? placeholder : selected.length <= 2 ? selected.map((s) => s.label).join(", ") : `${selected.length} selected`;
   return (
@@ -34,6 +39,22 @@ export function MultiSelect({ options, value: rawValue, onChange, placeholder = 
           {searchable && <CommandInput placeholder="Search…" />}
           <CommandList className="max-h-64">
             <CommandEmpty>No options.</CommandEmpty>
+            {clearLabel && (
+              <CommandGroup>
+                <CommandItem value="__clear__" onSelect={() => { onChange([]); setOpen(false); }} className="font-medium">
+                  <Check className={cn("size-4", selected.length === 0 ? "opacity-100" : "opacity-0")} />
+                  {clearLabel}
+                </CommandItem>
+              </CommandGroup>
+            )}
+            {selectAll && options.length > 1 && (
+              <CommandGroup>
+                <CommandItem value="__toggle_all__" onSelect={() => onChange(allSelected ? [] : options.map((o) => o.id))} className="font-medium">
+                  <Check className={cn("size-4", allSelected ? "opacity-100" : "opacity-0")} />
+                  {allSelected ? "Deselect all" : "Select all"}
+                </CommandItem>
+              </CommandGroup>
+            )}
             <CommandGroup>
               {options.map((o) => {
                 const isSelected = value.includes(o.id);

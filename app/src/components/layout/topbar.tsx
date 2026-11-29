@@ -1,4 +1,6 @@
-import { Moon, Search, Sparkles, Sun } from "lucide-react";
+import { CircleHelp, Moon, Search, Sparkles, Sun } from "lucide-react";
+import { Link } from "react-router-dom";
+import { Routes } from "@/routes/routes";
 import { Button } from "@/components/ui/button";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { Separator } from "@/components/ui/separator";
@@ -8,7 +10,7 @@ import { useOrganizationStore } from "@/stores/organization";
 import { OrgSwitcher } from "./org-switcher";
 import { NotificationsBell } from "./notifications-bell";
 
-/** 56px topbar: org switcher · ⌘K search · notifications · AI assistant · theme (DESIGN.MD topbar). */
+/** 56px topbar: org switcher · ⌘K search · notifications · AI assistant · how it works · theme (DESIGN.MD topbar). */
 export function Topbar() {
   const { setCommandOpen, assistantOpen, setAssistantOpen } = useUiStore();
   const { getThemeIconType, toggleTheme } = useTheme();
@@ -37,6 +39,11 @@ export function Topbar() {
           <Sparkles />
         </Button>
       )}
+      <Button variant="ghost" size="icon" asChild>
+        <Link to={Routes.howItWorks} aria-label="How it works" title="How it works">
+          <CircleHelp />
+        </Link>
+      </Button>
       <Button variant="ghost" size="icon" onClick={toggleTheme} aria-label="Toggle theme" className="hidden sm:inline-flex">
         {getThemeIconType() === "sun" ? <Sun /> : <Moon />}
       </Button>

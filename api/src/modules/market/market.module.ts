@@ -6,13 +6,14 @@ import { HistoricalService } from './services/historical.service';
 import { AnalyticsService } from './services/analytics.service';
 import { CompetitorsService } from './services/competitors.service';
 import { ConsultationsService } from './services/consultations.service';
+import { ConsultationCommentsService } from './services/consultation-comments.service';
 import { ReferenceService } from './services/reference.service';
 import { MarketController, ReferenceController } from './market.controller';
 
 @Module({
     imports: [PrismaModule, ProcurementIntegrationModule],
     controllers: [MarketController, ReferenceController],
-    providers: [MarketScopeService, HistoricalService, AnalyticsService, CompetitorsService, ConsultationsService, ReferenceService],
-    exports: [MarketScopeService, HistoricalService, AnalyticsService, CompetitorsService, ConsultationsService, ReferenceService],
+    providers: [MarketScopeService, HistoricalService, AnalyticsService, CompetitorsService, ConsultationsService, ConsultationCommentsService, ReferenceService],
+    exports: [MarketScopeService, HistoricalService, AnalyticsService, CompetitorsService, ConsultationsService, ConsultationCommentsService, ReferenceService],
 })
 export class MarketModule {}

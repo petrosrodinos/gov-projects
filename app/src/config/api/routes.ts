@@ -17,6 +17,7 @@ export const ApiRoutes = {
   organizations: {
     prefix: "/organizations",
     current: "/organizations/current",
+    suggestOffer: "/organizations/suggest-offer",
     members: "/organizations/current/members",
     member: (userId: string) => `/organizations/current/members/${userId}`,
     invitations: "/organizations/current/invitations",
@@ -31,6 +32,7 @@ export const ApiRoutes = {
   invitations: { lookup: "/invitations/lookup", accept: "/invitations/accept" },
   projects: {
     prefix: "/projects",
+    suggest: "/projects/suggest",
     detail: (id: string) => `/projects/${id}`,
     filters: (id: string) => `/projects/${id}/filters`,
     filter: (id: string, filterId: string) => `/projects/${id}/filters/${filterId}`,
@@ -60,7 +62,7 @@ export const ApiRoutes = {
   documents: { extract: (id: string) => `/documents/${id}/extract`, analyze: (id: string) => `/documents/${id}/analyze` },
   comments: { detail: (id: string) => `/comments/${id}` },
   tasks: { prefix: "/tasks", detail: (id: string) => `/tasks/${id}` },
-  consultations: { prefix: "/consultations", detail: (id: string) => `/consultations/${id}` },
+  consultations: { prefix: "/consultations", detail: (id: string) => `/consultations/${id}`, comments: (id: string) => `/consultations/${id}/comments`, commentSummary: (id: string) => `/consultations/${id}/comment-summary` },
   historical: {
     contracts: "/historical/contracts",
     contract: (id: string) => `/historical/contracts/${id}`,

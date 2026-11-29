@@ -32,7 +32,7 @@ export class AnalyticsService {
         const key = `analytics-rows:${orgId}:${stableHash({ m: q.months, p: q.project_id, c: q.cpv, r: q.region })}`;
         return this.redis.remember(key, CACHE_TTL, async () => {
             const scope = await this.scope.resolve(orgId, q);
-            const where = await this.scope.contractWhere(scope, { signed_date: { gte: new Date(Date.now() - q.months * 30 * DAY_MS) }, contract_value: { gt: 0 } });
+            const where = await this.scope.contractWhere(scope, { ...(q.months > 0 && { signed_date: { gte: new Date(Date.now() - q.months * 30 * DAY_MS) } }), contract_value: { gt: 0 } });
             const contracts = await this.prisma.contract.findMany({
                 where,
                 select: { contract_value: true, signed_date: true, cpv_codes: true, authority_id: true, suppliers: { select: { supplier_id: true } } },
@@ -147,7 +147,7 @@ export class AnalyticsService {
 
     async trends(orgId: string, q: AnalyticsQueryType & { granularity?: 'month' | 'year' }) {
         const rows = await this.rows(orgId, q);
-        const length = q.months > 36 ? 4 : 7;
+        const length = q.months === 0 || q.months > 36 ? 4 : 7;
         const groups = new Map<string, number[]>();
         rows.forEach((r) => {
             if (!r.date) return;

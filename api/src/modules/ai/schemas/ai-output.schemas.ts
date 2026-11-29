@@ -139,3 +139,37 @@ export const DocumentAnswerSchema = z.object({
     found_in_document: z.boolean(),
 });
 export type DocumentAnswer = z.infer<typeof DocumentAnswerSchema>;
+
+export const OrganizationOfferSchema = z.object({
+    industries: z.array(z.string()).max(8),
+    services: z.array(z.string()).max(8),
+    products: z.array(z.string()).max(8),
+    keywords: z.array(z.string()).max(10),
+    capabilities: z.array(z.string()).max(8),
+    cpv_codes: z.array(z.string()).max(8).describe('Most relevant 8-digit CPV codes, e.g. "72000000-5"; only codes you are confident exist'),
+});
+export type OrganizationOffer = z.infer<typeof OrganizationOfferSchema>;
+
+export const ProjectSuggestionSchema = z.object({
+    name: z.string().describe('Short project name, max 60 characters'),
+    description: z.string().describe('2-3 sentences describing what procurement this project tracks, including what is out of scope'),
+    goals: z.string().describe('Short bullet list (use "- ") of concrete goals; keep any numbers or regions the user gave'),
+    stages: z.array(z.enum(['CONSULTATION', 'REQUEST', 'TENDER', 'AWARD', 'CONTRACT', 'PAYMENT'])).max(6),
+    keywords: z.array(z.string()).max(12).describe('Words that relevant tenders contain; include Greek equivalents'),
+    excluded_keywords: z.array(z.string()).max(8).describe('Words that signal an irrelevant tender'),
+    cpv_codes: z.array(z.string()).max(8).describe('Relevant 8-digit CPV codes, e.g. "72000000-5"'),
+    regions: z.array(z.string()).max(13).describe('NUTS-2 region codes from the provided list; empty when the user did not restrict geography'),
+    procedure_types: z.array(z.enum(['OPEN', 'RESTRICTED', 'NEGOTIATED', 'DIRECT_AWARD', 'COMPETITIVE_DIALOGUE', 'INNOVATION_PARTNERSHIP'])).max(6).describe('Only when the user restricts procedure types; otherwise empty'),
+    min_budget: z.number().nullable().describe('EUR; only when the user or company profile implies one'),
+    max_budget: z.number().nullable(),
+    semantic_criteria: z.string().describe('Plain-language description of the ideal opportunity and what to exclude, max 600 characters'),
+    min_score: z.number().int().describe('Suggested minimum match score for alerts, 40-80'),
+    deadline_within_days: z.number().int().describe('Suggested deadline reminder in days, 7-30'),
+});
+export type ProjectSuggestion = z.infer<typeof ProjectSuggestionSchema>;
+
+export const ConsultationCommentSummarySchema = z.object({
+    summary: z.string().describe('Neutral overview in 3-5 sentences: who commented (by type, e.g. suppliers, associations), the main positions and the level of agreement'),
+    key_points: z.array(z.string()).max(8).describe('Distinct concrete points raised by commenters (requested changes, objections, questions, support), one short sentence each, most frequent or most substantive first'),
+});
+export type ConsultationCommentSummary = z.infer<typeof ConsultationCommentSummarySchema>;

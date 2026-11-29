@@ -42,6 +42,25 @@ interface DeliberationRecord {
     type?: number | null;
 }
 
+/** Raw comment as served by `GET /deliberationComment/deliberation/{dbid}` (the commenter's email is present but never read). */
+interface DeliberationCommentRecord {
+    comDbId: number;
+    comName: string | null;
+    comTitle: string | null;
+    comComment: string | null;
+    postedDate: string | null;
+    isRejected?: boolean;
+}
+
+/** A public consultation comment, without personal contact data. */
+export interface ConsultationCommentRecord {
+    sourceCommentId: number;
+    authorName: string | null;
+    title: string | null;
+    body: string;
+    postedAt: Date | null;
+}
+
 const DATASET = 'deliberation';
 /** Stop walking forward after this many consecutive missing ids. */
 const MAX_CONSECUTIVE_MISSES = 15;
@@ -92,11 +111,12 @@ export class ConsultationsAdapter implements ProcurementSourceAdapter {
                 { method: 'GET', path: '/rss/deliberations', description: 'RSS feed of latest consultations (public)' },
                 { method: 'GET', path: '/deliberation/{dbid}', description: 'Consultation detail JSON' },
                 { method: 'GET', path: '/deliberation/{dbid}/articles', description: 'Consultation articles' },
+                { method: 'GET', path: '/deliberationComment/deliberation/{dbid}', description: 'Public comments on a consultation' },
                 { method: 'GET', path: '/file/invitation/{dbid}', description: 'Invitation PDF' },
             ],
             pagination: 'Sequential numeric ids; RSS provides the newest ids',
             rateLimit: 'No published limit; platform throttle applies',
-            notes: ['Discovered by inspecting the public SPA bundle; POST /deliberation/search returns 500 for anonymous calls.', 'Comments are submitted through CAPTCHA and are not retrieved.'],
+            notes: ['Discovered by inspecting the public SPA bundle; POST /deliberation/search returns 500 for anonymous calls.', 'Comments are submitted through CAPTCHA; the public list is read on demand (never during bulk sync) via GET /deliberationComment/deliberation/{dbid}, without commenter emails.'],
         };
     }
 
@@ -117,6 +137,24 @@ export class ConsultationsAdapter implements ProcurementSourceAdapter {
             if (error instanceof SourceUnavailableError && (error.status === 404 || error.status === 400)) return null;
             throw error;
         }
+    }
+
+    /**
+     * Public comments for one consultation. Moderated-out (rejected) and empty comments are skipped, and the
+     * commenter's email address is deliberately dropped here so it can never be stored or shown.
+     */
+    async getComments(sourceRecordId: string): Promise<ConsultationCommentRecord[]> {
+        const response = await this.http.request<DeliberationCommentRecord[]>({ sourceCode: this.code, url: `${this.baseUrl}/deliberationComment/deliberation/${encodeURIComponent(sourceRecordId)}`, retries: 2 });
+        const rows = Array.isArray(response.data) ? response.data : [];
+        return rows
+            .filter((r) => r && Number.isInteger(r.comDbId) && !r.isRejected && r.comComment?.trim())
+            .map((r) => ({
+                sourceCommentId: r.comDbId,
+                authorName: r.comName?.trim() || null,
+                title: r.comTitle?.trim() || null,
+                body: r.comComment!.trim(),
+                postedAt: parseSourceDate(r.postedDate),
+            }));
     }
 
     getDocuments(raw: unknown): NormalizedDocument[] {

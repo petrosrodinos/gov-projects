@@ -3,7 +3,7 @@ import * as bcrypt from 'bcrypt';
 import { PrismaService } from '@/core/databases/prisma/prisma.service';
 import { CreateJwtService } from '@/shared/utils/jwt/jwt.service';
 import { ResendMailService } from '@/integrations/notifications/resend/services/mail.service';
-import { EmailConfig } from '@/shared/constants/email';
+import { EmailConfig } from '@/shared/config/email';
 import { AuditActions, AuditService } from '@/modules/audit/audit.service';
 import { InvitationsService } from '@/modules/organizations/services/invitations.service';
 import { RegisterEmailDto } from '../dto/register-email.dto';

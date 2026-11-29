@@ -73,7 +73,7 @@ const CompetitorRow: FC<{ row: CompetitorRankingRow; rank: number; cpvLabels?: R
 export const CompetitorSection: FC<{ data: CompetitorRanking | undefined; loading: boolean; error?: string; cpvLabels?: Record<string, string> }> = ({ data, loading, error, cpvLabels }) => (
   <SectionCard
     title="Competitor intelligence"
-    description={data ? `Suppliers winning similar competitions · ${formatNumber(data.records_analyzed)} public awards & contracts in the last ${data.months} months` : "Suppliers winning similar competitions"}
+    description={data ? `Suppliers winning similar competitions · ${formatNumber(data.records_analyzed)} public awards & contracts ${data.months >= 120 ? "across all available data" : `in the last ${data.months} months`}` : "Suppliers winning similar competitions"}
   >
     <TableState loading={loading} empty={!data?.suppliers.length} error={error}>
       <ol className="space-y-2">

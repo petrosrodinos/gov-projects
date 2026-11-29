@@ -73,22 +73,27 @@ export class ReferenceService {
         });
     }
 
-    searchAuthorities(q: string | undefined, limit: number) {
-        return this.prisma.authority.findMany({
-            where: q ? { normalized_name: { contains: normalizeText(q) } } : {},
-            select: { id: true, name: true, authority_type: true, region_code: true, city: true },
-            orderBy: { name: 'asc' },
-            take: limit,
-        });
+    /** With no `q`/`limit` the full list is returned (cached) so the UI can filter client-side. */
+    searchAuthorities(q: string | undefined, limit?: number) {
+        const run = () =>
+            this.prisma.authority.findMany({
+                where: q ? { normalized_name: { contains: normalizeText(q) } } : {},
+                select: { id: true, name: true, authority_type: true, region_code: true, city: true },
+                orderBy: { name: 'asc' },
+                take: limit,
+            });
+        return q || limit ? run() : this.redis.remember('ref:authorities:all', 3600, run);
     }
 
-    searchSuppliers(q: string | undefined, limit: number) {
-        return this.prisma.supplier.findMany({
-            where: q ? { normalized_name: { contains: normalizeText(q) } } : {},
-            select: { id: true, name: true },
-            orderBy: { name: 'asc' },
-            take: limit,
-        });
+    searchSuppliers(q: string | undefined, limit?: number) {
+        const run = () =>
+            this.prisma.supplier.findMany({
+                where: q ? { normalized_name: { contains: normalizeText(q) } } : {},
+                select: { id: true, name: true },
+                orderBy: { name: 'asc' },
+                take: limit,
+            });
+        return q || limit ? run() : this.redis.remember('ref:suppliers:all', 3600, run);
     }
 
     sources() {

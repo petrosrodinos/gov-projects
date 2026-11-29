@@ -44,3 +44,33 @@ export interface ConsultationDetail extends Omit<ConsultationListItem, "authorit
   source_records: { source_record_id: string; source_url: string | null; retrieved_at: string; source: { code: string; name: string } }[];
   cpvs: { code: string; description_el: string; description_en: string | null }[];
 }
+
+/** A public comment on a consultation, copied from the official portal (no contact details). */
+export interface ConsultationComment {
+  id: string;
+  author_name: string | null;
+  title: string | null;
+  body: string;
+  posted_at: string | null;
+}
+
+/** GET /consultations/:id/comments */
+export interface ConsultationCommentsPage extends Paginated<ConsultationComment> {
+  synced_at: string | null;
+  /** The portal could not be reached; the list shows what was copied earlier. */
+  source_unavailable: boolean;
+}
+
+export type CommentSummaryBlockReason = "NO_COMMENTS" | "TOO_FEW_COMMENTS" | "UP_TO_DATE" | "COOLDOWN" | "IN_PROGRESS";
+
+/** GET/POST /consultations/:id/comment-summary: the shared AI summary and whether a new one may be generated. */
+export interface ConsultationCommentSummaryStatus {
+  summary: { summary: string; key_points: string[]; comment_count: number; model: string; generated_at: string } | null;
+  /** Public comments known at the last sync. */
+  comment_count: number;
+  can_generate: boolean;
+  reason: CommentSummaryBlockReason | null;
+  reason_message: string | null;
+  min_comments: number;
+  retry_after: string | null;
+}

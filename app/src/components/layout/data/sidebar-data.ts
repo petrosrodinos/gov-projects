@@ -21,6 +21,7 @@ import {
   Users,
   Layers,
   HeartPulse,
+  BookOpen,
 } from "lucide-react";
 import { type NavGroup } from "../types";
 import { Routes } from "@/routes/routes";
@@ -56,6 +57,7 @@ export const accountNav: NavGroup = {
   items: [
     { title: "Organization", url: Routes.organization.root, icon: Building2 },
     { title: "Settings", url: Routes.settings.root, icon: Settings },
+    { title: "How it works", url: Routes.howItWorks, icon: BookOpen },
   ],
 };
 

@@ -419,7 +419,33 @@ exports.Prisma.ConsultationScalarFieldEnum = {
   retrieved_at: 'retrieved_at',
   source_updated_at: 'source_updated_at',
   content_hash: 'content_hash',
+  comments_synced_at: 'comments_synced_at',
+  comment_count: 'comment_count',
+  summary_lock_until: 'summary_lock_until',
   created_at: 'created_at',
+  updated_at: 'updated_at'
+};
+
+exports.Prisma.ConsultationCommentScalarFieldEnum = {
+  id: 'id',
+  consultation_id: 'consultation_id',
+  source_comment_id: 'source_comment_id',
+  author_name: 'author_name',
+  title: 'title',
+  body: 'body',
+  posted_at: 'posted_at',
+  created_at: 'created_at'
+};
+
+exports.Prisma.ConsultationCommentSummaryScalarFieldEnum = {
+  id: 'id',
+  consultation_id: 'consultation_id',
+  summary: 'summary',
+  key_points: 'key_points',
+  comment_count: 'comment_count',
+  model: 'model',
+  prompt_version: 'prompt_version',
+  generated_at: 'generated_at',
   updated_at: 'updated_at'
 };
 
@@ -1091,6 +1117,8 @@ exports.Prisma.ModelName = {
   Supplier: 'Supplier',
   Opportunity: 'Opportunity',
   Consultation: 'Consultation',
+  ConsultationComment: 'ConsultationComment',
+  ConsultationCommentSummary: 'ConsultationCommentSummary',
   Award: 'Award',
   AwardSupplier: 'AwardSupplier',
   Contract: 'Contract',

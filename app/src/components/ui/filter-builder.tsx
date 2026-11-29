@@ -7,14 +7,12 @@ import { TagInput } from "@/components/ui/tag-input";
 import { MultiSelect } from "@/components/ui/multi-select";
 import { CpvPicker } from "@/components/ui/cpv-picker";
 import { FilterFieldOptions, FilterOperatorOptions, type FilterFieldOption } from "@/config/constants/dropdowns/shared/filter-field.options";
-import { RegionFormOptions } from "@/config/constants/dropdowns/shared/region.options";
+import { RegionSelect } from "@/components/ui/region-select";
 import { ProcurementStatusFormOptions } from "@/config/constants/dropdowns/procurement/procurement-status-form.options";
 import { ContractTypeFormOptions, ProcedureTypeFormOptions, ProcurementStageFormOptions } from "@/config/constants/dropdowns/procurement/procurement-type-form.options";
-import { isFilterGroup, type CpvItem, type FilterCondition, type FilterGroup } from "@/features/procurement/interfaces/procurement.interfaces";
+import { isFilterGroup, type FilterCondition, type FilterGroup } from "@/features/procurement/interfaces/procurement.interfaces";
 
 export interface FilterBuilderDataSources {
-  searchCpv: (q: string) => Promise<CpvItem[]>;
-  loadCpvChildren: (parent: string | null) => Promise<CpvItem[]>;
   cpvLabels?: Record<string, string>;
   authorityTypes?: { id: string; label: string }[];
 }
@@ -147,8 +145,8 @@ function ConditionRow({ condition, onChange, onRemove, sources }: { condition: F
 
       <div className="min-w-0 flex-1">
         {def.kind === "text-list" && <TagInput value={arrayValue} onChange={(v) => onChange({ ...condition, value: v })} placeholder="Type and press Enter" aria-label={`${def.label} values`} />}
-        {def.kind === "cpv" && <CpvPicker value={arrayValue} onChange={(v) => onChange({ ...condition, value: v })} search={sources.searchCpv} loadChildren={sources.loadCpvChildren} labels={sources.cpvLabels} />}
-        {def.kind === "region" && <MultiSelect options={RegionFormOptions} value={arrayValue} onChange={(v) => onChange({ ...condition, value: v })} placeholder="Select regions" className="w-full" />}
+        {def.kind === "cpv" && <CpvPicker value={arrayValue} onChange={(v) => onChange({ ...condition, value: v })} />}
+        {def.kind === "region" && <RegionSelect value={arrayValue} onChange={(v) => onChange({ ...condition, value: v })} placeholder="Select regions" className="w-full" />}
         {def.kind === "enum" && <MultiSelect options={ENUM_OPTIONS[def.enumOptions ?? "status"]} value={arrayValue} onChange={(v) => onChange({ ...condition, value: v })} placeholder="Select values" className="w-full" searchable={false} />}
         {def.kind === "authority-type" && <MultiSelect options={sources.authorityTypes ?? []} value={arrayValue} onChange={(v) => onChange({ ...condition, value: v })} placeholder="Select authority types" className="w-full" />}
         {def.kind === "number-range" && (

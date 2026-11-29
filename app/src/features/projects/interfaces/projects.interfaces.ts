@@ -189,3 +189,37 @@ export interface AnalyticsTrendRow {
   total_value: number;
   average_value: number;
 }
+
+/** What the user has already entered; sent to the AI so it only proposes additions. */
+export interface ProjectSuggestionCurrent {
+  name?: string;
+  description?: string;
+  goals?: string;
+  semantic_criteria?: string;
+  stages?: ProcurementStage[];
+  keywords?: string[];
+  excluded_keywords?: string[];
+  cpv_codes?: string[];
+  regions?: string[];
+  procedure_types?: string[];
+  min_budget?: number;
+  max_budget?: number;
+}
+
+export interface ProjectSuggestion {
+  name: string;
+  description: string;
+  goals: string;
+  stages: ProcurementStage[];
+  keywords: string[];
+  excluded_keywords: string[];
+  cpv_codes: string[];
+  cpv_labels: Record<string, string>;
+  regions: string[];
+  procedure_types: string[];
+  min_budget: number | null;
+  max_budget: number | null;
+  semantic_criteria: string;
+  min_score: number;
+  deadline_within_days: number;
+}

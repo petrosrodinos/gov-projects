@@ -29,7 +29,8 @@ export const HistoricalStatsQuerySchema = HistoricalQuerySchema.extend({
 export type HistoricalStatsQueryType = z.infer<typeof HistoricalStatsQuerySchema>;
 
 export const AnalyticsQuerySchema = z.object({
-    months: z.coerce.number().int().min(1).max(120).optional().default(12),
+    /** Look-back window in months; 0 = all time. */
+    months: z.coerce.number().int().min(0).max(120).optional().default(0),
     project_id: z.string().uuid().optional(),
     cpv: csv(),
     region: csv(),
@@ -66,7 +67,8 @@ export const CpvSearchQuerySchema = z.object({
     limit: z.coerce.number().int().min(1).max(50).optional().default(20),
 });
 
+/** `limit` omitted => return every row (used by the frontend entity comboboxes). */
 export const LookupQuerySchema = z.object({
     q: z.string().max(100).optional(),
-    limit: z.coerce.number().int().min(1).max(50).optional().default(20),
+    limit: z.coerce.number().int().min(1).max(50).optional(),
 });

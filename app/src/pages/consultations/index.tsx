@@ -23,7 +23,6 @@ import { ConsultationSortOptions } from "@/config/constants/dropdowns/procuremen
 import { useGetConsultations } from "@/features/consultations/hooks/use-consultations";
 import { useGetProjects } from "@/features/projects/hooks/use-projects";
 import { useCpvLabels } from "@/features/reference/hooks/use-reference";
-import { getCpvChildren, searchCpv } from "@/features/reference/services/reference.services";
 import type { ConsultationListItem, ConsultationQuery } from "@/features/consultations/interfaces/consultations.interfaces";
 
 const DEFAULT_STATUS = "OPEN";
@@ -144,7 +143,7 @@ const ConsultationsPage: FC = () => {
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-caption font-medium text-muted-foreground">CPV</span>
-          <CpvPicker value={cpv} onChange={(codes) => set({ cpv: codes.length ? codes.join(",") : undefined })} search={searchCpv} loadChildren={getCpvChildren} labels={labels} />
+          <CpvPicker value={cpv} onChange={(codes) => set({ cpv: codes.length ? codes.join(",") : undefined })} />
           {hasFilters && (
             <Button variant="link" size="sm" className="ml-auto h-7 px-1.5 text-xs" onClick={() => setSp(new URLSearchParams(), { replace: true })}>
               Reset filters

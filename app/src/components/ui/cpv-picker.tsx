@@ -1,26 +1,27 @@
 import { useEffect, useState } from "react";
-import { ChevronRight, Loader2, Plus, X } from "lucide-react";
+import { Check, ChevronRight, Loader2, Plus, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
+import { useCpvLabels } from "@/features/reference/hooks/use-reference";
+import { getCpvChildren, searchCpv } from "@/features/reference/services/reference.services";
 import type { CpvItem } from "@/features/procurement/interfaces/procurement.interfaces";
 
 interface CpvPickerProps {
   value: string[];
   onChange: (codes: string[]) => void;
-  /** Data loaders injected by the page (keeps this component presentational). */
-  search: (q: string) => Promise<CpvItem[]>;
-  loadChildren: (parent: string | null) => Promise<CpvItem[]>;
-  labels?: Record<string, string>;
   placeholder?: string;
   className?: string;
 }
 
 const describe = (c: CpvItem) => c.description_en ?? c.description_el;
 
-/** Searchable hierarchical CPV picker (code or description, EL/EN; browse parent → child). */
-export function CpvPicker({ value: rawValue, onChange, search, loadChildren, labels, placeholder = "Add CPV", className }: CpvPickerProps) {
+/**
+ * The app's single CPV dropdown: searchable (code or description, EL/EN), browsable parent → child,
+ * with a "Select all / Unselect all" toggle for the list currently shown. Loads its own data.
+ */
+export function CpvPicker({ value: rawValue, onChange, placeholder = "Add CPV", className }: CpvPickerProps) {
   const value: string[] = Array.isArray(rawValue) ? rawValue : [];
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -28,6 +29,7 @@ export function CpvPicker({ value: rawValue, onChange, search, loadChildren, lab
   const [path, setPath] = useState<CpvItem[]>([]);
   const [loading, setLoading] = useState(false);
   const [known, setKnown] = useState<Record<string, string>>({});
+  const { data: labels } = useCpvLabels(value);
 
   useEffect(() => {
     if (!open) return;
@@ -35,7 +37,7 @@ export function CpvPicker({ value: rawValue, onChange, search, loadChildren, lab
     const run = async () => {
       setLoading(true);
       try {
-        const rows = query.trim().length >= 2 ? await search(query.trim()) : await loadChildren(path[path.length - 1]?.code ?? null);
+        const rows = query.trim().length >= 2 ? await searchCpv(query.trim(), 20) : await getCpvChildren(path[path.length - 1]?.code ?? null);
         if (!cancelled) setResults(rows);
       } catch {
         if (!cancelled) setResults([]);
@@ -48,11 +50,23 @@ export function CpvPicker({ value: rawValue, onChange, search, loadChildren, lab
       cancelled = true;
       clearTimeout(t);
     };
-  }, [open, query, path, search, loadChildren]);
+  }, [open, query, path]);
+
+  const labelFor = (code: string) => labels?.[code] ?? known[code];
+
+  const remember = (items: CpvItem[]) => setKnown((k) => ({ ...k, ...Object.fromEntries(items.map((i) => [i.code, describe(i)])) }));
 
   const toggle = (item: CpvItem) => {
-    setKnown((k) => ({ ...k, [item.code]: describe(item) }));
+    remember([item]);
     onChange(value.includes(item.code) ? value.filter((c) => c !== item.code) : [...value, item.code]);
+  };
+
+  // Select / unselect every code in the list currently shown (a level of the tree or the search results).
+  const allShownSelected = results.length > 0 && results.every((r) => value.includes(r.code));
+  const toggleAllShown = () => {
+    remember(results);
+    const shown = new Set(results.map((r) => r.code));
+    onChange(allShownSelected ? value.filter((c) => !shown.has(c)) : [...value, ...results.filter((r) => !value.includes(r.code)).map((r) => r.code)]);
   };
 
   return (
@@ -60,7 +74,7 @@ export function CpvPicker({ value: rawValue, onChange, search, loadChildren, lab
       {value.map((code) => (
         <span key={code} className="inline-flex max-w-full items-center gap-1 rounded-xs bg-surface-soft px-1.5 py-0.5 text-xs">
           <span className="font-code">{code}</span>
-          {(labels?.[code] ?? known[code]) && <span className="max-w-[220px] truncate text-muted-foreground">{labels?.[code] ?? known[code]}</span>}
+          {labelFor(code) && <span className="max-w-[220px] truncate text-muted-foreground">{labelFor(code)}</span>}
           <button type="button" onClick={() => onChange(value.filter((c) => c !== code))} aria-label={`Remove ${code}`} className="text-muted-foreground hover:text-foreground">
             <X className="size-3" />
           </button>
@@ -98,6 +112,27 @@ export function CpvPicker({ value: rawValue, onChange, search, loadChildren, lab
               ) : (
                 <>
                   <CommandEmpty>No CPV codes found.</CommandEmpty>
+                  {results.length > 1 && (
+                    <CommandGroup>
+                      <CommandItem value="__toggle_all__" onSelect={toggleAllShown} className="font-medium">
+                        <Check className={cn("size-4", allShownSelected ? "opacity-100" : "opacity-0")} />
+                        {allShownSelected ? "Unselect all" : "Select all"}
+                      </CommandItem>
+                    </CommandGroup>
+                  )}
+                  {!query && path.length === 0 && value.length > 0 && (
+                    <CommandGroup heading={`Selected (${value.length})`}>
+                      {value.map((code) => (
+                        <CommandItem key={`sel-${code}`} value={`sel-${code}`} onSelect={() => onChange(value.filter((c) => c !== code))} className="items-start gap-2">
+                          <input type="checkbox" readOnly checked className="mt-0.5 accent-[var(--primary)]" aria-hidden tabIndex={-1} />
+                          <div className="min-w-0 flex-1">
+                            <div className="font-code text-xs">{code}</div>
+                            {labelFor(code) && <div className="text-[13px] leading-snug">{labelFor(code)}</div>}
+                          </div>
+                        </CommandItem>
+                      ))}
+                    </CommandGroup>
+                  )}
                   <CommandGroup>
                     {results.map((item) => (
                       <CommandItem key={item.code} value={item.code} onSelect={() => toggle(item)} className="items-start gap-2">

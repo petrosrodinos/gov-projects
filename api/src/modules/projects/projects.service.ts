@@ -5,6 +5,9 @@ import { OrgContext, hasOrgRole } from '@/shared/interfaces/org-context.interfac
 import { paginate, skipTake } from '@/shared/utils/pagination/pagination.utils';
 import { FilterBuilderService } from '@/modules/filters/filter-builder.service';
 import { AuditActions, AuditService } from '@/modules/audit/audit.service';
+import { ProcurementAiService } from '@/modules/ai/procurement-ai.service';
+import { OrganizationsService } from '@/modules/organizations/services/organizations.service';
+import { NUTS_REGIONS } from '@/shared/config/geography/nuts-regions';
 import { MatchingService } from '@/modules/matching/matching.service';
 import { NotificationRulesService } from '@/modules/notifications/notification-rules.service';
 import { opportunityListSelect, toOpportunityListItem } from '@/modules/opportunities/utils/opportunity.selects';
@@ -20,7 +23,95 @@ export class ProjectsService {
         private readonly audit: AuditService,
         private readonly matching: MatchingService,
         private readonly rules: NotificationRulesService,
+        private readonly ai: ProcurementAiService,
+        private readonly organizations: OrganizationsService,
     ) {}
+
+    /** AI-proposes every project field from a plain-language objective. Output is validated against reference data. */
+    async suggest(orgId: string, userId: string, prompt: string, rawCurrent?: Record<string, unknown>) {
+        const current = this.sanitizeCurrent(rawCurrent);
+        const org = await this.prisma.organization.findUnique({
+            where: { id: orgId },
+            select: { name: true, description: true, industries: true, services: true, products: true, capabilities: true, keywords: true, cpv_codes: true, geographic_coverage: true },
+        });
+        const regionList = NUTS_REGIONS.GR;
+        const list = (v?: string[]) => (v?.length ? v.slice(0, 15).join(', ') : 'n/a');
+        const context = [
+            `User objective:\n${prompt}`,
+            `Today: ${new Date().toISOString().slice(0, 10)}`,
+            `Region codes: ${regionList.map((r) => `${r.code}=${r.name_en}/${r.name_local}`).join(', ')}`,
+            `Company profile: ${org?.name ?? 'n/a'}. ${org?.description ?? ''}`,
+            `Services: ${list(org?.services)}. Products: ${list(org?.products)}. Capabilities: ${list(org?.capabilities)}. Industries: ${list(org?.industries)}.`,
+            ...(current.summary ? [`Already entered by the user (kept as is; propose only complementary additions):\n${current.summary}`] : []),
+        ].join('\n');
+
+        const { output } = await this.ai.suggestProject(context, { organizationId: orgId, userId });
+        const cpvs = await this.organizations.validCpvCodes(output.cpv_codes);
+        const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, Math.round(n)));
+        const min = output.min_budget != null && output.min_budget >= 0 ? output.min_budget : null;
+        const max = output.max_budget != null && output.max_budget >= 0 ? output.max_budget : null;
+        // Never repeat what the user already entered: the client appends this result to their data.
+        const fresh = (items: string[], existing: string[]) => {
+            const seen = new Set(existing.map((e) => e.toLowerCase()));
+            return items.filter((i) => !seen.has(i.trim().toLowerCase()));
+        };
+        const freshCpvs = cpvs.filter((c) => !current.cpv_codes.includes(c.code));
+        return {
+            ...output,
+            name: output.name.slice(0, 120),
+            description: output.description.slice(0, 4000),
+            goals: output.goals.slice(0, 4000),
+            semantic_criteria: output.semantic_criteria.slice(0, 2000),
+            keywords: fresh(output.keywords, current.keywords),
+            excluded_keywords: fresh(output.excluded_keywords, current.excluded_keywords),
+            procedure_types: fresh(output.procedure_types, current.procedure_types),
+            regions: fresh(
+                output.regions.filter((r) => regionList.some((x) => x.code === r)),
+                current.regions,
+            ),
+            cpv_codes: freshCpvs.map((c) => c.code),
+            cpv_labels: Object.fromEntries(freshCpvs.map((c) => [c.code, c.label])),
+            min_budget: min !== null && max !== null && min > max ? null : min,
+            max_budget: min !== null && max !== null && min > max ? null : max,
+            min_score: clamp(output.min_score, 0, 100),
+            deadline_within_days: clamp(output.deadline_within_days, 1, 90),
+        };
+    }
+
+    /** Normalises the client's already-entered form data and renders it as prompt text. Untrusted: bounded and type-checked. */
+    private sanitizeCurrent(raw?: Record<string, unknown>) {
+        const str = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
+        const strs = (v: unknown) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string').map((x) => x.trim().slice(0, 80)).filter(Boolean).slice(0, 40) : []);
+        const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) && v >= 0 ? v : null);
+        const c = {
+            name: str(raw?.name, 120),
+            description: str(raw?.description, 1500),
+            goals: str(raw?.goals, 1500),
+            semantic_criteria: str(raw?.semantic_criteria, 800),
+            stages: strs(raw?.stages),
+            keywords: strs(raw?.keywords),
+            excluded_keywords: strs(raw?.excluded_keywords),
+            cpv_codes: strs(raw?.cpv_codes),
+            regions: strs(raw?.regions),
+            procedure_types: strs(raw?.procedure_types),
+            min_budget: num(raw?.min_budget),
+            max_budget: num(raw?.max_budget),
+        };
+        const lines = [
+            c.name && `Name: ${c.name}`,
+            c.description && `Description: ${c.description}`,
+            c.goals && `Goals: ${c.goals}`,
+            c.stages.length && `Stages: ${c.stages.join(', ')}`,
+            c.keywords.length && `Keywords: ${c.keywords.join(', ')}`,
+            c.excluded_keywords.length && `Excluded keywords: ${c.excluded_keywords.join(', ')}`,
+            c.cpv_codes.length && `CPV codes: ${c.cpv_codes.join(', ')}`,
+            c.regions.length && `Regions: ${c.regions.join(', ')}`,
+            c.procedure_types.length && `Procedure types: ${c.procedure_types.join(', ')}`,
+            (c.min_budget !== null || c.max_budget !== null) && `Budget (EUR): ${c.min_budget ?? 'no min'} – ${c.max_budget ?? 'no max'}`,
+            c.semantic_criteria && `AI criteria: ${c.semantic_criteria}`,
+        ].filter(Boolean);
+        return { ...c, summary: lines.join('\n') };
+    }
 
     async findAll(orgId: string, query: ProjectQueryType) {
         const projects = await this.prisma.project.findMany({

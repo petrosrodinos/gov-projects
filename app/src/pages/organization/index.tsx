@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type FC, type ReactNode } from "react";
-import { useFieldArray, useForm, useWatch } from "react-hook-form";
+import { useFieldArray, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Building2, Lock, Plus, Sparkles, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -9,26 +9,22 @@ import { PageContainer, PageHeader } from "@/components/ui/page-header";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import { TagInput } from "@/components/ui/tag-input";
-import { MultiSelect } from "@/components/ui/multi-select";
 import { CpvPicker } from "@/components/ui/cpv-picker";
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import ConfirmationDialog from "@/components/ui/confirmation-dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useGetCurrentOrganization, useUpdateCurrentOrganization } from "@/features/organizations/hooks/use-organizations";
 import { hasOrgRole, type Organization, type OrganizationProfileDto } from "@/features/organizations/interfaces/organizations.interfaces";
-import { useCpvLabels } from "@/features/reference/hooks/use-reference";
-import { getCpvChildren, searchCpv } from "@/features/reference/services/reference.services";
 import { useOrganizationStore } from "@/stores/organization";
 import { CountryOptions } from "@/config/constants/dropdowns/country.options";
 import { RegionFormOptions } from "@/config/constants/dropdowns/shared/region.options";
+import { RegionSelect } from "@/components/ui/region-select";
 import { cn } from "@/lib/utils";
 import { OrganizationNav } from "./components/organization-nav";
 import { organizationProfileSchema, type OrganizationProfileFormValues } from "./validation-schemas/organization.schema";
 
 const REGION_IDS = new Set(RegionFormOptions.map((r) => r.id));
 const toNumber = (raw: string) => (raw === "" ? undefined : Number(raw));
-const loadCpvChildren = (parent: string | null) => getCpvChildren(parent);
-const searchCpvCodes = (q: string) => searchCpv(q);
 
 const toFormValues = (o: Organization): OrganizationProfileFormValues => ({
   name: o.name,
@@ -112,8 +108,6 @@ const OrganizationPage: FC = () => {
 
   const form = useForm<OrganizationProfileFormValues>({ resolver: zodResolver(organizationProfileSchema), defaultValues: toFormValues(org ?? ({ name: "" } as Organization)) });
   const projects = useFieldArray({ control: form.control, name: "previous_projects" });
-  const cpvCodes = useWatch({ control: form.control, name: "cpv_codes" });
-  const { data: cpvLabels } = useCpvLabels(cpvCodes ?? []);
 
   useEffect(() => {
     if (org) form.reset(toFormValues(org));
@@ -270,7 +264,7 @@ const OrganizationPage: FC = () => {
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Regions covered</FormLabel>
-                    <MultiSelect options={RegionFormOptions} value={field.value} onChange={field.onChange} placeholder="Select regions" className="w-full" aria-label="Regions covered" />
+                    <RegionSelect value={field.value} onChange={field.onChange} placeholder="Select regions" className="w-full" aria-label="Regions covered" />
                     <FormMessage />
                   </FormItem>
                 )}
@@ -282,7 +276,7 @@ const OrganizationPage: FC = () => {
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>CPV codes of interest</FormLabel>
-                    <CpvPicker value={field.value} onChange={field.onChange} search={searchCpvCodes} loadChildren={loadCpvChildren} labels={cpvLabels} placeholder="Add CPV" className={cn(!canEdit && "pointer-events-none")} />
+                    <CpvPicker value={field.value} onChange={field.onChange} placeholder="Add CPV" className={cn(!canEdit && "pointer-events-none")} />
                     <FormMessage />
                   </FormItem>
                 )}

@@ -7,10 +7,9 @@ import { CpvPicker } from "@/components/ui/cpv-picker";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ProcurementStatusFormOptions } from "@/config/constants/dropdowns/procurement/procurement-status-form.options";
 import { DeadlineWindowFilterOptions, OpportunityFilterLabelOptions } from "@/config/constants/dropdowns/procurement/opportunity-filter.options";
-import { RegionFormOptions } from "@/config/constants/dropdowns/shared/region.options";
+import { RegionSelect } from "@/components/ui/region-select";
 import { getDropdownOptionLabel } from "@/lib/dropdown-option-label.utils";
 import { cn } from "@/lib/utils";
-import { searchCpv, getCpvChildren } from "@/features/reference/services/reference.services";
 import type { Project } from "@/features/projects/interfaces/projects.interfaces";
 import type { ProcurementStatus } from "@/features/procurement/interfaces/procurement.interfaces";
 import type { OpportunitySearchState } from "../utils/opportunity-search-params";
@@ -20,7 +19,6 @@ interface QuickFiltersProps {
   state: OpportunitySearchState;
   update: (patch: Partial<OpportunitySearchState>) => void;
   projects: Project[];
-  cpvLabels?: Record<string, string>;
   layout: "bar" | "stacked";
 }
 
@@ -43,7 +41,7 @@ const FieldWrap: FC<{ label: string; htmlFor?: string; stacked: boolean; childre
   );
 
 /** Quick filters: status, project, region, deadline, budget, saved / assigned toggles (+ CPV in stacked layout). */
-export const OpportunityQuickFilters: FC<QuickFiltersProps> = ({ state, update, projects, cpvLabels, layout }) => {
+export const OpportunityQuickFilters: FC<QuickFiltersProps> = ({ state, update, projects, layout }) => {
   const stacked = layout === "stacked";
   const w = (bar: string) => (stacked ? "w-full" : bar);
 
@@ -54,7 +52,8 @@ export const OpportunityQuickFilters: FC<QuickFiltersProps> = ({ state, update, 
           options={ProcurementStatusFormOptions}
           value={state.statuses}
           onChange={(v) => update({ statuses: v as ProcurementStatus[] })}
-          placeholder="Any status"
+          placeholder="All statuses"
+          clearLabel="Show all"
           aria-label="Filter by lifecycle status"
           searchable={false}
           className={w("w-[180px]")}
@@ -78,7 +77,7 @@ export const OpportunityQuickFilters: FC<QuickFiltersProps> = ({ state, update, 
       </FieldWrap>
 
       <FieldWrap label="Region" stacked={stacked}>
-        <MultiSelect options={RegionFormOptions} value={state.regions} onChange={(v) => update({ regions: v })} placeholder="All regions" aria-label="Filter by region" className={w("w-[170px]")} />
+        <RegionSelect value={state.regions} onChange={(v) => update({ regions: v })} placeholder="All regions" aria-label="Filter by region" className={w("w-[170px]")} />
       </FieldWrap>
 
       <FieldWrap label="Submission deadline" stacked={stacked}>
@@ -102,7 +101,7 @@ export const OpportunityQuickFilters: FC<QuickFiltersProps> = ({ state, update, 
 
       {stacked && (
         <FieldWrap label="CPV codes" stacked>
-          <CpvPicker value={state.cpv} onChange={(cpv) => update({ cpv })} search={searchCpv} loadChildren={getCpvChildren} labels={cpvLabels} />
+          <CpvPicker value={state.cpv} onChange={(cpv) => update({ cpv })} />
         </FieldWrap>
       )}
 

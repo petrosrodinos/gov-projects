@@ -43,19 +43,21 @@ export const getAuthorityTypes = async (): Promise<AuthorityTypeOption[]> => {
   }
 };
 
-export const searchAuthorities = async (q: string, limit = 20): Promise<AuthorityOption[]> => {
+/** Returns every authority (no query/limit) — filtered client-side by the combobox. */
+export const getAllAuthorities = async (): Promise<AuthorityOption[]> => {
   try {
-    return (await axiosInstance.get(ApiRoutes.reference.authorities, { params: { q, limit } })).data;
+    return (await axiosInstance.get(ApiRoutes.reference.authorities)).data;
   } catch (error) {
-    throw new Error(apiErrorMessage(error, "Authority search failed."));
+    throw new Error(apiErrorMessage(error, "Failed to load authorities."));
   }
 };
 
-export const searchSuppliers = async (q: string, limit = 20): Promise<SupplierOption[]> => {
+/** Returns every supplier (no query/limit) — filtered client-side by the combobox. */
+export const getAllSuppliers = async (): Promise<SupplierOption[]> => {
   try {
-    return (await axiosInstance.get(ApiRoutes.reference.suppliers, { params: { q, limit } })).data;
+    return (await axiosInstance.get(ApiRoutes.reference.suppliers)).data;
   } catch (error) {
-    throw new Error(apiErrorMessage(error, "Supplier search failed."));
+    throw new Error(apiErrorMessage(error, "Failed to load suppliers."));
   }
 };
 

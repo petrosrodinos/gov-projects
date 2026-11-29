@@ -30,6 +30,7 @@ export const Routes = {
   notifications: "/notifications",
   organization: { root: "/organization", members: "/organization/members", audit: "/organization/audit", aiUsage: "/organization/ai-usage" },
   settings: { root: "/settings", notifications: "/settings/notifications" },
+  howItWorks: "/how-it-works",
   admin: {
     root: "/admin",
     overview: "/admin/overview",

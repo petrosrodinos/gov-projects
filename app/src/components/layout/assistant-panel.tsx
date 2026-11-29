@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import { Link } from "react-router-dom";
 import { Maximize2, Plus, Sparkles, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -40,11 +41,20 @@ export function AssistantPanel() {
   const hasOrganization = useOrganizationStore((s) => !!s.organizationId);
   const close = () => setAssistantOpen(false);
 
+  // Remount the chat when the conversation is switched or reset, but NOT when a new conversation
+  // gets its id (null -> id): remounting then would drop the in-flight "pending" loading state.
+  const chatNonce = useRef(0);
+  const prevConversationId = useRef(assistantConversationId);
+  if (prevConversationId.current !== assistantConversationId) {
+    if (prevConversationId.current !== null) chatNonce.current += 1;
+    prevConversationId.current = assistantConversationId;
+  }
+
   if (!hasOrganization) return null;
 
   const chat = (
     <AssistantChat
-      key={assistantConversationId ?? `new-${assistantContext.opportunity_id ?? assistantContext.project_id ?? "global"}`}
+      key={`${chatNonce.current}-${assistantContext.opportunity_id ?? assistantContext.project_id ?? "global"}`}
       conversationId={assistantConversationId}
       onConversationChange={setAssistantConversationId}
       context={assistantContext}

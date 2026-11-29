@@ -43,6 +43,7 @@ const OrganizationAuditPage = lazy(() => import("@/pages/organization/pages/audi
 const OrganizationAiUsagePage = lazy(() => import("@/pages/organization/pages/ai-usage"));
 const SettingsPage = lazy(() => import("@/pages/settings"));
 const SettingsNotificationsPage = lazy(() => import("@/pages/settings/pages/notifications"));
+const HowItWorksPage = lazy(() => import("@/pages/how-it-works"));
 
 const AdminOverviewPage = lazy(() => import("@/pages/admin/pages/overview"));
 const AdminSourcesPage = lazy(() => import("@/pages/admin/pages/sources"));
@@ -133,6 +134,7 @@ export default function AppRoutes() {
         <Route path={Routes.organization.aiUsage} element={<OrganizationAiUsagePage />} />
         <Route path={Routes.settings.root} element={<SettingsPage />} />
         <Route path={Routes.settings.notifications} element={<SettingsNotificationsPage />} />
+        <Route path={Routes.howItWorks} element={<HowItWorksPage />} />
 
         <Route path={Routes.admin.root} element={<ProtectedRoute requiredRoles={ADMIN_ROLES}><Navigate to={Routes.admin.overview} replace /></ProtectedRoute>} />
         <Route path={Routes.admin.overview} element={<ProtectedRoute requiredRoles={ADMIN_ROLES}><AdminOverviewPage /></ProtectedRoute>} />

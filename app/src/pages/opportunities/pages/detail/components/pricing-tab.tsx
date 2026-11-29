@@ -39,7 +39,7 @@ const Reasoning: FC<{ a: PriceAnalysis }> = ({ a }) => {
       <ul className="space-y-1">
         <li>
           <span className="font-medium">Selection: </span>
-          {getDropdownOptionLabel(ComparableCpvLevelOptions, c.cpv_level)}, last {c.months} months
+          {getDropdownOptionLabel(ComparableCpvLevelOptions, c.cpv_level)}, {c.months > 0 ? `last ${c.months} months` : "all time"}
           {c.value_band && `, value between ${formatMoney(c.value_band[0], true)} and ${formatMoney(c.value_band[1], true)}`}
         </li>
         <li>

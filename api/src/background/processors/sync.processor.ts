@@ -6,6 +6,7 @@ import { NotificationJobNames, Queues, SyncJobNames } from '@/core/queues/queues
 import { SyncService } from '@/modules/ingestion/services/sync.service';
 import { SourceHealthService } from '@/modules/ingestion/services/source-health.service';
 import { StatusRefreshService } from '@/modules/ingestion/services/status-refresh.service';
+import { ConsultationCommentsService } from '@/modules/market/services/consultation-comments.service';
 import { SourceCode } from '@/integrations/procurement/interfaces/procurement-source.interface';
 
 /** Runs source synchronization, health checks and lifecycle status refresh. */
@@ -17,6 +18,7 @@ export class SyncProcessor extends WorkerHost {
         private readonly sync: SyncService,
         private readonly health: SourceHealthService,
         private readonly statusRefresh: StatusRefreshService,
+        private readonly consultationComments: ConsultationCommentsService,
         @InjectQueue(Queues.NOTIFICATIONS) private readonly notifications: Queue,
     ) {
         super();
@@ -41,6 +43,8 @@ export class SyncProcessor extends WorkerHost {
                 }
                 return result;
             }
+            case SyncJobNames.SYNC_CONSULTATION_COMMENTS:
+                return this.consultationComments.syncDueConsultations();
             default:
                 this.logger.warn(`Unknown sync job ${job.name}`);
                 return null;

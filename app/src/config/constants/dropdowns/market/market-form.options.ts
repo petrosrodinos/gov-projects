@@ -31,6 +31,7 @@ export const HistoricalPeriodPresetOptions: { id: string; label: string; months:
 
 /** Market analytics look-back window. */
 export const AnalyticsMonthsOptions: { id: string; label: string }[] = [
+  { id: "0", label: "All time" },
   { id: "6", label: "Last 6 months" },
   { id: "12", label: "Last 12 months" },
   { id: "24", label: "Last 24 months" },

@@ -8,6 +8,8 @@ import { OrgRoles } from '@/shared/decorators/org-roles.decorator';
 import { CurrentOrg } from '@/shared/decorators/current-org.decorator';
 import { CurrentUser } from '@/shared/decorators/current-user.decorator';
 import type { OrgContext } from '@/shared/interfaces/org-context.interface';
+import { ProcurementAiService } from '@/modules/ai/procurement-ai.service';
+import { SuggestOfferDto } from './dto/suggest-offer.dto';
 import { OrganizationsService } from './services/organizations.service';
 import { InvitationsService } from './services/invitations.service';
 import { CreateOrganizationDto } from './dto/create-organization.dto';
@@ -22,7 +24,18 @@ export class OrganizationsController {
     constructor(
         private readonly organizations: OrganizationsService,
         private readonly invitations: InvitationsService,
+        private readonly ai: ProcurementAiService,
     ) {}
+
+    @Post('suggest-offer')
+    @Throttle({ default: { limit: 10, ttl: 60_000 } })
+    @ApiOperation({ summary: 'AI-propose the "what you offer" profile fields from the organization description (onboarding)' })
+    async suggestOffer(@CurrentUser('id') userId: string, @Body() dto: SuggestOfferDto) {
+        const context = [`Company name: ${dto.name}`, dto.website ? `Website: ${dto.website}` : null, `Description:\n${dto.description}`].filter(Boolean).join('\n');
+        const { output } = await this.ai.suggestOrganizationOffer(context, { userId });
+        const cpvs = await this.organizations.validCpvCodes(output.cpv_codes);
+        return { ...output, cpv_codes: cpvs.map((c) => c.code), cpv_labels: Object.fromEntries(cpvs.map((c) => [c.code, c.label])) };
+    }
 
     @Get()
     @ApiOperation({ summary: 'Organizations the current user belongs to' })

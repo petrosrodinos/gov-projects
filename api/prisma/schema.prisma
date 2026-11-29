@@ -682,34 +682,42 @@ model Opportunity {
 }
 
 model Consultation {
-  id                String             @id @default(uuid())
-  country_code      String             @default("GR")
-  source_code       String
-  source_record_id  String
-  reference_number  String?
-  title             String
-  normalized_title  String
-  description       String?
-  status            ConsultationStatus @default(UNKNOWN)
-  authority_id      String?
-  authority_name    String?
-  published_at      DateTime?
-  comment_deadline  DateTime?
-  cpv_codes         String[]           @default([])
-  estimated_value   Float?
-  consultation_type String?
-  official_url      String?
-  opportunity_id    String?
-  retrieved_at      DateTime           @default(now())
-  source_updated_at DateTime?
-  content_hash      String
-  created_at        DateTime           @default(now())
-  updated_at        DateTime           @updatedAt
+  id                 String             @id @default(uuid())
+  country_code       String             @default("GR")
+  source_code        String
+  source_record_id   String
+  reference_number   String?
+  title              String
+  normalized_title   String
+  description        String?
+  status             ConsultationStatus @default(UNKNOWN)
+  authority_id       String?
+  authority_name     String?
+  published_at       DateTime?
+  comment_deadline   DateTime?
+  cpv_codes          String[]           @default([])
+  estimated_value    Float?
+  consultation_type  String?
+  official_url       String?
+  opportunity_id     String?
+  retrieved_at       DateTime           @default(now())
+  source_updated_at  DateTime?
+  content_hash       String
+  /// Public comments are copied from the official portal on demand; see ConsultationComment.
+  comments_synced_at DateTime?
+  /// Number of public (non-rejected) comments at the last sync. Drives the AI summary safety checks.
+  comment_count      Int                @default(0)
+  /// Short-lived lock so only one AI summary generation runs per consultation at a time.
+  summary_lock_until DateTime?
+  created_at         DateTime           @default(now())
+  updated_at         DateTime           @updatedAt
 
-  authority      Authority?            @relation(fields: [authority_id], references: [id])
-  opportunity    Opportunity?          @relation(fields: [opportunity_id], references: [id], onDelete: SetNull)
-  source_records SourceRecord[]
-  documents      ProcurementDocument[]
+  authority       Authority?                  @relation(fields: [authority_id], references: [id])
+  opportunity     Opportunity?                @relation(fields: [opportunity_id], references: [id], onDelete: SetNull)
+  source_records  SourceRecord[]
+  documents       ProcurementDocument[]
+  comments        ConsultationComment[]
+  comment_summary ConsultationCommentSummary?
 
   @@unique([source_code, source_record_id])
   @@index([status, comment_deadline])
@@ -717,6 +725,44 @@ model Consultation {
   @@index([cpv_codes], type: Gin)
   @@index([normalized_title(ops: raw("gin_trgm_ops"))], type: Gin, map: "consultations_title_trgm")
   @@map("consultations")
+}
+
+/// A public comment on a consultation, copied from the official portal. The commenter's email is never stored.
+model ConsultationComment {
+  id                String    @id @default(uuid())
+  consultation_id   String
+  /// The portal's own comment id; makes syncing idempotent.
+  source_comment_id Int
+  author_name       String?
+  title             String?
+  body              String
+  posted_at         DateTime?
+  created_at        DateTime  @default(now())
+
+  consultation Consultation @relation(fields: [consultation_id], references: [id], onDelete: Cascade)
+
+  @@unique([consultation_id, source_comment_id])
+  @@index([consultation_id, posted_at])
+  @@map("consultation_comments")
+}
+
+/// Shared AI summary of a consultation's public comments. Deliberately NOT linked to any user or organization:
+/// it is public-data analysis that every user reads, and one row per consultation caps generation cost.
+model ConsultationCommentSummary {
+  id              String   @id @default(uuid())
+  consultation_id String   @unique
+  summary         String
+  key_points      String[] @default([])
+  /// How many public comments the summary was generated from. A new summary is only allowed once the live count differs.
+  comment_count   Int
+  model           String
+  prompt_version  String
+  generated_at    DateTime @default(now())
+  updated_at      DateTime @updatedAt
+
+  consultation Consultation @relation(fields: [consultation_id], references: [id], onDelete: Cascade)
+
+  @@map("consultation_comment_summaries")
 }
 
 model Award {

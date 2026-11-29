@@ -12,6 +12,7 @@ import {
   lookupInvitation,
   removeMember,
   revokeInvitation,
+  suggestOrganizationOffer,
   updateCurrentOrganization,
   updateMemberRole,
 } from "../services/organizations.services";
@@ -137,3 +138,9 @@ export const useAcceptInvitation = () => {
     onError: (error: Error) => toast({ title: "Could not accept invitation", description: error.message, variant: "error" }),
   });
 };
+
+export const useSuggestOrganizationOffer = () =>
+  useMutation({
+    mutationFn: suggestOrganizationOffer,
+    onError: (error: Error) => toast({ title: "AI suggestion failed", description: error.message, variant: "error" }),
+  });

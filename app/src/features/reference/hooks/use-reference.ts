@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { getAuthorityTypes, getCpv, getCpvChildren, getSources, getTechSpecs, lookupCpvs, searchAuthorities, searchCpv, searchSuppliers } from "../services/reference.services";
+import { getAllAuthorities, getAllSuppliers, getAuthorityTypes, getCpv, getCpvChildren, getSources, getTechSpecs, lookupCpvs, searchCpv } from "../services/reference.services";
 
 export const useSearchCpv = (q: string) => useQuery({ queryKey: ["cpv-search", q], queryFn: () => searchCpv(q), enabled: q.trim().length >= 2, staleTime: 5 * 60_000 });
 
@@ -20,9 +20,11 @@ export const useCpvLabels = (codes: string[]) =>
 
 export const useAuthorityTypes = () => useQuery({ queryKey: ["authority-types"], queryFn: getAuthorityTypes, staleTime: 60 * 60_000 });
 
-export const useSearchAuthorities = (q: string) => useQuery({ queryKey: ["authority-search", q], queryFn: () => searchAuthorities(q), enabled: q.trim().length >= 2 });
+/** Full authority list; pass `enabled=false` until the dropdown is opened. */
+export const useAuthorities = (enabled = true) => useQuery({ queryKey: ["authorities-all"], queryFn: getAllAuthorities, enabled, staleTime: 30 * 60_000 });
 
-export const useSearchSuppliers = (q: string) => useQuery({ queryKey: ["supplier-search", q], queryFn: () => searchSuppliers(q), enabled: q.trim().length >= 2 });
+/** Full supplier list; pass `enabled=false` until the dropdown is opened. */
+export const useSuppliers = (enabled = true) => useQuery({ queryKey: ["suppliers-all"], queryFn: getAllSuppliers, enabled, staleTime: 30 * 60_000 });
 
 export const useSources = () => useQuery({ queryKey: ["sources"], queryFn: getSources, refetchInterval: 60_000 });
 

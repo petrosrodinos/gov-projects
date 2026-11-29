@@ -54,7 +54,7 @@ export const getOpportunity = async (id: string): Promise<OpportunityDetail> => 
 
 export const getOpportunityHistory = async (id: string, months?: number): Promise<OpportunityHistory> => {
   try {
-    return (await axiosInstance.get(ApiRoutes.opportunities.history(id), { params: months ? { months } : {} })).data;
+    return (await axiosInstance.get(ApiRoutes.opportunities.history(id), { params: months !== undefined ? { months } : {} })).data;
   } catch (error) {
     throw new Error(apiErrorMessage(error, "Failed to load comparable competitions."));
   }

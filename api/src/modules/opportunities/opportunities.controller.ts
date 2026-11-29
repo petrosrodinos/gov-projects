@@ -36,7 +36,7 @@ export class OpportunitiesController {
     @Get(':id/history')
     @ApiOperation({ summary: 'Comparable historical competitions, prices and winners' })
     history(@Param('id', ParseUUIDPipe) id: string, @Query('months') months?: string) {
-        return this.opportunities.history(id, months ? Math.min(120, Math.max(6, Number(months) || 36)) : 36);
+        return this.opportunities.history(id, months === undefined || months === '' || Number.isNaN(Number(months)) ? 36 : Number(months) === 0 ? 0 : Math.min(120, Math.max(6, Number(months))));
     }
 
     @Get(':id/activity')

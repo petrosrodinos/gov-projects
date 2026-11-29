@@ -1,8 +1,13 @@
-import { Controller, Get, Param, ParseUUIDPipe, Query, UseGuards } from '@nestjs/common';
+import { Controller, Get, HttpCode, Param, ParseUUIDPipe, Post, Query, UseGuards } from '@nestjs/common';
+import { Throttle } from '@nestjs/throttler';
 import { ApiBearerAuth, ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { JwtGuard } from '@/shared/guards/jwt.guard';
 import { OrgGuard } from '@/shared/guards/org.guard';
+import { OrgRole } from 'generated/prisma';
+import { OrgRoles } from '@/shared/decorators/org-roles.decorator';
 import { CurrentOrg } from '@/shared/decorators/current-org.decorator';
+import { CurrentUser } from '@/shared/decorators/current-user.decorator';
+import { PaginationQuerySchema, type PaginationQueryType } from '@/shared/utils/pagination/pagination.utils';
 import { ZodValidationPipe } from '@/shared/pipes/zod.validation.pipe';
 import {
     AnalyticsQuerySchema,
@@ -22,6 +27,7 @@ import { HistoricalService } from './services/historical.service';
 import { AnalyticsService } from './services/analytics.service';
 import { CompetitorsService } from './services/competitors.service';
 import { ConsultationsService } from './services/consultations.service';
+import { ConsultationCommentsService } from './services/consultation-comments.service';
 import { ReferenceService } from './services/reference.service';
 
 @ApiTags('Market intelligence')
@@ -35,6 +41,7 @@ export class MarketController {
         private readonly analytics: AnalyticsService,
         private readonly competitors: CompetitorsService,
         private readonly consultations: ConsultationsService,
+        private readonly consultationComments: ConsultationCommentsService,
     ) {}
 
     @Get('consultations')
@@ -46,6 +53,27 @@ export class MarketController {
     @Get('consultations/:id')
     consultation(@Param('id', ParseUUIDPipe) id: string) {
         return this.consultations.findOne(id);
+    }
+
+    @Get('consultations/:id/comments')
+    @ApiOperation({ summary: 'Public comments submitted on a consultation (copied from the official portal, newest first)' })
+    listConsultationComments(@Param('id', ParseUUIDPipe) id: string, @Query(new ZodValidationPipe(PaginationQuerySchema)) q: PaginationQueryType) {
+        return this.consultationComments.list(id, q.page, q.limit);
+    }
+
+    @Get('consultations/:id/comment-summary')
+    @ApiOperation({ summary: 'Shared AI summary of the consultation comments, and whether a new one may be generated' })
+    consultationCommentSummary(@Param('id', ParseUUIDPipe) id: string) {
+        return this.consultationComments.getSummaryStatus(id);
+    }
+
+    @Post('consultations/:id/comment-summary')
+    @HttpCode(200)
+    @OrgRoles(OrgRole.MEMBER)
+    @Throttle({ default: { limit: 5, ttl: 60_000 } })
+    @ApiOperation({ summary: 'Generate the shared AI summary of the consultation comments (refused unless the comment count changed)' })
+    generateConsultationCommentSummary(@Param('id', ParseUUIDPipe) id: string, @CurrentOrg('id') orgId: string, @CurrentUser('id') userId: string) {
+        return this.consultationComments.generateSummary(id, { organizationId: orgId, userId });
     }
 
     @Get('historical/contracts')
@@ -163,12 +191,12 @@ export class ReferenceController {
     }
 
     @Get('authorities')
-    authorities(@Query(new ZodValidationPipe(LookupQuerySchema)) q: { q?: string; limit: number }) {
+    authorities(@Query(new ZodValidationPipe(LookupQuerySchema)) q: { q?: string; limit?: number }) {
         return this.reference.searchAuthorities(q.q, q.limit);
     }
 
     @Get('suppliers')
-    suppliers(@Query(new ZodValidationPipe(LookupQuerySchema)) q: { q?: string; limit: number }) {
+    suppliers(@Query(new ZodValidationPipe(LookupQuerySchema)) q: { q?: string; limit?: number }) {
         return this.reference.searchSuppliers(q.q, q.limit);
     }
 

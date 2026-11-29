@@ -104,6 +104,17 @@ export type Opportunity = $Result.DefaultSelection<Prisma.$OpportunityPayload>
  */
 export type Consultation = $Result.DefaultSelection<Prisma.$ConsultationPayload>
 /**
+ * Model ConsultationComment
+ * A public comment on a consultation, copied from the official portal. The commenter's email is never stored.
+ */
+export type ConsultationComment = $Result.DefaultSelection<Prisma.$ConsultationCommentPayload>
+/**
+ * Model ConsultationCommentSummary
+ * Shared AI summary of a consultation's public comments. Deliberately NOT linked to any user or organization:
+ * it is public-data analysis that every user reads, and one row per consultation caps generation cost.
+ */
+export type ConsultationCommentSummary = $Result.DefaultSelection<Prisma.$ConsultationCommentSummaryPayload>
+/**
  * Model Award
  * 
  */
@@ -904,6 +915,26 @@ export class PrismaClient<
   get consultation(): Prisma.ConsultationDelegate<ExtArgs, ClientOptions>;
 
   /**
+   * `prisma.consultationComment`: Exposes CRUD operations for the **ConsultationComment** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more ConsultationComments
+    * const consultationComments = await prisma.consultationComment.findMany()
+    * ```
+    */
+  get consultationComment(): Prisma.ConsultationCommentDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.consultationCommentSummary`: Exposes CRUD operations for the **ConsultationCommentSummary** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more ConsultationCommentSummaries
+    * const consultationCommentSummaries = await prisma.consultationCommentSummary.findMany()
+    * ```
+    */
+  get consultationCommentSummary(): Prisma.ConsultationCommentSummaryDelegate<ExtArgs, ClientOptions>;
+
+  /**
    * `prisma.award`: Exposes CRUD operations for the **Award** model.
     * Example usage:
     * ```ts
@@ -1637,6 +1668,8 @@ export namespace Prisma {
     Supplier: 'Supplier',
     Opportunity: 'Opportunity',
     Consultation: 'Consultation',
+    ConsultationComment: 'ConsultationComment',
+    ConsultationCommentSummary: 'ConsultationCommentSummary',
     Award: 'Award',
     AwardSupplier: 'AwardSupplier',
     Contract: 'Contract',
@@ -1679,7 +1712,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "user" | "passwordResetToken" | "document" | "organization" | "membership" | "invitation" | "country" | "procurementSystem" | "procurementSource" | "syncCheckpoint" | "syncJob" | "integrationError" | "sourceRecord" | "cpv" | "authority" | "supplier" | "opportunity" | "consultation" | "award" | "awardSupplier" | "contract" | "contractSupplier" | "payment" | "procurementDocument" | "documentChunk" | "opportunityAnalysis" | "documentAnalysis" | "project" | "projectFilter" | "savedSearch" | "opportunityMatch" | "opportunityTracking" | "comment" | "task" | "bidAnalysis" | "priceAnalysis" | "proposal" | "proposalVersion" | "notification" | "notificationRule" | "aiConversation" | "aiMessage" | "aiUsageLog" | "searchLog" | "auditLog"
+      modelProps: "user" | "passwordResetToken" | "document" | "organization" | "membership" | "invitation" | "country" | "procurementSystem" | "procurementSource" | "syncCheckpoint" | "syncJob" | "integrationError" | "sourceRecord" | "cpv" | "authority" | "supplier" | "opportunity" | "consultation" | "consultationComment" | "consultationCommentSummary" | "award" | "awardSupplier" | "contract" | "contractSupplier" | "payment" | "procurementDocument" | "documentChunk" | "opportunityAnalysis" | "documentAnalysis" | "project" | "projectFilter" | "savedSearch" | "opportunityMatch" | "opportunityTracking" | "comment" | "task" | "bidAnalysis" | "priceAnalysis" | "proposal" | "proposalVersion" | "notification" | "notificationRule" | "aiConversation" | "aiMessage" | "aiUsageLog" | "searchLog" | "auditLog"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -3012,6 +3045,154 @@ export namespace Prisma {
           count: {
             args: Prisma.ConsultationCountArgs<ExtArgs>
             result: $Utils.Optional<ConsultationCountAggregateOutputType> | number
+          }
+        }
+      }
+      ConsultationComment: {
+        payload: Prisma.$ConsultationCommentPayload<ExtArgs>
+        fields: Prisma.ConsultationCommentFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.ConsultationCommentFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ConsultationCommentPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.ConsultationCommentFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ConsultationCommentPayload>
+          }
+          findFirst: {
+            args: Prisma.ConsultationCommentFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ConsultationCommentPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.ConsultationCommentFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ConsultationCommentPayload>
+          }
+          findMany: {
+            args: Prisma.ConsultationCommentFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ConsultationCommentPayload>[]
+          }
+          create: {
+            args: Prisma.ConsultationCommentCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ConsultationCommentPayload>
+          }
+          createMany: {
+            args: Prisma.ConsultationCommentCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.ConsultationCommentCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ConsultationCommentPayload>[]
+          }
+          delete: {
+            args: Prisma.ConsultationCommentDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ConsultationCommentPayload>
+          }
+          update: {
+            args: Prisma.ConsultationCommentUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ConsultationCommentPayload>
+          }
+          deleteMany: {
+            args: Prisma.ConsultationCommentDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.ConsultationCommentUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.ConsultationCommentUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ConsultationCommentPayload>[]
+          }
+          upsert: {
+            args: Prisma.ConsultationCommentUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ConsultationCommentPayload>
+          }
+          aggregate: {
+            args: Prisma.ConsultationCommentAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateConsultationComment>
+          }
+          groupBy: {
+            args: Prisma.ConsultationCommentGroupByArgs<ExtArgs>
+            result: $Utils.Optional<ConsultationCommentGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.ConsultationCommentCountArgs<ExtArgs>
+            result: $Utils.Optional<ConsultationCommentCountAggregateOutputType> | number
+          }
+        }
+      }
+      ConsultationCommentSummary: {
+        payload: Prisma.$ConsultationCommentSummaryPayload<ExtArgs>
+        fields: Prisma.ConsultationCommentSummaryFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.ConsultationCommentSummaryFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ConsultationCommentSummaryPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.ConsultationCommentSummaryFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ConsultationCommentSummaryPayload>
+          }
+          findFirst: {
+            args: Prisma.ConsultationCommentSummaryFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ConsultationCommentSummaryPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.ConsultationCommentSummaryFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ConsultationCommentSummaryPayload>
+          }
+          findMany: {
+            args: Prisma.ConsultationCommentSummaryFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ConsultationCommentSummaryPayload>[]
+          }
+          create: {
+            args: Prisma.ConsultationCommentSummaryCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ConsultationCommentSummaryPayload>
+          }
+          createMany: {
+            args: Prisma.ConsultationCommentSummaryCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.ConsultationCommentSummaryCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ConsultationCommentSummaryPayload>[]
+          }
+          delete: {
+            args: Prisma.ConsultationCommentSummaryDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ConsultationCommentSummaryPayload>
+          }
+          update: {
+            args: Prisma.ConsultationCommentSummaryUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ConsultationCommentSummaryPayload>
+          }
+          deleteMany: {
+            args: Prisma.ConsultationCommentSummaryDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.ConsultationCommentSummaryUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.ConsultationCommentSummaryUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ConsultationCommentSummaryPayload>[]
+          }
+          upsert: {
+            args: Prisma.ConsultationCommentSummaryUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ConsultationCommentSummaryPayload>
+          }
+          aggregate: {
+            args: Prisma.ConsultationCommentSummaryAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateConsultationCommentSummary>
+          }
+          groupBy: {
+            args: Prisma.ConsultationCommentSummaryGroupByArgs<ExtArgs>
+            result: $Utils.Optional<ConsultationCommentSummaryGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.ConsultationCommentSummaryCountArgs<ExtArgs>
+            result: $Utils.Optional<ConsultationCommentSummaryCountAggregateOutputType> | number
           }
         }
       }
@@ -5154,6 +5335,8 @@ export namespace Prisma {
     supplier?: SupplierOmit
     opportunity?: OpportunityOmit
     consultation?: ConsultationOmit
+    consultationComment?: ConsultationCommentOmit
+    consultationCommentSummary?: ConsultationCommentSummaryOmit
     award?: AwardOmit
     awardSupplier?: AwardSupplierOmit
     contract?: ContractOmit
@@ -6046,11 +6229,13 @@ export namespace Prisma {
   export type ConsultationCountOutputType = {
     source_records: number
     documents: number
+    comments: number
   }
 
   export type ConsultationCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     source_records?: boolean | ConsultationCountOutputTypeCountSource_recordsArgs
     documents?: boolean | ConsultationCountOutputTypeCountDocumentsArgs
+    comments?: boolean | ConsultationCountOutputTypeCountCommentsArgs
   }
 
   // Custom InputTypes
@@ -6076,6 +6261,13 @@ export namespace Prisma {
    */
   export type ConsultationCountOutputTypeCountDocumentsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: ProcurementDocumentWhereInput
+  }
+
+  /**
+   * ConsultationCountOutputType without action
+   */
+  export type ConsultationCountOutputTypeCountCommentsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: ConsultationCommentWhereInput
   }
 
 
@@ -28566,10 +28758,12 @@ export namespace Prisma {
 
   export type ConsultationAvgAggregateOutputType = {
     estimated_value: number | null
+    comment_count: number | null
   }
 
   export type ConsultationSumAggregateOutputType = {
     estimated_value: number | null
+    comment_count: number | null
   }
 
   export type ConsultationMinAggregateOutputType = {
@@ -28593,6 +28787,9 @@ export namespace Prisma {
     retrieved_at: Date | null
     source_updated_at: Date | null
     content_hash: string | null
+    comments_synced_at: Date | null
+    comment_count: number | null
+    summary_lock_until: Date | null
     created_at: Date | null
     updated_at: Date | null
   }
@@ -28618,6 +28815,9 @@ export namespace Prisma {
     retrieved_at: Date | null
     source_updated_at: Date | null
     content_hash: string | null
+    comments_synced_at: Date | null
+    comment_count: number | null
+    summary_lock_until: Date | null
     created_at: Date | null
     updated_at: Date | null
   }
@@ -28644,6 +28844,9 @@ export namespace Prisma {
     retrieved_at: number
     source_updated_at: number
     content_hash: number
+    comments_synced_at: number
+    comment_count: number
+    summary_lock_until: number
     created_at: number
     updated_at: number
     _all: number
@@ -28652,10 +28855,12 @@ export namespace Prisma {
 
   export type ConsultationAvgAggregateInputType = {
     estimated_value?: true
+    comment_count?: true
   }
 
   export type ConsultationSumAggregateInputType = {
     estimated_value?: true
+    comment_count?: true
   }
 
   export type ConsultationMinAggregateInputType = {
@@ -28679,6 +28884,9 @@ export namespace Prisma {
     retrieved_at?: true
     source_updated_at?: true
     content_hash?: true
+    comments_synced_at?: true
+    comment_count?: true
+    summary_lock_until?: true
     created_at?: true
     updated_at?: true
   }
@@ -28704,6 +28912,9 @@ export namespace Prisma {
     retrieved_at?: true
     source_updated_at?: true
     content_hash?: true
+    comments_synced_at?: true
+    comment_count?: true
+    summary_lock_until?: true
     created_at?: true
     updated_at?: true
   }
@@ -28730,6 +28941,9 @@ export namespace Prisma {
     retrieved_at?: true
     source_updated_at?: true
     content_hash?: true
+    comments_synced_at?: true
+    comment_count?: true
+    summary_lock_until?: true
     created_at?: true
     updated_at?: true
     _all?: true
@@ -28843,6 +29057,9 @@ export namespace Prisma {
     retrieved_at: Date
     source_updated_at: Date | null
     content_hash: string
+    comments_synced_at: Date | null
+    comment_count: number
+    summary_lock_until: Date | null
     created_at: Date
     updated_at: Date
     _count: ConsultationCountAggregateOutputType | null
@@ -28888,12 +29105,17 @@ export namespace Prisma {
     retrieved_at?: boolean
     source_updated_at?: boolean
     content_hash?: boolean
+    comments_synced_at?: boolean
+    comment_count?: boolean
+    summary_lock_until?: boolean
     created_at?: boolean
     updated_at?: boolean
     authority?: boolean | Consultation$authorityArgs<ExtArgs>
     opportunity?: boolean | Consultation$opportunityArgs<ExtArgs>
     source_records?: boolean | Consultation$source_recordsArgs<ExtArgs>
     documents?: boolean | Consultation$documentsArgs<ExtArgs>
+    comments?: boolean | Consultation$commentsArgs<ExtArgs>
+    comment_summary?: boolean | Consultation$comment_summaryArgs<ExtArgs>
     _count?: boolean | ConsultationCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["consultation"]>
 
@@ -28919,6 +29141,9 @@ export namespace Prisma {
     retrieved_at?: boolean
     source_updated_at?: boolean
     content_hash?: boolean
+    comments_synced_at?: boolean
+    comment_count?: boolean
+    summary_lock_until?: boolean
     created_at?: boolean
     updated_at?: boolean
     authority?: boolean | Consultation$authorityArgs<ExtArgs>
@@ -28947,6 +29172,9 @@ export namespace Prisma {
     retrieved_at?: boolean
     source_updated_at?: boolean
     content_hash?: boolean
+    comments_synced_at?: boolean
+    comment_count?: boolean
+    summary_lock_until?: boolean
     created_at?: boolean
     updated_at?: boolean
     authority?: boolean | Consultation$authorityArgs<ExtArgs>
@@ -28975,16 +29203,21 @@ export namespace Prisma {
     retrieved_at?: boolean
     source_updated_at?: boolean
     content_hash?: boolean
+    comments_synced_at?: boolean
+    comment_count?: boolean
+    summary_lock_until?: boolean
     created_at?: boolean
     updated_at?: boolean
   }
 
-  export type ConsultationOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "country_code" | "source_code" | "source_record_id" | "reference_number" | "title" | "normalized_title" | "description" | "status" | "authority_id" | "authority_name" | "published_at" | "comment_deadline" | "cpv_codes" | "estimated_value" | "consultation_type" | "official_url" | "opportunity_id" | "retrieved_at" | "source_updated_at" | "content_hash" | "created_at" | "updated_at", ExtArgs["result"]["consultation"]>
+  export type ConsultationOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "country_code" | "source_code" | "source_record_id" | "reference_number" | "title" | "normalized_title" | "description" | "status" | "authority_id" | "authority_name" | "published_at" | "comment_deadline" | "cpv_codes" | "estimated_value" | "consultation_type" | "official_url" | "opportunity_id" | "retrieved_at" | "source_updated_at" | "content_hash" | "comments_synced_at" | "comment_count" | "summary_lock_until" | "created_at" | "updated_at", ExtArgs["result"]["consultation"]>
   export type ConsultationInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     authority?: boolean | Consultation$authorityArgs<ExtArgs>
     opportunity?: boolean | Consultation$opportunityArgs<ExtArgs>
     source_records?: boolean | Consultation$source_recordsArgs<ExtArgs>
     documents?: boolean | Consultation$documentsArgs<ExtArgs>
+    comments?: boolean | Consultation$commentsArgs<ExtArgs>
+    comment_summary?: boolean | Consultation$comment_summaryArgs<ExtArgs>
     _count?: boolean | ConsultationCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type ConsultationIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -29003,6 +29236,8 @@ export namespace Prisma {
       opportunity: Prisma.$OpportunityPayload<ExtArgs> | null
       source_records: Prisma.$SourceRecordPayload<ExtArgs>[]
       documents: Prisma.$ProcurementDocumentPayload<ExtArgs>[]
+      comments: Prisma.$ConsultationCommentPayload<ExtArgs>[]
+      comment_summary: Prisma.$ConsultationCommentSummaryPayload<ExtArgs> | null
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -29026,6 +29261,18 @@ export namespace Prisma {
       retrieved_at: Date
       source_updated_at: Date | null
       content_hash: string
+      /**
+       * Public comments are copied from the official portal on demand; see ConsultationComment.
+       */
+      comments_synced_at: Date | null
+      /**
+       * Number of public (non-rejected) comments at the last sync. Drives the AI summary safety checks.
+       */
+      comment_count: number
+      /**
+       * Short-lived lock so only one AI summary generation runs per consultation at a time.
+       */
+      summary_lock_until: Date | null
       created_at: Date
       updated_at: Date
     }, ExtArgs["result"]["consultation"]>
@@ -29426,6 +29673,8 @@ export namespace Prisma {
     opportunity<T extends Consultation$opportunityArgs<ExtArgs> = {}>(args?: Subset<T, Consultation$opportunityArgs<ExtArgs>>): Prisma__OpportunityClient<$Result.GetResult<Prisma.$OpportunityPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     source_records<T extends Consultation$source_recordsArgs<ExtArgs> = {}>(args?: Subset<T, Consultation$source_recordsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SourceRecordPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     documents<T extends Consultation$documentsArgs<ExtArgs> = {}>(args?: Subset<T, Consultation$documentsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ProcurementDocumentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    comments<T extends Consultation$commentsArgs<ExtArgs> = {}>(args?: Subset<T, Consultation$commentsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ConsultationCommentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    comment_summary<T extends Consultation$comment_summaryArgs<ExtArgs> = {}>(args?: Subset<T, Consultation$comment_summaryArgs<ExtArgs>>): Prisma__ConsultationCommentSummaryClient<$Result.GetResult<Prisma.$ConsultationCommentSummaryPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -29476,6 +29725,9 @@ export namespace Prisma {
     readonly retrieved_at: FieldRef<"Consultation", 'DateTime'>
     readonly source_updated_at: FieldRef<"Consultation", 'DateTime'>
     readonly content_hash: FieldRef<"Consultation", 'String'>
+    readonly comments_synced_at: FieldRef<"Consultation", 'DateTime'>
+    readonly comment_count: FieldRef<"Consultation", 'Int'>
+    readonly summary_lock_until: FieldRef<"Consultation", 'DateTime'>
     readonly created_at: FieldRef<"Consultation", 'DateTime'>
     readonly updated_at: FieldRef<"Consultation", 'DateTime'>
   }
@@ -29965,6 +30217,49 @@ export namespace Prisma {
   }
 
   /**
+   * Consultation.comments
+   */
+  export type Consultation$commentsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ConsultationComment
+     */
+    select?: ConsultationCommentSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ConsultationComment
+     */
+    omit?: ConsultationCommentOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ConsultationCommentInclude<ExtArgs> | null
+    where?: ConsultationCommentWhereInput
+    orderBy?: ConsultationCommentOrderByWithRelationInput | ConsultationCommentOrderByWithRelationInput[]
+    cursor?: ConsultationCommentWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: ConsultationCommentScalarFieldEnum | ConsultationCommentScalarFieldEnum[]
+  }
+
+  /**
+   * Consultation.comment_summary
+   */
+  export type Consultation$comment_summaryArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ConsultationCommentSummary
+     */
+    select?: ConsultationCommentSummarySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ConsultationCommentSummary
+     */
+    omit?: ConsultationCommentSummaryOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ConsultationCommentSummaryInclude<ExtArgs> | null
+    where?: ConsultationCommentSummaryWhereInput
+  }
+
+  /**
    * Consultation without action
    */
   export type ConsultationDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -29980,6 +30275,2293 @@ export namespace Prisma {
      * Choose, which related nodes to fetch as well
      */
     include?: ConsultationInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model ConsultationComment
+   */
+
+  export type AggregateConsultationComment = {
+    _count: ConsultationCommentCountAggregateOutputType | null
+    _avg: ConsultationCommentAvgAggregateOutputType | null
+    _sum: ConsultationCommentSumAggregateOutputType | null
+    _min: ConsultationCommentMinAggregateOutputType | null
+    _max: ConsultationCommentMaxAggregateOutputType | null
+  }
+
+  export type ConsultationCommentAvgAggregateOutputType = {
+    source_comment_id: number | null
+  }
+
+  export type ConsultationCommentSumAggregateOutputType = {
+    source_comment_id: number | null
+  }
+
+  export type ConsultationCommentMinAggregateOutputType = {
+    id: string | null
+    consultation_id: string | null
+    source_comment_id: number | null
+    author_name: string | null
+    title: string | null
+    body: string | null
+    posted_at: Date | null
+    created_at: Date | null
+  }
+
+  export type ConsultationCommentMaxAggregateOutputType = {
+    id: string | null
+    consultation_id: string | null
+    source_comment_id: number | null
+    author_name: string | null
+    title: string | null
+    body: string | null
+    posted_at: Date | null
+    created_at: Date | null
+  }
+
+  export type ConsultationCommentCountAggregateOutputType = {
+    id: number
+    consultation_id: number
+    source_comment_id: number
+    author_name: number
+    title: number
+    body: number
+    posted_at: number
+    created_at: number
+    _all: number
+  }
+
+
+  export type ConsultationCommentAvgAggregateInputType = {
+    source_comment_id?: true
+  }
+
+  export type ConsultationCommentSumAggregateInputType = {
+    source_comment_id?: true
+  }
+
+  export type ConsultationCommentMinAggregateInputType = {
+    id?: true
+    consultation_id?: true
+    source_comment_id?: true
+    author_name?: true
+    title?: true
+    body?: true
+    posted_at?: true
+    created_at?: true
+  }
+
+  export type ConsultationCommentMaxAggregateInputType = {
+    id?: true
+    consultation_id?: true
+    source_comment_id?: true
+    author_name?: true
+    title?: true
+    body?: true
+    posted_at?: true
+    created_at?: true
+  }
+
+  export type ConsultationCommentCountAggregateInputType = {
+    id?: true
+    consultation_id?: true
+    source_comment_id?: true
+    author_name?: true
+    title?: true
+    body?: true
+    posted_at?: true
+    created_at?: true
+    _all?: true
+  }
+
+  export type ConsultationCommentAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which ConsultationComment to aggregate.
+     */
+    where?: ConsultationCommentWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ConsultationComments to fetch.
+     */
+    orderBy?: ConsultationCommentOrderByWithRelationInput | ConsultationCommentOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: ConsultationCommentWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ConsultationComments from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ConsultationComments.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned ConsultationComments
+    **/
+    _count?: true | ConsultationCommentCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: ConsultationCommentAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: ConsultationCommentSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: ConsultationCommentMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: ConsultationCommentMaxAggregateInputType
+  }
+
+  export type GetConsultationCommentAggregateType<T extends ConsultationCommentAggregateArgs> = {
+        [P in keyof T & keyof AggregateConsultationComment]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateConsultationComment[P]>
+      : GetScalarType<T[P], AggregateConsultationComment[P]>
+  }
+
+
+
+
+  export type ConsultationCommentGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: ConsultationCommentWhereInput
+    orderBy?: ConsultationCommentOrderByWithAggregationInput | ConsultationCommentOrderByWithAggregationInput[]
+    by: ConsultationCommentScalarFieldEnum[] | ConsultationCommentScalarFieldEnum
+    having?: ConsultationCommentScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: ConsultationCommentCountAggregateInputType | true
+    _avg?: ConsultationCommentAvgAggregateInputType
+    _sum?: ConsultationCommentSumAggregateInputType
+    _min?: ConsultationCommentMinAggregateInputType
+    _max?: ConsultationCommentMaxAggregateInputType
+  }
+
+  export type ConsultationCommentGroupByOutputType = {
+    id: string
+    consultation_id: string
+    source_comment_id: number
+    author_name: string | null
+    title: string | null
+    body: string
+    posted_at: Date | null
+    created_at: Date
+    _count: ConsultationCommentCountAggregateOutputType | null
+    _avg: ConsultationCommentAvgAggregateOutputType | null
+    _sum: ConsultationCommentSumAggregateOutputType | null
+    _min: ConsultationCommentMinAggregateOutputType | null
+    _max: ConsultationCommentMaxAggregateOutputType | null
+  }
+
+  type GetConsultationCommentGroupByPayload<T extends ConsultationCommentGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<ConsultationCommentGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof ConsultationCommentGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], ConsultationCommentGroupByOutputType[P]>
+            : GetScalarType<T[P], ConsultationCommentGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type ConsultationCommentSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    consultation_id?: boolean
+    source_comment_id?: boolean
+    author_name?: boolean
+    title?: boolean
+    body?: boolean
+    posted_at?: boolean
+    created_at?: boolean
+    consultation?: boolean | ConsultationDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["consultationComment"]>
+
+  export type ConsultationCommentSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    consultation_id?: boolean
+    source_comment_id?: boolean
+    author_name?: boolean
+    title?: boolean
+    body?: boolean
+    posted_at?: boolean
+    created_at?: boolean
+    consultation?: boolean | ConsultationDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["consultationComment"]>
+
+  export type ConsultationCommentSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    consultation_id?: boolean
+    source_comment_id?: boolean
+    author_name?: boolean
+    title?: boolean
+    body?: boolean
+    posted_at?: boolean
+    created_at?: boolean
+    consultation?: boolean | ConsultationDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["consultationComment"]>
+
+  export type ConsultationCommentSelectScalar = {
+    id?: boolean
+    consultation_id?: boolean
+    source_comment_id?: boolean
+    author_name?: boolean
+    title?: boolean
+    body?: boolean
+    posted_at?: boolean
+    created_at?: boolean
+  }
+
+  export type ConsultationCommentOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "consultation_id" | "source_comment_id" | "author_name" | "title" | "body" | "posted_at" | "created_at", ExtArgs["result"]["consultationComment"]>
+  export type ConsultationCommentInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    consultation?: boolean | ConsultationDefaultArgs<ExtArgs>
+  }
+  export type ConsultationCommentIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    consultation?: boolean | ConsultationDefaultArgs<ExtArgs>
+  }
+  export type ConsultationCommentIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    consultation?: boolean | ConsultationDefaultArgs<ExtArgs>
+  }
+
+  export type $ConsultationCommentPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "ConsultationComment"
+    objects: {
+      consultation: Prisma.$ConsultationPayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      consultation_id: string
+      /**
+       * The portal's own comment id; makes syncing idempotent.
+       */
+      source_comment_id: number
+      author_name: string | null
+      title: string | null
+      body: string
+      posted_at: Date | null
+      created_at: Date
+    }, ExtArgs["result"]["consultationComment"]>
+    composites: {}
+  }
+
+  type ConsultationCommentGetPayload<S extends boolean | null | undefined | ConsultationCommentDefaultArgs> = $Result.GetResult<Prisma.$ConsultationCommentPayload, S>
+
+  type ConsultationCommentCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<ConsultationCommentFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: ConsultationCommentCountAggregateInputType | true
+    }
+
+  export interface ConsultationCommentDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['ConsultationComment'], meta: { name: 'ConsultationComment' } }
+    /**
+     * Find zero or one ConsultationComment that matches the filter.
+     * @param {ConsultationCommentFindUniqueArgs} args - Arguments to find a ConsultationComment
+     * @example
+     * // Get one ConsultationComment
+     * const consultationComment = await prisma.consultationComment.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends ConsultationCommentFindUniqueArgs>(args: SelectSubset<T, ConsultationCommentFindUniqueArgs<ExtArgs>>): Prisma__ConsultationCommentClient<$Result.GetResult<Prisma.$ConsultationCommentPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one ConsultationComment that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {ConsultationCommentFindUniqueOrThrowArgs} args - Arguments to find a ConsultationComment
+     * @example
+     * // Get one ConsultationComment
+     * const consultationComment = await prisma.consultationComment.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends ConsultationCommentFindUniqueOrThrowArgs>(args: SelectSubset<T, ConsultationCommentFindUniqueOrThrowArgs<ExtArgs>>): Prisma__ConsultationCommentClient<$Result.GetResult<Prisma.$ConsultationCommentPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first ConsultationComment that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ConsultationCommentFindFirstArgs} args - Arguments to find a ConsultationComment
+     * @example
+     * // Get one ConsultationComment
+     * const consultationComment = await prisma.consultationComment.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends ConsultationCommentFindFirstArgs>(args?: SelectSubset<T, ConsultationCommentFindFirstArgs<ExtArgs>>): Prisma__ConsultationCommentClient<$Result.GetResult<Prisma.$ConsultationCommentPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first ConsultationComment that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ConsultationCommentFindFirstOrThrowArgs} args - Arguments to find a ConsultationComment
+     * @example
+     * // Get one ConsultationComment
+     * const consultationComment = await prisma.consultationComment.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends ConsultationCommentFindFirstOrThrowArgs>(args?: SelectSubset<T, ConsultationCommentFindFirstOrThrowArgs<ExtArgs>>): Prisma__ConsultationCommentClient<$Result.GetResult<Prisma.$ConsultationCommentPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more ConsultationComments that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ConsultationCommentFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all ConsultationComments
+     * const consultationComments = await prisma.consultationComment.findMany()
+     * 
+     * // Get first 10 ConsultationComments
+     * const consultationComments = await prisma.consultationComment.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const consultationCommentWithIdOnly = await prisma.consultationComment.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends ConsultationCommentFindManyArgs>(args?: SelectSubset<T, ConsultationCommentFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ConsultationCommentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a ConsultationComment.
+     * @param {ConsultationCommentCreateArgs} args - Arguments to create a ConsultationComment.
+     * @example
+     * // Create one ConsultationComment
+     * const ConsultationComment = await prisma.consultationComment.create({
+     *   data: {
+     *     // ... data to create a ConsultationComment
+     *   }
+     * })
+     * 
+     */
+    create<T extends ConsultationCommentCreateArgs>(args: SelectSubset<T, ConsultationCommentCreateArgs<ExtArgs>>): Prisma__ConsultationCommentClient<$Result.GetResult<Prisma.$ConsultationCommentPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many ConsultationComments.
+     * @param {ConsultationCommentCreateManyArgs} args - Arguments to create many ConsultationComments.
+     * @example
+     * // Create many ConsultationComments
+     * const consultationComment = await prisma.consultationComment.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends ConsultationCommentCreateManyArgs>(args?: SelectSubset<T, ConsultationCommentCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many ConsultationComments and returns the data saved in the database.
+     * @param {ConsultationCommentCreateManyAndReturnArgs} args - Arguments to create many ConsultationComments.
+     * @example
+     * // Create many ConsultationComments
+     * const consultationComment = await prisma.consultationComment.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many ConsultationComments and only return the `id`
+     * const consultationCommentWithIdOnly = await prisma.consultationComment.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends ConsultationCommentCreateManyAndReturnArgs>(args?: SelectSubset<T, ConsultationCommentCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ConsultationCommentPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a ConsultationComment.
+     * @param {ConsultationCommentDeleteArgs} args - Arguments to delete one ConsultationComment.
+     * @example
+     * // Delete one ConsultationComment
+     * const ConsultationComment = await prisma.consultationComment.delete({
+     *   where: {
+     *     // ... filter to delete one ConsultationComment
+     *   }
+     * })
+     * 
+     */
+    delete<T extends ConsultationCommentDeleteArgs>(args: SelectSubset<T, ConsultationCommentDeleteArgs<ExtArgs>>): Prisma__ConsultationCommentClient<$Result.GetResult<Prisma.$ConsultationCommentPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one ConsultationComment.
+     * @param {ConsultationCommentUpdateArgs} args - Arguments to update one ConsultationComment.
+     * @example
+     * // Update one ConsultationComment
+     * const consultationComment = await prisma.consultationComment.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends ConsultationCommentUpdateArgs>(args: SelectSubset<T, ConsultationCommentUpdateArgs<ExtArgs>>): Prisma__ConsultationCommentClient<$Result.GetResult<Prisma.$ConsultationCommentPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more ConsultationComments.
+     * @param {ConsultationCommentDeleteManyArgs} args - Arguments to filter ConsultationComments to delete.
+     * @example
+     * // Delete a few ConsultationComments
+     * const { count } = await prisma.consultationComment.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends ConsultationCommentDeleteManyArgs>(args?: SelectSubset<T, ConsultationCommentDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more ConsultationComments.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ConsultationCommentUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many ConsultationComments
+     * const consultationComment = await prisma.consultationComment.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends ConsultationCommentUpdateManyArgs>(args: SelectSubset<T, ConsultationCommentUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more ConsultationComments and returns the data updated in the database.
+     * @param {ConsultationCommentUpdateManyAndReturnArgs} args - Arguments to update many ConsultationComments.
+     * @example
+     * // Update many ConsultationComments
+     * const consultationComment = await prisma.consultationComment.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more ConsultationComments and only return the `id`
+     * const consultationCommentWithIdOnly = await prisma.consultationComment.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends ConsultationCommentUpdateManyAndReturnArgs>(args: SelectSubset<T, ConsultationCommentUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ConsultationCommentPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one ConsultationComment.
+     * @param {ConsultationCommentUpsertArgs} args - Arguments to update or create a ConsultationComment.
+     * @example
+     * // Update or create a ConsultationComment
+     * const consultationComment = await prisma.consultationComment.upsert({
+     *   create: {
+     *     // ... data to create a ConsultationComment
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the ConsultationComment we want to update
+     *   }
+     * })
+     */
+    upsert<T extends ConsultationCommentUpsertArgs>(args: SelectSubset<T, ConsultationCommentUpsertArgs<ExtArgs>>): Prisma__ConsultationCommentClient<$Result.GetResult<Prisma.$ConsultationCommentPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of ConsultationComments.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ConsultationCommentCountArgs} args - Arguments to filter ConsultationComments to count.
+     * @example
+     * // Count the number of ConsultationComments
+     * const count = await prisma.consultationComment.count({
+     *   where: {
+     *     // ... the filter for the ConsultationComments we want to count
+     *   }
+     * })
+    **/
+    count<T extends ConsultationCommentCountArgs>(
+      args?: Subset<T, ConsultationCommentCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], ConsultationCommentCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a ConsultationComment.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ConsultationCommentAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends ConsultationCommentAggregateArgs>(args: Subset<T, ConsultationCommentAggregateArgs>): Prisma.PrismaPromise<GetConsultationCommentAggregateType<T>>
+
+    /**
+     * Group by ConsultationComment.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ConsultationCommentGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends ConsultationCommentGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: ConsultationCommentGroupByArgs['orderBy'] }
+        : { orderBy?: ConsultationCommentGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, ConsultationCommentGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetConsultationCommentGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the ConsultationComment model
+   */
+  readonly fields: ConsultationCommentFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for ConsultationComment.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__ConsultationCommentClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    consultation<T extends ConsultationDefaultArgs<ExtArgs> = {}>(args?: Subset<T, ConsultationDefaultArgs<ExtArgs>>): Prisma__ConsultationClient<$Result.GetResult<Prisma.$ConsultationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the ConsultationComment model
+   */
+  interface ConsultationCommentFieldRefs {
+    readonly id: FieldRef<"ConsultationComment", 'String'>
+    readonly consultation_id: FieldRef<"ConsultationComment", 'String'>
+    readonly source_comment_id: FieldRef<"ConsultationComment", 'Int'>
+    readonly author_name: FieldRef<"ConsultationComment", 'String'>
+    readonly title: FieldRef<"ConsultationComment", 'String'>
+    readonly body: FieldRef<"ConsultationComment", 'String'>
+    readonly posted_at: FieldRef<"ConsultationComment", 'DateTime'>
+    readonly created_at: FieldRef<"ConsultationComment", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * ConsultationComment findUnique
+   */
+  export type ConsultationCommentFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ConsultationComment
+     */
+    select?: ConsultationCommentSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ConsultationComment
+     */
+    omit?: ConsultationCommentOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ConsultationCommentInclude<ExtArgs> | null
+    /**
+     * Filter, which ConsultationComment to fetch.
+     */
+    where: ConsultationCommentWhereUniqueInput
+  }
+
+  /**
+   * ConsultationComment findUniqueOrThrow
+   */
+  export type ConsultationCommentFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ConsultationComment
+     */
+    select?: ConsultationCommentSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ConsultationComment
+     */
+    omit?: ConsultationCommentOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ConsultationCommentInclude<ExtArgs> | null
+    /**
+     * Filter, which ConsultationComment to fetch.
+     */
+    where: ConsultationCommentWhereUniqueInput
+  }
+
+  /**
+   * ConsultationComment findFirst
+   */
+  export type ConsultationCommentFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ConsultationComment
+     */
+    select?: ConsultationCommentSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ConsultationComment
+     */
+    omit?: ConsultationCommentOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ConsultationCommentInclude<ExtArgs> | null
+    /**
+     * Filter, which ConsultationComment to fetch.
+     */
+    where?: ConsultationCommentWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ConsultationComments to fetch.
+     */
+    orderBy?: ConsultationCommentOrderByWithRelationInput | ConsultationCommentOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for ConsultationComments.
+     */
+    cursor?: ConsultationCommentWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ConsultationComments from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ConsultationComments.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of ConsultationComments.
+     */
+    distinct?: ConsultationCommentScalarFieldEnum | ConsultationCommentScalarFieldEnum[]
+  }
+
+  /**
+   * ConsultationComment findFirstOrThrow
+   */
+  export type ConsultationCommentFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ConsultationComment
+     */
+    select?: ConsultationCommentSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ConsultationComment
+     */
+    omit?: ConsultationCommentOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ConsultationCommentInclude<ExtArgs> | null
+    /**
+     * Filter, which ConsultationComment to fetch.
+     */
+    where?: ConsultationCommentWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ConsultationComments to fetch.
+     */
+    orderBy?: ConsultationCommentOrderByWithRelationInput | ConsultationCommentOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for ConsultationComments.
+     */
+    cursor?: ConsultationCommentWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ConsultationComments from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ConsultationComments.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of ConsultationComments.
+     */
+    distinct?: ConsultationCommentScalarFieldEnum | ConsultationCommentScalarFieldEnum[]
+  }
+
+  /**
+   * ConsultationComment findMany
+   */
+  export type ConsultationCommentFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ConsultationComment
+     */
+    select?: ConsultationCommentSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ConsultationComment
+     */
+    omit?: ConsultationCommentOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ConsultationCommentInclude<ExtArgs> | null
+    /**
+     * Filter, which ConsultationComments to fetch.
+     */
+    where?: ConsultationCommentWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ConsultationComments to fetch.
+     */
+    orderBy?: ConsultationCommentOrderByWithRelationInput | ConsultationCommentOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing ConsultationComments.
+     */
+    cursor?: ConsultationCommentWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ConsultationComments from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ConsultationComments.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of ConsultationComments.
+     */
+    distinct?: ConsultationCommentScalarFieldEnum | ConsultationCommentScalarFieldEnum[]
+  }
+
+  /**
+   * ConsultationComment create
+   */
+  export type ConsultationCommentCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ConsultationComment
+     */
+    select?: ConsultationCommentSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ConsultationComment
+     */
+    omit?: ConsultationCommentOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ConsultationCommentInclude<ExtArgs> | null
+    /**
+     * The data needed to create a ConsultationComment.
+     */
+    data: XOR<ConsultationCommentCreateInput, ConsultationCommentUncheckedCreateInput>
+  }
+
+  /**
+   * ConsultationComment createMany
+   */
+  export type ConsultationCommentCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many ConsultationComments.
+     */
+    data: ConsultationCommentCreateManyInput | ConsultationCommentCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * ConsultationComment createManyAndReturn
+   */
+  export type ConsultationCommentCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ConsultationComment
+     */
+    select?: ConsultationCommentSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the ConsultationComment
+     */
+    omit?: ConsultationCommentOmit<ExtArgs> | null
+    /**
+     * The data used to create many ConsultationComments.
+     */
+    data: ConsultationCommentCreateManyInput | ConsultationCommentCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ConsultationCommentIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * ConsultationComment update
+   */
+  export type ConsultationCommentUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ConsultationComment
+     */
+    select?: ConsultationCommentSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ConsultationComment
+     */
+    omit?: ConsultationCommentOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ConsultationCommentInclude<ExtArgs> | null
+    /**
+     * The data needed to update a ConsultationComment.
+     */
+    data: XOR<ConsultationCommentUpdateInput, ConsultationCommentUncheckedUpdateInput>
+    /**
+     * Choose, which ConsultationComment to update.
+     */
+    where: ConsultationCommentWhereUniqueInput
+  }
+
+  /**
+   * ConsultationComment updateMany
+   */
+  export type ConsultationCommentUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update ConsultationComments.
+     */
+    data: XOR<ConsultationCommentUpdateManyMutationInput, ConsultationCommentUncheckedUpdateManyInput>
+    /**
+     * Filter which ConsultationComments to update
+     */
+    where?: ConsultationCommentWhereInput
+    /**
+     * Limit how many ConsultationComments to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * ConsultationComment updateManyAndReturn
+   */
+  export type ConsultationCommentUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ConsultationComment
+     */
+    select?: ConsultationCommentSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the ConsultationComment
+     */
+    omit?: ConsultationCommentOmit<ExtArgs> | null
+    /**
+     * The data used to update ConsultationComments.
+     */
+    data: XOR<ConsultationCommentUpdateManyMutationInput, ConsultationCommentUncheckedUpdateManyInput>
+    /**
+     * Filter which ConsultationComments to update
+     */
+    where?: ConsultationCommentWhereInput
+    /**
+     * Limit how many ConsultationComments to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ConsultationCommentIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * ConsultationComment upsert
+   */
+  export type ConsultationCommentUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ConsultationComment
+     */
+    select?: ConsultationCommentSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ConsultationComment
+     */
+    omit?: ConsultationCommentOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ConsultationCommentInclude<ExtArgs> | null
+    /**
+     * The filter to search for the ConsultationComment to update in case it exists.
+     */
+    where: ConsultationCommentWhereUniqueInput
+    /**
+     * In case the ConsultationComment found by the `where` argument doesn't exist, create a new ConsultationComment with this data.
+     */
+    create: XOR<ConsultationCommentCreateInput, ConsultationCommentUncheckedCreateInput>
+    /**
+     * In case the ConsultationComment was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<ConsultationCommentUpdateInput, ConsultationCommentUncheckedUpdateInput>
+  }
+
+  /**
+   * ConsultationComment delete
+   */
+  export type ConsultationCommentDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ConsultationComment
+     */
+    select?: ConsultationCommentSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ConsultationComment
+     */
+    omit?: ConsultationCommentOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ConsultationCommentInclude<ExtArgs> | null
+    /**
+     * Filter which ConsultationComment to delete.
+     */
+    where: ConsultationCommentWhereUniqueInput
+  }
+
+  /**
+   * ConsultationComment deleteMany
+   */
+  export type ConsultationCommentDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which ConsultationComments to delete
+     */
+    where?: ConsultationCommentWhereInput
+    /**
+     * Limit how many ConsultationComments to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * ConsultationComment without action
+   */
+  export type ConsultationCommentDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ConsultationComment
+     */
+    select?: ConsultationCommentSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ConsultationComment
+     */
+    omit?: ConsultationCommentOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ConsultationCommentInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model ConsultationCommentSummary
+   */
+
+  export type AggregateConsultationCommentSummary = {
+    _count: ConsultationCommentSummaryCountAggregateOutputType | null
+    _avg: ConsultationCommentSummaryAvgAggregateOutputType | null
+    _sum: ConsultationCommentSummarySumAggregateOutputType | null
+    _min: ConsultationCommentSummaryMinAggregateOutputType | null
+    _max: ConsultationCommentSummaryMaxAggregateOutputType | null
+  }
+
+  export type ConsultationCommentSummaryAvgAggregateOutputType = {
+    comment_count: number | null
+  }
+
+  export type ConsultationCommentSummarySumAggregateOutputType = {
+    comment_count: number | null
+  }
+
+  export type ConsultationCommentSummaryMinAggregateOutputType = {
+    id: string | null
+    consultation_id: string | null
+    summary: string | null
+    comment_count: number | null
+    model: string | null
+    prompt_version: string | null
+    generated_at: Date | null
+    updated_at: Date | null
+  }
+
+  export type ConsultationCommentSummaryMaxAggregateOutputType = {
+    id: string | null
+    consultation_id: string | null
+    summary: string | null
+    comment_count: number | null
+    model: string | null
+    prompt_version: string | null
+    generated_at: Date | null
+    updated_at: Date | null
+  }
+
+  export type ConsultationCommentSummaryCountAggregateOutputType = {
+    id: number
+    consultation_id: number
+    summary: number
+    key_points: number
+    comment_count: number
+    model: number
+    prompt_version: number
+    generated_at: number
+    updated_at: number
+    _all: number
+  }
+
+
+  export type ConsultationCommentSummaryAvgAggregateInputType = {
+    comment_count?: true
+  }
+
+  export type ConsultationCommentSummarySumAggregateInputType = {
+    comment_count?: true
+  }
+
+  export type ConsultationCommentSummaryMinAggregateInputType = {
+    id?: true
+    consultation_id?: true
+    summary?: true
+    comment_count?: true
+    model?: true
+    prompt_version?: true
+    generated_at?: true
+    updated_at?: true
+  }
+
+  export type ConsultationCommentSummaryMaxAggregateInputType = {
+    id?: true
+    consultation_id?: true
+    summary?: true
+    comment_count?: true
+    model?: true
+    prompt_version?: true
+    generated_at?: true
+    updated_at?: true
+  }
+
+  export type ConsultationCommentSummaryCountAggregateInputType = {
+    id?: true
+    consultation_id?: true
+    summary?: true
+    key_points?: true
+    comment_count?: true
+    model?: true
+    prompt_version?: true
+    generated_at?: true
+    updated_at?: true
+    _all?: true
+  }
+
+  export type ConsultationCommentSummaryAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which ConsultationCommentSummary to aggregate.
+     */
+    where?: ConsultationCommentSummaryWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ConsultationCommentSummaries to fetch.
+     */
+    orderBy?: ConsultationCommentSummaryOrderByWithRelationInput | ConsultationCommentSummaryOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: ConsultationCommentSummaryWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ConsultationCommentSummaries from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ConsultationCommentSummaries.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned ConsultationCommentSummaries
+    **/
+    _count?: true | ConsultationCommentSummaryCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: ConsultationCommentSummaryAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: ConsultationCommentSummarySumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: ConsultationCommentSummaryMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: ConsultationCommentSummaryMaxAggregateInputType
+  }
+
+  export type GetConsultationCommentSummaryAggregateType<T extends ConsultationCommentSummaryAggregateArgs> = {
+        [P in keyof T & keyof AggregateConsultationCommentSummary]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateConsultationCommentSummary[P]>
+      : GetScalarType<T[P], AggregateConsultationCommentSummary[P]>
+  }
+
+
+
+
+  export type ConsultationCommentSummaryGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: ConsultationCommentSummaryWhereInput
+    orderBy?: ConsultationCommentSummaryOrderByWithAggregationInput | ConsultationCommentSummaryOrderByWithAggregationInput[]
+    by: ConsultationCommentSummaryScalarFieldEnum[] | ConsultationCommentSummaryScalarFieldEnum
+    having?: ConsultationCommentSummaryScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: ConsultationCommentSummaryCountAggregateInputType | true
+    _avg?: ConsultationCommentSummaryAvgAggregateInputType
+    _sum?: ConsultationCommentSummarySumAggregateInputType
+    _min?: ConsultationCommentSummaryMinAggregateInputType
+    _max?: ConsultationCommentSummaryMaxAggregateInputType
+  }
+
+  export type ConsultationCommentSummaryGroupByOutputType = {
+    id: string
+    consultation_id: string
+    summary: string
+    key_points: string[]
+    comment_count: number
+    model: string
+    prompt_version: string
+    generated_at: Date
+    updated_at: Date
+    _count: ConsultationCommentSummaryCountAggregateOutputType | null
+    _avg: ConsultationCommentSummaryAvgAggregateOutputType | null
+    _sum: ConsultationCommentSummarySumAggregateOutputType | null
+    _min: ConsultationCommentSummaryMinAggregateOutputType | null
+    _max: ConsultationCommentSummaryMaxAggregateOutputType | null
+  }
+
+  type GetConsultationCommentSummaryGroupByPayload<T extends ConsultationCommentSummaryGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<ConsultationCommentSummaryGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof ConsultationCommentSummaryGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], ConsultationCommentSummaryGroupByOutputType[P]>
+            : GetScalarType<T[P], ConsultationCommentSummaryGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type ConsultationCommentSummarySelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    consultation_id?: boolean
+    summary?: boolean
+    key_points?: boolean
+    comment_count?: boolean
+    model?: boolean
+    prompt_version?: boolean
+    generated_at?: boolean
+    updated_at?: boolean
+    consultation?: boolean | ConsultationDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["consultationCommentSummary"]>
+
+  export type ConsultationCommentSummarySelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    consultation_id?: boolean
+    summary?: boolean
+    key_points?: boolean
+    comment_count?: boolean
+    model?: boolean
+    prompt_version?: boolean
+    generated_at?: boolean
+    updated_at?: boolean
+    consultation?: boolean | ConsultationDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["consultationCommentSummary"]>
+
+  export type ConsultationCommentSummarySelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    consultation_id?: boolean
+    summary?: boolean
+    key_points?: boolean
+    comment_count?: boolean
+    model?: boolean
+    prompt_version?: boolean
+    generated_at?: boolean
+    updated_at?: boolean
+    consultation?: boolean | ConsultationDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["consultationCommentSummary"]>
+
+  export type ConsultationCommentSummarySelectScalar = {
+    id?: boolean
+    consultation_id?: boolean
+    summary?: boolean
+    key_points?: boolean
+    comment_count?: boolean
+    model?: boolean
+    prompt_version?: boolean
+    generated_at?: boolean
+    updated_at?: boolean
+  }
+
+  export type ConsultationCommentSummaryOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "consultation_id" | "summary" | "key_points" | "comment_count" | "model" | "prompt_version" | "generated_at" | "updated_at", ExtArgs["result"]["consultationCommentSummary"]>
+  export type ConsultationCommentSummaryInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    consultation?: boolean | ConsultationDefaultArgs<ExtArgs>
+  }
+  export type ConsultationCommentSummaryIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    consultation?: boolean | ConsultationDefaultArgs<ExtArgs>
+  }
+  export type ConsultationCommentSummaryIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    consultation?: boolean | ConsultationDefaultArgs<ExtArgs>
+  }
+
+  export type $ConsultationCommentSummaryPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "ConsultationCommentSummary"
+    objects: {
+      consultation: Prisma.$ConsultationPayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      consultation_id: string
+      summary: string
+      key_points: string[]
+      /**
+       * How many public comments the summary was generated from. A new summary is only allowed once the live count differs.
+       */
+      comment_count: number
+      model: string
+      prompt_version: string
+      generated_at: Date
+      updated_at: Date
+    }, ExtArgs["result"]["consultationCommentSummary"]>
+    composites: {}
+  }
+
+  type ConsultationCommentSummaryGetPayload<S extends boolean | null | undefined | ConsultationCommentSummaryDefaultArgs> = $Result.GetResult<Prisma.$ConsultationCommentSummaryPayload, S>
+
+  type ConsultationCommentSummaryCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<ConsultationCommentSummaryFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: ConsultationCommentSummaryCountAggregateInputType | true
+    }
+
+  export interface ConsultationCommentSummaryDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['ConsultationCommentSummary'], meta: { name: 'ConsultationCommentSummary' } }
+    /**
+     * Find zero or one ConsultationCommentSummary that matches the filter.
+     * @param {ConsultationCommentSummaryFindUniqueArgs} args - Arguments to find a ConsultationCommentSummary
+     * @example
+     * // Get one ConsultationCommentSummary
+     * const consultationCommentSummary = await prisma.consultationCommentSummary.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends ConsultationCommentSummaryFindUniqueArgs>(args: SelectSubset<T, ConsultationCommentSummaryFindUniqueArgs<ExtArgs>>): Prisma__ConsultationCommentSummaryClient<$Result.GetResult<Prisma.$ConsultationCommentSummaryPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one ConsultationCommentSummary that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {ConsultationCommentSummaryFindUniqueOrThrowArgs} args - Arguments to find a ConsultationCommentSummary
+     * @example
+     * // Get one ConsultationCommentSummary
+     * const consultationCommentSummary = await prisma.consultationCommentSummary.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends ConsultationCommentSummaryFindUniqueOrThrowArgs>(args: SelectSubset<T, ConsultationCommentSummaryFindUniqueOrThrowArgs<ExtArgs>>): Prisma__ConsultationCommentSummaryClient<$Result.GetResult<Prisma.$ConsultationCommentSummaryPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first ConsultationCommentSummary that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ConsultationCommentSummaryFindFirstArgs} args - Arguments to find a ConsultationCommentSummary
+     * @example
+     * // Get one ConsultationCommentSummary
+     * const consultationCommentSummary = await prisma.consultationCommentSummary.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends ConsultationCommentSummaryFindFirstArgs>(args?: SelectSubset<T, ConsultationCommentSummaryFindFirstArgs<ExtArgs>>): Prisma__ConsultationCommentSummaryClient<$Result.GetResult<Prisma.$ConsultationCommentSummaryPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first ConsultationCommentSummary that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ConsultationCommentSummaryFindFirstOrThrowArgs} args - Arguments to find a ConsultationCommentSummary
+     * @example
+     * // Get one ConsultationCommentSummary
+     * const consultationCommentSummary = await prisma.consultationCommentSummary.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends ConsultationCommentSummaryFindFirstOrThrowArgs>(args?: SelectSubset<T, ConsultationCommentSummaryFindFirstOrThrowArgs<ExtArgs>>): Prisma__ConsultationCommentSummaryClient<$Result.GetResult<Prisma.$ConsultationCommentSummaryPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more ConsultationCommentSummaries that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ConsultationCommentSummaryFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all ConsultationCommentSummaries
+     * const consultationCommentSummaries = await prisma.consultationCommentSummary.findMany()
+     * 
+     * // Get first 10 ConsultationCommentSummaries
+     * const consultationCommentSummaries = await prisma.consultationCommentSummary.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const consultationCommentSummaryWithIdOnly = await prisma.consultationCommentSummary.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends ConsultationCommentSummaryFindManyArgs>(args?: SelectSubset<T, ConsultationCommentSummaryFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ConsultationCommentSummaryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a ConsultationCommentSummary.
+     * @param {ConsultationCommentSummaryCreateArgs} args - Arguments to create a ConsultationCommentSummary.
+     * @example
+     * // Create one ConsultationCommentSummary
+     * const ConsultationCommentSummary = await prisma.consultationCommentSummary.create({
+     *   data: {
+     *     // ... data to create a ConsultationCommentSummary
+     *   }
+     * })
+     * 
+     */
+    create<T extends ConsultationCommentSummaryCreateArgs>(args: SelectSubset<T, ConsultationCommentSummaryCreateArgs<ExtArgs>>): Prisma__ConsultationCommentSummaryClient<$Result.GetResult<Prisma.$ConsultationCommentSummaryPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many ConsultationCommentSummaries.
+     * @param {ConsultationCommentSummaryCreateManyArgs} args - Arguments to create many ConsultationCommentSummaries.
+     * @example
+     * // Create many ConsultationCommentSummaries
+     * const consultationCommentSummary = await prisma.consultationCommentSummary.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends ConsultationCommentSummaryCreateManyArgs>(args?: SelectSubset<T, ConsultationCommentSummaryCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many ConsultationCommentSummaries and returns the data saved in the database.
+     * @param {ConsultationCommentSummaryCreateManyAndReturnArgs} args - Arguments to create many ConsultationCommentSummaries.
+     * @example
+     * // Create many ConsultationCommentSummaries
+     * const consultationCommentSummary = await prisma.consultationCommentSummary.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many ConsultationCommentSummaries and only return the `id`
+     * const consultationCommentSummaryWithIdOnly = await prisma.consultationCommentSummary.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends ConsultationCommentSummaryCreateManyAndReturnArgs>(args?: SelectSubset<T, ConsultationCommentSummaryCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ConsultationCommentSummaryPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a ConsultationCommentSummary.
+     * @param {ConsultationCommentSummaryDeleteArgs} args - Arguments to delete one ConsultationCommentSummary.
+     * @example
+     * // Delete one ConsultationCommentSummary
+     * const ConsultationCommentSummary = await prisma.consultationCommentSummary.delete({
+     *   where: {
+     *     // ... filter to delete one ConsultationCommentSummary
+     *   }
+     * })
+     * 
+     */
+    delete<T extends ConsultationCommentSummaryDeleteArgs>(args: SelectSubset<T, ConsultationCommentSummaryDeleteArgs<ExtArgs>>): Prisma__ConsultationCommentSummaryClient<$Result.GetResult<Prisma.$ConsultationCommentSummaryPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one ConsultationCommentSummary.
+     * @param {ConsultationCommentSummaryUpdateArgs} args - Arguments to update one ConsultationCommentSummary.
+     * @example
+     * // Update one ConsultationCommentSummary
+     * const consultationCommentSummary = await prisma.consultationCommentSummary.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends ConsultationCommentSummaryUpdateArgs>(args: SelectSubset<T, ConsultationCommentSummaryUpdateArgs<ExtArgs>>): Prisma__ConsultationCommentSummaryClient<$Result.GetResult<Prisma.$ConsultationCommentSummaryPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more ConsultationCommentSummaries.
+     * @param {ConsultationCommentSummaryDeleteManyArgs} args - Arguments to filter ConsultationCommentSummaries to delete.
+     * @example
+     * // Delete a few ConsultationCommentSummaries
+     * const { count } = await prisma.consultationCommentSummary.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends ConsultationCommentSummaryDeleteManyArgs>(args?: SelectSubset<T, ConsultationCommentSummaryDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more ConsultationCommentSummaries.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ConsultationCommentSummaryUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many ConsultationCommentSummaries
+     * const consultationCommentSummary = await prisma.consultationCommentSummary.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends ConsultationCommentSummaryUpdateManyArgs>(args: SelectSubset<T, ConsultationCommentSummaryUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more ConsultationCommentSummaries and returns the data updated in the database.
+     * @param {ConsultationCommentSummaryUpdateManyAndReturnArgs} args - Arguments to update many ConsultationCommentSummaries.
+     * @example
+     * // Update many ConsultationCommentSummaries
+     * const consultationCommentSummary = await prisma.consultationCommentSummary.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more ConsultationCommentSummaries and only return the `id`
+     * const consultationCommentSummaryWithIdOnly = await prisma.consultationCommentSummary.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends ConsultationCommentSummaryUpdateManyAndReturnArgs>(args: SelectSubset<T, ConsultationCommentSummaryUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ConsultationCommentSummaryPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one ConsultationCommentSummary.
+     * @param {ConsultationCommentSummaryUpsertArgs} args - Arguments to update or create a ConsultationCommentSummary.
+     * @example
+     * // Update or create a ConsultationCommentSummary
+     * const consultationCommentSummary = await prisma.consultationCommentSummary.upsert({
+     *   create: {
+     *     // ... data to create a ConsultationCommentSummary
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the ConsultationCommentSummary we want to update
+     *   }
+     * })
+     */
+    upsert<T extends ConsultationCommentSummaryUpsertArgs>(args: SelectSubset<T, ConsultationCommentSummaryUpsertArgs<ExtArgs>>): Prisma__ConsultationCommentSummaryClient<$Result.GetResult<Prisma.$ConsultationCommentSummaryPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of ConsultationCommentSummaries.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ConsultationCommentSummaryCountArgs} args - Arguments to filter ConsultationCommentSummaries to count.
+     * @example
+     * // Count the number of ConsultationCommentSummaries
+     * const count = await prisma.consultationCommentSummary.count({
+     *   where: {
+     *     // ... the filter for the ConsultationCommentSummaries we want to count
+     *   }
+     * })
+    **/
+    count<T extends ConsultationCommentSummaryCountArgs>(
+      args?: Subset<T, ConsultationCommentSummaryCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], ConsultationCommentSummaryCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a ConsultationCommentSummary.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ConsultationCommentSummaryAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends ConsultationCommentSummaryAggregateArgs>(args: Subset<T, ConsultationCommentSummaryAggregateArgs>): Prisma.PrismaPromise<GetConsultationCommentSummaryAggregateType<T>>
+
+    /**
+     * Group by ConsultationCommentSummary.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ConsultationCommentSummaryGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends ConsultationCommentSummaryGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: ConsultationCommentSummaryGroupByArgs['orderBy'] }
+        : { orderBy?: ConsultationCommentSummaryGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, ConsultationCommentSummaryGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetConsultationCommentSummaryGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the ConsultationCommentSummary model
+   */
+  readonly fields: ConsultationCommentSummaryFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for ConsultationCommentSummary.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__ConsultationCommentSummaryClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    consultation<T extends ConsultationDefaultArgs<ExtArgs> = {}>(args?: Subset<T, ConsultationDefaultArgs<ExtArgs>>): Prisma__ConsultationClient<$Result.GetResult<Prisma.$ConsultationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the ConsultationCommentSummary model
+   */
+  interface ConsultationCommentSummaryFieldRefs {
+    readonly id: FieldRef<"ConsultationCommentSummary", 'String'>
+    readonly consultation_id: FieldRef<"ConsultationCommentSummary", 'String'>
+    readonly summary: FieldRef<"ConsultationCommentSummary", 'String'>
+    readonly key_points: FieldRef<"ConsultationCommentSummary", 'String[]'>
+    readonly comment_count: FieldRef<"ConsultationCommentSummary", 'Int'>
+    readonly model: FieldRef<"ConsultationCommentSummary", 'String'>
+    readonly prompt_version: FieldRef<"ConsultationCommentSummary", 'String'>
+    readonly generated_at: FieldRef<"ConsultationCommentSummary", 'DateTime'>
+    readonly updated_at: FieldRef<"ConsultationCommentSummary", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * ConsultationCommentSummary findUnique
+   */
+  export type ConsultationCommentSummaryFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ConsultationCommentSummary
+     */
+    select?: ConsultationCommentSummarySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ConsultationCommentSummary
+     */
+    omit?: ConsultationCommentSummaryOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ConsultationCommentSummaryInclude<ExtArgs> | null
+    /**
+     * Filter, which ConsultationCommentSummary to fetch.
+     */
+    where: ConsultationCommentSummaryWhereUniqueInput
+  }
+
+  /**
+   * ConsultationCommentSummary findUniqueOrThrow
+   */
+  export type ConsultationCommentSummaryFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ConsultationCommentSummary
+     */
+    select?: ConsultationCommentSummarySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ConsultationCommentSummary
+     */
+    omit?: ConsultationCommentSummaryOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ConsultationCommentSummaryInclude<ExtArgs> | null
+    /**
+     * Filter, which ConsultationCommentSummary to fetch.
+     */
+    where: ConsultationCommentSummaryWhereUniqueInput
+  }
+
+  /**
+   * ConsultationCommentSummary findFirst
+   */
+  export type ConsultationCommentSummaryFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ConsultationCommentSummary
+     */
+    select?: ConsultationCommentSummarySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ConsultationCommentSummary
+     */
+    omit?: ConsultationCommentSummaryOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ConsultationCommentSummaryInclude<ExtArgs> | null
+    /**
+     * Filter, which ConsultationCommentSummary to fetch.
+     */
+    where?: ConsultationCommentSummaryWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ConsultationCommentSummaries to fetch.
+     */
+    orderBy?: ConsultationCommentSummaryOrderByWithRelationInput | ConsultationCommentSummaryOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for ConsultationCommentSummaries.
+     */
+    cursor?: ConsultationCommentSummaryWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ConsultationCommentSummaries from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ConsultationCommentSummaries.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of ConsultationCommentSummaries.
+     */
+    distinct?: ConsultationCommentSummaryScalarFieldEnum | ConsultationCommentSummaryScalarFieldEnum[]
+  }
+
+  /**
+   * ConsultationCommentSummary findFirstOrThrow
+   */
+  export type ConsultationCommentSummaryFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ConsultationCommentSummary
+     */
+    select?: ConsultationCommentSummarySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ConsultationCommentSummary
+     */
+    omit?: ConsultationCommentSummaryOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ConsultationCommentSummaryInclude<ExtArgs> | null
+    /**
+     * Filter, which ConsultationCommentSummary to fetch.
+     */
+    where?: ConsultationCommentSummaryWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ConsultationCommentSummaries to fetch.
+     */
+    orderBy?: ConsultationCommentSummaryOrderByWithRelationInput | ConsultationCommentSummaryOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for ConsultationCommentSummaries.
+     */
+    cursor?: ConsultationCommentSummaryWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ConsultationCommentSummaries from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ConsultationCommentSummaries.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of ConsultationCommentSummaries.
+     */
+    distinct?: ConsultationCommentSummaryScalarFieldEnum | ConsultationCommentSummaryScalarFieldEnum[]
+  }
+
+  /**
+   * ConsultationCommentSummary findMany
+   */
+  export type ConsultationCommentSummaryFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ConsultationCommentSummary
+     */
+    select?: ConsultationCommentSummarySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ConsultationCommentSummary
+     */
+    omit?: ConsultationCommentSummaryOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ConsultationCommentSummaryInclude<ExtArgs> | null
+    /**
+     * Filter, which ConsultationCommentSummaries to fetch.
+     */
+    where?: ConsultationCommentSummaryWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ConsultationCommentSummaries to fetch.
+     */
+    orderBy?: ConsultationCommentSummaryOrderByWithRelationInput | ConsultationCommentSummaryOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing ConsultationCommentSummaries.
+     */
+    cursor?: ConsultationCommentSummaryWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ConsultationCommentSummaries from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ConsultationCommentSummaries.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of ConsultationCommentSummaries.
+     */
+    distinct?: ConsultationCommentSummaryScalarFieldEnum | ConsultationCommentSummaryScalarFieldEnum[]
+  }
+
+  /**
+   * ConsultationCommentSummary create
+   */
+  export type ConsultationCommentSummaryCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ConsultationCommentSummary
+     */
+    select?: ConsultationCommentSummarySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ConsultationCommentSummary
+     */
+    omit?: ConsultationCommentSummaryOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ConsultationCommentSummaryInclude<ExtArgs> | null
+    /**
+     * The data needed to create a ConsultationCommentSummary.
+     */
+    data: XOR<ConsultationCommentSummaryCreateInput, ConsultationCommentSummaryUncheckedCreateInput>
+  }
+
+  /**
+   * ConsultationCommentSummary createMany
+   */
+  export type ConsultationCommentSummaryCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many ConsultationCommentSummaries.
+     */
+    data: ConsultationCommentSummaryCreateManyInput | ConsultationCommentSummaryCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * ConsultationCommentSummary createManyAndReturn
+   */
+  export type ConsultationCommentSummaryCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ConsultationCommentSummary
+     */
+    select?: ConsultationCommentSummarySelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the ConsultationCommentSummary
+     */
+    omit?: ConsultationCommentSummaryOmit<ExtArgs> | null
+    /**
+     * The data used to create many ConsultationCommentSummaries.
+     */
+    data: ConsultationCommentSummaryCreateManyInput | ConsultationCommentSummaryCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ConsultationCommentSummaryIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * ConsultationCommentSummary update
+   */
+  export type ConsultationCommentSummaryUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ConsultationCommentSummary
+     */
+    select?: ConsultationCommentSummarySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ConsultationCommentSummary
+     */
+    omit?: ConsultationCommentSummaryOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ConsultationCommentSummaryInclude<ExtArgs> | null
+    /**
+     * The data needed to update a ConsultationCommentSummary.
+     */
+    data: XOR<ConsultationCommentSummaryUpdateInput, ConsultationCommentSummaryUncheckedUpdateInput>
+    /**
+     * Choose, which ConsultationCommentSummary to update.
+     */
+    where: ConsultationCommentSummaryWhereUniqueInput
+  }
+
+  /**
+   * ConsultationCommentSummary updateMany
+   */
+  export type ConsultationCommentSummaryUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update ConsultationCommentSummaries.
+     */
+    data: XOR<ConsultationCommentSummaryUpdateManyMutationInput, ConsultationCommentSummaryUncheckedUpdateManyInput>
+    /**
+     * Filter which ConsultationCommentSummaries to update
+     */
+    where?: ConsultationCommentSummaryWhereInput
+    /**
+     * Limit how many ConsultationCommentSummaries to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * ConsultationCommentSummary updateManyAndReturn
+   */
+  export type ConsultationCommentSummaryUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ConsultationCommentSummary
+     */
+    select?: ConsultationCommentSummarySelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the ConsultationCommentSummary
+     */
+    omit?: ConsultationCommentSummaryOmit<ExtArgs> | null
+    /**
+     * The data used to update ConsultationCommentSummaries.
+     */
+    data: XOR<ConsultationCommentSummaryUpdateManyMutationInput, ConsultationCommentSummaryUncheckedUpdateManyInput>
+    /**
+     * Filter which ConsultationCommentSummaries to update
+     */
+    where?: ConsultationCommentSummaryWhereInput
+    /**
+     * Limit how many ConsultationCommentSummaries to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ConsultationCommentSummaryIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * ConsultationCommentSummary upsert
+   */
+  export type ConsultationCommentSummaryUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ConsultationCommentSummary
+     */
+    select?: ConsultationCommentSummarySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ConsultationCommentSummary
+     */
+    omit?: ConsultationCommentSummaryOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ConsultationCommentSummaryInclude<ExtArgs> | null
+    /**
+     * The filter to search for the ConsultationCommentSummary to update in case it exists.
+     */
+    where: ConsultationCommentSummaryWhereUniqueInput
+    /**
+     * In case the ConsultationCommentSummary found by the `where` argument doesn't exist, create a new ConsultationCommentSummary with this data.
+     */
+    create: XOR<ConsultationCommentSummaryCreateInput, ConsultationCommentSummaryUncheckedCreateInput>
+    /**
+     * In case the ConsultationCommentSummary was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<ConsultationCommentSummaryUpdateInput, ConsultationCommentSummaryUncheckedUpdateInput>
+  }
+
+  /**
+   * ConsultationCommentSummary delete
+   */
+  export type ConsultationCommentSummaryDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ConsultationCommentSummary
+     */
+    select?: ConsultationCommentSummarySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ConsultationCommentSummary
+     */
+    omit?: ConsultationCommentSummaryOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ConsultationCommentSummaryInclude<ExtArgs> | null
+    /**
+     * Filter which ConsultationCommentSummary to delete.
+     */
+    where: ConsultationCommentSummaryWhereUniqueInput
+  }
+
+  /**
+   * ConsultationCommentSummary deleteMany
+   */
+  export type ConsultationCommentSummaryDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which ConsultationCommentSummaries to delete
+     */
+    where?: ConsultationCommentSummaryWhereInput
+    /**
+     * Limit how many ConsultationCommentSummaries to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * ConsultationCommentSummary without action
+   */
+  export type ConsultationCommentSummaryDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ConsultationCommentSummary
+     */
+    select?: ConsultationCommentSummarySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ConsultationCommentSummary
+     */
+    omit?: ConsultationCommentSummaryOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ConsultationCommentSummaryInclude<ExtArgs> | null
   }
 
 
@@ -63617,11 +66199,43 @@ export namespace Prisma {
     retrieved_at: 'retrieved_at',
     source_updated_at: 'source_updated_at',
     content_hash: 'content_hash',
+    comments_synced_at: 'comments_synced_at',
+    comment_count: 'comment_count',
+    summary_lock_until: 'summary_lock_until',
     created_at: 'created_at',
     updated_at: 'updated_at'
   };
 
   export type ConsultationScalarFieldEnum = (typeof ConsultationScalarFieldEnum)[keyof typeof ConsultationScalarFieldEnum]
+
+
+  export const ConsultationCommentScalarFieldEnum: {
+    id: 'id',
+    consultation_id: 'consultation_id',
+    source_comment_id: 'source_comment_id',
+    author_name: 'author_name',
+    title: 'title',
+    body: 'body',
+    posted_at: 'posted_at',
+    created_at: 'created_at'
+  };
+
+  export type ConsultationCommentScalarFieldEnum = (typeof ConsultationCommentScalarFieldEnum)[keyof typeof ConsultationCommentScalarFieldEnum]
+
+
+  export const ConsultationCommentSummaryScalarFieldEnum: {
+    id: 'id',
+    consultation_id: 'consultation_id',
+    summary: 'summary',
+    key_points: 'key_points',
+    comment_count: 'comment_count',
+    model: 'model',
+    prompt_version: 'prompt_version',
+    generated_at: 'generated_at',
+    updated_at: 'updated_at'
+  };
+
+  export type ConsultationCommentSummaryScalarFieldEnum = (typeof ConsultationCommentSummaryScalarFieldEnum)[keyof typeof ConsultationCommentSummaryScalarFieldEnum]
 
 
   export const AwardScalarFieldEnum: {
@@ -66495,12 +69109,17 @@ export namespace Prisma {
     retrieved_at?: DateTimeFilter<"Consultation"> | Date | string
     source_updated_at?: DateTimeNullableFilter<"Consultation"> | Date | string | null
     content_hash?: StringFilter<"Consultation"> | string
+    comments_synced_at?: DateTimeNullableFilter<"Consultation"> | Date | string | null
+    comment_count?: IntFilter<"Consultation"> | number
+    summary_lock_until?: DateTimeNullableFilter<"Consultation"> | Date | string | null
     created_at?: DateTimeFilter<"Consultation"> | Date | string
     updated_at?: DateTimeFilter<"Consultation"> | Date | string
     authority?: XOR<AuthorityNullableScalarRelationFilter, AuthorityWhereInput> | null
     opportunity?: XOR<OpportunityNullableScalarRelationFilter, OpportunityWhereInput> | null
     source_records?: SourceRecordListRelationFilter
     documents?: ProcurementDocumentListRelationFilter
+    comments?: ConsultationCommentListRelationFilter
+    comment_summary?: XOR<ConsultationCommentSummaryNullableScalarRelationFilter, ConsultationCommentSummaryWhereInput> | null
   }
 
   export type ConsultationOrderByWithRelationInput = {
@@ -66525,12 +69144,17 @@ export namespace Prisma {
     retrieved_at?: SortOrder
     source_updated_at?: SortOrderInput | SortOrder
     content_hash?: SortOrder
+    comments_synced_at?: SortOrderInput | SortOrder
+    comment_count?: SortOrder
+    summary_lock_until?: SortOrderInput | SortOrder
     created_at?: SortOrder
     updated_at?: SortOrder
     authority?: AuthorityOrderByWithRelationInput
     opportunity?: OpportunityOrderByWithRelationInput
     source_records?: SourceRecordOrderByRelationAggregateInput
     documents?: ProcurementDocumentOrderByRelationAggregateInput
+    comments?: ConsultationCommentOrderByRelationAggregateInput
+    comment_summary?: ConsultationCommentSummaryOrderByWithRelationInput
   }
 
   export type ConsultationWhereUniqueInput = Prisma.AtLeast<{
@@ -66559,12 +69183,17 @@ export namespace Prisma {
     retrieved_at?: DateTimeFilter<"Consultation"> | Date | string
     source_updated_at?: DateTimeNullableFilter<"Consultation"> | Date | string | null
     content_hash?: StringFilter<"Consultation"> | string
+    comments_synced_at?: DateTimeNullableFilter<"Consultation"> | Date | string | null
+    comment_count?: IntFilter<"Consultation"> | number
+    summary_lock_until?: DateTimeNullableFilter<"Consultation"> | Date | string | null
     created_at?: DateTimeFilter<"Consultation"> | Date | string
     updated_at?: DateTimeFilter<"Consultation"> | Date | string
     authority?: XOR<AuthorityNullableScalarRelationFilter, AuthorityWhereInput> | null
     opportunity?: XOR<OpportunityNullableScalarRelationFilter, OpportunityWhereInput> | null
     source_records?: SourceRecordListRelationFilter
     documents?: ProcurementDocumentListRelationFilter
+    comments?: ConsultationCommentListRelationFilter
+    comment_summary?: XOR<ConsultationCommentSummaryNullableScalarRelationFilter, ConsultationCommentSummaryWhereInput> | null
   }, "id" | "source_code_source_record_id">
 
   export type ConsultationOrderByWithAggregationInput = {
@@ -66589,6 +69218,9 @@ export namespace Prisma {
     retrieved_at?: SortOrder
     source_updated_at?: SortOrderInput | SortOrder
     content_hash?: SortOrder
+    comments_synced_at?: SortOrderInput | SortOrder
+    comment_count?: SortOrder
+    summary_lock_until?: SortOrderInput | SortOrder
     created_at?: SortOrder
     updated_at?: SortOrder
     _count?: ConsultationCountOrderByAggregateInput
@@ -66623,8 +69255,161 @@ export namespace Prisma {
     retrieved_at?: DateTimeWithAggregatesFilter<"Consultation"> | Date | string
     source_updated_at?: DateTimeNullableWithAggregatesFilter<"Consultation"> | Date | string | null
     content_hash?: StringWithAggregatesFilter<"Consultation"> | string
+    comments_synced_at?: DateTimeNullableWithAggregatesFilter<"Consultation"> | Date | string | null
+    comment_count?: IntWithAggregatesFilter<"Consultation"> | number
+    summary_lock_until?: DateTimeNullableWithAggregatesFilter<"Consultation"> | Date | string | null
     created_at?: DateTimeWithAggregatesFilter<"Consultation"> | Date | string
     updated_at?: DateTimeWithAggregatesFilter<"Consultation"> | Date | string
+  }
+
+  export type ConsultationCommentWhereInput = {
+    AND?: ConsultationCommentWhereInput | ConsultationCommentWhereInput[]
+    OR?: ConsultationCommentWhereInput[]
+    NOT?: ConsultationCommentWhereInput | ConsultationCommentWhereInput[]
+    id?: StringFilter<"ConsultationComment"> | string
+    consultation_id?: StringFilter<"ConsultationComment"> | string
+    source_comment_id?: IntFilter<"ConsultationComment"> | number
+    author_name?: StringNullableFilter<"ConsultationComment"> | string | null
+    title?: StringNullableFilter<"ConsultationComment"> | string | null
+    body?: StringFilter<"ConsultationComment"> | string
+    posted_at?: DateTimeNullableFilter<"ConsultationComment"> | Date | string | null
+    created_at?: DateTimeFilter<"ConsultationComment"> | Date | string
+    consultation?: XOR<ConsultationScalarRelationFilter, ConsultationWhereInput>
+  }
+
+  export type ConsultationCommentOrderByWithRelationInput = {
+    id?: SortOrder
+    consultation_id?: SortOrder
+    source_comment_id?: SortOrder
+    author_name?: SortOrderInput | SortOrder
+    title?: SortOrderInput | SortOrder
+    body?: SortOrder
+    posted_at?: SortOrderInput | SortOrder
+    created_at?: SortOrder
+    consultation?: ConsultationOrderByWithRelationInput
+  }
+
+  export type ConsultationCommentWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    consultation_id_source_comment_id?: ConsultationCommentConsultation_idSource_comment_idCompoundUniqueInput
+    AND?: ConsultationCommentWhereInput | ConsultationCommentWhereInput[]
+    OR?: ConsultationCommentWhereInput[]
+    NOT?: ConsultationCommentWhereInput | ConsultationCommentWhereInput[]
+    consultation_id?: StringFilter<"ConsultationComment"> | string
+    source_comment_id?: IntFilter<"ConsultationComment"> | number
+    author_name?: StringNullableFilter<"ConsultationComment"> | string | null
+    title?: StringNullableFilter<"ConsultationComment"> | string | null
+    body?: StringFilter<"ConsultationComment"> | string
+    posted_at?: DateTimeNullableFilter<"ConsultationComment"> | Date | string | null
+    created_at?: DateTimeFilter<"ConsultationComment"> | Date | string
+    consultation?: XOR<ConsultationScalarRelationFilter, ConsultationWhereInput>
+  }, "id" | "consultation_id_source_comment_id">
+
+  export type ConsultationCommentOrderByWithAggregationInput = {
+    id?: SortOrder
+    consultation_id?: SortOrder
+    source_comment_id?: SortOrder
+    author_name?: SortOrderInput | SortOrder
+    title?: SortOrderInput | SortOrder
+    body?: SortOrder
+    posted_at?: SortOrderInput | SortOrder
+    created_at?: SortOrder
+    _count?: ConsultationCommentCountOrderByAggregateInput
+    _avg?: ConsultationCommentAvgOrderByAggregateInput
+    _max?: ConsultationCommentMaxOrderByAggregateInput
+    _min?: ConsultationCommentMinOrderByAggregateInput
+    _sum?: ConsultationCommentSumOrderByAggregateInput
+  }
+
+  export type ConsultationCommentScalarWhereWithAggregatesInput = {
+    AND?: ConsultationCommentScalarWhereWithAggregatesInput | ConsultationCommentScalarWhereWithAggregatesInput[]
+    OR?: ConsultationCommentScalarWhereWithAggregatesInput[]
+    NOT?: ConsultationCommentScalarWhereWithAggregatesInput | ConsultationCommentScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"ConsultationComment"> | string
+    consultation_id?: StringWithAggregatesFilter<"ConsultationComment"> | string
+    source_comment_id?: IntWithAggregatesFilter<"ConsultationComment"> | number
+    author_name?: StringNullableWithAggregatesFilter<"ConsultationComment"> | string | null
+    title?: StringNullableWithAggregatesFilter<"ConsultationComment"> | string | null
+    body?: StringWithAggregatesFilter<"ConsultationComment"> | string
+    posted_at?: DateTimeNullableWithAggregatesFilter<"ConsultationComment"> | Date | string | null
+    created_at?: DateTimeWithAggregatesFilter<"ConsultationComment"> | Date | string
+  }
+
+  export type ConsultationCommentSummaryWhereInput = {
+    AND?: ConsultationCommentSummaryWhereInput | ConsultationCommentSummaryWhereInput[]
+    OR?: ConsultationCommentSummaryWhereInput[]
+    NOT?: ConsultationCommentSummaryWhereInput | ConsultationCommentSummaryWhereInput[]
+    id?: StringFilter<"ConsultationCommentSummary"> | string
+    consultation_id?: StringFilter<"ConsultationCommentSummary"> | string
+    summary?: StringFilter<"ConsultationCommentSummary"> | string
+    key_points?: StringNullableListFilter<"ConsultationCommentSummary">
+    comment_count?: IntFilter<"ConsultationCommentSummary"> | number
+    model?: StringFilter<"ConsultationCommentSummary"> | string
+    prompt_version?: StringFilter<"ConsultationCommentSummary"> | string
+    generated_at?: DateTimeFilter<"ConsultationCommentSummary"> | Date | string
+    updated_at?: DateTimeFilter<"ConsultationCommentSummary"> | Date | string
+    consultation?: XOR<ConsultationScalarRelationFilter, ConsultationWhereInput>
+  }
+
+  export type ConsultationCommentSummaryOrderByWithRelationInput = {
+    id?: SortOrder
+    consultation_id?: SortOrder
+    summary?: SortOrder
+    key_points?: SortOrder
+    comment_count?: SortOrder
+    model?: SortOrder
+    prompt_version?: SortOrder
+    generated_at?: SortOrder
+    updated_at?: SortOrder
+    consultation?: ConsultationOrderByWithRelationInput
+  }
+
+  export type ConsultationCommentSummaryWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    consultation_id?: string
+    AND?: ConsultationCommentSummaryWhereInput | ConsultationCommentSummaryWhereInput[]
+    OR?: ConsultationCommentSummaryWhereInput[]
+    NOT?: ConsultationCommentSummaryWhereInput | ConsultationCommentSummaryWhereInput[]
+    summary?: StringFilter<"ConsultationCommentSummary"> | string
+    key_points?: StringNullableListFilter<"ConsultationCommentSummary">
+    comment_count?: IntFilter<"ConsultationCommentSummary"> | number
+    model?: StringFilter<"ConsultationCommentSummary"> | string
+    prompt_version?: StringFilter<"ConsultationCommentSummary"> | string
+    generated_at?: DateTimeFilter<"ConsultationCommentSummary"> | Date | string
+    updated_at?: DateTimeFilter<"ConsultationCommentSummary"> | Date | string
+    consultation?: XOR<ConsultationScalarRelationFilter, ConsultationWhereInput>
+  }, "id" | "consultation_id">
+
+  export type ConsultationCommentSummaryOrderByWithAggregationInput = {
+    id?: SortOrder
+    consultation_id?: SortOrder
+    summary?: SortOrder
+    key_points?: SortOrder
+    comment_count?: SortOrder
+    model?: SortOrder
+    prompt_version?: SortOrder
+    generated_at?: SortOrder
+    updated_at?: SortOrder
+    _count?: ConsultationCommentSummaryCountOrderByAggregateInput
+    _avg?: ConsultationCommentSummaryAvgOrderByAggregateInput
+    _max?: ConsultationCommentSummaryMaxOrderByAggregateInput
+    _min?: ConsultationCommentSummaryMinOrderByAggregateInput
+    _sum?: ConsultationCommentSummarySumOrderByAggregateInput
+  }
+
+  export type ConsultationCommentSummaryScalarWhereWithAggregatesInput = {
+    AND?: ConsultationCommentSummaryScalarWhereWithAggregatesInput | ConsultationCommentSummaryScalarWhereWithAggregatesInput[]
+    OR?: ConsultationCommentSummaryScalarWhereWithAggregatesInput[]
+    NOT?: ConsultationCommentSummaryScalarWhereWithAggregatesInput | ConsultationCommentSummaryScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"ConsultationCommentSummary"> | string
+    consultation_id?: StringWithAggregatesFilter<"ConsultationCommentSummary"> | string
+    summary?: StringWithAggregatesFilter<"ConsultationCommentSummary"> | string
+    key_points?: StringNullableListFilter<"ConsultationCommentSummary">
+    comment_count?: IntWithAggregatesFilter<"ConsultationCommentSummary"> | number
+    model?: StringWithAggregatesFilter<"ConsultationCommentSummary"> | string
+    prompt_version?: StringWithAggregatesFilter<"ConsultationCommentSummary"> | string
+    generated_at?: DateTimeWithAggregatesFilter<"ConsultationCommentSummary"> | Date | string
+    updated_at?: DateTimeWithAggregatesFilter<"ConsultationCommentSummary"> | Date | string
   }
 
   export type AwardWhereInput = {
@@ -71587,12 +74372,17 @@ export namespace Prisma {
     retrieved_at?: Date | string
     source_updated_at?: Date | string | null
     content_hash: string
+    comments_synced_at?: Date | string | null
+    comment_count?: number
+    summary_lock_until?: Date | string | null
     created_at?: Date | string
     updated_at?: Date | string
     authority?: AuthorityCreateNestedOneWithoutConsultationsInput
     opportunity?: OpportunityCreateNestedOneWithoutConsultationsInput
     source_records?: SourceRecordCreateNestedManyWithoutConsultationInput
     documents?: ProcurementDocumentCreateNestedManyWithoutConsultationInput
+    comments?: ConsultationCommentCreateNestedManyWithoutConsultationInput
+    comment_summary?: ConsultationCommentSummaryCreateNestedOneWithoutConsultationInput
   }
 
   export type ConsultationUncheckedCreateInput = {
@@ -71617,10 +74407,15 @@ export namespace Prisma {
     retrieved_at?: Date | string
     source_updated_at?: Date | string | null
     content_hash: string
+    comments_synced_at?: Date | string | null
+    comment_count?: number
+    summary_lock_until?: Date | string | null
     created_at?: Date | string
     updated_at?: Date | string
     source_records?: SourceRecordUncheckedCreateNestedManyWithoutConsultationInput
     documents?: ProcurementDocumentUncheckedCreateNestedManyWithoutConsultationInput
+    comments?: ConsultationCommentUncheckedCreateNestedManyWithoutConsultationInput
+    comment_summary?: ConsultationCommentSummaryUncheckedCreateNestedOneWithoutConsultationInput
   }
 
   export type ConsultationUpdateInput = {
@@ -71643,12 +74438,17 @@ export namespace Prisma {
     retrieved_at?: DateTimeFieldUpdateOperationsInput | Date | string
     source_updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     content_hash?: StringFieldUpdateOperationsInput | string
+    comments_synced_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    comment_count?: IntFieldUpdateOperationsInput | number
+    summary_lock_until?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
     authority?: AuthorityUpdateOneWithoutConsultationsNestedInput
     opportunity?: OpportunityUpdateOneWithoutConsultationsNestedInput
     source_records?: SourceRecordUpdateManyWithoutConsultationNestedInput
     documents?: ProcurementDocumentUpdateManyWithoutConsultationNestedInput
+    comments?: ConsultationCommentUpdateManyWithoutConsultationNestedInput
+    comment_summary?: ConsultationCommentSummaryUpdateOneWithoutConsultationNestedInput
   }
 
   export type ConsultationUncheckedUpdateInput = {
@@ -71673,10 +74473,15 @@ export namespace Prisma {
     retrieved_at?: DateTimeFieldUpdateOperationsInput | Date | string
     source_updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     content_hash?: StringFieldUpdateOperationsInput | string
+    comments_synced_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    comment_count?: IntFieldUpdateOperationsInput | number
+    summary_lock_until?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
     source_records?: SourceRecordUncheckedUpdateManyWithoutConsultationNestedInput
     documents?: ProcurementDocumentUncheckedUpdateManyWithoutConsultationNestedInput
+    comments?: ConsultationCommentUncheckedUpdateManyWithoutConsultationNestedInput
+    comment_summary?: ConsultationCommentSummaryUncheckedUpdateOneWithoutConsultationNestedInput
   }
 
   export type ConsultationCreateManyInput = {
@@ -71701,6 +74506,9 @@ export namespace Prisma {
     retrieved_at?: Date | string
     source_updated_at?: Date | string | null
     content_hash: string
+    comments_synced_at?: Date | string | null
+    comment_count?: number
+    summary_lock_until?: Date | string | null
     created_at?: Date | string
     updated_at?: Date | string
   }
@@ -71725,6 +74533,9 @@ export namespace Prisma {
     retrieved_at?: DateTimeFieldUpdateOperationsInput | Date | string
     source_updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     content_hash?: StringFieldUpdateOperationsInput | string
+    comments_synced_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    comment_count?: IntFieldUpdateOperationsInput | number
+    summary_lock_until?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -71751,7 +74562,169 @@ export namespace Prisma {
     retrieved_at?: DateTimeFieldUpdateOperationsInput | Date | string
     source_updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     content_hash?: StringFieldUpdateOperationsInput | string
+    comments_synced_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    comment_count?: IntFieldUpdateOperationsInput | number
+    summary_lock_until?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ConsultationCommentCreateInput = {
+    id?: string
+    source_comment_id: number
+    author_name?: string | null
+    title?: string | null
+    body: string
+    posted_at?: Date | string | null
+    created_at?: Date | string
+    consultation: ConsultationCreateNestedOneWithoutCommentsInput
+  }
+
+  export type ConsultationCommentUncheckedCreateInput = {
+    id?: string
+    consultation_id: string
+    source_comment_id: number
+    author_name?: string | null
+    title?: string | null
+    body: string
+    posted_at?: Date | string | null
+    created_at?: Date | string
+  }
+
+  export type ConsultationCommentUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    source_comment_id?: IntFieldUpdateOperationsInput | number
+    author_name?: NullableStringFieldUpdateOperationsInput | string | null
+    title?: NullableStringFieldUpdateOperationsInput | string | null
+    body?: StringFieldUpdateOperationsInput | string
+    posted_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    consultation?: ConsultationUpdateOneRequiredWithoutCommentsNestedInput
+  }
+
+  export type ConsultationCommentUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    consultation_id?: StringFieldUpdateOperationsInput | string
+    source_comment_id?: IntFieldUpdateOperationsInput | number
+    author_name?: NullableStringFieldUpdateOperationsInput | string | null
+    title?: NullableStringFieldUpdateOperationsInput | string | null
+    body?: StringFieldUpdateOperationsInput | string
+    posted_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ConsultationCommentCreateManyInput = {
+    id?: string
+    consultation_id: string
+    source_comment_id: number
+    author_name?: string | null
+    title?: string | null
+    body: string
+    posted_at?: Date | string | null
+    created_at?: Date | string
+  }
+
+  export type ConsultationCommentUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    source_comment_id?: IntFieldUpdateOperationsInput | number
+    author_name?: NullableStringFieldUpdateOperationsInput | string | null
+    title?: NullableStringFieldUpdateOperationsInput | string | null
+    body?: StringFieldUpdateOperationsInput | string
+    posted_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ConsultationCommentUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    consultation_id?: StringFieldUpdateOperationsInput | string
+    source_comment_id?: IntFieldUpdateOperationsInput | number
+    author_name?: NullableStringFieldUpdateOperationsInput | string | null
+    title?: NullableStringFieldUpdateOperationsInput | string | null
+    body?: StringFieldUpdateOperationsInput | string
+    posted_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ConsultationCommentSummaryCreateInput = {
+    id?: string
+    summary: string
+    key_points?: ConsultationCommentSummaryCreatekey_pointsInput | string[]
+    comment_count: number
+    model: string
+    prompt_version: string
+    generated_at?: Date | string
+    updated_at?: Date | string
+    consultation: ConsultationCreateNestedOneWithoutComment_summaryInput
+  }
+
+  export type ConsultationCommentSummaryUncheckedCreateInput = {
+    id?: string
+    consultation_id: string
+    summary: string
+    key_points?: ConsultationCommentSummaryCreatekey_pointsInput | string[]
+    comment_count: number
+    model: string
+    prompt_version: string
+    generated_at?: Date | string
+    updated_at?: Date | string
+  }
+
+  export type ConsultationCommentSummaryUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    summary?: StringFieldUpdateOperationsInput | string
+    key_points?: ConsultationCommentSummaryUpdatekey_pointsInput | string[]
+    comment_count?: IntFieldUpdateOperationsInput | number
+    model?: StringFieldUpdateOperationsInput | string
+    prompt_version?: StringFieldUpdateOperationsInput | string
+    generated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    consultation?: ConsultationUpdateOneRequiredWithoutComment_summaryNestedInput
+  }
+
+  export type ConsultationCommentSummaryUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    consultation_id?: StringFieldUpdateOperationsInput | string
+    summary?: StringFieldUpdateOperationsInput | string
+    key_points?: ConsultationCommentSummaryUpdatekey_pointsInput | string[]
+    comment_count?: IntFieldUpdateOperationsInput | number
+    model?: StringFieldUpdateOperationsInput | string
+    prompt_version?: StringFieldUpdateOperationsInput | string
+    generated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ConsultationCommentSummaryCreateManyInput = {
+    id?: string
+    consultation_id: string
+    summary: string
+    key_points?: ConsultationCommentSummaryCreatekey_pointsInput | string[]
+    comment_count: number
+    model: string
+    prompt_version: string
+    generated_at?: Date | string
+    updated_at?: Date | string
+  }
+
+  export type ConsultationCommentSummaryUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    summary?: StringFieldUpdateOperationsInput | string
+    key_points?: ConsultationCommentSummaryUpdatekey_pointsInput | string[]
+    comment_count?: IntFieldUpdateOperationsInput | number
+    model?: StringFieldUpdateOperationsInput | string
+    prompt_version?: StringFieldUpdateOperationsInput | string
+    generated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ConsultationCommentSummaryUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    consultation_id?: StringFieldUpdateOperationsInput | string
+    summary?: StringFieldUpdateOperationsInput | string
+    key_points?: ConsultationCommentSummaryUpdatekey_pointsInput | string[]
+    comment_count?: IntFieldUpdateOperationsInput | number
+    model?: StringFieldUpdateOperationsInput | string
+    prompt_version?: StringFieldUpdateOperationsInput | string
+    generated_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -76655,6 +79628,21 @@ export namespace Prisma {
     not?: NestedEnumConsultationStatusFilter<$PrismaModel> | $Enums.ConsultationStatus
   }
 
+  export type ConsultationCommentListRelationFilter = {
+    every?: ConsultationCommentWhereInput
+    some?: ConsultationCommentWhereInput
+    none?: ConsultationCommentWhereInput
+  }
+
+  export type ConsultationCommentSummaryNullableScalarRelationFilter = {
+    is?: ConsultationCommentSummaryWhereInput | null
+    isNot?: ConsultationCommentSummaryWhereInput | null
+  }
+
+  export type ConsultationCommentOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
   export type ConsultationSource_codeSource_record_idCompoundUniqueInput = {
     source_code: string
     source_record_id: string
@@ -76682,12 +79670,16 @@ export namespace Prisma {
     retrieved_at?: SortOrder
     source_updated_at?: SortOrder
     content_hash?: SortOrder
+    comments_synced_at?: SortOrder
+    comment_count?: SortOrder
+    summary_lock_until?: SortOrder
     created_at?: SortOrder
     updated_at?: SortOrder
   }
 
   export type ConsultationAvgOrderByAggregateInput = {
     estimated_value?: SortOrder
+    comment_count?: SortOrder
   }
 
   export type ConsultationMaxOrderByAggregateInput = {
@@ -76711,6 +79703,9 @@ export namespace Prisma {
     retrieved_at?: SortOrder
     source_updated_at?: SortOrder
     content_hash?: SortOrder
+    comments_synced_at?: SortOrder
+    comment_count?: SortOrder
+    summary_lock_until?: SortOrder
     created_at?: SortOrder
     updated_at?: SortOrder
   }
@@ -76736,12 +79731,16 @@ export namespace Prisma {
     retrieved_at?: SortOrder
     source_updated_at?: SortOrder
     content_hash?: SortOrder
+    comments_synced_at?: SortOrder
+    comment_count?: SortOrder
+    summary_lock_until?: SortOrder
     created_at?: SortOrder
     updated_at?: SortOrder
   }
 
   export type ConsultationSumOrderByAggregateInput = {
     estimated_value?: SortOrder
+    comment_count?: SortOrder
   }
 
   export type EnumConsultationStatusWithAggregatesFilter<$PrismaModel = never> = {
@@ -76752,6 +79751,99 @@ export namespace Prisma {
     _count?: NestedIntFilter<$PrismaModel>
     _min?: NestedEnumConsultationStatusFilter<$PrismaModel>
     _max?: NestedEnumConsultationStatusFilter<$PrismaModel>
+  }
+
+  export type ConsultationScalarRelationFilter = {
+    is?: ConsultationWhereInput
+    isNot?: ConsultationWhereInput
+  }
+
+  export type ConsultationCommentConsultation_idSource_comment_idCompoundUniqueInput = {
+    consultation_id: string
+    source_comment_id: number
+  }
+
+  export type ConsultationCommentCountOrderByAggregateInput = {
+    id?: SortOrder
+    consultation_id?: SortOrder
+    source_comment_id?: SortOrder
+    author_name?: SortOrder
+    title?: SortOrder
+    body?: SortOrder
+    posted_at?: SortOrder
+    created_at?: SortOrder
+  }
+
+  export type ConsultationCommentAvgOrderByAggregateInput = {
+    source_comment_id?: SortOrder
+  }
+
+  export type ConsultationCommentMaxOrderByAggregateInput = {
+    id?: SortOrder
+    consultation_id?: SortOrder
+    source_comment_id?: SortOrder
+    author_name?: SortOrder
+    title?: SortOrder
+    body?: SortOrder
+    posted_at?: SortOrder
+    created_at?: SortOrder
+  }
+
+  export type ConsultationCommentMinOrderByAggregateInput = {
+    id?: SortOrder
+    consultation_id?: SortOrder
+    source_comment_id?: SortOrder
+    author_name?: SortOrder
+    title?: SortOrder
+    body?: SortOrder
+    posted_at?: SortOrder
+    created_at?: SortOrder
+  }
+
+  export type ConsultationCommentSumOrderByAggregateInput = {
+    source_comment_id?: SortOrder
+  }
+
+  export type ConsultationCommentSummaryCountOrderByAggregateInput = {
+    id?: SortOrder
+    consultation_id?: SortOrder
+    summary?: SortOrder
+    key_points?: SortOrder
+    comment_count?: SortOrder
+    model?: SortOrder
+    prompt_version?: SortOrder
+    generated_at?: SortOrder
+    updated_at?: SortOrder
+  }
+
+  export type ConsultationCommentSummaryAvgOrderByAggregateInput = {
+    comment_count?: SortOrder
+  }
+
+  export type ConsultationCommentSummaryMaxOrderByAggregateInput = {
+    id?: SortOrder
+    consultation_id?: SortOrder
+    summary?: SortOrder
+    comment_count?: SortOrder
+    model?: SortOrder
+    prompt_version?: SortOrder
+    generated_at?: SortOrder
+    updated_at?: SortOrder
+  }
+
+  export type ConsultationCommentSummaryMinOrderByAggregateInput = {
+    id?: SortOrder
+    consultation_id?: SortOrder
+    summary?: SortOrder
+    comment_count?: SortOrder
+    model?: SortOrder
+    prompt_version?: SortOrder
+    generated_at?: SortOrder
+    updated_at?: SortOrder
+  }
+
+  export type ConsultationCommentSummarySumOrderByAggregateInput = {
+    comment_count?: SortOrder
   }
 
   export type AwardSource_codeReference_numberCompoundUniqueInput = {
@@ -81849,6 +84941,19 @@ export namespace Prisma {
     connect?: ProcurementDocumentWhereUniqueInput | ProcurementDocumentWhereUniqueInput[]
   }
 
+  export type ConsultationCommentCreateNestedManyWithoutConsultationInput = {
+    create?: XOR<ConsultationCommentCreateWithoutConsultationInput, ConsultationCommentUncheckedCreateWithoutConsultationInput> | ConsultationCommentCreateWithoutConsultationInput[] | ConsultationCommentUncheckedCreateWithoutConsultationInput[]
+    connectOrCreate?: ConsultationCommentCreateOrConnectWithoutConsultationInput | ConsultationCommentCreateOrConnectWithoutConsultationInput[]
+    createMany?: ConsultationCommentCreateManyConsultationInputEnvelope
+    connect?: ConsultationCommentWhereUniqueInput | ConsultationCommentWhereUniqueInput[]
+  }
+
+  export type ConsultationCommentSummaryCreateNestedOneWithoutConsultationInput = {
+    create?: XOR<ConsultationCommentSummaryCreateWithoutConsultationInput, ConsultationCommentSummaryUncheckedCreateWithoutConsultationInput>
+    connectOrCreate?: ConsultationCommentSummaryCreateOrConnectWithoutConsultationInput
+    connect?: ConsultationCommentSummaryWhereUniqueInput
+  }
+
   export type SourceRecordUncheckedCreateNestedManyWithoutConsultationInput = {
     create?: XOR<SourceRecordCreateWithoutConsultationInput, SourceRecordUncheckedCreateWithoutConsultationInput> | SourceRecordCreateWithoutConsultationInput[] | SourceRecordUncheckedCreateWithoutConsultationInput[]
     connectOrCreate?: SourceRecordCreateOrConnectWithoutConsultationInput | SourceRecordCreateOrConnectWithoutConsultationInput[]
@@ -81861,6 +84966,19 @@ export namespace Prisma {
     connectOrCreate?: ProcurementDocumentCreateOrConnectWithoutConsultationInput | ProcurementDocumentCreateOrConnectWithoutConsultationInput[]
     createMany?: ProcurementDocumentCreateManyConsultationInputEnvelope
     connect?: ProcurementDocumentWhereUniqueInput | ProcurementDocumentWhereUniqueInput[]
+  }
+
+  export type ConsultationCommentUncheckedCreateNestedManyWithoutConsultationInput = {
+    create?: XOR<ConsultationCommentCreateWithoutConsultationInput, ConsultationCommentUncheckedCreateWithoutConsultationInput> | ConsultationCommentCreateWithoutConsultationInput[] | ConsultationCommentUncheckedCreateWithoutConsultationInput[]
+    connectOrCreate?: ConsultationCommentCreateOrConnectWithoutConsultationInput | ConsultationCommentCreateOrConnectWithoutConsultationInput[]
+    createMany?: ConsultationCommentCreateManyConsultationInputEnvelope
+    connect?: ConsultationCommentWhereUniqueInput | ConsultationCommentWhereUniqueInput[]
+  }
+
+  export type ConsultationCommentSummaryUncheckedCreateNestedOneWithoutConsultationInput = {
+    create?: XOR<ConsultationCommentSummaryCreateWithoutConsultationInput, ConsultationCommentSummaryUncheckedCreateWithoutConsultationInput>
+    connectOrCreate?: ConsultationCommentSummaryCreateOrConnectWithoutConsultationInput
+    connect?: ConsultationCommentSummaryWhereUniqueInput
   }
 
   export type EnumConsultationStatusFieldUpdateOperationsInput = {
@@ -81920,6 +85038,30 @@ export namespace Prisma {
     deleteMany?: ProcurementDocumentScalarWhereInput | ProcurementDocumentScalarWhereInput[]
   }
 
+  export type ConsultationCommentUpdateManyWithoutConsultationNestedInput = {
+    create?: XOR<ConsultationCommentCreateWithoutConsultationInput, ConsultationCommentUncheckedCreateWithoutConsultationInput> | ConsultationCommentCreateWithoutConsultationInput[] | ConsultationCommentUncheckedCreateWithoutConsultationInput[]
+    connectOrCreate?: ConsultationCommentCreateOrConnectWithoutConsultationInput | ConsultationCommentCreateOrConnectWithoutConsultationInput[]
+    upsert?: ConsultationCommentUpsertWithWhereUniqueWithoutConsultationInput | ConsultationCommentUpsertWithWhereUniqueWithoutConsultationInput[]
+    createMany?: ConsultationCommentCreateManyConsultationInputEnvelope
+    set?: ConsultationCommentWhereUniqueInput | ConsultationCommentWhereUniqueInput[]
+    disconnect?: ConsultationCommentWhereUniqueInput | ConsultationCommentWhereUniqueInput[]
+    delete?: ConsultationCommentWhereUniqueInput | ConsultationCommentWhereUniqueInput[]
+    connect?: ConsultationCommentWhereUniqueInput | ConsultationCommentWhereUniqueInput[]
+    update?: ConsultationCommentUpdateWithWhereUniqueWithoutConsultationInput | ConsultationCommentUpdateWithWhereUniqueWithoutConsultationInput[]
+    updateMany?: ConsultationCommentUpdateManyWithWhereWithoutConsultationInput | ConsultationCommentUpdateManyWithWhereWithoutConsultationInput[]
+    deleteMany?: ConsultationCommentScalarWhereInput | ConsultationCommentScalarWhereInput[]
+  }
+
+  export type ConsultationCommentSummaryUpdateOneWithoutConsultationNestedInput = {
+    create?: XOR<ConsultationCommentSummaryCreateWithoutConsultationInput, ConsultationCommentSummaryUncheckedCreateWithoutConsultationInput>
+    connectOrCreate?: ConsultationCommentSummaryCreateOrConnectWithoutConsultationInput
+    upsert?: ConsultationCommentSummaryUpsertWithoutConsultationInput
+    disconnect?: ConsultationCommentSummaryWhereInput | boolean
+    delete?: ConsultationCommentSummaryWhereInput | boolean
+    connect?: ConsultationCommentSummaryWhereUniqueInput
+    update?: XOR<XOR<ConsultationCommentSummaryUpdateToOneWithWhereWithoutConsultationInput, ConsultationCommentSummaryUpdateWithoutConsultationInput>, ConsultationCommentSummaryUncheckedUpdateWithoutConsultationInput>
+  }
+
   export type SourceRecordUncheckedUpdateManyWithoutConsultationNestedInput = {
     create?: XOR<SourceRecordCreateWithoutConsultationInput, SourceRecordUncheckedCreateWithoutConsultationInput> | SourceRecordCreateWithoutConsultationInput[] | SourceRecordUncheckedCreateWithoutConsultationInput[]
     connectOrCreate?: SourceRecordCreateOrConnectWithoutConsultationInput | SourceRecordCreateOrConnectWithoutConsultationInput[]
@@ -81946,6 +85088,67 @@ export namespace Prisma {
     update?: ProcurementDocumentUpdateWithWhereUniqueWithoutConsultationInput | ProcurementDocumentUpdateWithWhereUniqueWithoutConsultationInput[]
     updateMany?: ProcurementDocumentUpdateManyWithWhereWithoutConsultationInput | ProcurementDocumentUpdateManyWithWhereWithoutConsultationInput[]
     deleteMany?: ProcurementDocumentScalarWhereInput | ProcurementDocumentScalarWhereInput[]
+  }
+
+  export type ConsultationCommentUncheckedUpdateManyWithoutConsultationNestedInput = {
+    create?: XOR<ConsultationCommentCreateWithoutConsultationInput, ConsultationCommentUncheckedCreateWithoutConsultationInput> | ConsultationCommentCreateWithoutConsultationInput[] | ConsultationCommentUncheckedCreateWithoutConsultationInput[]
+    connectOrCreate?: ConsultationCommentCreateOrConnectWithoutConsultationInput | ConsultationCommentCreateOrConnectWithoutConsultationInput[]
+    upsert?: ConsultationCommentUpsertWithWhereUniqueWithoutConsultationInput | ConsultationCommentUpsertWithWhereUniqueWithoutConsultationInput[]
+    createMany?: ConsultationCommentCreateManyConsultationInputEnvelope
+    set?: ConsultationCommentWhereUniqueInput | ConsultationCommentWhereUniqueInput[]
+    disconnect?: ConsultationCommentWhereUniqueInput | ConsultationCommentWhereUniqueInput[]
+    delete?: ConsultationCommentWhereUniqueInput | ConsultationCommentWhereUniqueInput[]
+    connect?: ConsultationCommentWhereUniqueInput | ConsultationCommentWhereUniqueInput[]
+    update?: ConsultationCommentUpdateWithWhereUniqueWithoutConsultationInput | ConsultationCommentUpdateWithWhereUniqueWithoutConsultationInput[]
+    updateMany?: ConsultationCommentUpdateManyWithWhereWithoutConsultationInput | ConsultationCommentUpdateManyWithWhereWithoutConsultationInput[]
+    deleteMany?: ConsultationCommentScalarWhereInput | ConsultationCommentScalarWhereInput[]
+  }
+
+  export type ConsultationCommentSummaryUncheckedUpdateOneWithoutConsultationNestedInput = {
+    create?: XOR<ConsultationCommentSummaryCreateWithoutConsultationInput, ConsultationCommentSummaryUncheckedCreateWithoutConsultationInput>
+    connectOrCreate?: ConsultationCommentSummaryCreateOrConnectWithoutConsultationInput
+    upsert?: ConsultationCommentSummaryUpsertWithoutConsultationInput
+    disconnect?: ConsultationCommentSummaryWhereInput | boolean
+    delete?: ConsultationCommentSummaryWhereInput | boolean
+    connect?: ConsultationCommentSummaryWhereUniqueInput
+    update?: XOR<XOR<ConsultationCommentSummaryUpdateToOneWithWhereWithoutConsultationInput, ConsultationCommentSummaryUpdateWithoutConsultationInput>, ConsultationCommentSummaryUncheckedUpdateWithoutConsultationInput>
+  }
+
+  export type ConsultationCreateNestedOneWithoutCommentsInput = {
+    create?: XOR<ConsultationCreateWithoutCommentsInput, ConsultationUncheckedCreateWithoutCommentsInput>
+    connectOrCreate?: ConsultationCreateOrConnectWithoutCommentsInput
+    connect?: ConsultationWhereUniqueInput
+  }
+
+  export type ConsultationUpdateOneRequiredWithoutCommentsNestedInput = {
+    create?: XOR<ConsultationCreateWithoutCommentsInput, ConsultationUncheckedCreateWithoutCommentsInput>
+    connectOrCreate?: ConsultationCreateOrConnectWithoutCommentsInput
+    upsert?: ConsultationUpsertWithoutCommentsInput
+    connect?: ConsultationWhereUniqueInput
+    update?: XOR<XOR<ConsultationUpdateToOneWithWhereWithoutCommentsInput, ConsultationUpdateWithoutCommentsInput>, ConsultationUncheckedUpdateWithoutCommentsInput>
+  }
+
+  export type ConsultationCommentSummaryCreatekey_pointsInput = {
+    set: string[]
+  }
+
+  export type ConsultationCreateNestedOneWithoutComment_summaryInput = {
+    create?: XOR<ConsultationCreateWithoutComment_summaryInput, ConsultationUncheckedCreateWithoutComment_summaryInput>
+    connectOrCreate?: ConsultationCreateOrConnectWithoutComment_summaryInput
+    connect?: ConsultationWhereUniqueInput
+  }
+
+  export type ConsultationCommentSummaryUpdatekey_pointsInput = {
+    set?: string[]
+    push?: string | string[]
+  }
+
+  export type ConsultationUpdateOneRequiredWithoutComment_summaryNestedInput = {
+    create?: XOR<ConsultationCreateWithoutComment_summaryInput, ConsultationUncheckedCreateWithoutComment_summaryInput>
+    connectOrCreate?: ConsultationCreateOrConnectWithoutComment_summaryInput
+    upsert?: ConsultationUpsertWithoutComment_summaryInput
+    connect?: ConsultationWhereUniqueInput
+    update?: XOR<XOR<ConsultationUpdateToOneWithWhereWithoutComment_summaryInput, ConsultationUpdateWithoutComment_summaryInput>, ConsultationUncheckedUpdateWithoutComment_summaryInput>
   }
 
   export type AwardCreatecpv_codesInput = {
@@ -89085,11 +92288,16 @@ export namespace Prisma {
     retrieved_at?: Date | string
     source_updated_at?: Date | string | null
     content_hash: string
+    comments_synced_at?: Date | string | null
+    comment_count?: number
+    summary_lock_until?: Date | string | null
     created_at?: Date | string
     updated_at?: Date | string
     authority?: AuthorityCreateNestedOneWithoutConsultationsInput
     opportunity?: OpportunityCreateNestedOneWithoutConsultationsInput
     documents?: ProcurementDocumentCreateNestedManyWithoutConsultationInput
+    comments?: ConsultationCommentCreateNestedManyWithoutConsultationInput
+    comment_summary?: ConsultationCommentSummaryCreateNestedOneWithoutConsultationInput
   }
 
   export type ConsultationUncheckedCreateWithoutSource_recordsInput = {
@@ -89114,9 +92322,14 @@ export namespace Prisma {
     retrieved_at?: Date | string
     source_updated_at?: Date | string | null
     content_hash: string
+    comments_synced_at?: Date | string | null
+    comment_count?: number
+    summary_lock_until?: Date | string | null
     created_at?: Date | string
     updated_at?: Date | string
     documents?: ProcurementDocumentUncheckedCreateNestedManyWithoutConsultationInput
+    comments?: ConsultationCommentUncheckedCreateNestedManyWithoutConsultationInput
+    comment_summary?: ConsultationCommentSummaryUncheckedCreateNestedOneWithoutConsultationInput
   }
 
   export type ConsultationCreateOrConnectWithoutSource_recordsInput = {
@@ -89546,11 +92759,16 @@ export namespace Prisma {
     retrieved_at?: DateTimeFieldUpdateOperationsInput | Date | string
     source_updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     content_hash?: StringFieldUpdateOperationsInput | string
+    comments_synced_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    comment_count?: IntFieldUpdateOperationsInput | number
+    summary_lock_until?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
     authority?: AuthorityUpdateOneWithoutConsultationsNestedInput
     opportunity?: OpportunityUpdateOneWithoutConsultationsNestedInput
     documents?: ProcurementDocumentUpdateManyWithoutConsultationNestedInput
+    comments?: ConsultationCommentUpdateManyWithoutConsultationNestedInput
+    comment_summary?: ConsultationCommentSummaryUpdateOneWithoutConsultationNestedInput
   }
 
   export type ConsultationUncheckedUpdateWithoutSource_recordsInput = {
@@ -89575,9 +92793,14 @@ export namespace Prisma {
     retrieved_at?: DateTimeFieldUpdateOperationsInput | Date | string
     source_updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     content_hash?: StringFieldUpdateOperationsInput | string
+    comments_synced_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    comment_count?: IntFieldUpdateOperationsInput | number
+    summary_lock_until?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
     documents?: ProcurementDocumentUncheckedUpdateManyWithoutConsultationNestedInput
+    comments?: ConsultationCommentUncheckedUpdateManyWithoutConsultationNestedInput
+    comment_summary?: ConsultationCommentSummaryUncheckedUpdateOneWithoutConsultationNestedInput
   }
 
   export type AwardUpsertWithoutSource_recordsInput = {
@@ -90065,11 +93288,16 @@ export namespace Prisma {
     retrieved_at?: Date | string
     source_updated_at?: Date | string | null
     content_hash: string
+    comments_synced_at?: Date | string | null
+    comment_count?: number
+    summary_lock_until?: Date | string | null
     created_at?: Date | string
     updated_at?: Date | string
     opportunity?: OpportunityCreateNestedOneWithoutConsultationsInput
     source_records?: SourceRecordCreateNestedManyWithoutConsultationInput
     documents?: ProcurementDocumentCreateNestedManyWithoutConsultationInput
+    comments?: ConsultationCommentCreateNestedManyWithoutConsultationInput
+    comment_summary?: ConsultationCommentSummaryCreateNestedOneWithoutConsultationInput
   }
 
   export type ConsultationUncheckedCreateWithoutAuthorityInput = {
@@ -90093,10 +93321,15 @@ export namespace Prisma {
     retrieved_at?: Date | string
     source_updated_at?: Date | string | null
     content_hash: string
+    comments_synced_at?: Date | string | null
+    comment_count?: number
+    summary_lock_until?: Date | string | null
     created_at?: Date | string
     updated_at?: Date | string
     source_records?: SourceRecordUncheckedCreateNestedManyWithoutConsultationInput
     documents?: ProcurementDocumentUncheckedCreateNestedManyWithoutConsultationInput
+    comments?: ConsultationCommentUncheckedCreateNestedManyWithoutConsultationInput
+    comment_summary?: ConsultationCommentSummaryUncheckedCreateNestedOneWithoutConsultationInput
   }
 
   export type ConsultationCreateOrConnectWithoutAuthorityInput = {
@@ -90423,6 +93656,9 @@ export namespace Prisma {
     retrieved_at?: DateTimeFilter<"Consultation"> | Date | string
     source_updated_at?: DateTimeNullableFilter<"Consultation"> | Date | string | null
     content_hash?: StringFilter<"Consultation"> | string
+    comments_synced_at?: DateTimeNullableFilter<"Consultation"> | Date | string | null
+    comment_count?: IntFilter<"Consultation"> | number
+    summary_lock_until?: DateTimeNullableFilter<"Consultation"> | Date | string | null
     created_at?: DateTimeFilter<"Consultation"> | Date | string
     updated_at?: DateTimeFilter<"Consultation"> | Date | string
   }
@@ -90891,11 +94127,16 @@ export namespace Prisma {
     retrieved_at?: Date | string
     source_updated_at?: Date | string | null
     content_hash: string
+    comments_synced_at?: Date | string | null
+    comment_count?: number
+    summary_lock_until?: Date | string | null
     created_at?: Date | string
     updated_at?: Date | string
     authority?: AuthorityCreateNestedOneWithoutConsultationsInput
     source_records?: SourceRecordCreateNestedManyWithoutConsultationInput
     documents?: ProcurementDocumentCreateNestedManyWithoutConsultationInput
+    comments?: ConsultationCommentCreateNestedManyWithoutConsultationInput
+    comment_summary?: ConsultationCommentSummaryCreateNestedOneWithoutConsultationInput
   }
 
   export type ConsultationUncheckedCreateWithoutOpportunityInput = {
@@ -90919,10 +94160,15 @@ export namespace Prisma {
     retrieved_at?: Date | string
     source_updated_at?: Date | string | null
     content_hash: string
+    comments_synced_at?: Date | string | null
+    comment_count?: number
+    summary_lock_until?: Date | string | null
     created_at?: Date | string
     updated_at?: Date | string
     source_records?: SourceRecordUncheckedCreateNestedManyWithoutConsultationInput
     documents?: ProcurementDocumentUncheckedCreateNestedManyWithoutConsultationInput
+    comments?: ConsultationCommentUncheckedCreateNestedManyWithoutConsultationInput
+    comment_summary?: ConsultationCommentSummaryUncheckedCreateNestedOneWithoutConsultationInput
   }
 
   export type ConsultationCreateOrConnectWithoutOpportunityInput = {
@@ -92062,6 +95308,63 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type ConsultationCommentCreateWithoutConsultationInput = {
+    id?: string
+    source_comment_id: number
+    author_name?: string | null
+    title?: string | null
+    body: string
+    posted_at?: Date | string | null
+    created_at?: Date | string
+  }
+
+  export type ConsultationCommentUncheckedCreateWithoutConsultationInput = {
+    id?: string
+    source_comment_id: number
+    author_name?: string | null
+    title?: string | null
+    body: string
+    posted_at?: Date | string | null
+    created_at?: Date | string
+  }
+
+  export type ConsultationCommentCreateOrConnectWithoutConsultationInput = {
+    where: ConsultationCommentWhereUniqueInput
+    create: XOR<ConsultationCommentCreateWithoutConsultationInput, ConsultationCommentUncheckedCreateWithoutConsultationInput>
+  }
+
+  export type ConsultationCommentCreateManyConsultationInputEnvelope = {
+    data: ConsultationCommentCreateManyConsultationInput | ConsultationCommentCreateManyConsultationInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type ConsultationCommentSummaryCreateWithoutConsultationInput = {
+    id?: string
+    summary: string
+    key_points?: ConsultationCommentSummaryCreatekey_pointsInput | string[]
+    comment_count: number
+    model: string
+    prompt_version: string
+    generated_at?: Date | string
+    updated_at?: Date | string
+  }
+
+  export type ConsultationCommentSummaryUncheckedCreateWithoutConsultationInput = {
+    id?: string
+    summary: string
+    key_points?: ConsultationCommentSummaryCreatekey_pointsInput | string[]
+    comment_count: number
+    model: string
+    prompt_version: string
+    generated_at?: Date | string
+    updated_at?: Date | string
+  }
+
+  export type ConsultationCommentSummaryCreateOrConnectWithoutConsultationInput = {
+    where: ConsultationCommentSummaryWhereUniqueInput
+    create: XOR<ConsultationCommentSummaryCreateWithoutConsultationInput, ConsultationCommentSummaryUncheckedCreateWithoutConsultationInput>
+  }
+
   export type AuthorityUpsertWithoutConsultationsInput = {
     update: XOR<AuthorityUpdateWithoutConsultationsInput, AuthorityUncheckedUpdateWithoutConsultationsInput>
     create: XOR<AuthorityCreateWithoutConsultationsInput, AuthorityUncheckedCreateWithoutConsultationsInput>
@@ -92282,6 +95585,357 @@ export namespace Prisma {
   export type ProcurementDocumentUpdateManyWithWhereWithoutConsultationInput = {
     where: ProcurementDocumentScalarWhereInput
     data: XOR<ProcurementDocumentUpdateManyMutationInput, ProcurementDocumentUncheckedUpdateManyWithoutConsultationInput>
+  }
+
+  export type ConsultationCommentUpsertWithWhereUniqueWithoutConsultationInput = {
+    where: ConsultationCommentWhereUniqueInput
+    update: XOR<ConsultationCommentUpdateWithoutConsultationInput, ConsultationCommentUncheckedUpdateWithoutConsultationInput>
+    create: XOR<ConsultationCommentCreateWithoutConsultationInput, ConsultationCommentUncheckedCreateWithoutConsultationInput>
+  }
+
+  export type ConsultationCommentUpdateWithWhereUniqueWithoutConsultationInput = {
+    where: ConsultationCommentWhereUniqueInput
+    data: XOR<ConsultationCommentUpdateWithoutConsultationInput, ConsultationCommentUncheckedUpdateWithoutConsultationInput>
+  }
+
+  export type ConsultationCommentUpdateManyWithWhereWithoutConsultationInput = {
+    where: ConsultationCommentScalarWhereInput
+    data: XOR<ConsultationCommentUpdateManyMutationInput, ConsultationCommentUncheckedUpdateManyWithoutConsultationInput>
+  }
+
+  export type ConsultationCommentScalarWhereInput = {
+    AND?: ConsultationCommentScalarWhereInput | ConsultationCommentScalarWhereInput[]
+    OR?: ConsultationCommentScalarWhereInput[]
+    NOT?: ConsultationCommentScalarWhereInput | ConsultationCommentScalarWhereInput[]
+    id?: StringFilter<"ConsultationComment"> | string
+    consultation_id?: StringFilter<"ConsultationComment"> | string
+    source_comment_id?: IntFilter<"ConsultationComment"> | number
+    author_name?: StringNullableFilter<"ConsultationComment"> | string | null
+    title?: StringNullableFilter<"ConsultationComment"> | string | null
+    body?: StringFilter<"ConsultationComment"> | string
+    posted_at?: DateTimeNullableFilter<"ConsultationComment"> | Date | string | null
+    created_at?: DateTimeFilter<"ConsultationComment"> | Date | string
+  }
+
+  export type ConsultationCommentSummaryUpsertWithoutConsultationInput = {
+    update: XOR<ConsultationCommentSummaryUpdateWithoutConsultationInput, ConsultationCommentSummaryUncheckedUpdateWithoutConsultationInput>
+    create: XOR<ConsultationCommentSummaryCreateWithoutConsultationInput, ConsultationCommentSummaryUncheckedCreateWithoutConsultationInput>
+    where?: ConsultationCommentSummaryWhereInput
+  }
+
+  export type ConsultationCommentSummaryUpdateToOneWithWhereWithoutConsultationInput = {
+    where?: ConsultationCommentSummaryWhereInput
+    data: XOR<ConsultationCommentSummaryUpdateWithoutConsultationInput, ConsultationCommentSummaryUncheckedUpdateWithoutConsultationInput>
+  }
+
+  export type ConsultationCommentSummaryUpdateWithoutConsultationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    summary?: StringFieldUpdateOperationsInput | string
+    key_points?: ConsultationCommentSummaryUpdatekey_pointsInput | string[]
+    comment_count?: IntFieldUpdateOperationsInput | number
+    model?: StringFieldUpdateOperationsInput | string
+    prompt_version?: StringFieldUpdateOperationsInput | string
+    generated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ConsultationCommentSummaryUncheckedUpdateWithoutConsultationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    summary?: StringFieldUpdateOperationsInput | string
+    key_points?: ConsultationCommentSummaryUpdatekey_pointsInput | string[]
+    comment_count?: IntFieldUpdateOperationsInput | number
+    model?: StringFieldUpdateOperationsInput | string
+    prompt_version?: StringFieldUpdateOperationsInput | string
+    generated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ConsultationCreateWithoutCommentsInput = {
+    id?: string
+    country_code?: string
+    source_code: string
+    source_record_id: string
+    reference_number?: string | null
+    title: string
+    normalized_title: string
+    description?: string | null
+    status?: $Enums.ConsultationStatus
+    authority_name?: string | null
+    published_at?: Date | string | null
+    comment_deadline?: Date | string | null
+    cpv_codes?: ConsultationCreatecpv_codesInput | string[]
+    estimated_value?: number | null
+    consultation_type?: string | null
+    official_url?: string | null
+    retrieved_at?: Date | string
+    source_updated_at?: Date | string | null
+    content_hash: string
+    comments_synced_at?: Date | string | null
+    comment_count?: number
+    summary_lock_until?: Date | string | null
+    created_at?: Date | string
+    updated_at?: Date | string
+    authority?: AuthorityCreateNestedOneWithoutConsultationsInput
+    opportunity?: OpportunityCreateNestedOneWithoutConsultationsInput
+    source_records?: SourceRecordCreateNestedManyWithoutConsultationInput
+    documents?: ProcurementDocumentCreateNestedManyWithoutConsultationInput
+    comment_summary?: ConsultationCommentSummaryCreateNestedOneWithoutConsultationInput
+  }
+
+  export type ConsultationUncheckedCreateWithoutCommentsInput = {
+    id?: string
+    country_code?: string
+    source_code: string
+    source_record_id: string
+    reference_number?: string | null
+    title: string
+    normalized_title: string
+    description?: string | null
+    status?: $Enums.ConsultationStatus
+    authority_id?: string | null
+    authority_name?: string | null
+    published_at?: Date | string | null
+    comment_deadline?: Date | string | null
+    cpv_codes?: ConsultationCreatecpv_codesInput | string[]
+    estimated_value?: number | null
+    consultation_type?: string | null
+    official_url?: string | null
+    opportunity_id?: string | null
+    retrieved_at?: Date | string
+    source_updated_at?: Date | string | null
+    content_hash: string
+    comments_synced_at?: Date | string | null
+    comment_count?: number
+    summary_lock_until?: Date | string | null
+    created_at?: Date | string
+    updated_at?: Date | string
+    source_records?: SourceRecordUncheckedCreateNestedManyWithoutConsultationInput
+    documents?: ProcurementDocumentUncheckedCreateNestedManyWithoutConsultationInput
+    comment_summary?: ConsultationCommentSummaryUncheckedCreateNestedOneWithoutConsultationInput
+  }
+
+  export type ConsultationCreateOrConnectWithoutCommentsInput = {
+    where: ConsultationWhereUniqueInput
+    create: XOR<ConsultationCreateWithoutCommentsInput, ConsultationUncheckedCreateWithoutCommentsInput>
+  }
+
+  export type ConsultationUpsertWithoutCommentsInput = {
+    update: XOR<ConsultationUpdateWithoutCommentsInput, ConsultationUncheckedUpdateWithoutCommentsInput>
+    create: XOR<ConsultationCreateWithoutCommentsInput, ConsultationUncheckedCreateWithoutCommentsInput>
+    where?: ConsultationWhereInput
+  }
+
+  export type ConsultationUpdateToOneWithWhereWithoutCommentsInput = {
+    where?: ConsultationWhereInput
+    data: XOR<ConsultationUpdateWithoutCommentsInput, ConsultationUncheckedUpdateWithoutCommentsInput>
+  }
+
+  export type ConsultationUpdateWithoutCommentsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    country_code?: StringFieldUpdateOperationsInput | string
+    source_code?: StringFieldUpdateOperationsInput | string
+    source_record_id?: StringFieldUpdateOperationsInput | string
+    reference_number?: NullableStringFieldUpdateOperationsInput | string | null
+    title?: StringFieldUpdateOperationsInput | string
+    normalized_title?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: EnumConsultationStatusFieldUpdateOperationsInput | $Enums.ConsultationStatus
+    authority_name?: NullableStringFieldUpdateOperationsInput | string | null
+    published_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    comment_deadline?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    cpv_codes?: ConsultationUpdatecpv_codesInput | string[]
+    estimated_value?: NullableFloatFieldUpdateOperationsInput | number | null
+    consultation_type?: NullableStringFieldUpdateOperationsInput | string | null
+    official_url?: NullableStringFieldUpdateOperationsInput | string | null
+    retrieved_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    source_updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    content_hash?: StringFieldUpdateOperationsInput | string
+    comments_synced_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    comment_count?: IntFieldUpdateOperationsInput | number
+    summary_lock_until?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    authority?: AuthorityUpdateOneWithoutConsultationsNestedInput
+    opportunity?: OpportunityUpdateOneWithoutConsultationsNestedInput
+    source_records?: SourceRecordUpdateManyWithoutConsultationNestedInput
+    documents?: ProcurementDocumentUpdateManyWithoutConsultationNestedInput
+    comment_summary?: ConsultationCommentSummaryUpdateOneWithoutConsultationNestedInput
+  }
+
+  export type ConsultationUncheckedUpdateWithoutCommentsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    country_code?: StringFieldUpdateOperationsInput | string
+    source_code?: StringFieldUpdateOperationsInput | string
+    source_record_id?: StringFieldUpdateOperationsInput | string
+    reference_number?: NullableStringFieldUpdateOperationsInput | string | null
+    title?: StringFieldUpdateOperationsInput | string
+    normalized_title?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: EnumConsultationStatusFieldUpdateOperationsInput | $Enums.ConsultationStatus
+    authority_id?: NullableStringFieldUpdateOperationsInput | string | null
+    authority_name?: NullableStringFieldUpdateOperationsInput | string | null
+    published_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    comment_deadline?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    cpv_codes?: ConsultationUpdatecpv_codesInput | string[]
+    estimated_value?: NullableFloatFieldUpdateOperationsInput | number | null
+    consultation_type?: NullableStringFieldUpdateOperationsInput | string | null
+    official_url?: NullableStringFieldUpdateOperationsInput | string | null
+    opportunity_id?: NullableStringFieldUpdateOperationsInput | string | null
+    retrieved_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    source_updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    content_hash?: StringFieldUpdateOperationsInput | string
+    comments_synced_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    comment_count?: IntFieldUpdateOperationsInput | number
+    summary_lock_until?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    source_records?: SourceRecordUncheckedUpdateManyWithoutConsultationNestedInput
+    documents?: ProcurementDocumentUncheckedUpdateManyWithoutConsultationNestedInput
+    comment_summary?: ConsultationCommentSummaryUncheckedUpdateOneWithoutConsultationNestedInput
+  }
+
+  export type ConsultationCreateWithoutComment_summaryInput = {
+    id?: string
+    country_code?: string
+    source_code: string
+    source_record_id: string
+    reference_number?: string | null
+    title: string
+    normalized_title: string
+    description?: string | null
+    status?: $Enums.ConsultationStatus
+    authority_name?: string | null
+    published_at?: Date | string | null
+    comment_deadline?: Date | string | null
+    cpv_codes?: ConsultationCreatecpv_codesInput | string[]
+    estimated_value?: number | null
+    consultation_type?: string | null
+    official_url?: string | null
+    retrieved_at?: Date | string
+    source_updated_at?: Date | string | null
+    content_hash: string
+    comments_synced_at?: Date | string | null
+    comment_count?: number
+    summary_lock_until?: Date | string | null
+    created_at?: Date | string
+    updated_at?: Date | string
+    authority?: AuthorityCreateNestedOneWithoutConsultationsInput
+    opportunity?: OpportunityCreateNestedOneWithoutConsultationsInput
+    source_records?: SourceRecordCreateNestedManyWithoutConsultationInput
+    documents?: ProcurementDocumentCreateNestedManyWithoutConsultationInput
+    comments?: ConsultationCommentCreateNestedManyWithoutConsultationInput
+  }
+
+  export type ConsultationUncheckedCreateWithoutComment_summaryInput = {
+    id?: string
+    country_code?: string
+    source_code: string
+    source_record_id: string
+    reference_number?: string | null
+    title: string
+    normalized_title: string
+    description?: string | null
+    status?: $Enums.ConsultationStatus
+    authority_id?: string | null
+    authority_name?: string | null
+    published_at?: Date | string | null
+    comment_deadline?: Date | string | null
+    cpv_codes?: ConsultationCreatecpv_codesInput | string[]
+    estimated_value?: number | null
+    consultation_type?: string | null
+    official_url?: string | null
+    opportunity_id?: string | null
+    retrieved_at?: Date | string
+    source_updated_at?: Date | string | null
+    content_hash: string
+    comments_synced_at?: Date | string | null
+    comment_count?: number
+    summary_lock_until?: Date | string | null
+    created_at?: Date | string
+    updated_at?: Date | string
+    source_records?: SourceRecordUncheckedCreateNestedManyWithoutConsultationInput
+    documents?: ProcurementDocumentUncheckedCreateNestedManyWithoutConsultationInput
+    comments?: ConsultationCommentUncheckedCreateNestedManyWithoutConsultationInput
+  }
+
+  export type ConsultationCreateOrConnectWithoutComment_summaryInput = {
+    where: ConsultationWhereUniqueInput
+    create: XOR<ConsultationCreateWithoutComment_summaryInput, ConsultationUncheckedCreateWithoutComment_summaryInput>
+  }
+
+  export type ConsultationUpsertWithoutComment_summaryInput = {
+    update: XOR<ConsultationUpdateWithoutComment_summaryInput, ConsultationUncheckedUpdateWithoutComment_summaryInput>
+    create: XOR<ConsultationCreateWithoutComment_summaryInput, ConsultationUncheckedCreateWithoutComment_summaryInput>
+    where?: ConsultationWhereInput
+  }
+
+  export type ConsultationUpdateToOneWithWhereWithoutComment_summaryInput = {
+    where?: ConsultationWhereInput
+    data: XOR<ConsultationUpdateWithoutComment_summaryInput, ConsultationUncheckedUpdateWithoutComment_summaryInput>
+  }
+
+  export type ConsultationUpdateWithoutComment_summaryInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    country_code?: StringFieldUpdateOperationsInput | string
+    source_code?: StringFieldUpdateOperationsInput | string
+    source_record_id?: StringFieldUpdateOperationsInput | string
+    reference_number?: NullableStringFieldUpdateOperationsInput | string | null
+    title?: StringFieldUpdateOperationsInput | string
+    normalized_title?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: EnumConsultationStatusFieldUpdateOperationsInput | $Enums.ConsultationStatus
+    authority_name?: NullableStringFieldUpdateOperationsInput | string | null
+    published_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    comment_deadline?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    cpv_codes?: ConsultationUpdatecpv_codesInput | string[]
+    estimated_value?: NullableFloatFieldUpdateOperationsInput | number | null
+    consultation_type?: NullableStringFieldUpdateOperationsInput | string | null
+    official_url?: NullableStringFieldUpdateOperationsInput | string | null
+    retrieved_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    source_updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    content_hash?: StringFieldUpdateOperationsInput | string
+    comments_synced_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    comment_count?: IntFieldUpdateOperationsInput | number
+    summary_lock_until?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    authority?: AuthorityUpdateOneWithoutConsultationsNestedInput
+    opportunity?: OpportunityUpdateOneWithoutConsultationsNestedInput
+    source_records?: SourceRecordUpdateManyWithoutConsultationNestedInput
+    documents?: ProcurementDocumentUpdateManyWithoutConsultationNestedInput
+    comments?: ConsultationCommentUpdateManyWithoutConsultationNestedInput
+  }
+
+  export type ConsultationUncheckedUpdateWithoutComment_summaryInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    country_code?: StringFieldUpdateOperationsInput | string
+    source_code?: StringFieldUpdateOperationsInput | string
+    source_record_id?: StringFieldUpdateOperationsInput | string
+    reference_number?: NullableStringFieldUpdateOperationsInput | string | null
+    title?: StringFieldUpdateOperationsInput | string
+    normalized_title?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: EnumConsultationStatusFieldUpdateOperationsInput | $Enums.ConsultationStatus
+    authority_id?: NullableStringFieldUpdateOperationsInput | string | null
+    authority_name?: NullableStringFieldUpdateOperationsInput | string | null
+    published_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    comment_deadline?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    cpv_codes?: ConsultationUpdatecpv_codesInput | string[]
+    estimated_value?: NullableFloatFieldUpdateOperationsInput | number | null
+    consultation_type?: NullableStringFieldUpdateOperationsInput | string | null
+    official_url?: NullableStringFieldUpdateOperationsInput | string | null
+    opportunity_id?: NullableStringFieldUpdateOperationsInput | string | null
+    retrieved_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    source_updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    content_hash?: StringFieldUpdateOperationsInput | string
+    comments_synced_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    comment_count?: IntFieldUpdateOperationsInput | number
+    summary_lock_until?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    source_records?: SourceRecordUncheckedUpdateManyWithoutConsultationNestedInput
+    documents?: ProcurementDocumentUncheckedUpdateManyWithoutConsultationNestedInput
+    comments?: ConsultationCommentUncheckedUpdateManyWithoutConsultationNestedInput
   }
 
   export type AuthorityCreateWithoutAwardsInput = {
@@ -94233,11 +97887,16 @@ export namespace Prisma {
     retrieved_at?: Date | string
     source_updated_at?: Date | string | null
     content_hash: string
+    comments_synced_at?: Date | string | null
+    comment_count?: number
+    summary_lock_until?: Date | string | null
     created_at?: Date | string
     updated_at?: Date | string
     authority?: AuthorityCreateNestedOneWithoutConsultationsInput
     opportunity?: OpportunityCreateNestedOneWithoutConsultationsInput
     source_records?: SourceRecordCreateNestedManyWithoutConsultationInput
+    comments?: ConsultationCommentCreateNestedManyWithoutConsultationInput
+    comment_summary?: ConsultationCommentSummaryCreateNestedOneWithoutConsultationInput
   }
 
   export type ConsultationUncheckedCreateWithoutDocumentsInput = {
@@ -94262,9 +97921,14 @@ export namespace Prisma {
     retrieved_at?: Date | string
     source_updated_at?: Date | string | null
     content_hash: string
+    comments_synced_at?: Date | string | null
+    comment_count?: number
+    summary_lock_until?: Date | string | null
     created_at?: Date | string
     updated_at?: Date | string
     source_records?: SourceRecordUncheckedCreateNestedManyWithoutConsultationInput
+    comments?: ConsultationCommentUncheckedCreateNestedManyWithoutConsultationInput
+    comment_summary?: ConsultationCommentSummaryUncheckedCreateNestedOneWithoutConsultationInput
   }
 
   export type ConsultationCreateOrConnectWithoutDocumentsInput = {
@@ -94500,11 +98164,16 @@ export namespace Prisma {
     retrieved_at?: DateTimeFieldUpdateOperationsInput | Date | string
     source_updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     content_hash?: StringFieldUpdateOperationsInput | string
+    comments_synced_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    comment_count?: IntFieldUpdateOperationsInput | number
+    summary_lock_until?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
     authority?: AuthorityUpdateOneWithoutConsultationsNestedInput
     opportunity?: OpportunityUpdateOneWithoutConsultationsNestedInput
     source_records?: SourceRecordUpdateManyWithoutConsultationNestedInput
+    comments?: ConsultationCommentUpdateManyWithoutConsultationNestedInput
+    comment_summary?: ConsultationCommentSummaryUpdateOneWithoutConsultationNestedInput
   }
 
   export type ConsultationUncheckedUpdateWithoutDocumentsInput = {
@@ -94529,9 +98198,14 @@ export namespace Prisma {
     retrieved_at?: DateTimeFieldUpdateOperationsInput | Date | string
     source_updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     content_hash?: StringFieldUpdateOperationsInput | string
+    comments_synced_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    comment_count?: IntFieldUpdateOperationsInput | number
+    summary_lock_until?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
     source_records?: SourceRecordUncheckedUpdateManyWithoutConsultationNestedInput
+    comments?: ConsultationCommentUncheckedUpdateManyWithoutConsultationNestedInput
+    comment_summary?: ConsultationCommentSummaryUncheckedUpdateOneWithoutConsultationNestedInput
   }
 
   export type DocumentChunkUpsertWithWhereUniqueWithoutDocumentInput = {
@@ -106159,6 +109833,9 @@ export namespace Prisma {
     retrieved_at?: Date | string
     source_updated_at?: Date | string | null
     content_hash: string
+    comments_synced_at?: Date | string | null
+    comment_count?: number
+    summary_lock_until?: Date | string | null
     created_at?: Date | string
     updated_at?: Date | string
   }
@@ -106439,11 +110116,16 @@ export namespace Prisma {
     retrieved_at?: DateTimeFieldUpdateOperationsInput | Date | string
     source_updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     content_hash?: StringFieldUpdateOperationsInput | string
+    comments_synced_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    comment_count?: IntFieldUpdateOperationsInput | number
+    summary_lock_until?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
     opportunity?: OpportunityUpdateOneWithoutConsultationsNestedInput
     source_records?: SourceRecordUpdateManyWithoutConsultationNestedInput
     documents?: ProcurementDocumentUpdateManyWithoutConsultationNestedInput
+    comments?: ConsultationCommentUpdateManyWithoutConsultationNestedInput
+    comment_summary?: ConsultationCommentSummaryUpdateOneWithoutConsultationNestedInput
   }
 
   export type ConsultationUncheckedUpdateWithoutAuthorityInput = {
@@ -106467,10 +110149,15 @@ export namespace Prisma {
     retrieved_at?: DateTimeFieldUpdateOperationsInput | Date | string
     source_updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     content_hash?: StringFieldUpdateOperationsInput | string
+    comments_synced_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    comment_count?: IntFieldUpdateOperationsInput | number
+    summary_lock_until?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
     source_records?: SourceRecordUncheckedUpdateManyWithoutConsultationNestedInput
     documents?: ProcurementDocumentUncheckedUpdateManyWithoutConsultationNestedInput
+    comments?: ConsultationCommentUncheckedUpdateManyWithoutConsultationNestedInput
+    comment_summary?: ConsultationCommentSummaryUncheckedUpdateOneWithoutConsultationNestedInput
   }
 
   export type ConsultationUncheckedUpdateManyWithoutAuthorityInput = {
@@ -106494,6 +110181,9 @@ export namespace Prisma {
     retrieved_at?: DateTimeFieldUpdateOperationsInput | Date | string
     source_updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     content_hash?: StringFieldUpdateOperationsInput | string
+    comments_synced_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    comment_count?: IntFieldUpdateOperationsInput | number
+    summary_lock_until?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -106937,6 +110627,9 @@ export namespace Prisma {
     retrieved_at?: Date | string
     source_updated_at?: Date | string | null
     content_hash: string
+    comments_synced_at?: Date | string | null
+    comment_count?: number
+    summary_lock_until?: Date | string | null
     created_at?: Date | string
     updated_at?: Date | string
   }
@@ -107282,11 +110975,16 @@ export namespace Prisma {
     retrieved_at?: DateTimeFieldUpdateOperationsInput | Date | string
     source_updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     content_hash?: StringFieldUpdateOperationsInput | string
+    comments_synced_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    comment_count?: IntFieldUpdateOperationsInput | number
+    summary_lock_until?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
     authority?: AuthorityUpdateOneWithoutConsultationsNestedInput
     source_records?: SourceRecordUpdateManyWithoutConsultationNestedInput
     documents?: ProcurementDocumentUpdateManyWithoutConsultationNestedInput
+    comments?: ConsultationCommentUpdateManyWithoutConsultationNestedInput
+    comment_summary?: ConsultationCommentSummaryUpdateOneWithoutConsultationNestedInput
   }
 
   export type ConsultationUncheckedUpdateWithoutOpportunityInput = {
@@ -107310,10 +111008,15 @@ export namespace Prisma {
     retrieved_at?: DateTimeFieldUpdateOperationsInput | Date | string
     source_updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     content_hash?: StringFieldUpdateOperationsInput | string
+    comments_synced_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    comment_count?: IntFieldUpdateOperationsInput | number
+    summary_lock_until?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
     source_records?: SourceRecordUncheckedUpdateManyWithoutConsultationNestedInput
     documents?: ProcurementDocumentUncheckedUpdateManyWithoutConsultationNestedInput
+    comments?: ConsultationCommentUncheckedUpdateManyWithoutConsultationNestedInput
+    comment_summary?: ConsultationCommentSummaryUncheckedUpdateOneWithoutConsultationNestedInput
   }
 
   export type ConsultationUncheckedUpdateManyWithoutOpportunityInput = {
@@ -107337,6 +111040,9 @@ export namespace Prisma {
     retrieved_at?: DateTimeFieldUpdateOperationsInput | Date | string
     source_updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     content_hash?: StringFieldUpdateOperationsInput | string
+    comments_synced_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    comment_count?: IntFieldUpdateOperationsInput | number
+    summary_lock_until?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -108010,6 +111716,16 @@ export namespace Prisma {
     updated_at?: Date | string
   }
 
+  export type ConsultationCommentCreateManyConsultationInput = {
+    id?: string
+    source_comment_id: number
+    author_name?: string | null
+    title?: string | null
+    body: string
+    posted_at?: Date | string | null
+    created_at?: Date | string
+  }
+
   export type SourceRecordUpdateWithoutConsultationInput = {
     id?: StringFieldUpdateOperationsInput | string
     dataset?: StringFieldUpdateOperationsInput | string
@@ -108123,6 +111839,36 @@ export namespace Prisma {
     text_extracted_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ConsultationCommentUpdateWithoutConsultationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    source_comment_id?: IntFieldUpdateOperationsInput | number
+    author_name?: NullableStringFieldUpdateOperationsInput | string | null
+    title?: NullableStringFieldUpdateOperationsInput | string | null
+    body?: StringFieldUpdateOperationsInput | string
+    posted_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ConsultationCommentUncheckedUpdateWithoutConsultationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    source_comment_id?: IntFieldUpdateOperationsInput | number
+    author_name?: NullableStringFieldUpdateOperationsInput | string | null
+    title?: NullableStringFieldUpdateOperationsInput | string | null
+    body?: StringFieldUpdateOperationsInput | string
+    posted_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ConsultationCommentUncheckedUpdateManyWithoutConsultationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    source_comment_id?: IntFieldUpdateOperationsInput | number
+    author_name?: NullableStringFieldUpdateOperationsInput | string | null
+    title?: NullableStringFieldUpdateOperationsInput | string | null
+    body?: StringFieldUpdateOperationsInput | string
+    posted_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type AwardSupplierCreateManyAwardInput = {

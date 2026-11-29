@@ -19,13 +19,16 @@ import { AiBadge } from "@/components/ui/ai-panel";
 import { Money } from "@/components/ui/data-unavailable";
 import { projectWizardSchema, type ProjectWizardFormValues } from "@/features/projects/validation-schemas/projects.schema";
 import { countAdvancedOnly, getBudget, getQuickList, setBudget, setQuickList, type QuickListKey } from "@/features/projects/utils/project-filter.utils";
-import type { FilterGroup } from "@/features/procurement/interfaces/procurement.interfaces";
+import { mergeSuggestion, toSuggestionCurrent, type SuggestionDirtyFlags } from "@/features/projects/utils/project-suggestion.utils";
+import { ProcurementStages, type FilterGroup, type ProcurementStage } from "@/features/procurement/interfaces/procurement.interfaces";
 import { ProjectColorOptions, ProjectWizardStepOptions } from "@/config/constants/dropdowns/projects/project-form.options";
 import { ProjectStatusFormOptions } from "@/config/constants/dropdowns/jobs/task-form.options";
-import { ProcedureTypeFormOptions, ProcurementStageFormOptions } from "@/config/constants/dropdowns/procurement/procurement-type-form.options";
-import { RegionFormOptions } from "@/config/constants/dropdowns/shared/region.options";
+import { ProcedureTypeFormOptions, ProcurementStageDescriptionOptions, ProcurementStageFormOptions } from "@/config/constants/dropdowns/procurement/procurement-type-form.options";
+import { RegionSelect } from "@/components/ui/region-select";
 import { NotificationChannelFormOptions } from "@/config/constants/dropdowns/notifications/notification-form.options";
 import { getDropdownOptionLabel } from "@/lib/dropdown-option-label.utils";
+import { useSuggestProject } from "@/features/projects/hooks/use-projects";
+import { toast } from "@/hooks/use-toast";
 import { useFilterSources } from "../hooks/use-filter-sources";
 import { collectCpvCodes } from "../utils/filter-summary";
 import { CriteriaSummary } from "./criteria-summary";
@@ -184,8 +187,63 @@ export const ProjectForm: FC<ProjectFormProps> = ({ mode, defaultValues, submitt
 
 type FormApi = ReturnType<typeof useForm<ProjectWizardFormValues>>;
 
+const AiProjectCard: FC<{ form: FormApi }> = ({ form }) => {
+  const [prompt, setPrompt] = useState("");
+  const suggest = useSuggestProject();
+  const generate = () => {
+    if (prompt.trim().length < 10) {
+      toast({ title: "Describe your objective", description: "Write a sentence or two about what you want to achieve.", variant: "error" });
+      return;
+    }
+    // Snapshot of what the user has entered: sent to the AI as context and used to merge the answer.
+    const dirty: SuggestionDirtyFlags = {
+      stages: !!form.formState.dirtyFields.stages,
+      min_score: !!form.formState.dirtyFields.min_score,
+      deadline_within_days: !!form.formState.dirtyFields.deadline_within_days,
+    };
+    suggest.mutate(
+      { prompt: prompt.trim(), current: toSuggestionCurrent(form.getValues(), dirty.stages) },
+      {
+        onSuccess: (s) => {
+          const opts = { shouldDirty: true, shouldValidate: true } as const;
+          // Re-read the form: the user may have kept typing while the AI was working.
+          const merged = mergeSuggestion(form.getValues(), s, dirty);
+          (Object.keys(merged) as (keyof typeof merged)[]).forEach((key) => form.setValue(key, merged[key] as never, opts));
+          toast({ title: "AI suggestions added", description: "Your entries were kept and the suggestions were added to them. Review each step before creating.", duration: 3500 });
+        },
+      },
+    );
+  };
+  return (
+    <div className="space-y-3 rounded-md border border-border bg-surface-soft p-4">
+      <div className="flex items-center gap-2">
+        <Sparkles className="size-4 text-ai" aria-hidden />
+        <Label htmlFor="ai-project-prompt" className="text-sm font-medium">
+          Set up with AI
+        </Label>
+        <AiBadge />
+      </div>
+      <Textarea
+        id="ai-project-prompt"
+        rows={3}
+        className="bg-card"
+        value={prompt}
+        onChange={(e) => setPrompt(e.target.value)}
+        placeholder="What do you want to achieve? e.g. Win 2–3 municipal software or AI contracts in Crete this year, €50k–500k, and hear about them before the tender opens."
+      />
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+        <p className="text-caption text-muted-foreground">AI suggests the name, goals, stages, keywords, CPV codes, regions, budget and alerts based on what you write and what you have already entered. It only adds to your entries; nothing you filled in is removed or overwritten.</p>
+        <Button type="button" onClick={generate} loading={suggest.isPending} className="shrink-0">
+          {!suggest.isPending && <Sparkles />} Fill with AI
+        </Button>
+      </div>
+    </div>
+  );
+};
+
 const BasicsStep: FC<{ form: FormApi; mode: "create" | "edit" }> = ({ form, mode }) => (
   <>
+    {mode === "create" && <AiProjectCard form={form} />}
     <FormField
       control={form.control}
       name="name"
@@ -295,10 +353,28 @@ const BasicsStep: FC<{ form: FormApi; mode: "create" | "edit" }> = ({ form, mode
               const checked = field.value.includes(o.id);
               const id = `stage-${o.id}`;
               return (
-                <label key={o.id} htmlFor={id} className={cn("flex cursor-pointer items-center gap-2.5 rounded-md border px-3 py-2.5 text-sm transition-colors", checked ? "border-primary bg-primary-soft" : "border-border hover:bg-accent")}>
-                  <Checkbox id={id} checked={checked} onCheckedChange={(v) => field.onChange(v ? [...field.value, o.id] : field.value.filter((s) => s !== o.id))} />
-                  {o.label}
+                <label key={o.id} htmlFor={id} className={cn("flex cursor-pointer items-start gap-2.5 rounded-md border px-3 py-2.5 text-sm transition-colors", checked ? "border-primary bg-primary-soft" : "border-border hover:bg-accent")}>
+                  <Checkbox id={id} checked={checked} className="mt-0.5" onCheckedChange={(v) => field.onChange(v ? [...field.value, o.id] : field.value.filter((s) => s !== o.id))} />
+                  <span className="min-w-0">
+                    <span className="block font-medium">{o.label}</span>
+                    <span className="mt-0.5 block text-caption text-muted-foreground">{ProcurementStageDescriptionOptions[o.id]}</span>
+                  </span>
                 </label>
+              );
+            })}
+          </div>
+          <div className="space-y-3 rounded-md bg-surface-soft p-3 text-[13px] text-muted-foreground">
+            {STAGE_PRESETS.map((preset) => {
+              const active = preset.stages.length === field.value.length && preset.stages.every((st) => field.value.includes(st));
+              return (
+                <div key={preset.label} className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+                  <p>
+                    <span className="font-medium text-foreground">{preset.lead}</span> {preset.text}
+                  </p>
+                  <Button type="button" size="sm" variant={active ? "default" : "outline"} className="shrink-0" onClick={() => field.onChange([...preset.stages])}>
+                    {active && <Check />} {preset.label}
+                  </Button>
+                </div>
               );
             })}
           </div>
@@ -308,6 +384,21 @@ const BasicsStep: FC<{ form: FormApi; mode: "create" | "edit" }> = ({ form, mode
     />
   </>
 );
+
+const STAGE_PRESETS: { label: string; lead: string; text: string; stages: ProcurementStage[] }[] = [
+  {
+    label: "Select bidding stages",
+    lead: "If you want to bid,",
+    text: "tick Consultation, Upcoming request and Active competition, so you hear early and can still submit.",
+    stages: [ProcurementStages.CONSULTATION, ProcurementStages.REQUEST, ProcurementStages.TENDER],
+  },
+  {
+    label: "Select research stages",
+    lead: "For market research,",
+    text: "tick Awarded, Contract and Payment, such as seeing who wins, at what price and how often. That is how the competitor and pricing analytics get their data.",
+    stages: [ProcurementStages.AWARD, ProcurementStages.CONTRACT, ProcurementStages.PAYMENT],
+  },
+];
 
 const QUICK_LIST_FIELDS: { key: QuickListKey; label: string; help?: string; kind: "tags" | "regions" | "authority" | "procedure" }[] = [
   { key: "keywords", label: "Keywords", help: "Opportunities mentioning any of these words match. Press Enter after each.", kind: "tags" },
@@ -356,7 +447,7 @@ const MonitorStep: FC<{ form: FormApi; sources: ReturnType<typeof useFilterSourc
                   ))}
                   <div className="space-y-1.5">
                     <Label>CPV categories</Label>
-                    <CpvPicker value={getQuickList(def, "cpv")} onChange={(v) => update(setQuickList(def, "cpv", v))} search={sources.searchCpv} loadChildren={sources.loadCpvChildren} labels={sources.cpvLabels} placeholder="Add CPV category" />
+                    <CpvPicker value={getQuickList(def, "cpv")} onChange={(v) => update(setQuickList(def, "cpv", v))} placeholder="Add CPV category" />
                     <p className="text-caption text-muted-foreground">Selecting a category also matches all of its sub-categories.</p>
                   </div>
                   <div className="space-y-1.5">
@@ -372,7 +463,7 @@ const MonitorStep: FC<{ form: FormApi; sources: ReturnType<typeof useFilterSourc
                   <div className="grid gap-5 md:grid-cols-3">
                     <div className="space-y-1.5">
                       <Label>Regions</Label>
-                      <MultiSelect options={RegionFormOptions} value={getQuickList(def, "regions")} onChange={(v) => update(setQuickList(def, "regions", v))} placeholder="Anywhere" className="w-full" aria-label="Regions" />
+                      <RegionSelect value={getQuickList(def, "regions")} onChange={(v) => update(setQuickList(def, "regions", v))} placeholder="Anywhere" className="w-full" aria-label="Regions" />
                     </div>
                     <div className="space-y-1.5">
                       <Label>Authority types</Label>
