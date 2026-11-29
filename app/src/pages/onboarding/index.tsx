@@ -40,12 +40,13 @@ const OnboardingPage: FC = () => {
 
   const fillWithAi = () => {
     const { name, description, website } = form.getValues();
-    if (description.trim().length < 10) {
+    const desc = description?.trim() ?? "";
+    if (desc.length < 10) {
       toast({ title: "Add a description first", description: "Describe what your company does (at least a sentence) so AI can suggest what you offer.", variant: "error" });
       return;
     }
     suggest.mutate(
-      { name, description, website: website || undefined },
+      { name, description: desc, website: website || undefined },
       {
         onSuccess: (offer) => {
           (["industries", "services", "products", "keywords", "capabilities", "cpv_codes"] as const).forEach((key) => form.setValue(key, offer[key], { shouldDirty: true }));
