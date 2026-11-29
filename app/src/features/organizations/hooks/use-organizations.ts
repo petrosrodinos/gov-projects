@@ -155,6 +155,13 @@ export const useRevokeInvitation = () => {
 
 export const useLookupInvitation = (token: string) => useQuery({ queryKey: ["invitation-lookup", token], queryFn: () => lookupInvitation(token), enabled: !!token, retry: false });
 
+/** For auth pages: reads the invitation token from the `?next=` redirect and resolves the invited email (locked in the form). */
+export const useInvitationFromNext = (next: string | null) => {
+  const token = next?.includes("token=") ? (new URLSearchParams(next.split("?")[1] ?? "").get("token") ?? "") : "";
+  const { data } = useLookupInvitation(token);
+  return { token: token || undefined, email: data?.email };
+};
+
 export const useAcceptInvitation = () => {
   const queryClient = useQueryClient();
   const setOrganization = useOrganizationStore((s) => s.setOrganization);

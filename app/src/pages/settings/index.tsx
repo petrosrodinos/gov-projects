@@ -1,8 +1,8 @@
-import { useEffect, type FC, type ReactNode } from "react";
+import { useEffect, useState, type FC, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Bell, ChevronRight, Monitor, Moon, Sun } from "lucide-react";
+import { Bell, ChevronRight, Monitor, Moon, Sun, Trash2 } from "lucide-react";
 import { PageContainer, PageHeader } from "@/components/ui/page-header";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -17,6 +17,7 @@ import { getDropdownOptionLabel } from "@/lib/dropdown-option-label.utils";
 import { formatDateTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { Routes } from "@/routes/routes";
+import { DeleteAccountDialog } from "./components/delete-account-dialog";
 import { passwordSchema, profileSchema, type PasswordFormValues, type ProfileFormValues } from "./validation-schemas/account.schema";
 
 const THEME_ICONS = { light: Sun, dark: Moon, system: Monitor } as const;
@@ -36,6 +37,7 @@ const SettingsPage: FC = () => {
   const updateProfile = useUpdateMe();
   const updatePassword = useUpdateMe();
   const { theme, setTheme } = useTheme();
+  const [deleteOpen, setDeleteOpen] = useState(false);
 
   const profileForm = useForm<ProfileFormValues>({ resolver: zodResolver(profileSchema), defaultValues: { full_name: "" } });
   const passwordForm = useForm<PasswordFormValues>({ resolver: zodResolver(passwordSchema), defaultValues: { current_password: "", new_password: "", confirm_password: "" } });
@@ -194,6 +196,16 @@ const SettingsPage: FC = () => {
           <ChevronRight className="size-4 text-muted-foreground" aria-hidden />
         </Link>
       </SettingsCard>
+
+      <SettingsCard title="Delete account" description="Permanently remove your account and personal data. This cannot be undone.">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-destructive/30 bg-destructive/5 px-4 py-3">
+          <p className="text-[13px] text-muted-foreground">Organizations you own alone are deleted with all their data.</p>
+          <Button variant="destructive" onClick={() => setDeleteOpen(true)}>
+            <Trash2 /> Delete account
+          </Button>
+        </div>
+      </SettingsCard>
+      <DeleteAccountDialog open={deleteOpen} onClose={() => setDeleteOpen(false)} />
     </PageContainer>
   );
 };

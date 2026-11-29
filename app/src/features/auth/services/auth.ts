@@ -49,6 +49,14 @@ export const getMe = async (): Promise<CurrentUser> => {
   }
 };
 
+export const deleteMyAccount = async (password: string): Promise<{ success: boolean }> => {
+  try {
+    return (await axiosInstance.delete(ApiRoutes.auth.me, { data: { password } })).data;
+  } catch (error) {
+    throw new Error(apiErrorMessage(error, "Failed to delete your account."));
+  }
+};
+
 export const updateMe = async (data: UpdateProfileDto) => {
   try {
     const response = await axiosInstance.patch(ApiRoutes.auth.me, data);

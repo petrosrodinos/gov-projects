@@ -1,10 +1,12 @@
-import { Body, Controller, Get, HttpCode, Patch, Post, Req, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, Patch, Post, Req, UseGuards } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiBody, ApiBearerAuth } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import type { Request } from 'express';
 import { JwtGuard } from '@/shared/guards/jwt.guard';
 import { CurrentUser } from '@/shared/decorators/current-user.decorator';
 import { EmailAuthService } from '../services/email.service';
+import { AccountDeletionService } from '../services/account-deletion.service';
+import { DeleteAccountDto } from '../dto/delete-account.dto';
 import { RegisterEmailDto } from '../dto/register-email.dto';
 import { LoginEmailDto } from '../dto/login-email.dto';
 import { UpdateProfileDto } from '../dto/update-profile.dto';
@@ -16,7 +18,10 @@ const meta = (req: Request) => ({ ip: req.ip ?? null, userAgent: req.headers['us
 @ApiTags('Email Authentication')
 @Controller('auth')
 export class EmailAuthController {
-    constructor(private readonly authService: EmailAuthService) {}
+    constructor(
+        private readonly authService: EmailAuthService,
+        private readonly accountDeletion: AccountDeletionService,
+    ) {}
 
     @Post('email/register')
     @Throttle({ default: { limit: 10, ttl: 60_000 } })
@@ -62,6 +67,15 @@ export class EmailAuthController {
     @ApiOperation({ summary: 'Update profile / change password' })
     updateMe(@CurrentUser('id') userId: string, @Body() dto: UpdateProfileDto) {
         return this.authService.updateProfile(userId, dto);
+    }
+
+    @Delete('me')
+    @UseGuards(JwtGuard)
+    @Throttle({ default: { limit: 5, ttl: 60_000 } })
+    @ApiBearerAuth()
+    @ApiOperation({ summary: 'Permanently delete the current account and its data (requires password)' })
+    deleteMe(@CurrentUser('id') userId: string, @Body() dto: DeleteAccountDto) {
+        return this.accountDeletion.deleteAccount(userId, dto.password);
     }
 
     @Post('email/waitlist')

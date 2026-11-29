@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useSearchParams } from "react-router-dom";
@@ -6,17 +7,23 @@ import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
 import { Button } from "@/components/ui/button";
 import { useSignup } from "@/features/auth/hooks/use-auth";
+import { useInvitationFromNext } from "@/features/organizations/hooks/use-organizations";
 import { Routes } from "@/routes/routes";
 import { SignUpSchema, type SignUpFormValues } from "../../../validation-schemas/auth";
 
 export function SignUpForm() {
   const [params] = useSearchParams();
   const next = params.get("next");
-  const invitationToken = next?.includes("token=") ? new URLSearchParams(next.split("?")[1] ?? "").get("token") ?? undefined : undefined;
+  const { token: invitationToken, email: invitedEmail } = useInvitationFromNext(next);
   // The invitation is accepted during registration, so go straight to the workspace.
   const { mutate, isPending } = useSignup(invitationToken ? Routes.dashboard : next && next.startsWith("/") && !next.startsWith("//") ? next : undefined);
 
   const form = useForm<SignUpFormValues>({ resolver: zodResolver(SignUpSchema), defaultValues: { full_name: "", email: "", password: "", confirm_password: "" } });
+
+  // Invited users must register with the invited address, so prefill it and lock the field.
+  useEffect(() => {
+    if (invitedEmail) form.setValue("email", invitedEmail, { shouldValidate: true });
+  }, [invitedEmail, form]);
 
   return (
     <Form {...form}>
@@ -41,7 +48,7 @@ export function SignUpForm() {
             <FormItem>
               <FormLabel>Work email</FormLabel>
               <FormControl>
-                <Input type="email" autoComplete="email" placeholder="name@company.gr" {...field} />
+                <Input type="email" autoComplete="email" placeholder="name@company.gr" {...field} disabled={!!invitedEmail} />
               </FormControl>
               <FormMessage />
             </FormItem>

@@ -1,4 +1,4 @@
-import { adminLoginToAccount, getMe, refreshAccountToken, signIn, signUp, updateMe } from "../services/auth";
+import { adminLoginToAccount, deleteMyAccount, getMe, refreshAccountToken, signIn, signUp, updateMe } from "../services/auth";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuthStore } from "@/stores/auth";
 import { useNavigate } from "react-router-dom";
@@ -47,6 +47,20 @@ export function useSignup(redirectTo?: string) {
 
 export function useGetMe(enabled = true) {
   return useQuery({ queryKey: ["me"], queryFn: getMe, enabled, staleTime: 60_000 });
+}
+
+/** Permanently deletes the account, then clears all local state and returns to sign-in. */
+export function useDeleteAccount() {
+  const queryClient = useQueryClient();
+  const logout = useAuthStore((state) => state.logout);
+  return useMutation({
+    mutationFn: deleteMyAccount,
+    onSuccess: () => {
+      queryClient.clear();
+      logout();
+    },
+    onError: (error: Error) => toast({ title: "Could not delete account", description: error.message, variant: "error" }),
+  });
 }
 
 export function useUpdateMe() {

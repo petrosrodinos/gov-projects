@@ -7,6 +7,7 @@ import type { AuditQueryType } from './dto/audit-query.schema';
 export const AuditActions = {
     LOGIN: 'auth.login',
     REGISTER: 'auth.register',
+    ACCOUNT_DELETED: 'auth.account_deleted',
     ORG_CREATED: 'organization.created',
     ORG_UPDATED: 'organization.updated',
     MEMBER_INVITED: 'organization.member_invited',
