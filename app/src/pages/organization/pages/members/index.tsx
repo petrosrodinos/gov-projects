@@ -1,6 +1,6 @@
 import { useState, type FC } from "react";
 import { useNavigate } from "react-router-dom";
-import { LogOut, MailPlus, UserMinus, Users } from "lucide-react";
+import { Link2, LogOut, MailPlus, Send, UserMinus, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PageContainer, PageHeader } from "@/components/ui/page-header";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -9,7 +9,7 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { EmptyState } from "@/components/ui/empty-state";
 import { TableSkeleton } from "@/components/ui/table-skeleton";
 import ConfirmationDialog from "@/components/ui/confirmation-dialog";
-import { useGetInvitations, useGetMembers, useRemoveMember, useRevokeInvitation, useUpdateMemberRole } from "@/features/organizations/hooks/use-organizations";
+import { useGenerateInvitationLink, useGetInvitations, useGetMembers, useRemoveMember, useResendInvitation, useRevokeInvitation, useUpdateMemberRole } from "@/features/organizations/hooks/use-organizations";
 import { hasOrgRole, type Invitation, type Member, type OrgRole } from "@/features/organizations/interfaces/organizations.interfaces";
 import { useGetMe } from "@/features/auth/hooks/use-auth";
 import { useOrganizationStore } from "@/stores/organization";
@@ -33,6 +33,8 @@ const OrganizationMembersPage: FC = () => {
   const updateRole = useUpdateMemberRole();
   const removeMember = useRemoveMember();
   const revokeInvitation = useRevokeInvitation();
+  const resendInvitation = useResendInvitation();
+  const generateLink = useGenerateInvitationLink();
 
   const [inviteOpen, setInviteOpen] = useState(false);
   const [removing, setRemoving] = useState<Member | null>(null);
@@ -154,14 +156,14 @@ const OrganizationMembersPage: FC = () => {
             <EmptyState icon={MailPlus} title="No pending invitations" description="Invite teammates to collaborate on projects and bids." className="py-8" />
           ) : (
             <div className="overflow-x-auto">
-              <Table className="min-w-[640px]">
+              <Table className="min-w-[760px]">
                 <TableHeader className="bg-surface-soft">
                   <TableRow>
                     <TableHead>Email</TableHead>
                     <TableHead>Role</TableHead>
                     <TableHead>Invited by</TableHead>
                     <TableHead>Expires</TableHead>
-                    <TableHead className="w-24">
+                    <TableHead className="w-64">
                       <span className="sr-only">Actions</span>
                     </TableHead>
                   </TableRow>
@@ -174,9 +176,17 @@ const OrganizationMembersPage: FC = () => {
                       <TableCell className="text-[13px] text-muted-foreground">{inv.invited_by?.full_name ?? inv.invited_by?.email ?? "—"}</TableCell>
                       <TableCell className="whitespace-nowrap tabular-nums text-[13px]">{formatDate(inv.expires_at)}</TableCell>
                       <TableCell className="text-right">
-                        <Button variant="ghost" size="sm" onClick={() => setRevoking(inv)} className="text-muted-foreground hover:text-danger">
-                          Revoke
-                        </Button>
+                        <div className="flex justify-end gap-1">
+                          <Button variant="ghost" size="sm" onClick={() => resendInvitation.mutate(inv.id)} disabled={resendInvitation.isPending && resendInvitation.variables === inv.id}>
+                            <Send /> Resend
+                          </Button>
+                          <Button variant="ghost" size="sm" onClick={() => generateLink.mutate(inv.id)} disabled={generateLink.isPending && generateLink.variables === inv.id}>
+                            <Link2 /> Copy link
+                          </Button>
+                          <Button variant="ghost" size="sm" onClick={() => setRevoking(inv)} className="text-muted-foreground hover:text-danger">
+                            Revoke
+                          </Button>
+                        </div>
                       </TableCell>
                     </TableRow>
                   ))}

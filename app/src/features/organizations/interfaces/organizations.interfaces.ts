@@ -69,6 +69,8 @@ export interface Invitation {
   expires_at: string;
   created_at: string;
   accept_url?: string;
+  /** Present on create/resend responses: whether the email was actually delivered to the provider. */
+  email_sent?: boolean;
   invited_by?: { id: string; email: string; full_name: string | null };
 }
 

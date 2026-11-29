@@ -8,9 +8,11 @@ import {
   getCurrentOrganization,
   getInvitations,
   getMembers,
+  generateInvitationLink,
   getMyOrganizations,
   lookupInvitation,
   removeMember,
+  resendInvitation,
   revokeInvitation,
   suggestOrganizationOffer,
   updateCurrentOrganization,
@@ -101,9 +103,41 @@ export const useCreateInvitation = () => {
     mutationFn: createInvitation,
     onSuccess: (inv) => {
       queryClient.invalidateQueries({ queryKey: ["invitations"] });
-      toast({ title: "Invitation sent", description: inv.email, duration: 2500 });
+      if (inv.email_sent === false) toast({ title: "Invitation created, email not sent", description: "Copy the invitation link and share it with them directly.", variant: "error" });
+      else toast({ title: "Invitation sent", description: inv.email, duration: 2500 });
     },
     onError: (error: Error) => toast({ title: "Could not send invitation", description: error.message, variant: "error" }),
+  });
+};
+
+export const useResendInvitation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: resendInvitation,
+    onSuccess: (inv) => {
+      queryClient.invalidateQueries({ queryKey: ["invitations"] });
+      if (inv.email_sent === false) toast({ title: "Email could not be sent", description: "Use “Copy link” to share the invitation manually.", variant: "error" });
+      else toast({ title: "Invitation resent", description: `${inv.email}. Previous links no longer work.`, duration: 3000 });
+    },
+    onError: (error: Error) => toast({ title: "Could not resend invitation", description: error.message, variant: "error" }),
+  });
+};
+
+/** Issues a fresh invitation link (previous links stop working) and copies it to the clipboard. */
+export const useGenerateInvitationLink = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: generateInvitationLink,
+    onSuccess: async (inv) => {
+      queryClient.invalidateQueries({ queryKey: ["invitations"] });
+      try {
+        await navigator.clipboard.writeText(inv.accept_url ?? "");
+        toast({ title: "Invitation link copied", description: "Previous links for this invitation no longer work.", duration: 3000 });
+      } catch {
+        toast({ title: "Invitation link", description: inv.accept_url, duration: 15000 });
+      }
+    },
+    onError: (error: Error) => toast({ title: "Could not generate link", description: error.message, variant: "error" }),
   });
 };
 

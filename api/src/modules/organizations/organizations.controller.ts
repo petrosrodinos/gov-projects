@@ -106,6 +106,24 @@ export class OrganizationsController {
         return this.invitations.create(org, userId, dto);
     }
 
+    @Post('current/invitations/:id/resend')
+    @UseGuards(OrgGuard)
+    @OrgRoles(OrgRole.ADMIN)
+    @Throttle({ default: { limit: 10, ttl: 60_000 } })
+    @ApiHeader({ name: 'X-Organization-Id', required: true })
+    resendInvitation(@CurrentOrg() org: OrgContext, @CurrentUser('id') userId: string, @Param('id', ParseUUIDPipe) id: string) {
+        return this.invitations.resend(org, userId, id);
+    }
+
+    @Post('current/invitations/:id/link')
+    @UseGuards(OrgGuard)
+    @OrgRoles(OrgRole.ADMIN)
+    @Throttle({ default: { limit: 30, ttl: 60_000 } })
+    @ApiHeader({ name: 'X-Organization-Id', required: true })
+    generateInvitationLink(@CurrentOrg() org: OrgContext, @CurrentUser('id') userId: string, @Param('id', ParseUUIDPipe) id: string) {
+        return this.invitations.generateLink(org, userId, id);
+    }
+
     @Delete('current/invitations/:id')
     @UseGuards(OrgGuard)
     @OrgRoles(OrgRole.ADMIN)

@@ -22,6 +22,8 @@ export const ApiRoutes = {
     member: (userId: string) => `/organizations/current/members/${userId}`,
     invitations: "/organizations/current/invitations",
     invitation: (id: string) => `/organizations/current/invitations/${id}`,
+    invitationResend: (id: string) => `/organizations/current/invitations/${id}/resend`,
+    invitationLink: (id: string) => `/organizations/current/invitations/${id}/link`,
     aiUsage: "/organizations/current/ai-usage",
     aiUsageQuota: "/organizations/current/ai-usage/quota",
     aiUsageLogs: "/organizations/current/ai-usage/logs",

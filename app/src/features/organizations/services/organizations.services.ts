@@ -92,6 +92,22 @@ export const createInvitation = async (data: { email: string; role: OrgRole }): 
   }
 };
 
+export const resendInvitation = async (id: string): Promise<Invitation> => {
+  try {
+    return (await axiosInstance.post(ApiRoutes.organizations.invitationResend(id))).data;
+  } catch (error) {
+    throw new Error(apiErrorMessage(error, "Failed to resend invitation."));
+  }
+};
+
+export const generateInvitationLink = async (id: string): Promise<Invitation> => {
+  try {
+    return (await axiosInstance.post(ApiRoutes.organizations.invitationLink(id))).data;
+  } catch (error) {
+    throw new Error(apiErrorMessage(error, "Failed to generate invitation link."));
+  }
+};
+
 export const revokeInvitation = async (id: string) => {
   try {
     return (await axiosInstance.delete(ApiRoutes.organizations.invitation(id))).data;

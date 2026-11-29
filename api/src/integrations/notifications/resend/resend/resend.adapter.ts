@@ -28,7 +28,9 @@ export class ResendAdapter {
         );
       }
 
-      return await resendClient.emails.send({
+      // The Resend SDK resolves with { data, error } instead of throwing, so API failures
+      // (unverified domain, invalid key, bad "from") must be surfaced explicitly.
+      const result = await resendClient.emails.send({
         from: createEmail.from || this.emailFromAddresses.confirmation,
         to: createEmail.to,
         subject: createEmail.subject,
@@ -39,6 +41,11 @@ export class ResendAdapter {
         replyTo: createEmail.replyTo,
         headers: createEmail.headers,
       });
+
+      if (result.error) {
+        throw new Error(`Resend rejected the email: ${result.error.name} - ${result.error.message}`);
+      }
+      return result;
     } catch (error) {
       this.logger.error(error);
       throw new InternalServerErrorException('Failed to send email with Resend');

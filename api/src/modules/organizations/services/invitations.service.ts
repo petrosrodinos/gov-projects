@@ -46,25 +46,63 @@ export class InvitationsService {
             include: { organization: { select: { name: true } }, invited_by: { select: { full_name: true, email: true } } },
         });
 
-        const acceptUrl = this.mailer.url(`/invitations/accept?token=${token}`);
-        setImmediate(async () => {
-            try {
-                await this.mailer.send({
-                    to: email,
-                    subject: `You're invited to join ${invitation.organization.name}`,
-                    title: `Join ${invitation.organization.name}`,
-                    intro: `${invitation.invited_by.full_name ?? invitation.invited_by.email} invited you to collaborate on public procurement opportunities as ${dto.role.toLowerCase()}. The invitation expires in 7 days.`,
-                    ctaUrl: acceptUrl,
-                    ctaLabel: 'Accept invitation',
-                });
-            } catch (error) {
-                this.logger.warn(`Invitation email failed: ${error.message}`);
-            }
-        });
+        const acceptUrl = this.acceptUrl(token);
+        const emailSent = await this.sendEmail(invitation, acceptUrl);
 
         this.audit.log({ action: AuditActions.MEMBER_INVITED, organizationId: org.id, userId: inviterId, entityType: 'invitation', entityId: invitation.id, metadata: { email, role: dto.role } });
-        // The link is returned so admins can share it manually when email delivery is not configured.
-        return { id: invitation.id, email, role: invitation.role, expires_at: invitation.expires_at, accept_url: acceptUrl };
+        // The link is returned so admins can share it manually when email delivery fails or is not configured.
+        return { id: invitation.id, email, role: invitation.role, expires_at: invitation.expires_at, accept_url: acceptUrl, email_sent: emailSent };
+    }
+
+    /** Re-sends the invitation email. Issues a fresh token (old link stops working) and extends the expiry. */
+    async resend(org: OrgContext, inviterId: string, invitationId: string) {
+        const { invitation, acceptUrl } = await this.rotate(org.id, invitationId);
+        const emailSent = await this.sendEmail(invitation, acceptUrl);
+        this.audit.log({ action: AuditActions.MEMBER_INVITED, organizationId: org.id, userId: inviterId, entityType: 'invitation', entityId: invitation.id, metadata: { email: invitation.email, role: invitation.role, resent: true } });
+        return { id: invitation.id, email: invitation.email, expires_at: invitation.expires_at, accept_url: acceptUrl, email_sent: emailSent };
+    }
+
+    /** Generates a shareable invitation link without emailing. Issues a fresh token (old link stops working). */
+    async generateLink(org: OrgContext, inviterId: string, invitationId: string) {
+        const { invitation, acceptUrl } = await this.rotate(org.id, invitationId);
+        this.audit.log({ action: AuditActions.MEMBER_INVITED, organizationId: org.id, userId: inviterId, entityType: 'invitation', entityId: invitation.id, metadata: { email: invitation.email, role: invitation.role, link_generated: true } });
+        return { id: invitation.id, email: invitation.email, expires_at: invitation.expires_at, accept_url: acceptUrl };
+    }
+
+    private acceptUrl(token: string) {
+        return this.mailer.url(`/invitations/accept?token=${token}`);
+    }
+
+    private async rotate(orgId: string, invitationId: string) {
+        const existing = await this.prisma.invitation.findFirst({ where: { id: invitationId, organization_id: orgId } });
+        if (!existing) throw new NotFoundException('Invitation not found');
+        if (existing.accepted_at) throw new BadRequestException('This invitation was already accepted');
+        if (existing.revoked_at) throw new BadRequestException('This invitation was revoked');
+
+        const token = randomBytes(32).toString('hex');
+        const invitation = await this.prisma.invitation.update({
+            where: { id: invitationId },
+            data: { token_hash: sha256(token), expires_at: new Date(Date.now() + INVITATION_TTL_MS) },
+            include: { organization: { select: { name: true } }, invited_by: { select: { full_name: true, email: true } } },
+        });
+        return { invitation, acceptUrl: this.acceptUrl(token) };
+    }
+
+    /** Never throws: delivery problems are logged and reported via the return value so the link can be shared manually. */
+    private async sendEmail(invitation: { email: string; role: OrgRole; organization: { name: string }; invited_by: { full_name: string | null; email: string } }, acceptUrl: string): Promise<boolean> {
+        try {
+            return await this.mailer.send({
+                to: invitation.email,
+                subject: `You're invited to join ${invitation.organization.name}`,
+                title: `Join ${invitation.organization.name}`,
+                intro: `${invitation.invited_by.full_name ?? invitation.invited_by.email} invited you to collaborate on public procurement opportunities as ${invitation.role.toLowerCase()}. The invitation expires in 7 days.`,
+                ctaUrl: acceptUrl,
+                ctaLabel: 'Accept invitation',
+            });
+        } catch (error) {
+            this.logger.error(`Invitation email to ${invitation.email} failed: ${error.message}`, error.stack);
+            return false;
+        }
     }
 
     async revoke(orgId: string, invitationId: string) {

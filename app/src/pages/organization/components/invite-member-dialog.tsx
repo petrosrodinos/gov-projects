@@ -63,7 +63,7 @@ export const InviteMemberDialog: FC<InviteMemberDialogProps> = ({ open, onClose,
                 </div>
                 <DialogTitle>Invitation created</DialogTitle>
                 <DialogDescription>
-                  We emailed {created.email}. If email delivery is not configured, share this link with them directly. It expires on {formatDate(created.expires_at)}.
+                  {created.email_sent === false ? `We couldn't email ${created.email}. Share this link with them directly.` : `We emailed ${created.email}. You can also share this link with them directly.`} It expires on {formatDate(created.expires_at)}.
                 </DialogDescription>
               </DialogHeader>
               {created.accept_url && (
