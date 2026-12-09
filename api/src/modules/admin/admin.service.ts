@@ -18,6 +18,9 @@ import { CpvAdapter } from '@/integrations/procurement/adapters/cpv/cpv.adapter'
 import { TechSpecsAdapter } from '@/integrations/procurement/adapters/tech-specs/tech-specs.adapter';
 import { SourceCode } from '@/integrations/procurement/interfaces/procurement-source.interface';
 import { userAuthCacheKey } from '@/modules/auth/strategies/jwt.strategy';
+import { AccountDeletionService } from '@/modules/auth/services/account-deletion.service';
+import { GcsService } from '@/integrations/storage/gcs/services/gcs.service';
+import { membershipCacheKey } from '@/shared/guards/org.guard';
 import { AuditActions, AuditService } from '@/modules/audit/audit.service';
 import type { AdminListQueryType, ErrorQueryType, SyncJobQueryType, UpdateUserType } from './dto/admin-query.schema';
 
@@ -34,6 +37,8 @@ export class AdminService {
         private readonly registry: SourceRegistryService,
         private readonly http: SourceHttpClient,
         private readonly audit: AuditService,
+        private readonly accountDeletion: AccountDeletionService,
+        private readonly gcs: GcsService,
         private readonly kimdis: KimdisAdapter,
         private readonly consultations: ConsultationsAdapter,
         private readonly esidisServices: EsidisServicesAdapter,
@@ -123,6 +128,31 @@ export class AdminService {
         });
         await this.redis.del(userAuthCacheKey(userId));
         return user;
+    }
+
+    /** Permanently deletes a user (plus sole-member organizations, their files and tokens). Staff accounts need a super admin. */
+    async deleteUser(actorId: string, actorRole: string, userId: string) {
+        if (actorId === userId) throw new BadRequestException('You cannot delete your own account');
+        const target = await this.prisma.user.findUnique({ where: { id: userId }, select: { email: true, role: true } });
+        if (!target) throw new NotFoundException('User not found');
+        if (target.role !== AuthRole.USER && actorRole !== AuthRole.SUPER_ADMIN) throw new BadRequestException('Only super admins can delete staff accounts');
+        await this.accountDeletion.deleteUserAsAdmin(userId);
+        await this.redis.del(userAuthCacheKey(userId));
+        this.audit.log({ action: AuditActions.USER_DELETED, userId: actorId, entityType: 'user', entityId: userId, metadata: { email: target.email } });
+        return { success: true };
+    }
+
+    /** Permanently deletes an organization with all its data and stored files. */
+    async deleteOrganization(actorId: string, organizationId: string) {
+        const org = await this.prisma.organization.findUnique({ where: { id: organizationId }, select: { id: true, name: true, memberships: { select: { user_id: true } } } });
+        if (!org) throw new NotFoundException('Organization not found');
+        const paths = (await this.prisma.document.findMany({ where: { organization_id: organizationId }, select: { path: true } })).map((d) => d.path);
+        await this.prisma.organization.delete({ where: { id: organizationId } });
+        await this.gcs.deleteByPrefix(`proposals/${organizationId}/`).catch(() => undefined);
+        await this.gcs.deletePathsQuietly(paths);
+        await Promise.all(org.memberships.map((m) => this.redis.del(membershipCacheKey(m.user_id, organizationId)).catch(() => undefined)));
+        this.audit.log({ action: AuditActions.ORG_DELETED, userId: actorId, entityType: 'organization', entityId: organizationId, metadata: { name: org.name } });
+        return { success: true };
     }
 
     async sources() {

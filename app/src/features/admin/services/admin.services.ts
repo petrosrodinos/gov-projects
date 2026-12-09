@@ -74,6 +74,22 @@ export const updateAdminUser = async ({ id, data }: { id: string; data: UpdateAd
   }
 };
 
+export const deleteAdminUser = async (id: string): Promise<{ success: boolean }> => {
+  try {
+    return (await axiosInstance.delete(ApiRoutes.admin.user(id))).data;
+  } catch (error) {
+    throw new Error(apiErrorMessage(error, "Failed to delete user."));
+  }
+};
+
+export const deleteAdminOrganization = async (id: string): Promise<{ success: boolean }> => {
+  try {
+    return (await axiosInstance.delete(ApiRoutes.admin.organization(id))).data;
+  } catch (error) {
+    throw new Error(apiErrorMessage(error, "Failed to delete organization."));
+  }
+};
+
 export const getAdminSources = async (): Promise<AdminSource[]> => {
   try {
     return (await axiosInstance.get(ApiRoutes.admin.sources)).data;

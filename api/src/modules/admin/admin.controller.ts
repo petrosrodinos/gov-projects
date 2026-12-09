@@ -1,4 +1,4 @@
-import { Body, Controller, Get, HttpCode, Param, ParseUUIDPipe, Patch, Post, Query, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, Param, ParseUUIDPipe, Patch, Post, Query, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { JwtGuard } from '@/shared/guards/jwt.guard';
 import { PlatformAdminGuard } from '@/shared/guards/platform-admin.guard';
@@ -45,6 +45,16 @@ export class AdminController {
     @Patch('users/:id')
     updateUser(@CurrentUser() actor: AuthUser, @Param('id', ParseUUIDPipe) id: string, @Body(new ZodValidationPipe(UpdateUserSchema)) dto: UpdateUserType) {
         return this.admin.updateUser(actor.id, actor.role, id, dto);
+    }
+
+    @Delete('users/:id')
+    deleteUser(@CurrentUser() actor: AuthUser, @Param('id', ParseUUIDPipe) id: string) {
+        return this.admin.deleteUser(actor.id, actor.role, id);
+    }
+
+    @Delete('organizations/:id')
+    deleteOrganization(@CurrentUser('id') actorId: string, @Param('id', ParseUUIDPipe) id: string) {
+        return this.admin.deleteOrganization(actorId, id);
     }
 
     @Get('sources')

@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap&subset=greek,latin");
+@import url("https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400;1,9..144,500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap&subset=greek,latin");
 @import "tailwindcss";
 @import "tw-animate-css";
 
@@ -9,6 +9,11 @@
 @theme inline {
   --font-sans: "Inter", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --font-display: "Fraunces", Georgia, serif;
+
+  --color-brand-deep: var(--brand-deep);
+  --color-brand-navy: var(--brand-navy);
+  --color-brand-mist: var(--brand-mist);
 
   --radius-xs: 4px;
   --radius-sm: 6px;
@@ -93,6 +98,10 @@
 
 :root {
   --radius: 0.625rem;
+  /* Landing-page brand band: fixed navy in both themes. */
+  --brand-deep: #0d1f36;
+  --brand-navy: #1e3a5f;
+  --brand-mist: #9fb6d3;
   --background: #f7f8fa;
   --foreground: #0f172a;
   --body: #334155;
@@ -308,5 +317,38 @@
   scrollbar-width: none;
   &::-webkit-scrollbar {
     display: none;
+  }
+}
+
+/* Landing page motion — disabled for users who prefer reduced motion. */
+@keyframes landing-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes landing-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+@utility animate-rise {
+  animation: landing-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@utility animate-soft-pulse {
+  animation: landing-pulse 2s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-rise,
+  .animate-soft-pulse {
+    animation: none;
   }
 }

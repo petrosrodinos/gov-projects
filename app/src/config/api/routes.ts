@@ -152,6 +152,7 @@ export const ApiRoutes = {
     aiUsageLog: (id: string) => `/admin/ai-usage/logs/${id}`,
     aiUsageExport: "/admin/ai-usage/logs/export",
     aiUsageFacets: "/admin/ai-usage/facets",
+    organization: (id: string) => `/admin/organizations/${id}`,
     organizationAiUsage: (id: string) => `/admin/organizations/${id}/ai-usage`,
     organizationAiLimits: (id: string) => `/admin/organizations/${id}/ai-limits`,
     notifications: "/admin/notifications",

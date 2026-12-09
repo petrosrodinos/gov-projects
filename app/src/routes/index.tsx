@@ -9,6 +9,7 @@ import AppShell, { PageFallback } from "@/components/layout/app-shell";
 import { RoleTypes } from "@/features/user/interfaces/user.interface";
 
 // Route-level code splitting.
+const LandingPage = lazy(() => import("@/pages/landing"));
 const OnboardingPage = lazy(() => import("@/pages/onboarding"));
 const InvitationAcceptPage = lazy(() => import("@/pages/invitations/pages/accept"));
 const DashboardPage = lazy(() => import("@/pages/dashboard"));
@@ -152,7 +153,16 @@ export default function AppRoutes() {
         <Route path={Routes.admin.health} element={<ProtectedRoute requiredRoles={ADMIN_ROLES}><AdminHealthPage /></ProtectedRoute>} />
       </Route>
 
-      <Route path={Routes.root} element={<Navigate to={Routes.dashboard} replace />} />
+      <Route
+        path={Routes.root}
+        element={
+          <ProtectedRoute loggedIn={false}>
+            <Suspense fallback={<PageFallback />}>
+              <LandingPage />
+            </Suspense>
+          </ProtectedRoute>
+        }
+      />
       <Route path="*" element={<Navigate to={Routes.dashboard} replace />} />
     </RouterRoutes>
   );

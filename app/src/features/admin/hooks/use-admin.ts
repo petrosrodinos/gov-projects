@@ -6,6 +6,8 @@ import { getSyncJobTypeLabel } from "@/config/constants/dropdowns/admin/sync-job
 import {
   SyncAlreadyRunningError,
   checkSourceHealth,
+  deleteAdminOrganization,
+  deleteAdminUser,
   getAdminOrganizations,
   getAdminOverview,
   getAdminSources,
@@ -73,6 +75,34 @@ export const useUpdateAdminUser = () => {
       toast({ title: "User updated", description: user.email, duration: 2000 });
     },
     onError: (error: Error) => toast({ title: "Could not update user", description: error.message, variant: "error" }),
+  });
+};
+
+export const useDeleteAdminUser = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: deleteAdminUser,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [AdminQueryKeys.users] });
+      queryClient.invalidateQueries({ queryKey: [AdminQueryKeys.organizations] });
+      queryClient.invalidateQueries({ queryKey: [AdminQueryKeys.overview] });
+      toast({ title: "User deleted", duration: 2000 });
+    },
+    onError: (error: Error) => toast({ title: "Could not delete user", description: error.message, variant: "error" }),
+  });
+};
+
+export const useDeleteAdminOrganization = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: deleteAdminOrganization,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [AdminQueryKeys.organizations] });
+      queryClient.invalidateQueries({ queryKey: [AdminQueryKeys.users] });
+      queryClient.invalidateQueries({ queryKey: [AdminQueryKeys.overview] });
+      toast({ title: "Organization deleted", duration: 2000 });
+    },
+    onError: (error: Error) => toast({ title: "Could not delete organization", description: error.message, variant: "error" }),
   });
 };
 

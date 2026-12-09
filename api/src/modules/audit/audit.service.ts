@@ -31,6 +31,8 @@ export const AuditActions = {
     PROPOSAL_STATUS_CHANGED: 'proposal.status_changed',
     SOURCE_SYNC_TRIGGERED: 'admin.sync_triggered',
     SOURCE_UPDATED: 'admin.source_updated',
+    USER_DELETED: 'admin.user_deleted',
+    ORG_DELETED: 'admin.organization_deleted',
     AI_LIMITS_UPDATED: 'admin.ai_limits_updated',
 } as const;
 

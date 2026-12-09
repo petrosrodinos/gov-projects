@@ -1,5 +1,6 @@
 import { useState, type FC } from "react";
-import { Users } from "lucide-react";
+import { Trash2, Users } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import ConfirmationDialog from "@/components/ui/confirmation-dialog";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PaginationBar } from "@/components/ui/pagination-bar";
@@ -9,7 +10,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { TableSkeleton } from "@/components/ui/table-skeleton";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { PlatformRoleFormOptions } from "@/config/constants/dropdowns/users/org-role-form.options";
-import { useGetAdminUsers, useUpdateAdminUser } from "@/features/admin/hooks/use-admin";
+import { useDeleteAdminUser, useGetAdminUsers, useUpdateAdminUser } from "@/features/admin/hooks/use-admin";
 import type { AdminUser } from "@/features/admin/interfaces/admin.interfaces";
 import { RoleTypes, type RoleType } from "@/features/user/interfaces/user.interface";
 import { getDropdownOptionLabel } from "@/lib/dropdown-option-label.utils";
@@ -22,7 +23,7 @@ import { SearchInput } from "@/pages/admin/components/search-input";
 import { useDebouncedValue } from "@/pages/admin/hooks/use-debounced-value";
 import { formatInt } from "@/pages/admin/utils/admin-format.utils";
 
-const SelfLock: FC<{ isSelf: boolean; children: React.ReactNode }> = ({ isSelf, children }) =>
+const SelfLock: FC<{ isSelf: boolean; message?: string; children: React.ReactNode }> = ({ isSelf, message = "You cannot change your own role or deactivate yourself.", children }) =>
   isSelf ? (
     <TooltipProvider delayDuration={200}>
       <Tooltip>
@@ -31,7 +32,7 @@ const SelfLock: FC<{ isSelf: boolean; children: React.ReactNode }> = ({ isSelf, 
             {children}
           </span>
         </TooltipTrigger>
-        <TooltipContent>You cannot change your own role or deactivate yourself.</TooltipContent>
+        <TooltipContent>{message}</TooltipContent>
       </Tooltip>
     </TooltipProvider>
   ) : (
@@ -53,6 +54,8 @@ const AdminUsersPage: FC = () => {
 
   const { data, isPending, isError, error, refetch, isFetching } = useGetAdminUsers({ page, limit, search: debouncedSearch || undefined });
   const updateUser = useUpdateAdminUser();
+  const deleteUser = useDeleteAdminUser();
+  const [deletingUser, setDeletingUser] = useState<AdminUser | null>(null);
 
   const userLabel = (u: AdminUser | null | undefined) => u?.full_name || u?.email || "this user";
   const isRowPending = (id: string) => updateUser.isPending && updateUser.variables?.id === id;
@@ -96,7 +99,7 @@ const AdminUsersPage: FC = () => {
           {data.data.length === 0 ? (
             <EmptyState icon={Users} title={debouncedSearch ? "No users match your search" : "No users yet"} description={debouncedSearch ? "Try a different name or email." : undefined} />
           ) : (
-            <Table className={cn("min-w-[920px]", isFetching && "opacity-90")}>
+            <Table className={cn("min-w-[1020px]", isFetching && "opacity-90")}>
               <TableHeader className="bg-surface-soft">
                 <TableRow>
                   <TableHead>User</TableHead>
@@ -105,6 +108,9 @@ const AdminUsersPage: FC = () => {
                   <TableHead className="text-right">Memberships</TableHead>
                   <TableHead className="text-right">Last login</TableHead>
                   <TableHead className="text-right">Created</TableHead>
+                  <TableHead className="w-[1%]">
+                    <span className="sr-only">Actions</span>
+                  </TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -113,7 +119,9 @@ const AdminUsersPage: FC = () => {
                   const pending = isRowPending(user.id);
                   // Only super admins may grant or modify super admin.
                   const roleLocked = isSelf || (!isSuperAdmin && user.role === RoleTypes.SUPER_ADMIN);
-                  const switchId = `user-active-${user.id}`;
+                  // Staff accounts can only be deleted by super admins.
+                  const deleteLocked = isSelf || (!isSuperAdmin && user.role !== RoleTypes.USER);
+                  const switchId =`user-active-${user.id}`;
                   return (
                     <TableRow key={user.id} className={cn(!user.is_active && "text-muted-foreground")}>
                       <TableCell className="max-w-[320px]">
@@ -163,6 +171,15 @@ const AdminUsersPage: FC = () => {
                         {user.last_login_at ? formatRelative(user.last_login_at) : <Never />}
                       </TableCell>
                       <TableCell className="text-right text-[13px] whitespace-nowrap tabular-nums">{formatDate(user.created_at)}</TableCell>
+                      <TableCell>
+                        <div className="flex justify-end">
+                          <SelfLock isSelf={isSelf} message="You cannot delete your own account.">
+                            <Button variant="ghost" size="sm" className="text-danger hover:text-danger" disabled={deleteLocked || pending} onClick={() => setDeletingUser(user)} aria-label={`Delete ${user.email}`}>
+                              <Trash2 /> Delete
+                            </Button>
+                          </SelfLock>
+                        </div>
+                      </TableCell>
                     </TableRow>
                   );
                 })}
@@ -198,6 +215,17 @@ const AdminUsersPage: FC = () => {
         variant="destructive"
         isLoading={updateUser.isPending}
         onConfirm={() => deactivating && updateUser.mutate({ id: deactivating.id, data: { is_active: false } }, { onSettled: () => setDeactivating(null) })}
+      />
+
+      <ConfirmationDialog
+        isOpen={!!deletingUser}
+        onClose={() => setDeletingUser(null)}
+        title={`Permanently delete ${userLabel(deletingUser)}?`}
+        description="This deletes the account, their notifications, AI conversations and uploaded files. Organizations where they are the only member are deleted entirely; in shared organizations their work is handed to another owner. This cannot be undone."
+        confirmText="Delete permanently"
+        variant="destructive"
+        isLoading={deleteUser.isPending}
+        onConfirm={() => deletingUser && deleteUser.mutate(deletingUser.id, { onSettled: () => setDeletingUser(null) })}
       />
     </AdminPageShell>
   );

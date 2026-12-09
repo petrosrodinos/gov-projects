@@ -37,6 +37,15 @@ export class GcsService {
         }
     }
 
+    public async deleteByPrefix(prefix: string): Promise<void> {
+        await this.gcsAdapter.deleteByPrefix(prefix);
+    }
+
+    /** Best-effort deletion of stored objects by full path; failures are logged, never thrown (the DB rows are already gone). */
+    public async deletePathsQuietly(paths: string[]): Promise<void> {
+        await Promise.all(paths.map((path) => this.gcsAdapter.deleteImage({ filename: path }).catch((e) => this.logger.warn(`Could not delete ${path}: ${e.message}`))));
+    }
+
     public async listImages(request?: ListImagesRequest): Promise<ListImagesResponse> {
         try {
             return await this.gcsAdapter.listImages(request);

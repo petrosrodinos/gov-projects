@@ -1,13 +1,14 @@
 import { useState, type FC } from "react";
 import { Link } from "react-router-dom";
-import { BarChart3, Building2, Gauge } from "lucide-react";
+import { BarChart3, Building2, Gauge, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import ConfirmationDialog from "@/components/ui/confirmation-dialog";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PaginationBar } from "@/components/ui/pagination-bar";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { TableSkeleton } from "@/components/ui/table-skeleton";
 import { CountryOptions } from "@/config/constants/dropdowns/country.options";
-import { useGetAdminOrganizations } from "@/features/admin/hooks/use-admin";
+import { useDeleteAdminOrganization, useGetAdminOrganizations } from "@/features/admin/hooks/use-admin";
 import type { AdminOrganization } from "@/features/admin/interfaces/admin.interfaces";
 import { formatDate, formatUsd } from "@/lib/format";
 import { Routes } from "@/routes/routes";
@@ -32,6 +33,8 @@ const AdminOrganizationsPage: FC = () => {
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(25);
   const [limitsFor, setLimitsFor] = useState<AdminOrganization | null>(null);
+  const [deleting, setDeleting] = useState<AdminOrganization | null>(null);
+  const deleteOrganization = useDeleteAdminOrganization();
   const debouncedSearch = useDebouncedValue(search.trim());
 
   const { data, isPending, isError, error, refetch, isFetching } = useGetAdminOrganizations({ page, limit, search: debouncedSearch || undefined });
@@ -134,6 +137,9 @@ const AdminOrganizationsPage: FC = () => {
                         <Button variant="outline" size="sm" onClick={() => setLimitsFor(org)} aria-label={`Edit AI limits for ${org.name}`}>
                           <Gauge /> Limits
                         </Button>
+                        <Button variant="ghost" size="sm" className="text-danger hover:text-danger" onClick={() => setDeleting(org)} aria-label={`Delete ${org.name}`}>
+                          <Trash2 /> Delete
+                        </Button>
                       </div>
                     </TableCell>
                   </TableRow>
@@ -144,6 +150,16 @@ const AdminOrganizationsPage: FC = () => {
         </TableCard>
       )}
       <AiLimitsDialog organization={limitsFor} onClose={() => setLimitsFor(null)} />
+      <ConfirmationDialog
+        isOpen={!!deleting}
+        onClose={() => setDeleting(null)}
+        title={`Permanently delete ${deleting?.name ?? "this organization"}?`}
+        description="This deletes the organization with all its members' access, projects, proposals, analyses, tasks, notifications and uploaded files (including files in cloud storage). This cannot be undone."
+        confirmText="Delete permanently"
+        variant="destructive"
+        isLoading={deleteOrganization.isPending}
+        onConfirm={() => deleting && deleteOrganization.mutate(deleting.id, { onSettled: () => setDeleting(null) })}
+      />
     </AdminPageShell>
   );
 };

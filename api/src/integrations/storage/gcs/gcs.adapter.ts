@@ -95,6 +95,12 @@ export class GcsAdapter {
         }
     }
 
+    /** Deletes every object whose name starts with `prefix` (e.g. `proposals/<orgId>/`). Throws on failure. */
+    public async deleteByPrefix(prefix: string): Promise<void> {
+        const storage = this.gcsConfig.getStorageClient();
+        await storage.bucket(this.gcsConfig.getBucketName()).deleteFiles({ prefix, force: true });
+    }
+
     public async listImages(request?: ListImagesRequest): Promise<ListImagesResponse> {
         try {
             const storage = this.gcsConfig.getStorageClient();
