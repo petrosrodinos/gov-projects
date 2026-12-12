@@ -536,6 +536,14 @@ export const AnalysisKind: {
 export type AnalysisKind = (typeof AnalysisKind)[keyof typeof AnalysisKind]
 
 
+export const Language: {
+  el: 'el',
+  en: 'en'
+};
+
+export type Language = (typeof Language)[keyof typeof Language]
+
+
 export const CommentKind: {
   COMMENT: 'COMMENT',
   NOTE: 'NOTE'
@@ -649,6 +657,10 @@ export const DocumentTextStatus: typeof $Enums.DocumentTextStatus
 export type AnalysisKind = $Enums.AnalysisKind
 
 export const AnalysisKind: typeof $Enums.AnalysisKind
+
+export type Language = $Enums.Language
+
+export const Language: typeof $Enums.Language
 
 export type CommentKind = $Enums.CommentKind
 
@@ -6542,6 +6554,7 @@ export namespace Prisma {
     source_records: number
     documents: number
     comments: number
+    comment_summaries: number
     trackings: number
   }
 
@@ -6549,6 +6562,7 @@ export namespace Prisma {
     source_records?: boolean | ConsultationCountOutputTypeCountSource_recordsArgs
     documents?: boolean | ConsultationCountOutputTypeCountDocumentsArgs
     comments?: boolean | ConsultationCountOutputTypeCountCommentsArgs
+    comment_summaries?: boolean | ConsultationCountOutputTypeCountComment_summariesArgs
     trackings?: boolean | ConsultationCountOutputTypeCountTrackingsArgs
   }
 
@@ -6582,6 +6596,13 @@ export namespace Prisma {
    */
   export type ConsultationCountOutputTypeCountCommentsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: ConsultationCommentWhereInput
+  }
+
+  /**
+   * ConsultationCountOutputType without action
+   */
+  export type ConsultationCountOutputTypeCountComment_summariesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: ConsultationCommentSummaryWhereInput
   }
 
   /**
@@ -6969,6 +6990,7 @@ export namespace Prisma {
     password: string | null
     full_name: string | null
     role: $Enums.AuthRole | null
+    language: $Enums.Language | null
     is_active: boolean | null
     last_login_at: Date | null
     created_at: Date | null
@@ -6982,6 +7004,7 @@ export namespace Prisma {
     password: string | null
     full_name: string | null
     role: $Enums.AuthRole | null
+    language: $Enums.Language | null
     is_active: boolean | null
     last_login_at: Date | null
     created_at: Date | null
@@ -6995,6 +7018,7 @@ export namespace Prisma {
     password: number
     full_name: number
     role: number
+    language: number
     is_active: number
     last_login_at: number
     created_at: number
@@ -7010,6 +7034,7 @@ export namespace Prisma {
     password?: true
     full_name?: true
     role?: true
+    language?: true
     is_active?: true
     last_login_at?: true
     created_at?: true
@@ -7023,6 +7048,7 @@ export namespace Prisma {
     password?: true
     full_name?: true
     role?: true
+    language?: true
     is_active?: true
     last_login_at?: true
     created_at?: true
@@ -7036,6 +7062,7 @@ export namespace Prisma {
     password?: true
     full_name?: true
     role?: true
+    language?: true
     is_active?: true
     last_login_at?: true
     created_at?: true
@@ -7122,6 +7149,7 @@ export namespace Prisma {
     password: string
     full_name: string | null
     role: $Enums.AuthRole
+    language: $Enums.Language
     is_active: boolean
     last_login_at: Date | null
     created_at: Date
@@ -7152,6 +7180,7 @@ export namespace Prisma {
     password?: boolean
     full_name?: boolean
     role?: boolean
+    language?: boolean
     is_active?: boolean
     last_login_at?: boolean
     created_at?: boolean
@@ -7184,6 +7213,7 @@ export namespace Prisma {
     password?: boolean
     full_name?: boolean
     role?: boolean
+    language?: boolean
     is_active?: boolean
     last_login_at?: boolean
     created_at?: boolean
@@ -7197,6 +7227,7 @@ export namespace Prisma {
     password?: boolean
     full_name?: boolean
     role?: boolean
+    language?: boolean
     is_active?: boolean
     last_login_at?: boolean
     created_at?: boolean
@@ -7210,13 +7241,14 @@ export namespace Prisma {
     password?: boolean
     full_name?: boolean
     role?: boolean
+    language?: boolean
     is_active?: boolean
     last_login_at?: boolean
     created_at?: boolean
     updated_at?: boolean
   }
 
-  export type UserOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "email" | "phone" | "password" | "full_name" | "role" | "is_active" | "last_login_at" | "created_at" | "updated_at", ExtArgs["result"]["user"]>
+  export type UserOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "email" | "phone" | "password" | "full_name" | "role" | "language" | "is_active" | "last_login_at" | "created_at" | "updated_at", ExtArgs["result"]["user"]>
   export type UserInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     password_reset_tokens?: boolean | User$password_reset_tokensArgs<ExtArgs>
     memberships?: boolean | User$membershipsArgs<ExtArgs>
@@ -7270,6 +7302,10 @@ export namespace Prisma {
       password: string
       full_name: string | null
       role: $Enums.AuthRole
+      /**
+       * Preferred language for the UI and the default for AI generations. Greek for everyone unless changed.
+       */
+      language: $Enums.Language
       is_active: boolean
       last_login_at: Date | null
       created_at: Date
@@ -7721,6 +7757,7 @@ export namespace Prisma {
     readonly password: FieldRef<"User", 'String'>
     readonly full_name: FieldRef<"User", 'String'>
     readonly role: FieldRef<"User", 'AuthRole'>
+    readonly language: FieldRef<"User", 'Language'>
     readonly is_active: FieldRef<"User", 'Boolean'>
     readonly last_login_at: FieldRef<"User", 'DateTime'>
     readonly created_at: FieldRef<"User", 'DateTime'>
@@ -29504,7 +29541,7 @@ export namespace Prisma {
     source_records?: boolean | Consultation$source_recordsArgs<ExtArgs>
     documents?: boolean | Consultation$documentsArgs<ExtArgs>
     comments?: boolean | Consultation$commentsArgs<ExtArgs>
-    comment_summary?: boolean | Consultation$comment_summaryArgs<ExtArgs>
+    comment_summaries?: boolean | Consultation$comment_summariesArgs<ExtArgs>
     trackings?: boolean | Consultation$trackingsArgs<ExtArgs>
     _count?: boolean | ConsultationCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["consultation"]>
@@ -29607,7 +29644,7 @@ export namespace Prisma {
     source_records?: boolean | Consultation$source_recordsArgs<ExtArgs>
     documents?: boolean | Consultation$documentsArgs<ExtArgs>
     comments?: boolean | Consultation$commentsArgs<ExtArgs>
-    comment_summary?: boolean | Consultation$comment_summaryArgs<ExtArgs>
+    comment_summaries?: boolean | Consultation$comment_summariesArgs<ExtArgs>
     trackings?: boolean | Consultation$trackingsArgs<ExtArgs>
     _count?: boolean | ConsultationCountOutputTypeDefaultArgs<ExtArgs>
   }
@@ -29628,7 +29665,7 @@ export namespace Prisma {
       source_records: Prisma.$SourceRecordPayload<ExtArgs>[]
       documents: Prisma.$ProcurementDocumentPayload<ExtArgs>[]
       comments: Prisma.$ConsultationCommentPayload<ExtArgs>[]
-      comment_summary: Prisma.$ConsultationCommentSummaryPayload<ExtArgs> | null
+      comment_summaries: Prisma.$ConsultationCommentSummaryPayload<ExtArgs>[]
       trackings: Prisma.$OpportunityTrackingPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
@@ -30066,7 +30103,7 @@ export namespace Prisma {
     source_records<T extends Consultation$source_recordsArgs<ExtArgs> = {}>(args?: Subset<T, Consultation$source_recordsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SourceRecordPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     documents<T extends Consultation$documentsArgs<ExtArgs> = {}>(args?: Subset<T, Consultation$documentsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ProcurementDocumentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     comments<T extends Consultation$commentsArgs<ExtArgs> = {}>(args?: Subset<T, Consultation$commentsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ConsultationCommentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
-    comment_summary<T extends Consultation$comment_summaryArgs<ExtArgs> = {}>(args?: Subset<T, Consultation$comment_summaryArgs<ExtArgs>>): Prisma__ConsultationCommentSummaryClient<$Result.GetResult<Prisma.$ConsultationCommentSummaryPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    comment_summaries<T extends Consultation$comment_summariesArgs<ExtArgs> = {}>(args?: Subset<T, Consultation$comment_summariesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ConsultationCommentSummaryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     trackings<T extends Consultation$trackingsArgs<ExtArgs> = {}>(args?: Subset<T, Consultation$trackingsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$OpportunityTrackingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -30634,9 +30671,9 @@ export namespace Prisma {
   }
 
   /**
-   * Consultation.comment_summary
+   * Consultation.comment_summaries
    */
-  export type Consultation$comment_summaryArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+  export type Consultation$comment_summariesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the ConsultationCommentSummary
      */
@@ -30650,6 +30687,11 @@ export namespace Prisma {
      */
     include?: ConsultationCommentSummaryInclude<ExtArgs> | null
     where?: ConsultationCommentSummaryWhereInput
+    orderBy?: ConsultationCommentSummaryOrderByWithRelationInput | ConsultationCommentSummaryOrderByWithRelationInput[]
+    cursor?: ConsultationCommentSummaryWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: ConsultationCommentSummaryScalarFieldEnum | ConsultationCommentSummaryScalarFieldEnum[]
   }
 
   /**
@@ -31857,6 +31899,7 @@ export namespace Prisma {
   export type ConsultationCommentSummaryMinAggregateOutputType = {
     id: string | null
     consultation_id: string | null
+    language: $Enums.Language | null
     summary: string | null
     comment_count: number | null
     model: string | null
@@ -31868,6 +31911,7 @@ export namespace Prisma {
   export type ConsultationCommentSummaryMaxAggregateOutputType = {
     id: string | null
     consultation_id: string | null
+    language: $Enums.Language | null
     summary: string | null
     comment_count: number | null
     model: string | null
@@ -31879,6 +31923,7 @@ export namespace Prisma {
   export type ConsultationCommentSummaryCountAggregateOutputType = {
     id: number
     consultation_id: number
+    language: number
     summary: number
     key_points: number
     comment_count: number
@@ -31901,6 +31946,7 @@ export namespace Prisma {
   export type ConsultationCommentSummaryMinAggregateInputType = {
     id?: true
     consultation_id?: true
+    language?: true
     summary?: true
     comment_count?: true
     model?: true
@@ -31912,6 +31958,7 @@ export namespace Prisma {
   export type ConsultationCommentSummaryMaxAggregateInputType = {
     id?: true
     consultation_id?: true
+    language?: true
     summary?: true
     comment_count?: true
     model?: true
@@ -31923,6 +31970,7 @@ export namespace Prisma {
   export type ConsultationCommentSummaryCountAggregateInputType = {
     id?: true
     consultation_id?: true
+    language?: true
     summary?: true
     key_points?: true
     comment_count?: true
@@ -32022,6 +32070,7 @@ export namespace Prisma {
   export type ConsultationCommentSummaryGroupByOutputType = {
     id: string
     consultation_id: string
+    language: $Enums.Language
     summary: string
     key_points: string[]
     comment_count: number
@@ -32053,6 +32102,7 @@ export namespace Prisma {
   export type ConsultationCommentSummarySelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
     consultation_id?: boolean
+    language?: boolean
     summary?: boolean
     key_points?: boolean
     comment_count?: boolean
@@ -32066,6 +32116,7 @@ export namespace Prisma {
   export type ConsultationCommentSummarySelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
     consultation_id?: boolean
+    language?: boolean
     summary?: boolean
     key_points?: boolean
     comment_count?: boolean
@@ -32079,6 +32130,7 @@ export namespace Prisma {
   export type ConsultationCommentSummarySelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
     consultation_id?: boolean
+    language?: boolean
     summary?: boolean
     key_points?: boolean
     comment_count?: boolean
@@ -32092,6 +32144,7 @@ export namespace Prisma {
   export type ConsultationCommentSummarySelectScalar = {
     id?: boolean
     consultation_id?: boolean
+    language?: boolean
     summary?: boolean
     key_points?: boolean
     comment_count?: boolean
@@ -32101,7 +32154,7 @@ export namespace Prisma {
     updated_at?: boolean
   }
 
-  export type ConsultationCommentSummaryOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "consultation_id" | "summary" | "key_points" | "comment_count" | "model" | "prompt_version" | "generated_at" | "updated_at", ExtArgs["result"]["consultationCommentSummary"]>
+  export type ConsultationCommentSummaryOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "consultation_id" | "language" | "summary" | "key_points" | "comment_count" | "model" | "prompt_version" | "generated_at" | "updated_at", ExtArgs["result"]["consultationCommentSummary"]>
   export type ConsultationCommentSummaryInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     consultation?: boolean | ConsultationDefaultArgs<ExtArgs>
   }
@@ -32120,6 +32173,10 @@ export namespace Prisma {
     scalars: $Extensions.GetPayloadResult<{
       id: string
       consultation_id: string
+      /**
+       * One summary per consultation and language.
+       */
+      language: $Enums.Language
       summary: string
       key_points: string[]
       /**
@@ -32556,6 +32613,7 @@ export namespace Prisma {
   interface ConsultationCommentSummaryFieldRefs {
     readonly id: FieldRef<"ConsultationCommentSummary", 'String'>
     readonly consultation_id: FieldRef<"ConsultationCommentSummary", 'String'>
+    readonly language: FieldRef<"ConsultationCommentSummary", 'Language'>
     readonly summary: FieldRef<"ConsultationCommentSummary", 'String'>
     readonly key_points: FieldRef<"ConsultationCommentSummary", 'String[]'>
     readonly comment_count: FieldRef<"ConsultationCommentSummary", 'Int'>
@@ -42009,6 +42067,7 @@ export namespace Prisma {
     id: string | null
     opportunity_id: string | null
     kind: $Enums.AnalysisKind | null
+    language: $Enums.Language | null
     model: string | null
     prompt_version: string | null
     source_data_version: string | null
@@ -42019,6 +42078,7 @@ export namespace Prisma {
     id: string | null
     opportunity_id: string | null
     kind: $Enums.AnalysisKind | null
+    language: $Enums.Language | null
     model: string | null
     prompt_version: string | null
     source_data_version: string | null
@@ -42029,6 +42089,7 @@ export namespace Prisma {
     id: number
     opportunity_id: number
     kind: number
+    language: number
     content: number
     model: number
     prompt_version: number
@@ -42042,6 +42103,7 @@ export namespace Prisma {
     id?: true
     opportunity_id?: true
     kind?: true
+    language?: true
     model?: true
     prompt_version?: true
     source_data_version?: true
@@ -42052,6 +42114,7 @@ export namespace Prisma {
     id?: true
     opportunity_id?: true
     kind?: true
+    language?: true
     model?: true
     prompt_version?: true
     source_data_version?: true
@@ -42062,6 +42125,7 @@ export namespace Prisma {
     id?: true
     opportunity_id?: true
     kind?: true
+    language?: true
     content?: true
     model?: true
     prompt_version?: true
@@ -42146,6 +42210,7 @@ export namespace Prisma {
     id: string
     opportunity_id: string
     kind: $Enums.AnalysisKind
+    language: $Enums.Language
     content: JsonValue
     model: string
     prompt_version: string
@@ -42174,6 +42239,7 @@ export namespace Prisma {
     id?: boolean
     opportunity_id?: boolean
     kind?: boolean
+    language?: boolean
     content?: boolean
     model?: boolean
     prompt_version?: boolean
@@ -42186,6 +42252,7 @@ export namespace Prisma {
     id?: boolean
     opportunity_id?: boolean
     kind?: boolean
+    language?: boolean
     content?: boolean
     model?: boolean
     prompt_version?: boolean
@@ -42198,6 +42265,7 @@ export namespace Prisma {
     id?: boolean
     opportunity_id?: boolean
     kind?: boolean
+    language?: boolean
     content?: boolean
     model?: boolean
     prompt_version?: boolean
@@ -42210,6 +42278,7 @@ export namespace Prisma {
     id?: boolean
     opportunity_id?: boolean
     kind?: boolean
+    language?: boolean
     content?: boolean
     model?: boolean
     prompt_version?: boolean
@@ -42217,7 +42286,7 @@ export namespace Prisma {
     generated_at?: boolean
   }
 
-  export type OpportunityAnalysisOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "opportunity_id" | "kind" | "content" | "model" | "prompt_version" | "source_data_version" | "generated_at", ExtArgs["result"]["opportunityAnalysis"]>
+  export type OpportunityAnalysisOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "opportunity_id" | "kind" | "language" | "content" | "model" | "prompt_version" | "source_data_version" | "generated_at", ExtArgs["result"]["opportunityAnalysis"]>
   export type OpportunityAnalysisInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     opportunity?: boolean | OpportunityDefaultArgs<ExtArgs>
   }
@@ -42237,6 +42306,7 @@ export namespace Prisma {
       id: string
       opportunity_id: string
       kind: $Enums.AnalysisKind
+      language: $Enums.Language
       content: Prisma.JsonValue
       model: string
       prompt_version: string
@@ -42669,6 +42739,7 @@ export namespace Prisma {
     readonly id: FieldRef<"OpportunityAnalysis", 'String'>
     readonly opportunity_id: FieldRef<"OpportunityAnalysis", 'String'>
     readonly kind: FieldRef<"OpportunityAnalysis", 'AnalysisKind'>
+    readonly language: FieldRef<"OpportunityAnalysis", 'Language'>
     readonly content: FieldRef<"OpportunityAnalysis", 'Json'>
     readonly model: FieldRef<"OpportunityAnalysis", 'String'>
     readonly prompt_version: FieldRef<"OpportunityAnalysis", 'String'>
@@ -43106,6 +43177,7 @@ export namespace Prisma {
   export type DocumentAnalysisMinAggregateOutputType = {
     id: string | null
     document_id: string | null
+    language: $Enums.Language | null
     model: string | null
     prompt_version: string | null
     source_data_version: string | null
@@ -43115,6 +43187,7 @@ export namespace Prisma {
   export type DocumentAnalysisMaxAggregateOutputType = {
     id: string | null
     document_id: string | null
+    language: $Enums.Language | null
     model: string | null
     prompt_version: string | null
     source_data_version: string | null
@@ -43124,6 +43197,7 @@ export namespace Prisma {
   export type DocumentAnalysisCountAggregateOutputType = {
     id: number
     document_id: number
+    language: number
     content: number
     model: number
     prompt_version: number
@@ -43136,6 +43210,7 @@ export namespace Prisma {
   export type DocumentAnalysisMinAggregateInputType = {
     id?: true
     document_id?: true
+    language?: true
     model?: true
     prompt_version?: true
     source_data_version?: true
@@ -43145,6 +43220,7 @@ export namespace Prisma {
   export type DocumentAnalysisMaxAggregateInputType = {
     id?: true
     document_id?: true
+    language?: true
     model?: true
     prompt_version?: true
     source_data_version?: true
@@ -43154,6 +43230,7 @@ export namespace Prisma {
   export type DocumentAnalysisCountAggregateInputType = {
     id?: true
     document_id?: true
+    language?: true
     content?: true
     model?: true
     prompt_version?: true
@@ -43237,6 +43314,7 @@ export namespace Prisma {
   export type DocumentAnalysisGroupByOutputType = {
     id: string
     document_id: string
+    language: $Enums.Language
     content: JsonValue
     model: string
     prompt_version: string
@@ -43264,6 +43342,7 @@ export namespace Prisma {
   export type DocumentAnalysisSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
     document_id?: boolean
+    language?: boolean
     content?: boolean
     model?: boolean
     prompt_version?: boolean
@@ -43275,6 +43354,7 @@ export namespace Prisma {
   export type DocumentAnalysisSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
     document_id?: boolean
+    language?: boolean
     content?: boolean
     model?: boolean
     prompt_version?: boolean
@@ -43286,6 +43366,7 @@ export namespace Prisma {
   export type DocumentAnalysisSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
     document_id?: boolean
+    language?: boolean
     content?: boolean
     model?: boolean
     prompt_version?: boolean
@@ -43297,6 +43378,7 @@ export namespace Prisma {
   export type DocumentAnalysisSelectScalar = {
     id?: boolean
     document_id?: boolean
+    language?: boolean
     content?: boolean
     model?: boolean
     prompt_version?: boolean
@@ -43304,7 +43386,7 @@ export namespace Prisma {
     generated_at?: boolean
   }
 
-  export type DocumentAnalysisOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "document_id" | "content" | "model" | "prompt_version" | "source_data_version" | "generated_at", ExtArgs["result"]["documentAnalysis"]>
+  export type DocumentAnalysisOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "document_id" | "language" | "content" | "model" | "prompt_version" | "source_data_version" | "generated_at", ExtArgs["result"]["documentAnalysis"]>
   export type DocumentAnalysisInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     document?: boolean | ProcurementDocumentDefaultArgs<ExtArgs>
   }
@@ -43323,6 +43405,7 @@ export namespace Prisma {
     scalars: $Extensions.GetPayloadResult<{
       id: string
       document_id: string
+      language: $Enums.Language
       content: Prisma.JsonValue
       model: string
       prompt_version: string
@@ -43754,6 +43837,7 @@ export namespace Prisma {
   interface DocumentAnalysisFieldRefs {
     readonly id: FieldRef<"DocumentAnalysis", 'String'>
     readonly document_id: FieldRef<"DocumentAnalysis", 'String'>
+    readonly language: FieldRef<"DocumentAnalysis", 'Language'>
     readonly content: FieldRef<"DocumentAnalysis", 'Json'>
     readonly model: FieldRef<"DocumentAnalysis", 'String'>
     readonly prompt_version: FieldRef<"DocumentAnalysis", 'String'>
@@ -47978,6 +48062,7 @@ export namespace Prisma {
     score: number | null
     rule_score: number | null
     ai_score: number | null
+    explanation_language: $Enums.Language | null
     risk_level: string | null
     status: $Enums.MatchStatus | null
     generated_by_ai: boolean | null
@@ -47997,6 +48082,7 @@ export namespace Prisma {
     score: number | null
     rule_score: number | null
     ai_score: number | null
+    explanation_language: $Enums.Language | null
     risk_level: string | null
     status: $Enums.MatchStatus | null
     generated_by_ai: boolean | null
@@ -48018,6 +48104,7 @@ export namespace Prisma {
     ai_score: number
     breakdown: number
     explanation: number
+    explanation_language: number
     risk_level: number
     status: number
     generated_by_ai: number
@@ -48051,6 +48138,7 @@ export namespace Prisma {
     score?: true
     rule_score?: true
     ai_score?: true
+    explanation_language?: true
     risk_level?: true
     status?: true
     generated_by_ai?: true
@@ -48070,6 +48158,7 @@ export namespace Prisma {
     score?: true
     rule_score?: true
     ai_score?: true
+    explanation_language?: true
     risk_level?: true
     status?: true
     generated_by_ai?: true
@@ -48091,6 +48180,7 @@ export namespace Prisma {
     ai_score?: true
     breakdown?: true
     explanation?: true
+    explanation_language?: true
     risk_level?: true
     status?: true
     generated_by_ai?: true
@@ -48199,6 +48289,7 @@ export namespace Prisma {
     ai_score: number | null
     breakdown: JsonValue
     explanation: JsonValue | null
+    explanation_language: $Enums.Language | null
     risk_level: string | null
     status: $Enums.MatchStatus
     generated_by_ai: boolean
@@ -48239,6 +48330,7 @@ export namespace Prisma {
     ai_score?: boolean
     breakdown?: boolean
     explanation?: boolean
+    explanation_language?: boolean
     risk_level?: boolean
     status?: boolean
     generated_by_ai?: boolean
@@ -48263,6 +48355,7 @@ export namespace Prisma {
     ai_score?: boolean
     breakdown?: boolean
     explanation?: boolean
+    explanation_language?: boolean
     risk_level?: boolean
     status?: boolean
     generated_by_ai?: boolean
@@ -48287,6 +48380,7 @@ export namespace Prisma {
     ai_score?: boolean
     breakdown?: boolean
     explanation?: boolean
+    explanation_language?: boolean
     risk_level?: boolean
     status?: boolean
     generated_by_ai?: boolean
@@ -48311,6 +48405,7 @@ export namespace Prisma {
     ai_score?: boolean
     breakdown?: boolean
     explanation?: boolean
+    explanation_language?: boolean
     risk_level?: boolean
     status?: boolean
     generated_by_ai?: boolean
@@ -48322,7 +48417,7 @@ export namespace Prisma {
     updated_at?: boolean
   }
 
-  export type OpportunityMatchOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "organization_id" | "project_id" | "opportunity_id" | "score" | "rule_score" | "ai_score" | "breakdown" | "explanation" | "risk_level" | "status" | "generated_by_ai" | "model" | "generated_at" | "source_data_version" | "notified_at" | "created_at" | "updated_at", ExtArgs["result"]["opportunityMatch"]>
+  export type OpportunityMatchOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "organization_id" | "project_id" | "opportunity_id" | "score" | "rule_score" | "ai_score" | "breakdown" | "explanation" | "explanation_language" | "risk_level" | "status" | "generated_by_ai" | "model" | "generated_at" | "source_data_version" | "notified_at" | "created_at" | "updated_at", ExtArgs["result"]["opportunityMatch"]>
   export type OpportunityMatchInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     organization?: boolean | OrganizationDefaultArgs<ExtArgs>
     project?: boolean | ProjectDefaultArgs<ExtArgs>
@@ -48356,6 +48451,10 @@ export namespace Prisma {
       ai_score: number | null
       breakdown: Prisma.JsonValue
       explanation: Prisma.JsonValue | null
+      /**
+       * Language the AI explanation was written in (null until explained).
+       */
+      explanation_language: $Enums.Language | null
       risk_level: string | null
       status: $Enums.MatchStatus
       generated_by_ai: boolean
@@ -48800,6 +48899,7 @@ export namespace Prisma {
     readonly ai_score: FieldRef<"OpportunityMatch", 'Int'>
     readonly breakdown: FieldRef<"OpportunityMatch", 'Json'>
     readonly explanation: FieldRef<"OpportunityMatch", 'Json'>
+    readonly explanation_language: FieldRef<"OpportunityMatch", 'Language'>
     readonly risk_level: FieldRef<"OpportunityMatch", 'String'>
     readonly status: FieldRef<"OpportunityMatch", 'MatchStatus'>
     readonly generated_by_ai: FieldRef<"OpportunityMatch", 'Boolean'>
@@ -52861,6 +52961,7 @@ export namespace Prisma {
     decision: $Enums.BidDecision | null
     score: number | null
     recommendation: string | null
+    language: $Enums.Language | null
     generated_by_ai: boolean | null
     model: string | null
     prompt_version: string | null
@@ -52877,6 +52978,7 @@ export namespace Prisma {
     decision: $Enums.BidDecision | null
     score: number | null
     recommendation: string | null
+    language: $Enums.Language | null
     generated_by_ai: boolean | null
     model: string | null
     prompt_version: string | null
@@ -52896,6 +52998,7 @@ export namespace Prisma {
     strengths: number
     risks: number
     recommendation: number
+    language: number
     generated_by_ai: number
     model: number
     prompt_version: number
@@ -52922,6 +53025,7 @@ export namespace Prisma {
     decision?: true
     score?: true
     recommendation?: true
+    language?: true
     generated_by_ai?: true
     model?: true
     prompt_version?: true
@@ -52938,6 +53042,7 @@ export namespace Prisma {
     decision?: true
     score?: true
     recommendation?: true
+    language?: true
     generated_by_ai?: true
     model?: true
     prompt_version?: true
@@ -52957,6 +53062,7 @@ export namespace Prisma {
     strengths?: true
     risks?: true
     recommendation?: true
+    language?: true
     generated_by_ai?: true
     model?: true
     prompt_version?: true
@@ -53063,6 +53169,7 @@ export namespace Prisma {
     strengths: string[]
     risks: string[]
     recommendation: string
+    language: $Enums.Language
     generated_by_ai: boolean
     model: string
     prompt_version: string
@@ -53101,6 +53208,7 @@ export namespace Prisma {
     strengths?: boolean
     risks?: boolean
     recommendation?: boolean
+    language?: boolean
     generated_by_ai?: boolean
     model?: boolean
     prompt_version?: boolean
@@ -53124,6 +53232,7 @@ export namespace Prisma {
     strengths?: boolean
     risks?: boolean
     recommendation?: boolean
+    language?: boolean
     generated_by_ai?: boolean
     model?: boolean
     prompt_version?: boolean
@@ -53147,6 +53256,7 @@ export namespace Prisma {
     strengths?: boolean
     risks?: boolean
     recommendation?: boolean
+    language?: boolean
     generated_by_ai?: boolean
     model?: boolean
     prompt_version?: boolean
@@ -53170,6 +53280,7 @@ export namespace Prisma {
     strengths?: boolean
     risks?: boolean
     recommendation?: boolean
+    language?: boolean
     generated_by_ai?: boolean
     model?: boolean
     prompt_version?: boolean
@@ -53177,7 +53288,7 @@ export namespace Prisma {
     generated_at?: boolean
   }
 
-  export type BidAnalysisOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "organization_id" | "opportunity_id" | "project_id" | "created_by_id" | "decision" | "score" | "factors" | "strengths" | "risks" | "recommendation" | "generated_by_ai" | "model" | "prompt_version" | "source_data_version" | "generated_at", ExtArgs["result"]["bidAnalysis"]>
+  export type BidAnalysisOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "organization_id" | "opportunity_id" | "project_id" | "created_by_id" | "decision" | "score" | "factors" | "strengths" | "risks" | "recommendation" | "language" | "generated_by_ai" | "model" | "prompt_version" | "source_data_version" | "generated_at", ExtArgs["result"]["bidAnalysis"]>
   export type BidAnalysisInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     organization?: boolean | OrganizationDefaultArgs<ExtArgs>
     opportunity?: boolean | OpportunityDefaultArgs<ExtArgs>
@@ -53217,6 +53328,7 @@ export namespace Prisma {
       strengths: string[]
       risks: string[]
       recommendation: string
+      language: $Enums.Language
       generated_by_ai: boolean
       model: string
       prompt_version: string
@@ -53660,6 +53772,7 @@ export namespace Prisma {
     readonly strengths: FieldRef<"BidAnalysis", 'String[]'>
     readonly risks: FieldRef<"BidAnalysis", 'String[]'>
     readonly recommendation: FieldRef<"BidAnalysis", 'String'>
+    readonly language: FieldRef<"BidAnalysis", 'Language'>
     readonly generated_by_ai: FieldRef<"BidAnalysis", 'Boolean'>
     readonly model: FieldRef<"BidAnalysis", 'String'>
     readonly prompt_version: FieldRef<"BidAnalysis", 'String'>
@@ -54168,6 +54281,7 @@ export namespace Prisma {
     range_high: number | null
     confidence: number | null
     reasoning: string | null
+    language: $Enums.Language | null
     override_price: number | null
     override_reason: string | null
     overridden_by_id: string | null
@@ -54197,6 +54311,7 @@ export namespace Prisma {
     range_high: number | null
     confidence: number | null
     reasoning: string | null
+    language: $Enums.Language | null
     override_price: number | null
     override_reason: string | null
     overridden_by_id: string | null
@@ -54228,6 +54343,7 @@ export namespace Prisma {
     range_high: number
     confidence: number
     reasoning: number
+    language: number
     override_price: number
     override_reason: number
     overridden_by_id: number
@@ -54293,6 +54409,7 @@ export namespace Prisma {
     range_high?: true
     confidence?: true
     reasoning?: true
+    language?: true
     override_price?: true
     override_reason?: true
     overridden_by_id?: true
@@ -54322,6 +54439,7 @@ export namespace Prisma {
     range_high?: true
     confidence?: true
     reasoning?: true
+    language?: true
     override_price?: true
     override_reason?: true
     overridden_by_id?: true
@@ -54353,6 +54471,7 @@ export namespace Prisma {
     range_high?: true
     confidence?: true
     reasoning?: true
+    language?: true
     override_price?: true
     override_reason?: true
     overridden_by_id?: true
@@ -54471,6 +54590,7 @@ export namespace Prisma {
     range_high: number | null
     confidence: number | null
     reasoning: string
+    language: $Enums.Language
     override_price: number | null
     override_reason: string | null
     overridden_by_id: string | null
@@ -54521,6 +54641,7 @@ export namespace Prisma {
     range_high?: boolean
     confidence?: boolean
     reasoning?: boolean
+    language?: boolean
     override_price?: boolean
     override_reason?: boolean
     overridden_by_id?: boolean
@@ -54555,6 +54676,7 @@ export namespace Prisma {
     range_high?: boolean
     confidence?: boolean
     reasoning?: boolean
+    language?: boolean
     override_price?: boolean
     override_reason?: boolean
     overridden_by_id?: boolean
@@ -54589,6 +54711,7 @@ export namespace Prisma {
     range_high?: boolean
     confidence?: boolean
     reasoning?: boolean
+    language?: boolean
     override_price?: boolean
     override_reason?: boolean
     overridden_by_id?: boolean
@@ -54623,6 +54746,7 @@ export namespace Prisma {
     range_high?: boolean
     confidence?: boolean
     reasoning?: boolean
+    language?: boolean
     override_price?: boolean
     override_reason?: boolean
     overridden_by_id?: boolean
@@ -54633,7 +54757,7 @@ export namespace Prisma {
     generated_at?: boolean
   }
 
-  export type PriceAnalysisOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "organization_id" | "opportunity_id" | "created_by_id" | "estimated_budget" | "comparable_count" | "comparables" | "criteria" | "average" | "median" | "p25" | "p75" | "minimum" | "maximum" | "award_to_budget_ratio" | "recommended_price" | "range_low" | "range_high" | "confidence" | "reasoning" | "override_price" | "override_reason" | "overridden_by_id" | "overridden_at" | "generated_by_ai" | "model" | "source_data_version" | "generated_at", ExtArgs["result"]["priceAnalysis"]>
+  export type PriceAnalysisOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "organization_id" | "opportunity_id" | "created_by_id" | "estimated_budget" | "comparable_count" | "comparables" | "criteria" | "average" | "median" | "p25" | "p75" | "minimum" | "maximum" | "award_to_budget_ratio" | "recommended_price" | "range_low" | "range_high" | "confidence" | "reasoning" | "language" | "override_price" | "override_reason" | "overridden_by_id" | "overridden_at" | "generated_by_ai" | "model" | "source_data_version" | "generated_at", ExtArgs["result"]["priceAnalysis"]>
   export type PriceAnalysisInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     organization?: boolean | OrganizationDefaultArgs<ExtArgs>
     opportunity?: boolean | OpportunityDefaultArgs<ExtArgs>
@@ -54678,6 +54802,7 @@ export namespace Prisma {
       range_high: number | null
       confidence: number | null
       reasoning: string
+      language: $Enums.Language
       override_price: number | null
       override_reason: string | null
       overridden_by_id: string | null
@@ -55132,6 +55257,7 @@ export namespace Prisma {
     readonly range_high: FieldRef<"PriceAnalysis", 'Float'>
     readonly confidence: FieldRef<"PriceAnalysis", 'Int'>
     readonly reasoning: FieldRef<"PriceAnalysis", 'String'>
+    readonly language: FieldRef<"PriceAnalysis", 'Language'>
     readonly override_price: FieldRef<"PriceAnalysis", 'Float'>
     readonly override_reason: FieldRef<"PriceAnalysis", 'String'>
     readonly overridden_by_id: FieldRef<"PriceAnalysis", 'String'>
@@ -55590,6 +55716,7 @@ export namespace Prisma {
     title: string | null
     status: $Enums.ProposalStatus | null
     current_version: number | null
+    language: $Enums.Language | null
     price: number | null
     created_at: Date | null
     updated_at: Date | null
@@ -55604,6 +55731,7 @@ export namespace Prisma {
     title: string | null
     status: $Enums.ProposalStatus | null
     current_version: number | null
+    language: $Enums.Language | null
     price: number | null
     created_at: Date | null
     updated_at: Date | null
@@ -55618,6 +55746,7 @@ export namespace Prisma {
     title: number
     status: number
     current_version: number
+    language: number
     price: number
     created_at: number
     updated_at: number
@@ -55644,6 +55773,7 @@ export namespace Prisma {
     title?: true
     status?: true
     current_version?: true
+    language?: true
     price?: true
     created_at?: true
     updated_at?: true
@@ -55658,6 +55788,7 @@ export namespace Prisma {
     title?: true
     status?: true
     current_version?: true
+    language?: true
     price?: true
     created_at?: true
     updated_at?: true
@@ -55672,6 +55803,7 @@ export namespace Prisma {
     title?: true
     status?: true
     current_version?: true
+    language?: true
     price?: true
     created_at?: true
     updated_at?: true
@@ -55773,6 +55905,7 @@ export namespace Prisma {
     title: string
     status: $Enums.ProposalStatus
     current_version: number
+    language: $Enums.Language
     price: number | null
     created_at: Date
     updated_at: Date
@@ -55806,6 +55939,7 @@ export namespace Prisma {
     title?: boolean
     status?: boolean
     current_version?: boolean
+    language?: boolean
     price?: boolean
     created_at?: boolean
     updated_at?: boolean
@@ -55827,6 +55961,7 @@ export namespace Prisma {
     title?: boolean
     status?: boolean
     current_version?: boolean
+    language?: boolean
     price?: boolean
     created_at?: boolean
     updated_at?: boolean
@@ -55845,6 +55980,7 @@ export namespace Prisma {
     title?: boolean
     status?: boolean
     current_version?: boolean
+    language?: boolean
     price?: boolean
     created_at?: boolean
     updated_at?: boolean
@@ -55863,12 +55999,13 @@ export namespace Prisma {
     title?: boolean
     status?: boolean
     current_version?: boolean
+    language?: boolean
     price?: boolean
     created_at?: boolean
     updated_at?: boolean
   }
 
-  export type ProposalOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "organization_id" | "opportunity_id" | "project_id" | "created_by_id" | "title" | "status" | "current_version" | "price" | "created_at" | "updated_at", ExtArgs["result"]["proposal"]>
+  export type ProposalOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "organization_id" | "opportunity_id" | "project_id" | "created_by_id" | "title" | "status" | "current_version" | "language" | "price" | "created_at" | "updated_at", ExtArgs["result"]["proposal"]>
   export type ProposalInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     organization?: boolean | OrganizationDefaultArgs<ExtArgs>
     opportunity?: boolean | OpportunityDefaultArgs<ExtArgs>
@@ -55910,6 +56047,10 @@ export namespace Prisma {
       title: string
       status: $Enums.ProposalStatus
       current_version: number
+      /**
+       * Language the AI drafts sections in.
+       */
+      language: $Enums.Language
       price: number | null
       created_at: Date
       updated_at: Date
@@ -56350,6 +56491,7 @@ export namespace Prisma {
     readonly title: FieldRef<"Proposal", 'String'>
     readonly status: FieldRef<"Proposal", 'ProposalStatus'>
     readonly current_version: FieldRef<"Proposal", 'Int'>
+    readonly language: FieldRef<"Proposal", 'Language'>
     readonly price: FieldRef<"Proposal", 'Float'>
     readonly created_at: FieldRef<"Proposal", 'DateTime'>
     readonly updated_at: FieldRef<"Proposal", 'DateTime'>
@@ -70269,6 +70411,7 @@ export namespace Prisma {
     password: 'password',
     full_name: 'full_name',
     role: 'role',
+    language: 'language',
     is_active: 'is_active',
     last_login_at: 'last_login_at',
     created_at: 'created_at',
@@ -70639,6 +70782,7 @@ export namespace Prisma {
   export const ConsultationCommentSummaryScalarFieldEnum: {
     id: 'id',
     consultation_id: 'consultation_id',
+    language: 'language',
     summary: 'summary',
     key_points: 'key_points',
     comment_count: 'comment_count',
@@ -70803,6 +70947,7 @@ export namespace Prisma {
     id: 'id',
     opportunity_id: 'opportunity_id',
     kind: 'kind',
+    language: 'language',
     content: 'content',
     model: 'model',
     prompt_version: 'prompt_version',
@@ -70816,6 +70961,7 @@ export namespace Prisma {
   export const DocumentAnalysisScalarFieldEnum: {
     id: 'id',
     document_id: 'document_id',
+    language: 'language',
     content: 'content',
     model: 'model',
     prompt_version: 'prompt_version',
@@ -70891,6 +71037,7 @@ export namespace Prisma {
     ai_score: 'ai_score',
     breakdown: 'breakdown',
     explanation: 'explanation',
+    explanation_language: 'explanation_language',
     risk_level: 'risk_level',
     status: 'status',
     generated_by_ai: 'generated_by_ai',
@@ -70970,6 +71117,7 @@ export namespace Prisma {
     strengths: 'strengths',
     risks: 'risks',
     recommendation: 'recommendation',
+    language: 'language',
     generated_by_ai: 'generated_by_ai',
     model: 'model',
     prompt_version: 'prompt_version',
@@ -71001,6 +71149,7 @@ export namespace Prisma {
     range_high: 'range_high',
     confidence: 'confidence',
     reasoning: 'reasoning',
+    language: 'language',
     override_price: 'override_price',
     override_reason: 'override_reason',
     overridden_by_id: 'overridden_by_id',
@@ -71023,6 +71172,7 @@ export namespace Prisma {
     title: 'title',
     status: 'status',
     current_version: 'current_version',
+    language: 'language',
     price: 'price',
     created_at: 'created_at',
     updated_at: 'updated_at'
@@ -71314,6 +71464,20 @@ export namespace Prisma {
    * Reference to a field of type 'AuthRole[]'
    */
   export type ListEnumAuthRoleFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AuthRole[]'>
+    
+
+
+  /**
+   * Reference to a field of type 'Language'
+   */
+  export type EnumLanguageFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Language'>
+    
+
+
+  /**
+   * Reference to a field of type 'Language[]'
+   */
+  export type ListEnumLanguageFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Language[]'>
     
 
 
@@ -71743,6 +71907,7 @@ export namespace Prisma {
     password?: StringFilter<"User"> | string
     full_name?: StringNullableFilter<"User"> | string | null
     role?: EnumAuthRoleFilter<"User"> | $Enums.AuthRole
+    language?: EnumLanguageFilter<"User"> | $Enums.Language
     is_active?: BoolFilter<"User"> | boolean
     last_login_at?: DateTimeNullableFilter<"User"> | Date | string | null
     created_at?: DateTimeFilter<"User"> | Date | string
@@ -71774,6 +71939,7 @@ export namespace Prisma {
     password?: SortOrder
     full_name?: SortOrderInput | SortOrder
     role?: SortOrder
+    language?: SortOrder
     is_active?: SortOrder
     last_login_at?: SortOrderInput | SortOrder
     created_at?: SortOrder
@@ -71808,6 +71974,7 @@ export namespace Prisma {
     password?: StringFilter<"User"> | string
     full_name?: StringNullableFilter<"User"> | string | null
     role?: EnumAuthRoleFilter<"User"> | $Enums.AuthRole
+    language?: EnumLanguageFilter<"User"> | $Enums.Language
     is_active?: BoolFilter<"User"> | boolean
     last_login_at?: DateTimeNullableFilter<"User"> | Date | string | null
     created_at?: DateTimeFilter<"User"> | Date | string
@@ -71839,6 +72006,7 @@ export namespace Prisma {
     password?: SortOrder
     full_name?: SortOrderInput | SortOrder
     role?: SortOrder
+    language?: SortOrder
     is_active?: SortOrder
     last_login_at?: SortOrderInput | SortOrder
     created_at?: SortOrder
@@ -71858,6 +72026,7 @@ export namespace Prisma {
     password?: StringWithAggregatesFilter<"User"> | string
     full_name?: StringNullableWithAggregatesFilter<"User"> | string | null
     role?: EnumAuthRoleWithAggregatesFilter<"User"> | $Enums.AuthRole
+    language?: EnumLanguageWithAggregatesFilter<"User"> | $Enums.Language
     is_active?: BoolWithAggregatesFilter<"User"> | boolean
     last_login_at?: DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
     created_at?: DateTimeWithAggregatesFilter<"User"> | Date | string
@@ -73637,7 +73806,7 @@ export namespace Prisma {
     source_records?: SourceRecordListRelationFilter
     documents?: ProcurementDocumentListRelationFilter
     comments?: ConsultationCommentListRelationFilter
-    comment_summary?: XOR<ConsultationCommentSummaryNullableScalarRelationFilter, ConsultationCommentSummaryWhereInput> | null
+    comment_summaries?: ConsultationCommentSummaryListRelationFilter
     trackings?: OpportunityTrackingListRelationFilter
   }
 
@@ -73673,7 +73842,7 @@ export namespace Prisma {
     source_records?: SourceRecordOrderByRelationAggregateInput
     documents?: ProcurementDocumentOrderByRelationAggregateInput
     comments?: ConsultationCommentOrderByRelationAggregateInput
-    comment_summary?: ConsultationCommentSummaryOrderByWithRelationInput
+    comment_summaries?: ConsultationCommentSummaryOrderByRelationAggregateInput
     trackings?: OpportunityTrackingOrderByRelationAggregateInput
   }
 
@@ -73713,7 +73882,7 @@ export namespace Prisma {
     source_records?: SourceRecordListRelationFilter
     documents?: ProcurementDocumentListRelationFilter
     comments?: ConsultationCommentListRelationFilter
-    comment_summary?: XOR<ConsultationCommentSummaryNullableScalarRelationFilter, ConsultationCommentSummaryWhereInput> | null
+    comment_summaries?: ConsultationCommentSummaryListRelationFilter
     trackings?: OpportunityTrackingListRelationFilter
   }, "id" | "source_code_source_record_id">
 
@@ -73862,6 +74031,7 @@ export namespace Prisma {
     NOT?: ConsultationCommentSummaryWhereInput | ConsultationCommentSummaryWhereInput[]
     id?: StringFilter<"ConsultationCommentSummary"> | string
     consultation_id?: StringFilter<"ConsultationCommentSummary"> | string
+    language?: EnumLanguageFilter<"ConsultationCommentSummary"> | $Enums.Language
     summary?: StringFilter<"ConsultationCommentSummary"> | string
     key_points?: StringNullableListFilter<"ConsultationCommentSummary">
     comment_count?: IntFilter<"ConsultationCommentSummary"> | number
@@ -73875,6 +74045,7 @@ export namespace Prisma {
   export type ConsultationCommentSummaryOrderByWithRelationInput = {
     id?: SortOrder
     consultation_id?: SortOrder
+    language?: SortOrder
     summary?: SortOrder
     key_points?: SortOrder
     comment_count?: SortOrder
@@ -73887,10 +74058,12 @@ export namespace Prisma {
 
   export type ConsultationCommentSummaryWhereUniqueInput = Prisma.AtLeast<{
     id?: string
-    consultation_id?: string
+    consultation_id_language?: ConsultationCommentSummaryConsultation_idLanguageCompoundUniqueInput
     AND?: ConsultationCommentSummaryWhereInput | ConsultationCommentSummaryWhereInput[]
     OR?: ConsultationCommentSummaryWhereInput[]
     NOT?: ConsultationCommentSummaryWhereInput | ConsultationCommentSummaryWhereInput[]
+    consultation_id?: StringFilter<"ConsultationCommentSummary"> | string
+    language?: EnumLanguageFilter<"ConsultationCommentSummary"> | $Enums.Language
     summary?: StringFilter<"ConsultationCommentSummary"> | string
     key_points?: StringNullableListFilter<"ConsultationCommentSummary">
     comment_count?: IntFilter<"ConsultationCommentSummary"> | number
@@ -73899,11 +74072,12 @@ export namespace Prisma {
     generated_at?: DateTimeFilter<"ConsultationCommentSummary"> | Date | string
     updated_at?: DateTimeFilter<"ConsultationCommentSummary"> | Date | string
     consultation?: XOR<ConsultationScalarRelationFilter, ConsultationWhereInput>
-  }, "id" | "consultation_id">
+  }, "id" | "consultation_id_language">
 
   export type ConsultationCommentSummaryOrderByWithAggregationInput = {
     id?: SortOrder
     consultation_id?: SortOrder
+    language?: SortOrder
     summary?: SortOrder
     key_points?: SortOrder
     comment_count?: SortOrder
@@ -73924,6 +74098,7 @@ export namespace Prisma {
     NOT?: ConsultationCommentSummaryScalarWhereWithAggregatesInput | ConsultationCommentSummaryScalarWhereWithAggregatesInput[]
     id?: StringWithAggregatesFilter<"ConsultationCommentSummary"> | string
     consultation_id?: StringWithAggregatesFilter<"ConsultationCommentSummary"> | string
+    language?: EnumLanguageWithAggregatesFilter<"ConsultationCommentSummary"> | $Enums.Language
     summary?: StringWithAggregatesFilter<"ConsultationCommentSummary"> | string
     key_points?: StringNullableListFilter<"ConsultationCommentSummary">
     comment_count?: IntWithAggregatesFilter<"ConsultationCommentSummary"> | number
@@ -74742,6 +74917,7 @@ export namespace Prisma {
     id?: StringFilter<"OpportunityAnalysis"> | string
     opportunity_id?: StringFilter<"OpportunityAnalysis"> | string
     kind?: EnumAnalysisKindFilter<"OpportunityAnalysis"> | $Enums.AnalysisKind
+    language?: EnumLanguageFilter<"OpportunityAnalysis"> | $Enums.Language
     content?: JsonFilter<"OpportunityAnalysis">
     model?: StringFilter<"OpportunityAnalysis"> | string
     prompt_version?: StringFilter<"OpportunityAnalysis"> | string
@@ -74754,6 +74930,7 @@ export namespace Prisma {
     id?: SortOrder
     opportunity_id?: SortOrder
     kind?: SortOrder
+    language?: SortOrder
     content?: SortOrder
     model?: SortOrder
     prompt_version?: SortOrder
@@ -74764,24 +74941,26 @@ export namespace Prisma {
 
   export type OpportunityAnalysisWhereUniqueInput = Prisma.AtLeast<{
     id?: string
-    opportunity_id_kind_source_data_version_prompt_version?: OpportunityAnalysisOpportunity_idKindSource_data_versionPrompt_versionCompoundUniqueInput
+    opportunity_id_kind_language_source_data_version_prompt_version?: OpportunityAnalysisOpportunity_idKindLanguageSource_data_versionPrompt_versionCompoundUniqueInput
     AND?: OpportunityAnalysisWhereInput | OpportunityAnalysisWhereInput[]
     OR?: OpportunityAnalysisWhereInput[]
     NOT?: OpportunityAnalysisWhereInput | OpportunityAnalysisWhereInput[]
     opportunity_id?: StringFilter<"OpportunityAnalysis"> | string
     kind?: EnumAnalysisKindFilter<"OpportunityAnalysis"> | $Enums.AnalysisKind
+    language?: EnumLanguageFilter<"OpportunityAnalysis"> | $Enums.Language
     content?: JsonFilter<"OpportunityAnalysis">
     model?: StringFilter<"OpportunityAnalysis"> | string
     prompt_version?: StringFilter<"OpportunityAnalysis"> | string
     source_data_version?: StringFilter<"OpportunityAnalysis"> | string
     generated_at?: DateTimeFilter<"OpportunityAnalysis"> | Date | string
     opportunity?: XOR<OpportunityScalarRelationFilter, OpportunityWhereInput>
-  }, "id" | "opportunity_id_kind_source_data_version_prompt_version">
+  }, "id" | "opportunity_id_kind_language_source_data_version_prompt_version">
 
   export type OpportunityAnalysisOrderByWithAggregationInput = {
     id?: SortOrder
     opportunity_id?: SortOrder
     kind?: SortOrder
+    language?: SortOrder
     content?: SortOrder
     model?: SortOrder
     prompt_version?: SortOrder
@@ -74799,6 +74978,7 @@ export namespace Prisma {
     id?: StringWithAggregatesFilter<"OpportunityAnalysis"> | string
     opportunity_id?: StringWithAggregatesFilter<"OpportunityAnalysis"> | string
     kind?: EnumAnalysisKindWithAggregatesFilter<"OpportunityAnalysis"> | $Enums.AnalysisKind
+    language?: EnumLanguageWithAggregatesFilter<"OpportunityAnalysis"> | $Enums.Language
     content?: JsonWithAggregatesFilter<"OpportunityAnalysis">
     model?: StringWithAggregatesFilter<"OpportunityAnalysis"> | string
     prompt_version?: StringWithAggregatesFilter<"OpportunityAnalysis"> | string
@@ -74812,6 +74992,7 @@ export namespace Prisma {
     NOT?: DocumentAnalysisWhereInput | DocumentAnalysisWhereInput[]
     id?: StringFilter<"DocumentAnalysis"> | string
     document_id?: StringFilter<"DocumentAnalysis"> | string
+    language?: EnumLanguageFilter<"DocumentAnalysis"> | $Enums.Language
     content?: JsonFilter<"DocumentAnalysis">
     model?: StringFilter<"DocumentAnalysis"> | string
     prompt_version?: StringFilter<"DocumentAnalysis"> | string
@@ -74823,6 +75004,7 @@ export namespace Prisma {
   export type DocumentAnalysisOrderByWithRelationInput = {
     id?: SortOrder
     document_id?: SortOrder
+    language?: SortOrder
     content?: SortOrder
     model?: SortOrder
     prompt_version?: SortOrder
@@ -74833,22 +75015,24 @@ export namespace Prisma {
 
   export type DocumentAnalysisWhereUniqueInput = Prisma.AtLeast<{
     id?: string
-    document_id_source_data_version_prompt_version?: DocumentAnalysisDocument_idSource_data_versionPrompt_versionCompoundUniqueInput
+    document_id_language_source_data_version_prompt_version?: DocumentAnalysisDocument_idLanguageSource_data_versionPrompt_versionCompoundUniqueInput
     AND?: DocumentAnalysisWhereInput | DocumentAnalysisWhereInput[]
     OR?: DocumentAnalysisWhereInput[]
     NOT?: DocumentAnalysisWhereInput | DocumentAnalysisWhereInput[]
     document_id?: StringFilter<"DocumentAnalysis"> | string
+    language?: EnumLanguageFilter<"DocumentAnalysis"> | $Enums.Language
     content?: JsonFilter<"DocumentAnalysis">
     model?: StringFilter<"DocumentAnalysis"> | string
     prompt_version?: StringFilter<"DocumentAnalysis"> | string
     source_data_version?: StringFilter<"DocumentAnalysis"> | string
     generated_at?: DateTimeFilter<"DocumentAnalysis"> | Date | string
     document?: XOR<ProcurementDocumentScalarRelationFilter, ProcurementDocumentWhereInput>
-  }, "id" | "document_id_source_data_version_prompt_version">
+  }, "id" | "document_id_language_source_data_version_prompt_version">
 
   export type DocumentAnalysisOrderByWithAggregationInput = {
     id?: SortOrder
     document_id?: SortOrder
+    language?: SortOrder
     content?: SortOrder
     model?: SortOrder
     prompt_version?: SortOrder
@@ -74865,6 +75049,7 @@ export namespace Prisma {
     NOT?: DocumentAnalysisScalarWhereWithAggregatesInput | DocumentAnalysisScalarWhereWithAggregatesInput[]
     id?: StringWithAggregatesFilter<"DocumentAnalysis"> | string
     document_id?: StringWithAggregatesFilter<"DocumentAnalysis"> | string
+    language?: EnumLanguageWithAggregatesFilter<"DocumentAnalysis"> | $Enums.Language
     content?: JsonWithAggregatesFilter<"DocumentAnalysis">
     model?: StringWithAggregatesFilter<"DocumentAnalysis"> | string
     prompt_version?: StringWithAggregatesFilter<"DocumentAnalysis"> | string
@@ -75194,6 +75379,7 @@ export namespace Prisma {
     ai_score?: IntNullableFilter<"OpportunityMatch"> | number | null
     breakdown?: JsonFilter<"OpportunityMatch">
     explanation?: JsonNullableFilter<"OpportunityMatch">
+    explanation_language?: EnumLanguageNullableFilter<"OpportunityMatch"> | $Enums.Language | null
     risk_level?: StringNullableFilter<"OpportunityMatch"> | string | null
     status?: EnumMatchStatusFilter<"OpportunityMatch"> | $Enums.MatchStatus
     generated_by_ai?: BoolFilter<"OpportunityMatch"> | boolean
@@ -75218,6 +75404,7 @@ export namespace Prisma {
     ai_score?: SortOrderInput | SortOrder
     breakdown?: SortOrder
     explanation?: SortOrderInput | SortOrder
+    explanation_language?: SortOrderInput | SortOrder
     risk_level?: SortOrderInput | SortOrder
     status?: SortOrder
     generated_by_ai?: SortOrder
@@ -75246,6 +75433,7 @@ export namespace Prisma {
     ai_score?: IntNullableFilter<"OpportunityMatch"> | number | null
     breakdown?: JsonFilter<"OpportunityMatch">
     explanation?: JsonNullableFilter<"OpportunityMatch">
+    explanation_language?: EnumLanguageNullableFilter<"OpportunityMatch"> | $Enums.Language | null
     risk_level?: StringNullableFilter<"OpportunityMatch"> | string | null
     status?: EnumMatchStatusFilter<"OpportunityMatch"> | $Enums.MatchStatus
     generated_by_ai?: BoolFilter<"OpportunityMatch"> | boolean
@@ -75270,6 +75458,7 @@ export namespace Prisma {
     ai_score?: SortOrderInput | SortOrder
     breakdown?: SortOrder
     explanation?: SortOrderInput | SortOrder
+    explanation_language?: SortOrderInput | SortOrder
     risk_level?: SortOrderInput | SortOrder
     status?: SortOrder
     generated_by_ai?: SortOrder
@@ -75299,6 +75488,7 @@ export namespace Prisma {
     ai_score?: IntNullableWithAggregatesFilter<"OpportunityMatch"> | number | null
     breakdown?: JsonWithAggregatesFilter<"OpportunityMatch">
     explanation?: JsonNullableWithAggregatesFilter<"OpportunityMatch">
+    explanation_language?: EnumLanguageNullableWithAggregatesFilter<"OpportunityMatch"> | $Enums.Language | null
     risk_level?: StringNullableWithAggregatesFilter<"OpportunityMatch"> | string | null
     status?: EnumMatchStatusWithAggregatesFilter<"OpportunityMatch"> | $Enums.MatchStatus
     generated_by_ai?: BoolWithAggregatesFilter<"OpportunityMatch"> | boolean
@@ -75616,6 +75806,7 @@ export namespace Prisma {
     strengths?: StringNullableListFilter<"BidAnalysis">
     risks?: StringNullableListFilter<"BidAnalysis">
     recommendation?: StringFilter<"BidAnalysis"> | string
+    language?: EnumLanguageFilter<"BidAnalysis"> | $Enums.Language
     generated_by_ai?: BoolFilter<"BidAnalysis"> | boolean
     model?: StringFilter<"BidAnalysis"> | string
     prompt_version?: StringFilter<"BidAnalysis"> | string
@@ -75639,6 +75830,7 @@ export namespace Prisma {
     strengths?: SortOrder
     risks?: SortOrder
     recommendation?: SortOrder
+    language?: SortOrder
     generated_by_ai?: SortOrder
     model?: SortOrder
     prompt_version?: SortOrder
@@ -75665,6 +75857,7 @@ export namespace Prisma {
     strengths?: StringNullableListFilter<"BidAnalysis">
     risks?: StringNullableListFilter<"BidAnalysis">
     recommendation?: StringFilter<"BidAnalysis"> | string
+    language?: EnumLanguageFilter<"BidAnalysis"> | $Enums.Language
     generated_by_ai?: BoolFilter<"BidAnalysis"> | boolean
     model?: StringFilter<"BidAnalysis"> | string
     prompt_version?: StringFilter<"BidAnalysis"> | string
@@ -75688,6 +75881,7 @@ export namespace Prisma {
     strengths?: SortOrder
     risks?: SortOrder
     recommendation?: SortOrder
+    language?: SortOrder
     generated_by_ai?: SortOrder
     model?: SortOrder
     prompt_version?: SortOrder
@@ -75715,6 +75909,7 @@ export namespace Prisma {
     strengths?: StringNullableListFilter<"BidAnalysis">
     risks?: StringNullableListFilter<"BidAnalysis">
     recommendation?: StringWithAggregatesFilter<"BidAnalysis"> | string
+    language?: EnumLanguageWithAggregatesFilter<"BidAnalysis"> | $Enums.Language
     generated_by_ai?: BoolWithAggregatesFilter<"BidAnalysis"> | boolean
     model?: StringWithAggregatesFilter<"BidAnalysis"> | string
     prompt_version?: StringWithAggregatesFilter<"BidAnalysis"> | string
@@ -75746,6 +75941,7 @@ export namespace Prisma {
     range_high?: FloatNullableFilter<"PriceAnalysis"> | number | null
     confidence?: IntNullableFilter<"PriceAnalysis"> | number | null
     reasoning?: StringFilter<"PriceAnalysis"> | string
+    language?: EnumLanguageFilter<"PriceAnalysis"> | $Enums.Language
     override_price?: FloatNullableFilter<"PriceAnalysis"> | number | null
     override_reason?: StringNullableFilter<"PriceAnalysis"> | string | null
     overridden_by_id?: StringNullableFilter<"PriceAnalysis"> | string | null
@@ -75780,6 +75976,7 @@ export namespace Prisma {
     range_high?: SortOrderInput | SortOrder
     confidence?: SortOrderInput | SortOrder
     reasoning?: SortOrder
+    language?: SortOrder
     override_price?: SortOrderInput | SortOrder
     override_reason?: SortOrderInput | SortOrder
     overridden_by_id?: SortOrderInput | SortOrder
@@ -75817,6 +76014,7 @@ export namespace Prisma {
     range_high?: FloatNullableFilter<"PriceAnalysis"> | number | null
     confidence?: IntNullableFilter<"PriceAnalysis"> | number | null
     reasoning?: StringFilter<"PriceAnalysis"> | string
+    language?: EnumLanguageFilter<"PriceAnalysis"> | $Enums.Language
     override_price?: FloatNullableFilter<"PriceAnalysis"> | number | null
     override_reason?: StringNullableFilter<"PriceAnalysis"> | string | null
     overridden_by_id?: StringNullableFilter<"PriceAnalysis"> | string | null
@@ -75851,6 +76049,7 @@ export namespace Prisma {
     range_high?: SortOrderInput | SortOrder
     confidence?: SortOrderInput | SortOrder
     reasoning?: SortOrder
+    language?: SortOrder
     override_price?: SortOrderInput | SortOrder
     override_reason?: SortOrderInput | SortOrder
     overridden_by_id?: SortOrderInput | SortOrder
@@ -75890,6 +76089,7 @@ export namespace Prisma {
     range_high?: FloatNullableWithAggregatesFilter<"PriceAnalysis"> | number | null
     confidence?: IntNullableWithAggregatesFilter<"PriceAnalysis"> | number | null
     reasoning?: StringWithAggregatesFilter<"PriceAnalysis"> | string
+    language?: EnumLanguageWithAggregatesFilter<"PriceAnalysis"> | $Enums.Language
     override_price?: FloatNullableWithAggregatesFilter<"PriceAnalysis"> | number | null
     override_reason?: StringNullableWithAggregatesFilter<"PriceAnalysis"> | string | null
     overridden_by_id?: StringNullableWithAggregatesFilter<"PriceAnalysis"> | string | null
@@ -75912,6 +76112,7 @@ export namespace Prisma {
     title?: StringFilter<"Proposal"> | string
     status?: EnumProposalStatusFilter<"Proposal"> | $Enums.ProposalStatus
     current_version?: IntFilter<"Proposal"> | number
+    language?: EnumLanguageFilter<"Proposal"> | $Enums.Language
     price?: FloatNullableFilter<"Proposal"> | number | null
     created_at?: DateTimeFilter<"Proposal"> | Date | string
     updated_at?: DateTimeFilter<"Proposal"> | Date | string
@@ -75932,6 +76133,7 @@ export namespace Prisma {
     title?: SortOrder
     status?: SortOrder
     current_version?: SortOrder
+    language?: SortOrder
     price?: SortOrderInput | SortOrder
     created_at?: SortOrder
     updated_at?: SortOrder
@@ -75955,6 +76157,7 @@ export namespace Prisma {
     title?: StringFilter<"Proposal"> | string
     status?: EnumProposalStatusFilter<"Proposal"> | $Enums.ProposalStatus
     current_version?: IntFilter<"Proposal"> | number
+    language?: EnumLanguageFilter<"Proposal"> | $Enums.Language
     price?: FloatNullableFilter<"Proposal"> | number | null
     created_at?: DateTimeFilter<"Proposal"> | Date | string
     updated_at?: DateTimeFilter<"Proposal"> | Date | string
@@ -75975,6 +76178,7 @@ export namespace Prisma {
     title?: SortOrder
     status?: SortOrder
     current_version?: SortOrder
+    language?: SortOrder
     price?: SortOrderInput | SortOrder
     created_at?: SortOrder
     updated_at?: SortOrder
@@ -75997,6 +76201,7 @@ export namespace Prisma {
     title?: StringWithAggregatesFilter<"Proposal"> | string
     status?: EnumProposalStatusWithAggregatesFilter<"Proposal"> | $Enums.ProposalStatus
     current_version?: IntWithAggregatesFilter<"Proposal"> | number
+    language?: EnumLanguageWithAggregatesFilter<"Proposal"> | $Enums.Language
     price?: FloatNullableWithAggregatesFilter<"Proposal"> | number | null
     created_at?: DateTimeWithAggregatesFilter<"Proposal"> | Date | string
     updated_at?: DateTimeWithAggregatesFilter<"Proposal"> | Date | string
@@ -77089,6 +77294,7 @@ export namespace Prisma {
     password: string
     full_name?: string | null
     role: $Enums.AuthRole
+    language?: $Enums.Language
     is_active?: boolean
     last_login_at?: Date | string | null
     created_at?: Date | string
@@ -77120,6 +77326,7 @@ export namespace Prisma {
     password: string
     full_name?: string | null
     role: $Enums.AuthRole
+    language?: $Enums.Language
     is_active?: boolean
     last_login_at?: Date | string | null
     created_at?: Date | string
@@ -77151,6 +77358,7 @@ export namespace Prisma {
     password?: StringFieldUpdateOperationsInput | string
     full_name?: NullableStringFieldUpdateOperationsInput | string | null
     role?: EnumAuthRoleFieldUpdateOperationsInput | $Enums.AuthRole
+    language?: EnumLanguageFieldUpdateOperationsInput | $Enums.Language
     is_active?: BoolFieldUpdateOperationsInput | boolean
     last_login_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -77182,6 +77390,7 @@ export namespace Prisma {
     password?: StringFieldUpdateOperationsInput | string
     full_name?: NullableStringFieldUpdateOperationsInput | string | null
     role?: EnumAuthRoleFieldUpdateOperationsInput | $Enums.AuthRole
+    language?: EnumLanguageFieldUpdateOperationsInput | $Enums.Language
     is_active?: BoolFieldUpdateOperationsInput | boolean
     last_login_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -77213,6 +77422,7 @@ export namespace Prisma {
     password: string
     full_name?: string | null
     role: $Enums.AuthRole
+    language?: $Enums.Language
     is_active?: boolean
     last_login_at?: Date | string | null
     created_at?: Date | string
@@ -77226,6 +77436,7 @@ export namespace Prisma {
     password?: StringFieldUpdateOperationsInput | string
     full_name?: NullableStringFieldUpdateOperationsInput | string | null
     role?: EnumAuthRoleFieldUpdateOperationsInput | $Enums.AuthRole
+    language?: EnumLanguageFieldUpdateOperationsInput | $Enums.Language
     is_active?: BoolFieldUpdateOperationsInput | boolean
     last_login_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -77239,6 +77450,7 @@ export namespace Prisma {
     password?: StringFieldUpdateOperationsInput | string
     full_name?: NullableStringFieldUpdateOperationsInput | string | null
     role?: EnumAuthRoleFieldUpdateOperationsInput | $Enums.AuthRole
+    language?: EnumLanguageFieldUpdateOperationsInput | $Enums.Language
     is_active?: BoolFieldUpdateOperationsInput | boolean
     last_login_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -79295,7 +79507,7 @@ export namespace Prisma {
     source_records?: SourceRecordCreateNestedManyWithoutConsultationInput
     documents?: ProcurementDocumentCreateNestedManyWithoutConsultationInput
     comments?: ConsultationCommentCreateNestedManyWithoutConsultationInput
-    comment_summary?: ConsultationCommentSummaryCreateNestedOneWithoutConsultationInput
+    comment_summaries?: ConsultationCommentSummaryCreateNestedManyWithoutConsultationInput
     trackings?: OpportunityTrackingCreateNestedManyWithoutConsultationInput
   }
 
@@ -79329,7 +79541,7 @@ export namespace Prisma {
     source_records?: SourceRecordUncheckedCreateNestedManyWithoutConsultationInput
     documents?: ProcurementDocumentUncheckedCreateNestedManyWithoutConsultationInput
     comments?: ConsultationCommentUncheckedCreateNestedManyWithoutConsultationInput
-    comment_summary?: ConsultationCommentSummaryUncheckedCreateNestedOneWithoutConsultationInput
+    comment_summaries?: ConsultationCommentSummaryUncheckedCreateNestedManyWithoutConsultationInput
     trackings?: OpportunityTrackingUncheckedCreateNestedManyWithoutConsultationInput
   }
 
@@ -79363,7 +79575,7 @@ export namespace Prisma {
     source_records?: SourceRecordUpdateManyWithoutConsultationNestedInput
     documents?: ProcurementDocumentUpdateManyWithoutConsultationNestedInput
     comments?: ConsultationCommentUpdateManyWithoutConsultationNestedInput
-    comment_summary?: ConsultationCommentSummaryUpdateOneWithoutConsultationNestedInput
+    comment_summaries?: ConsultationCommentSummaryUpdateManyWithoutConsultationNestedInput
     trackings?: OpportunityTrackingUpdateManyWithoutConsultationNestedInput
   }
 
@@ -79397,7 +79609,7 @@ export namespace Prisma {
     source_records?: SourceRecordUncheckedUpdateManyWithoutConsultationNestedInput
     documents?: ProcurementDocumentUncheckedUpdateManyWithoutConsultationNestedInput
     comments?: ConsultationCommentUncheckedUpdateManyWithoutConsultationNestedInput
-    comment_summary?: ConsultationCommentSummaryUncheckedUpdateOneWithoutConsultationNestedInput
+    comment_summaries?: ConsultationCommentSummaryUncheckedUpdateManyWithoutConsultationNestedInput
     trackings?: OpportunityTrackingUncheckedUpdateManyWithoutConsultationNestedInput
   }
 
@@ -79564,6 +79776,7 @@ export namespace Prisma {
 
   export type ConsultationCommentSummaryCreateInput = {
     id?: string
+    language?: $Enums.Language
     summary: string
     key_points?: ConsultationCommentSummaryCreatekey_pointsInput | string[]
     comment_count: number
@@ -79571,12 +79784,13 @@ export namespace Prisma {
     prompt_version: string
     generated_at?: Date | string
     updated_at?: Date | string
-    consultation: ConsultationCreateNestedOneWithoutComment_summaryInput
+    consultation: ConsultationCreateNestedOneWithoutComment_summariesInput
   }
 
   export type ConsultationCommentSummaryUncheckedCreateInput = {
     id?: string
     consultation_id: string
+    language?: $Enums.Language
     summary: string
     key_points?: ConsultationCommentSummaryCreatekey_pointsInput | string[]
     comment_count: number
@@ -79588,6 +79802,7 @@ export namespace Prisma {
 
   export type ConsultationCommentSummaryUpdateInput = {
     id?: StringFieldUpdateOperationsInput | string
+    language?: EnumLanguageFieldUpdateOperationsInput | $Enums.Language
     summary?: StringFieldUpdateOperationsInput | string
     key_points?: ConsultationCommentSummaryUpdatekey_pointsInput | string[]
     comment_count?: IntFieldUpdateOperationsInput | number
@@ -79595,12 +79810,13 @@ export namespace Prisma {
     prompt_version?: StringFieldUpdateOperationsInput | string
     generated_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
-    consultation?: ConsultationUpdateOneRequiredWithoutComment_summaryNestedInput
+    consultation?: ConsultationUpdateOneRequiredWithoutComment_summariesNestedInput
   }
 
   export type ConsultationCommentSummaryUncheckedUpdateInput = {
     id?: StringFieldUpdateOperationsInput | string
     consultation_id?: StringFieldUpdateOperationsInput | string
+    language?: EnumLanguageFieldUpdateOperationsInput | $Enums.Language
     summary?: StringFieldUpdateOperationsInput | string
     key_points?: ConsultationCommentSummaryUpdatekey_pointsInput | string[]
     comment_count?: IntFieldUpdateOperationsInput | number
@@ -79613,6 +79829,7 @@ export namespace Prisma {
   export type ConsultationCommentSummaryCreateManyInput = {
     id?: string
     consultation_id: string
+    language?: $Enums.Language
     summary: string
     key_points?: ConsultationCommentSummaryCreatekey_pointsInput | string[]
     comment_count: number
@@ -79624,6 +79841,7 @@ export namespace Prisma {
 
   export type ConsultationCommentSummaryUpdateManyMutationInput = {
     id?: StringFieldUpdateOperationsInput | string
+    language?: EnumLanguageFieldUpdateOperationsInput | $Enums.Language
     summary?: StringFieldUpdateOperationsInput | string
     key_points?: ConsultationCommentSummaryUpdatekey_pointsInput | string[]
     comment_count?: IntFieldUpdateOperationsInput | number
@@ -79636,6 +79854,7 @@ export namespace Prisma {
   export type ConsultationCommentSummaryUncheckedUpdateManyInput = {
     id?: StringFieldUpdateOperationsInput | string
     consultation_id?: StringFieldUpdateOperationsInput | string
+    language?: EnumLanguageFieldUpdateOperationsInput | $Enums.Language
     summary?: StringFieldUpdateOperationsInput | string
     key_points?: ConsultationCommentSummaryUpdatekey_pointsInput | string[]
     comment_count?: IntFieldUpdateOperationsInput | number
@@ -80557,6 +80776,7 @@ export namespace Prisma {
   export type OpportunityAnalysisCreateInput = {
     id?: string
     kind: $Enums.AnalysisKind
+    language?: $Enums.Language
     content: JsonNullValueInput | InputJsonValue
     model: string
     prompt_version: string
@@ -80569,6 +80789,7 @@ export namespace Prisma {
     id?: string
     opportunity_id: string
     kind: $Enums.AnalysisKind
+    language?: $Enums.Language
     content: JsonNullValueInput | InputJsonValue
     model: string
     prompt_version: string
@@ -80579,6 +80800,7 @@ export namespace Prisma {
   export type OpportunityAnalysisUpdateInput = {
     id?: StringFieldUpdateOperationsInput | string
     kind?: EnumAnalysisKindFieldUpdateOperationsInput | $Enums.AnalysisKind
+    language?: EnumLanguageFieldUpdateOperationsInput | $Enums.Language
     content?: JsonNullValueInput | InputJsonValue
     model?: StringFieldUpdateOperationsInput | string
     prompt_version?: StringFieldUpdateOperationsInput | string
@@ -80591,6 +80813,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     opportunity_id?: StringFieldUpdateOperationsInput | string
     kind?: EnumAnalysisKindFieldUpdateOperationsInput | $Enums.AnalysisKind
+    language?: EnumLanguageFieldUpdateOperationsInput | $Enums.Language
     content?: JsonNullValueInput | InputJsonValue
     model?: StringFieldUpdateOperationsInput | string
     prompt_version?: StringFieldUpdateOperationsInput | string
@@ -80602,6 +80825,7 @@ export namespace Prisma {
     id?: string
     opportunity_id: string
     kind: $Enums.AnalysisKind
+    language?: $Enums.Language
     content: JsonNullValueInput | InputJsonValue
     model: string
     prompt_version: string
@@ -80612,6 +80836,7 @@ export namespace Prisma {
   export type OpportunityAnalysisUpdateManyMutationInput = {
     id?: StringFieldUpdateOperationsInput | string
     kind?: EnumAnalysisKindFieldUpdateOperationsInput | $Enums.AnalysisKind
+    language?: EnumLanguageFieldUpdateOperationsInput | $Enums.Language
     content?: JsonNullValueInput | InputJsonValue
     model?: StringFieldUpdateOperationsInput | string
     prompt_version?: StringFieldUpdateOperationsInput | string
@@ -80623,6 +80848,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     opportunity_id?: StringFieldUpdateOperationsInput | string
     kind?: EnumAnalysisKindFieldUpdateOperationsInput | $Enums.AnalysisKind
+    language?: EnumLanguageFieldUpdateOperationsInput | $Enums.Language
     content?: JsonNullValueInput | InputJsonValue
     model?: StringFieldUpdateOperationsInput | string
     prompt_version?: StringFieldUpdateOperationsInput | string
@@ -80632,6 +80858,7 @@ export namespace Prisma {
 
   export type DocumentAnalysisCreateInput = {
     id?: string
+    language?: $Enums.Language
     content: JsonNullValueInput | InputJsonValue
     model: string
     prompt_version: string
@@ -80643,6 +80870,7 @@ export namespace Prisma {
   export type DocumentAnalysisUncheckedCreateInput = {
     id?: string
     document_id: string
+    language?: $Enums.Language
     content: JsonNullValueInput | InputJsonValue
     model: string
     prompt_version: string
@@ -80652,6 +80880,7 @@ export namespace Prisma {
 
   export type DocumentAnalysisUpdateInput = {
     id?: StringFieldUpdateOperationsInput | string
+    language?: EnumLanguageFieldUpdateOperationsInput | $Enums.Language
     content?: JsonNullValueInput | InputJsonValue
     model?: StringFieldUpdateOperationsInput | string
     prompt_version?: StringFieldUpdateOperationsInput | string
@@ -80663,6 +80892,7 @@ export namespace Prisma {
   export type DocumentAnalysisUncheckedUpdateInput = {
     id?: StringFieldUpdateOperationsInput | string
     document_id?: StringFieldUpdateOperationsInput | string
+    language?: EnumLanguageFieldUpdateOperationsInput | $Enums.Language
     content?: JsonNullValueInput | InputJsonValue
     model?: StringFieldUpdateOperationsInput | string
     prompt_version?: StringFieldUpdateOperationsInput | string
@@ -80673,6 +80903,7 @@ export namespace Prisma {
   export type DocumentAnalysisCreateManyInput = {
     id?: string
     document_id: string
+    language?: $Enums.Language
     content: JsonNullValueInput | InputJsonValue
     model: string
     prompt_version: string
@@ -80682,6 +80913,7 @@ export namespace Prisma {
 
   export type DocumentAnalysisUpdateManyMutationInput = {
     id?: StringFieldUpdateOperationsInput | string
+    language?: EnumLanguageFieldUpdateOperationsInput | $Enums.Language
     content?: JsonNullValueInput | InputJsonValue
     model?: StringFieldUpdateOperationsInput | string
     prompt_version?: StringFieldUpdateOperationsInput | string
@@ -80692,6 +80924,7 @@ export namespace Prisma {
   export type DocumentAnalysisUncheckedUpdateManyInput = {
     id?: StringFieldUpdateOperationsInput | string
     document_id?: StringFieldUpdateOperationsInput | string
+    language?: EnumLanguageFieldUpdateOperationsInput | $Enums.Language
     content?: JsonNullValueInput | InputJsonValue
     model?: StringFieldUpdateOperationsInput | string
     prompt_version?: StringFieldUpdateOperationsInput | string
@@ -81050,6 +81283,7 @@ export namespace Prisma {
     ai_score?: number | null
     breakdown: JsonNullValueInput | InputJsonValue
     explanation?: NullableJsonNullValueInput | InputJsonValue
+    explanation_language?: $Enums.Language | null
     risk_level?: string | null
     status?: $Enums.MatchStatus
     generated_by_ai?: boolean
@@ -81074,6 +81308,7 @@ export namespace Prisma {
     ai_score?: number | null
     breakdown: JsonNullValueInput | InputJsonValue
     explanation?: NullableJsonNullValueInput | InputJsonValue
+    explanation_language?: $Enums.Language | null
     risk_level?: string | null
     status?: $Enums.MatchStatus
     generated_by_ai?: boolean
@@ -81092,6 +81327,7 @@ export namespace Prisma {
     ai_score?: NullableIntFieldUpdateOperationsInput | number | null
     breakdown?: JsonNullValueInput | InputJsonValue
     explanation?: NullableJsonNullValueInput | InputJsonValue
+    explanation_language?: NullableEnumLanguageFieldUpdateOperationsInput | $Enums.Language | null
     risk_level?: NullableStringFieldUpdateOperationsInput | string | null
     status?: EnumMatchStatusFieldUpdateOperationsInput | $Enums.MatchStatus
     generated_by_ai?: BoolFieldUpdateOperationsInput | boolean
@@ -81116,6 +81352,7 @@ export namespace Prisma {
     ai_score?: NullableIntFieldUpdateOperationsInput | number | null
     breakdown?: JsonNullValueInput | InputJsonValue
     explanation?: NullableJsonNullValueInput | InputJsonValue
+    explanation_language?: NullableEnumLanguageFieldUpdateOperationsInput | $Enums.Language | null
     risk_level?: NullableStringFieldUpdateOperationsInput | string | null
     status?: EnumMatchStatusFieldUpdateOperationsInput | $Enums.MatchStatus
     generated_by_ai?: BoolFieldUpdateOperationsInput | boolean
@@ -81137,6 +81374,7 @@ export namespace Prisma {
     ai_score?: number | null
     breakdown: JsonNullValueInput | InputJsonValue
     explanation?: NullableJsonNullValueInput | InputJsonValue
+    explanation_language?: $Enums.Language | null
     risk_level?: string | null
     status?: $Enums.MatchStatus
     generated_by_ai?: boolean
@@ -81155,6 +81393,7 @@ export namespace Prisma {
     ai_score?: NullableIntFieldUpdateOperationsInput | number | null
     breakdown?: JsonNullValueInput | InputJsonValue
     explanation?: NullableJsonNullValueInput | InputJsonValue
+    explanation_language?: NullableEnumLanguageFieldUpdateOperationsInput | $Enums.Language | null
     risk_level?: NullableStringFieldUpdateOperationsInput | string | null
     status?: EnumMatchStatusFieldUpdateOperationsInput | $Enums.MatchStatus
     generated_by_ai?: BoolFieldUpdateOperationsInput | boolean
@@ -81176,6 +81415,7 @@ export namespace Prisma {
     ai_score?: NullableIntFieldUpdateOperationsInput | number | null
     breakdown?: JsonNullValueInput | InputJsonValue
     explanation?: NullableJsonNullValueInput | InputJsonValue
+    explanation_language?: NullableEnumLanguageFieldUpdateOperationsInput | $Enums.Language | null
     risk_level?: NullableStringFieldUpdateOperationsInput | string | null
     status?: EnumMatchStatusFieldUpdateOperationsInput | $Enums.MatchStatus
     generated_by_ai?: BoolFieldUpdateOperationsInput | boolean
@@ -81492,6 +81732,7 @@ export namespace Prisma {
     strengths?: BidAnalysisCreatestrengthsInput | string[]
     risks?: BidAnalysisCreaterisksInput | string[]
     recommendation: string
+    language?: $Enums.Language
     generated_by_ai?: boolean
     model: string
     prompt_version: string
@@ -81515,6 +81756,7 @@ export namespace Prisma {
     strengths?: BidAnalysisCreatestrengthsInput | string[]
     risks?: BidAnalysisCreaterisksInput | string[]
     recommendation: string
+    language?: $Enums.Language
     generated_by_ai?: boolean
     model: string
     prompt_version: string
@@ -81530,6 +81772,7 @@ export namespace Prisma {
     strengths?: BidAnalysisUpdatestrengthsInput | string[]
     risks?: BidAnalysisUpdaterisksInput | string[]
     recommendation?: StringFieldUpdateOperationsInput | string
+    language?: EnumLanguageFieldUpdateOperationsInput | $Enums.Language
     generated_by_ai?: BoolFieldUpdateOperationsInput | boolean
     model?: StringFieldUpdateOperationsInput | string
     prompt_version?: StringFieldUpdateOperationsInput | string
@@ -81553,6 +81796,7 @@ export namespace Prisma {
     strengths?: BidAnalysisUpdatestrengthsInput | string[]
     risks?: BidAnalysisUpdaterisksInput | string[]
     recommendation?: StringFieldUpdateOperationsInput | string
+    language?: EnumLanguageFieldUpdateOperationsInput | $Enums.Language
     generated_by_ai?: BoolFieldUpdateOperationsInput | boolean
     model?: StringFieldUpdateOperationsInput | string
     prompt_version?: StringFieldUpdateOperationsInput | string
@@ -81572,6 +81816,7 @@ export namespace Prisma {
     strengths?: BidAnalysisCreatestrengthsInput | string[]
     risks?: BidAnalysisCreaterisksInput | string[]
     recommendation: string
+    language?: $Enums.Language
     generated_by_ai?: boolean
     model: string
     prompt_version: string
@@ -81587,6 +81832,7 @@ export namespace Prisma {
     strengths?: BidAnalysisUpdatestrengthsInput | string[]
     risks?: BidAnalysisUpdaterisksInput | string[]
     recommendation?: StringFieldUpdateOperationsInput | string
+    language?: EnumLanguageFieldUpdateOperationsInput | $Enums.Language
     generated_by_ai?: BoolFieldUpdateOperationsInput | boolean
     model?: StringFieldUpdateOperationsInput | string
     prompt_version?: StringFieldUpdateOperationsInput | string
@@ -81606,6 +81852,7 @@ export namespace Prisma {
     strengths?: BidAnalysisUpdatestrengthsInput | string[]
     risks?: BidAnalysisUpdaterisksInput | string[]
     recommendation?: StringFieldUpdateOperationsInput | string
+    language?: EnumLanguageFieldUpdateOperationsInput | $Enums.Language
     generated_by_ai?: BoolFieldUpdateOperationsInput | boolean
     model?: StringFieldUpdateOperationsInput | string
     prompt_version?: StringFieldUpdateOperationsInput | string
@@ -81631,6 +81878,7 @@ export namespace Prisma {
     range_high?: number | null
     confidence?: number | null
     reasoning: string
+    language?: $Enums.Language
     override_price?: number | null
     override_reason?: string | null
     overridden_by_id?: string | null
@@ -81665,6 +81913,7 @@ export namespace Prisma {
     range_high?: number | null
     confidence?: number | null
     reasoning: string
+    language?: $Enums.Language
     override_price?: number | null
     override_reason?: string | null
     overridden_by_id?: string | null
@@ -81693,6 +81942,7 @@ export namespace Prisma {
     range_high?: NullableFloatFieldUpdateOperationsInput | number | null
     confidence?: NullableIntFieldUpdateOperationsInput | number | null
     reasoning?: StringFieldUpdateOperationsInput | string
+    language?: EnumLanguageFieldUpdateOperationsInput | $Enums.Language
     override_price?: NullableFloatFieldUpdateOperationsInput | number | null
     override_reason?: NullableStringFieldUpdateOperationsInput | string | null
     overridden_by_id?: NullableStringFieldUpdateOperationsInput | string | null
@@ -81727,6 +81977,7 @@ export namespace Prisma {
     range_high?: NullableFloatFieldUpdateOperationsInput | number | null
     confidence?: NullableIntFieldUpdateOperationsInput | number | null
     reasoning?: StringFieldUpdateOperationsInput | string
+    language?: EnumLanguageFieldUpdateOperationsInput | $Enums.Language
     override_price?: NullableFloatFieldUpdateOperationsInput | number | null
     override_reason?: NullableStringFieldUpdateOperationsInput | string | null
     overridden_by_id?: NullableStringFieldUpdateOperationsInput | string | null
@@ -81758,6 +82009,7 @@ export namespace Prisma {
     range_high?: number | null
     confidence?: number | null
     reasoning: string
+    language?: $Enums.Language
     override_price?: number | null
     override_reason?: string | null
     overridden_by_id?: string | null
@@ -81786,6 +82038,7 @@ export namespace Prisma {
     range_high?: NullableFloatFieldUpdateOperationsInput | number | null
     confidence?: NullableIntFieldUpdateOperationsInput | number | null
     reasoning?: StringFieldUpdateOperationsInput | string
+    language?: EnumLanguageFieldUpdateOperationsInput | $Enums.Language
     override_price?: NullableFloatFieldUpdateOperationsInput | number | null
     override_reason?: NullableStringFieldUpdateOperationsInput | string | null
     overridden_by_id?: NullableStringFieldUpdateOperationsInput | string | null
@@ -81817,6 +82070,7 @@ export namespace Prisma {
     range_high?: NullableFloatFieldUpdateOperationsInput | number | null
     confidence?: NullableIntFieldUpdateOperationsInput | number | null
     reasoning?: StringFieldUpdateOperationsInput | string
+    language?: EnumLanguageFieldUpdateOperationsInput | $Enums.Language
     override_price?: NullableFloatFieldUpdateOperationsInput | number | null
     override_reason?: NullableStringFieldUpdateOperationsInput | string | null
     overridden_by_id?: NullableStringFieldUpdateOperationsInput | string | null
@@ -81832,6 +82086,7 @@ export namespace Prisma {
     title: string
     status?: $Enums.ProposalStatus
     current_version?: number
+    language?: $Enums.Language
     price?: number | null
     created_at?: Date | string
     updated_at?: Date | string
@@ -81852,6 +82107,7 @@ export namespace Prisma {
     title: string
     status?: $Enums.ProposalStatus
     current_version?: number
+    language?: $Enums.Language
     price?: number | null
     created_at?: Date | string
     updated_at?: Date | string
@@ -81864,6 +82120,7 @@ export namespace Prisma {
     title?: StringFieldUpdateOperationsInput | string
     status?: EnumProposalStatusFieldUpdateOperationsInput | $Enums.ProposalStatus
     current_version?: IntFieldUpdateOperationsInput | number
+    language?: EnumLanguageFieldUpdateOperationsInput | $Enums.Language
     price?: NullableFloatFieldUpdateOperationsInput | number | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -81884,6 +82141,7 @@ export namespace Prisma {
     title?: StringFieldUpdateOperationsInput | string
     status?: EnumProposalStatusFieldUpdateOperationsInput | $Enums.ProposalStatus
     current_version?: IntFieldUpdateOperationsInput | number
+    language?: EnumLanguageFieldUpdateOperationsInput | $Enums.Language
     price?: NullableFloatFieldUpdateOperationsInput | number | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -81900,6 +82158,7 @@ export namespace Prisma {
     title: string
     status?: $Enums.ProposalStatus
     current_version?: number
+    language?: $Enums.Language
     price?: number | null
     created_at?: Date | string
     updated_at?: Date | string
@@ -81910,6 +82169,7 @@ export namespace Prisma {
     title?: StringFieldUpdateOperationsInput | string
     status?: EnumProposalStatusFieldUpdateOperationsInput | $Enums.ProposalStatus
     current_version?: IntFieldUpdateOperationsInput | number
+    language?: EnumLanguageFieldUpdateOperationsInput | $Enums.Language
     price?: NullableFloatFieldUpdateOperationsInput | number | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -81924,6 +82184,7 @@ export namespace Prisma {
     title?: StringFieldUpdateOperationsInput | string
     status?: EnumProposalStatusFieldUpdateOperationsInput | $Enums.ProposalStatus
     current_version?: IntFieldUpdateOperationsInput | number
+    language?: EnumLanguageFieldUpdateOperationsInput | $Enums.Language
     price?: NullableFloatFieldUpdateOperationsInput | number | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -83162,6 +83423,13 @@ export namespace Prisma {
     not?: NestedEnumAuthRoleFilter<$PrismaModel> | $Enums.AuthRole
   }
 
+  export type EnumLanguageFilter<$PrismaModel = never> = {
+    equals?: $Enums.Language | EnumLanguageFieldRefInput<$PrismaModel>
+    in?: $Enums.Language[] | ListEnumLanguageFieldRefInput<$PrismaModel>
+    notIn?: $Enums.Language[] | ListEnumLanguageFieldRefInput<$PrismaModel>
+    not?: NestedEnumLanguageFilter<$PrismaModel> | $Enums.Language
+  }
+
   export type BoolFilter<$PrismaModel = never> = {
     equals?: boolean | BooleanFieldRefInput<$PrismaModel>
     not?: NestedBoolFilter<$PrismaModel> | boolean
@@ -83371,6 +83639,7 @@ export namespace Prisma {
     password?: SortOrder
     full_name?: SortOrder
     role?: SortOrder
+    language?: SortOrder
     is_active?: SortOrder
     last_login_at?: SortOrder
     created_at?: SortOrder
@@ -83384,6 +83653,7 @@ export namespace Prisma {
     password?: SortOrder
     full_name?: SortOrder
     role?: SortOrder
+    language?: SortOrder
     is_active?: SortOrder
     last_login_at?: SortOrder
     created_at?: SortOrder
@@ -83397,6 +83667,7 @@ export namespace Prisma {
     password?: SortOrder
     full_name?: SortOrder
     role?: SortOrder
+    language?: SortOrder
     is_active?: SortOrder
     last_login_at?: SortOrder
     created_at?: SortOrder
@@ -83447,6 +83718,16 @@ export namespace Prisma {
     _count?: NestedIntFilter<$PrismaModel>
     _min?: NestedEnumAuthRoleFilter<$PrismaModel>
     _max?: NestedEnumAuthRoleFilter<$PrismaModel>
+  }
+
+  export type EnumLanguageWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.Language | EnumLanguageFieldRefInput<$PrismaModel>
+    in?: $Enums.Language[] | ListEnumLanguageFieldRefInput<$PrismaModel>
+    notIn?: $Enums.Language[] | ListEnumLanguageFieldRefInput<$PrismaModel>
+    not?: NestedEnumLanguageWithAggregatesFilter<$PrismaModel> | $Enums.Language
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumLanguageFilter<$PrismaModel>
+    _max?: NestedEnumLanguageFilter<$PrismaModel>
   }
 
   export type BoolWithAggregatesFilter<$PrismaModel = never> = {
@@ -85020,12 +85301,17 @@ export namespace Prisma {
     none?: ConsultationCommentWhereInput
   }
 
-  export type ConsultationCommentSummaryNullableScalarRelationFilter = {
-    is?: ConsultationCommentSummaryWhereInput | null
-    isNot?: ConsultationCommentSummaryWhereInput | null
+  export type ConsultationCommentSummaryListRelationFilter = {
+    every?: ConsultationCommentSummaryWhereInput
+    some?: ConsultationCommentSummaryWhereInput
+    none?: ConsultationCommentSummaryWhereInput
   }
 
   export type ConsultationCommentOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type ConsultationCommentSummaryOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -85190,9 +85476,15 @@ export namespace Prisma {
     source_comment_id?: SortOrder
   }
 
+  export type ConsultationCommentSummaryConsultation_idLanguageCompoundUniqueInput = {
+    consultation_id: string
+    language: $Enums.Language
+  }
+
   export type ConsultationCommentSummaryCountOrderByAggregateInput = {
     id?: SortOrder
     consultation_id?: SortOrder
+    language?: SortOrder
     summary?: SortOrder
     key_points?: SortOrder
     comment_count?: SortOrder
@@ -85209,6 +85501,7 @@ export namespace Prisma {
   export type ConsultationCommentSummaryMaxOrderByAggregateInput = {
     id?: SortOrder
     consultation_id?: SortOrder
+    language?: SortOrder
     summary?: SortOrder
     comment_count?: SortOrder
     model?: SortOrder
@@ -85220,6 +85513,7 @@ export namespace Prisma {
   export type ConsultationCommentSummaryMinOrderByAggregateInput = {
     id?: SortOrder
     consultation_id?: SortOrder
+    language?: SortOrder
     summary?: SortOrder
     comment_count?: SortOrder
     model?: SortOrder
@@ -85772,9 +86066,10 @@ export namespace Prisma {
     isNot?: OpportunityWhereInput
   }
 
-  export type OpportunityAnalysisOpportunity_idKindSource_data_versionPrompt_versionCompoundUniqueInput = {
+  export type OpportunityAnalysisOpportunity_idKindLanguageSource_data_versionPrompt_versionCompoundUniqueInput = {
     opportunity_id: string
     kind: $Enums.AnalysisKind
+    language: $Enums.Language
     source_data_version: string
     prompt_version: string
   }
@@ -85783,6 +86078,7 @@ export namespace Prisma {
     id?: SortOrder
     opportunity_id?: SortOrder
     kind?: SortOrder
+    language?: SortOrder
     content?: SortOrder
     model?: SortOrder
     prompt_version?: SortOrder
@@ -85794,6 +86090,7 @@ export namespace Prisma {
     id?: SortOrder
     opportunity_id?: SortOrder
     kind?: SortOrder
+    language?: SortOrder
     model?: SortOrder
     prompt_version?: SortOrder
     source_data_version?: SortOrder
@@ -85804,6 +86101,7 @@ export namespace Prisma {
     id?: SortOrder
     opportunity_id?: SortOrder
     kind?: SortOrder
+    language?: SortOrder
     model?: SortOrder
     prompt_version?: SortOrder
     source_data_version?: SortOrder
@@ -85820,8 +86118,9 @@ export namespace Prisma {
     _max?: NestedEnumAnalysisKindFilter<$PrismaModel>
   }
 
-  export type DocumentAnalysisDocument_idSource_data_versionPrompt_versionCompoundUniqueInput = {
+  export type DocumentAnalysisDocument_idLanguageSource_data_versionPrompt_versionCompoundUniqueInput = {
     document_id: string
+    language: $Enums.Language
     source_data_version: string
     prompt_version: string
   }
@@ -85829,6 +86128,7 @@ export namespace Prisma {
   export type DocumentAnalysisCountOrderByAggregateInput = {
     id?: SortOrder
     document_id?: SortOrder
+    language?: SortOrder
     content?: SortOrder
     model?: SortOrder
     prompt_version?: SortOrder
@@ -85839,6 +86139,7 @@ export namespace Prisma {
   export type DocumentAnalysisMaxOrderByAggregateInput = {
     id?: SortOrder
     document_id?: SortOrder
+    language?: SortOrder
     model?: SortOrder
     prompt_version?: SortOrder
     source_data_version?: SortOrder
@@ -85848,6 +86149,7 @@ export namespace Prisma {
   export type DocumentAnalysisMinOrderByAggregateInput = {
     id?: SortOrder
     document_id?: SortOrder
+    language?: SortOrder
     model?: SortOrder
     prompt_version?: SortOrder
     source_data_version?: SortOrder
@@ -86079,6 +86381,13 @@ export namespace Prisma {
     _max?: NestedEnumScheduleFrequencyFilter<$PrismaModel>
   }
 
+  export type EnumLanguageNullableFilter<$PrismaModel = never> = {
+    equals?: $Enums.Language | EnumLanguageFieldRefInput<$PrismaModel> | null
+    in?: $Enums.Language[] | ListEnumLanguageFieldRefInput<$PrismaModel> | null
+    notIn?: $Enums.Language[] | ListEnumLanguageFieldRefInput<$PrismaModel> | null
+    not?: NestedEnumLanguageNullableFilter<$PrismaModel> | $Enums.Language | null
+  }
+
   export type EnumMatchStatusFilter<$PrismaModel = never> = {
     equals?: $Enums.MatchStatus | EnumMatchStatusFieldRefInput<$PrismaModel>
     in?: $Enums.MatchStatus[] | ListEnumMatchStatusFieldRefInput<$PrismaModel>
@@ -86101,6 +86410,7 @@ export namespace Prisma {
     ai_score?: SortOrder
     breakdown?: SortOrder
     explanation?: SortOrder
+    explanation_language?: SortOrder
     risk_level?: SortOrder
     status?: SortOrder
     generated_by_ai?: SortOrder
@@ -86126,6 +86436,7 @@ export namespace Prisma {
     score?: SortOrder
     rule_score?: SortOrder
     ai_score?: SortOrder
+    explanation_language?: SortOrder
     risk_level?: SortOrder
     status?: SortOrder
     generated_by_ai?: SortOrder
@@ -86145,6 +86456,7 @@ export namespace Prisma {
     score?: SortOrder
     rule_score?: SortOrder
     ai_score?: SortOrder
+    explanation_language?: SortOrder
     risk_level?: SortOrder
     status?: SortOrder
     generated_by_ai?: SortOrder
@@ -86160,6 +86472,16 @@ export namespace Prisma {
     score?: SortOrder
     rule_score?: SortOrder
     ai_score?: SortOrder
+  }
+
+  export type EnumLanguageNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.Language | EnumLanguageFieldRefInput<$PrismaModel> | null
+    in?: $Enums.Language[] | ListEnumLanguageFieldRefInput<$PrismaModel> | null
+    notIn?: $Enums.Language[] | ListEnumLanguageFieldRefInput<$PrismaModel> | null
+    not?: NestedEnumLanguageNullableWithAggregatesFilter<$PrismaModel> | $Enums.Language | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedEnumLanguageNullableFilter<$PrismaModel>
+    _max?: NestedEnumLanguageNullableFilter<$PrismaModel>
   }
 
   export type EnumMatchStatusWithAggregatesFilter<$PrismaModel = never> = {
@@ -86421,6 +86743,7 @@ export namespace Prisma {
     strengths?: SortOrder
     risks?: SortOrder
     recommendation?: SortOrder
+    language?: SortOrder
     generated_by_ai?: SortOrder
     model?: SortOrder
     prompt_version?: SortOrder
@@ -86441,6 +86764,7 @@ export namespace Prisma {
     decision?: SortOrder
     score?: SortOrder
     recommendation?: SortOrder
+    language?: SortOrder
     generated_by_ai?: SortOrder
     model?: SortOrder
     prompt_version?: SortOrder
@@ -86457,6 +86781,7 @@ export namespace Prisma {
     decision?: SortOrder
     score?: SortOrder
     recommendation?: SortOrder
+    language?: SortOrder
     generated_by_ai?: SortOrder
     model?: SortOrder
     prompt_version?: SortOrder
@@ -86499,6 +86824,7 @@ export namespace Prisma {
     range_high?: SortOrder
     confidence?: SortOrder
     reasoning?: SortOrder
+    language?: SortOrder
     override_price?: SortOrder
     override_reason?: SortOrder
     overridden_by_id?: SortOrder
@@ -86545,6 +86871,7 @@ export namespace Prisma {
     range_high?: SortOrder
     confidence?: SortOrder
     reasoning?: SortOrder
+    language?: SortOrder
     override_price?: SortOrder
     override_reason?: SortOrder
     overridden_by_id?: SortOrder
@@ -86574,6 +86901,7 @@ export namespace Prisma {
     range_high?: SortOrder
     confidence?: SortOrder
     reasoning?: SortOrder
+    language?: SortOrder
     override_price?: SortOrder
     override_reason?: SortOrder
     overridden_by_id?: SortOrder
@@ -86617,6 +86945,7 @@ export namespace Prisma {
     title?: SortOrder
     status?: SortOrder
     current_version?: SortOrder
+    language?: SortOrder
     price?: SortOrder
     created_at?: SortOrder
     updated_at?: SortOrder
@@ -86636,6 +86965,7 @@ export namespace Prisma {
     title?: SortOrder
     status?: SortOrder
     current_version?: SortOrder
+    language?: SortOrder
     price?: SortOrder
     created_at?: SortOrder
     updated_at?: SortOrder
@@ -86650,6 +86980,7 @@ export namespace Prisma {
     title?: SortOrder
     status?: SortOrder
     current_version?: SortOrder
+    language?: SortOrder
     price?: SortOrder
     created_at?: SortOrder
     updated_at?: SortOrder
@@ -87668,6 +87999,10 @@ export namespace Prisma {
 
   export type EnumAuthRoleFieldUpdateOperationsInput = {
     set?: $Enums.AuthRole
+  }
+
+  export type EnumLanguageFieldUpdateOperationsInput = {
+    set?: $Enums.Language
   }
 
   export type BoolFieldUpdateOperationsInput = {
@@ -90704,10 +91039,11 @@ export namespace Prisma {
     connect?: ConsultationCommentWhereUniqueInput | ConsultationCommentWhereUniqueInput[]
   }
 
-  export type ConsultationCommentSummaryCreateNestedOneWithoutConsultationInput = {
-    create?: XOR<ConsultationCommentSummaryCreateWithoutConsultationInput, ConsultationCommentSummaryUncheckedCreateWithoutConsultationInput>
-    connectOrCreate?: ConsultationCommentSummaryCreateOrConnectWithoutConsultationInput
-    connect?: ConsultationCommentSummaryWhereUniqueInput
+  export type ConsultationCommentSummaryCreateNestedManyWithoutConsultationInput = {
+    create?: XOR<ConsultationCommentSummaryCreateWithoutConsultationInput, ConsultationCommentSummaryUncheckedCreateWithoutConsultationInput> | ConsultationCommentSummaryCreateWithoutConsultationInput[] | ConsultationCommentSummaryUncheckedCreateWithoutConsultationInput[]
+    connectOrCreate?: ConsultationCommentSummaryCreateOrConnectWithoutConsultationInput | ConsultationCommentSummaryCreateOrConnectWithoutConsultationInput[]
+    createMany?: ConsultationCommentSummaryCreateManyConsultationInputEnvelope
+    connect?: ConsultationCommentSummaryWhereUniqueInput | ConsultationCommentSummaryWhereUniqueInput[]
   }
 
   export type OpportunityTrackingCreateNestedManyWithoutConsultationInput = {
@@ -90738,10 +91074,11 @@ export namespace Prisma {
     connect?: ConsultationCommentWhereUniqueInput | ConsultationCommentWhereUniqueInput[]
   }
 
-  export type ConsultationCommentSummaryUncheckedCreateNestedOneWithoutConsultationInput = {
-    create?: XOR<ConsultationCommentSummaryCreateWithoutConsultationInput, ConsultationCommentSummaryUncheckedCreateWithoutConsultationInput>
-    connectOrCreate?: ConsultationCommentSummaryCreateOrConnectWithoutConsultationInput
-    connect?: ConsultationCommentSummaryWhereUniqueInput
+  export type ConsultationCommentSummaryUncheckedCreateNestedManyWithoutConsultationInput = {
+    create?: XOR<ConsultationCommentSummaryCreateWithoutConsultationInput, ConsultationCommentSummaryUncheckedCreateWithoutConsultationInput> | ConsultationCommentSummaryCreateWithoutConsultationInput[] | ConsultationCommentSummaryUncheckedCreateWithoutConsultationInput[]
+    connectOrCreate?: ConsultationCommentSummaryCreateOrConnectWithoutConsultationInput | ConsultationCommentSummaryCreateOrConnectWithoutConsultationInput[]
+    createMany?: ConsultationCommentSummaryCreateManyConsultationInputEnvelope
+    connect?: ConsultationCommentSummaryWhereUniqueInput | ConsultationCommentSummaryWhereUniqueInput[]
   }
 
   export type OpportunityTrackingUncheckedCreateNestedManyWithoutConsultationInput = {
@@ -90822,14 +91159,18 @@ export namespace Prisma {
     deleteMany?: ConsultationCommentScalarWhereInput | ConsultationCommentScalarWhereInput[]
   }
 
-  export type ConsultationCommentSummaryUpdateOneWithoutConsultationNestedInput = {
-    create?: XOR<ConsultationCommentSummaryCreateWithoutConsultationInput, ConsultationCommentSummaryUncheckedCreateWithoutConsultationInput>
-    connectOrCreate?: ConsultationCommentSummaryCreateOrConnectWithoutConsultationInput
-    upsert?: ConsultationCommentSummaryUpsertWithoutConsultationInput
-    disconnect?: ConsultationCommentSummaryWhereInput | boolean
-    delete?: ConsultationCommentSummaryWhereInput | boolean
-    connect?: ConsultationCommentSummaryWhereUniqueInput
-    update?: XOR<XOR<ConsultationCommentSummaryUpdateToOneWithWhereWithoutConsultationInput, ConsultationCommentSummaryUpdateWithoutConsultationInput>, ConsultationCommentSummaryUncheckedUpdateWithoutConsultationInput>
+  export type ConsultationCommentSummaryUpdateManyWithoutConsultationNestedInput = {
+    create?: XOR<ConsultationCommentSummaryCreateWithoutConsultationInput, ConsultationCommentSummaryUncheckedCreateWithoutConsultationInput> | ConsultationCommentSummaryCreateWithoutConsultationInput[] | ConsultationCommentSummaryUncheckedCreateWithoutConsultationInput[]
+    connectOrCreate?: ConsultationCommentSummaryCreateOrConnectWithoutConsultationInput | ConsultationCommentSummaryCreateOrConnectWithoutConsultationInput[]
+    upsert?: ConsultationCommentSummaryUpsertWithWhereUniqueWithoutConsultationInput | ConsultationCommentSummaryUpsertWithWhereUniqueWithoutConsultationInput[]
+    createMany?: ConsultationCommentSummaryCreateManyConsultationInputEnvelope
+    set?: ConsultationCommentSummaryWhereUniqueInput | ConsultationCommentSummaryWhereUniqueInput[]
+    disconnect?: ConsultationCommentSummaryWhereUniqueInput | ConsultationCommentSummaryWhereUniqueInput[]
+    delete?: ConsultationCommentSummaryWhereUniqueInput | ConsultationCommentSummaryWhereUniqueInput[]
+    connect?: ConsultationCommentSummaryWhereUniqueInput | ConsultationCommentSummaryWhereUniqueInput[]
+    update?: ConsultationCommentSummaryUpdateWithWhereUniqueWithoutConsultationInput | ConsultationCommentSummaryUpdateWithWhereUniqueWithoutConsultationInput[]
+    updateMany?: ConsultationCommentSummaryUpdateManyWithWhereWithoutConsultationInput | ConsultationCommentSummaryUpdateManyWithWhereWithoutConsultationInput[]
+    deleteMany?: ConsultationCommentSummaryScalarWhereInput | ConsultationCommentSummaryScalarWhereInput[]
   }
 
   export type OpportunityTrackingUpdateManyWithoutConsultationNestedInput = {
@@ -90888,14 +91229,18 @@ export namespace Prisma {
     deleteMany?: ConsultationCommentScalarWhereInput | ConsultationCommentScalarWhereInput[]
   }
 
-  export type ConsultationCommentSummaryUncheckedUpdateOneWithoutConsultationNestedInput = {
-    create?: XOR<ConsultationCommentSummaryCreateWithoutConsultationInput, ConsultationCommentSummaryUncheckedCreateWithoutConsultationInput>
-    connectOrCreate?: ConsultationCommentSummaryCreateOrConnectWithoutConsultationInput
-    upsert?: ConsultationCommentSummaryUpsertWithoutConsultationInput
-    disconnect?: ConsultationCommentSummaryWhereInput | boolean
-    delete?: ConsultationCommentSummaryWhereInput | boolean
-    connect?: ConsultationCommentSummaryWhereUniqueInput
-    update?: XOR<XOR<ConsultationCommentSummaryUpdateToOneWithWhereWithoutConsultationInput, ConsultationCommentSummaryUpdateWithoutConsultationInput>, ConsultationCommentSummaryUncheckedUpdateWithoutConsultationInput>
+  export type ConsultationCommentSummaryUncheckedUpdateManyWithoutConsultationNestedInput = {
+    create?: XOR<ConsultationCommentSummaryCreateWithoutConsultationInput, ConsultationCommentSummaryUncheckedCreateWithoutConsultationInput> | ConsultationCommentSummaryCreateWithoutConsultationInput[] | ConsultationCommentSummaryUncheckedCreateWithoutConsultationInput[]
+    connectOrCreate?: ConsultationCommentSummaryCreateOrConnectWithoutConsultationInput | ConsultationCommentSummaryCreateOrConnectWithoutConsultationInput[]
+    upsert?: ConsultationCommentSummaryUpsertWithWhereUniqueWithoutConsultationInput | ConsultationCommentSummaryUpsertWithWhereUniqueWithoutConsultationInput[]
+    createMany?: ConsultationCommentSummaryCreateManyConsultationInputEnvelope
+    set?: ConsultationCommentSummaryWhereUniqueInput | ConsultationCommentSummaryWhereUniqueInput[]
+    disconnect?: ConsultationCommentSummaryWhereUniqueInput | ConsultationCommentSummaryWhereUniqueInput[]
+    delete?: ConsultationCommentSummaryWhereUniqueInput | ConsultationCommentSummaryWhereUniqueInput[]
+    connect?: ConsultationCommentSummaryWhereUniqueInput | ConsultationCommentSummaryWhereUniqueInput[]
+    update?: ConsultationCommentSummaryUpdateWithWhereUniqueWithoutConsultationInput | ConsultationCommentSummaryUpdateWithWhereUniqueWithoutConsultationInput[]
+    updateMany?: ConsultationCommentSummaryUpdateManyWithWhereWithoutConsultationInput | ConsultationCommentSummaryUpdateManyWithWhereWithoutConsultationInput[]
+    deleteMany?: ConsultationCommentSummaryScalarWhereInput | ConsultationCommentSummaryScalarWhereInput[]
   }
 
   export type OpportunityTrackingUncheckedUpdateManyWithoutConsultationNestedInput = {
@@ -90930,9 +91275,9 @@ export namespace Prisma {
     set: string[]
   }
 
-  export type ConsultationCreateNestedOneWithoutComment_summaryInput = {
-    create?: XOR<ConsultationCreateWithoutComment_summaryInput, ConsultationUncheckedCreateWithoutComment_summaryInput>
-    connectOrCreate?: ConsultationCreateOrConnectWithoutComment_summaryInput
+  export type ConsultationCreateNestedOneWithoutComment_summariesInput = {
+    create?: XOR<ConsultationCreateWithoutComment_summariesInput, ConsultationUncheckedCreateWithoutComment_summariesInput>
+    connectOrCreate?: ConsultationCreateOrConnectWithoutComment_summariesInput
     connect?: ConsultationWhereUniqueInput
   }
 
@@ -90941,12 +91286,12 @@ export namespace Prisma {
     push?: string | string[]
   }
 
-  export type ConsultationUpdateOneRequiredWithoutComment_summaryNestedInput = {
-    create?: XOR<ConsultationCreateWithoutComment_summaryInput, ConsultationUncheckedCreateWithoutComment_summaryInput>
-    connectOrCreate?: ConsultationCreateOrConnectWithoutComment_summaryInput
-    upsert?: ConsultationUpsertWithoutComment_summaryInput
+  export type ConsultationUpdateOneRequiredWithoutComment_summariesNestedInput = {
+    create?: XOR<ConsultationCreateWithoutComment_summariesInput, ConsultationUncheckedCreateWithoutComment_summariesInput>
+    connectOrCreate?: ConsultationCreateOrConnectWithoutComment_summariesInput
+    upsert?: ConsultationUpsertWithoutComment_summariesInput
     connect?: ConsultationWhereUniqueInput
-    update?: XOR<XOR<ConsultationUpdateToOneWithWhereWithoutComment_summaryInput, ConsultationUpdateWithoutComment_summaryInput>, ConsultationUncheckedUpdateWithoutComment_summaryInput>
+    update?: XOR<XOR<ConsultationUpdateToOneWithWhereWithoutComment_summariesInput, ConsultationUpdateWithoutComment_summariesInput>, ConsultationUncheckedUpdateWithoutComment_summariesInput>
   }
 
   export type AwardCreatecpv_codesInput = {
@@ -92017,6 +92362,10 @@ export namespace Prisma {
     connect?: OpportunityWhereUniqueInput
   }
 
+  export type NullableEnumLanguageFieldUpdateOperationsInput = {
+    set?: $Enums.Language | null
+  }
+
   export type EnumMatchStatusFieldUpdateOperationsInput = {
     set?: $Enums.MatchStatus
   }
@@ -93000,6 +93349,13 @@ export namespace Prisma {
     not?: NestedEnumAuthRoleFilter<$PrismaModel> | $Enums.AuthRole
   }
 
+  export type NestedEnumLanguageFilter<$PrismaModel = never> = {
+    equals?: $Enums.Language | EnumLanguageFieldRefInput<$PrismaModel>
+    in?: $Enums.Language[] | ListEnumLanguageFieldRefInput<$PrismaModel>
+    notIn?: $Enums.Language[] | ListEnumLanguageFieldRefInput<$PrismaModel>
+    not?: NestedEnumLanguageFilter<$PrismaModel> | $Enums.Language
+  }
+
   export type NestedBoolFilter<$PrismaModel = never> = {
     equals?: boolean | BooleanFieldRefInput<$PrismaModel>
     not?: NestedBoolFilter<$PrismaModel> | boolean
@@ -93091,6 +93447,16 @@ export namespace Prisma {
     _count?: NestedIntFilter<$PrismaModel>
     _min?: NestedEnumAuthRoleFilter<$PrismaModel>
     _max?: NestedEnumAuthRoleFilter<$PrismaModel>
+  }
+
+  export type NestedEnumLanguageWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.Language | EnumLanguageFieldRefInput<$PrismaModel>
+    in?: $Enums.Language[] | ListEnumLanguageFieldRefInput<$PrismaModel>
+    notIn?: $Enums.Language[] | ListEnumLanguageFieldRefInput<$PrismaModel>
+    not?: NestedEnumLanguageWithAggregatesFilter<$PrismaModel> | $Enums.Language
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumLanguageFilter<$PrismaModel>
+    _max?: NestedEnumLanguageFilter<$PrismaModel>
   }
 
   export type NestedBoolWithAggregatesFilter<$PrismaModel = never> = {
@@ -93512,11 +93878,28 @@ export namespace Prisma {
     _max?: NestedEnumScheduleFrequencyFilter<$PrismaModel>
   }
 
+  export type NestedEnumLanguageNullableFilter<$PrismaModel = never> = {
+    equals?: $Enums.Language | EnumLanguageFieldRefInput<$PrismaModel> | null
+    in?: $Enums.Language[] | ListEnumLanguageFieldRefInput<$PrismaModel> | null
+    notIn?: $Enums.Language[] | ListEnumLanguageFieldRefInput<$PrismaModel> | null
+    not?: NestedEnumLanguageNullableFilter<$PrismaModel> | $Enums.Language | null
+  }
+
   export type NestedEnumMatchStatusFilter<$PrismaModel = never> = {
     equals?: $Enums.MatchStatus | EnumMatchStatusFieldRefInput<$PrismaModel>
     in?: $Enums.MatchStatus[] | ListEnumMatchStatusFieldRefInput<$PrismaModel>
     notIn?: $Enums.MatchStatus[] | ListEnumMatchStatusFieldRefInput<$PrismaModel>
     not?: NestedEnumMatchStatusFilter<$PrismaModel> | $Enums.MatchStatus
+  }
+
+  export type NestedEnumLanguageNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.Language | EnumLanguageFieldRefInput<$PrismaModel> | null
+    in?: $Enums.Language[] | ListEnumLanguageFieldRefInput<$PrismaModel> | null
+    notIn?: $Enums.Language[] | ListEnumLanguageFieldRefInput<$PrismaModel> | null
+    not?: NestedEnumLanguageNullableWithAggregatesFilter<$PrismaModel> | $Enums.Language | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedEnumLanguageNullableFilter<$PrismaModel>
+    _max?: NestedEnumLanguageNullableFilter<$PrismaModel>
   }
 
   export type NestedEnumMatchStatusWithAggregatesFilter<$PrismaModel = never> = {
@@ -94124,6 +94507,7 @@ export namespace Prisma {
     title: string
     status?: $Enums.ProposalStatus
     current_version?: number
+    language?: $Enums.Language
     price?: number | null
     created_at?: Date | string
     updated_at?: Date | string
@@ -94142,6 +94526,7 @@ export namespace Prisma {
     title: string
     status?: $Enums.ProposalStatus
     current_version?: number
+    language?: $Enums.Language
     price?: number | null
     created_at?: Date | string
     updated_at?: Date | string
@@ -94305,6 +94690,7 @@ export namespace Prisma {
     strengths?: BidAnalysisCreatestrengthsInput | string[]
     risks?: BidAnalysisCreaterisksInput | string[]
     recommendation: string
+    language?: $Enums.Language
     generated_by_ai?: boolean
     model: string
     prompt_version: string
@@ -94326,6 +94712,7 @@ export namespace Prisma {
     strengths?: BidAnalysisCreatestrengthsInput | string[]
     risks?: BidAnalysisCreaterisksInput | string[]
     recommendation: string
+    language?: $Enums.Language
     generated_by_ai?: boolean
     model: string
     prompt_version: string
@@ -94361,6 +94748,7 @@ export namespace Prisma {
     range_high?: number | null
     confidence?: number | null
     reasoning: string
+    language?: $Enums.Language
     override_price?: number | null
     override_reason?: string | null
     overridden_by_id?: string | null
@@ -94393,6 +94781,7 @@ export namespace Prisma {
     range_high?: number | null
     confidence?: number | null
     reasoning: string
+    language?: $Enums.Language
     override_price?: number | null
     override_reason?: string | null
     overridden_by_id?: string | null
@@ -94790,6 +95179,7 @@ export namespace Prisma {
     title?: StringFilter<"Proposal"> | string
     status?: EnumProposalStatusFilter<"Proposal"> | $Enums.ProposalStatus
     current_version?: IntFilter<"Proposal"> | number
+    language?: EnumLanguageFilter<"Proposal"> | $Enums.Language
     price?: FloatNullableFilter<"Proposal"> | number | null
     created_at?: DateTimeFilter<"Proposal"> | Date | string
     updated_at?: DateTimeFilter<"Proposal"> | Date | string
@@ -94954,6 +95344,7 @@ export namespace Prisma {
     strengths?: StringNullableListFilter<"BidAnalysis">
     risks?: StringNullableListFilter<"BidAnalysis">
     recommendation?: StringFilter<"BidAnalysis"> | string
+    language?: EnumLanguageFilter<"BidAnalysis"> | $Enums.Language
     generated_by_ai?: BoolFilter<"BidAnalysis"> | boolean
     model?: StringFilter<"BidAnalysis"> | string
     prompt_version?: StringFilter<"BidAnalysis"> | string
@@ -95001,6 +95392,7 @@ export namespace Prisma {
     range_high?: FloatNullableFilter<"PriceAnalysis"> | number | null
     confidence?: IntNullableFilter<"PriceAnalysis"> | number | null
     reasoning?: StringFilter<"PriceAnalysis"> | string
+    language?: EnumLanguageFilter<"PriceAnalysis"> | $Enums.Language
     override_price?: FloatNullableFilter<"PriceAnalysis"> | number | null
     override_reason?: StringNullableFilter<"PriceAnalysis"> | string | null
     overridden_by_id?: StringNullableFilter<"PriceAnalysis"> | string | null
@@ -95018,6 +95410,7 @@ export namespace Prisma {
     password: string
     full_name?: string | null
     role: $Enums.AuthRole
+    language?: $Enums.Language
     is_active?: boolean
     last_login_at?: Date | string | null
     created_at?: Date | string
@@ -95048,6 +95441,7 @@ export namespace Prisma {
     password: string
     full_name?: string | null
     role: $Enums.AuthRole
+    language?: $Enums.Language
     is_active?: boolean
     last_login_at?: Date | string | null
     created_at?: Date | string
@@ -95094,6 +95488,7 @@ export namespace Prisma {
     password?: StringFieldUpdateOperationsInput | string
     full_name?: NullableStringFieldUpdateOperationsInput | string | null
     role?: EnumAuthRoleFieldUpdateOperationsInput | $Enums.AuthRole
+    language?: EnumLanguageFieldUpdateOperationsInput | $Enums.Language
     is_active?: BoolFieldUpdateOperationsInput | boolean
     last_login_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -95124,6 +95519,7 @@ export namespace Prisma {
     password?: StringFieldUpdateOperationsInput | string
     full_name?: NullableStringFieldUpdateOperationsInput | string | null
     role?: EnumAuthRoleFieldUpdateOperationsInput | $Enums.AuthRole
+    language?: EnumLanguageFieldUpdateOperationsInput | $Enums.Language
     is_active?: BoolFieldUpdateOperationsInput | boolean
     last_login_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -95245,6 +95641,7 @@ export namespace Prisma {
     title: string
     status?: $Enums.ProposalStatus
     current_version?: number
+    language?: $Enums.Language
     price?: number | null
     created_at?: Date | string
     updated_at?: Date | string
@@ -95264,6 +95661,7 @@ export namespace Prisma {
     title: string
     status?: $Enums.ProposalStatus
     current_version?: number
+    language?: $Enums.Language
     price?: number | null
     created_at?: Date | string
     updated_at?: Date | string
@@ -95390,6 +95788,7 @@ export namespace Prisma {
     title?: StringFieldUpdateOperationsInput | string
     status?: EnumProposalStatusFieldUpdateOperationsInput | $Enums.ProposalStatus
     current_version?: IntFieldUpdateOperationsInput | number
+    language?: EnumLanguageFieldUpdateOperationsInput | $Enums.Language
     price?: NullableFloatFieldUpdateOperationsInput | number | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -95409,6 +95808,7 @@ export namespace Prisma {
     title?: StringFieldUpdateOperationsInput | string
     status?: EnumProposalStatusFieldUpdateOperationsInput | $Enums.ProposalStatus
     current_version?: IntFieldUpdateOperationsInput | number
+    language?: EnumLanguageFieldUpdateOperationsInput | $Enums.Language
     price?: NullableFloatFieldUpdateOperationsInput | number | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -95580,6 +95980,7 @@ export namespace Prisma {
     ai_score?: number | null
     breakdown: JsonNullValueInput | InputJsonValue
     explanation?: NullableJsonNullValueInput | InputJsonValue
+    explanation_language?: $Enums.Language | null
     risk_level?: string | null
     status?: $Enums.MatchStatus
     generated_by_ai?: boolean
@@ -95602,6 +96003,7 @@ export namespace Prisma {
     ai_score?: number | null
     breakdown: JsonNullValueInput | InputJsonValue
     explanation?: NullableJsonNullValueInput | InputJsonValue
+    explanation_language?: $Enums.Language | null
     risk_level?: string | null
     status?: $Enums.MatchStatus
     generated_by_ai?: boolean
@@ -95743,6 +96145,7 @@ export namespace Prisma {
     strengths?: BidAnalysisCreatestrengthsInput | string[]
     risks?: BidAnalysisCreaterisksInput | string[]
     recommendation: string
+    language?: $Enums.Language
     generated_by_ai?: boolean
     model: string
     prompt_version: string
@@ -95764,6 +96167,7 @@ export namespace Prisma {
     strengths?: BidAnalysisCreatestrengthsInput | string[]
     risks?: BidAnalysisCreaterisksInput | string[]
     recommendation: string
+    language?: $Enums.Language
     generated_by_ai?: boolean
     model: string
     prompt_version: string
@@ -95799,6 +96203,7 @@ export namespace Prisma {
     range_high?: number | null
     confidence?: number | null
     reasoning: string
+    language?: $Enums.Language
     override_price?: number | null
     override_reason?: string | null
     overridden_by_id?: string | null
@@ -95831,6 +96236,7 @@ export namespace Prisma {
     range_high?: number | null
     confidence?: number | null
     reasoning: string
+    language?: $Enums.Language
     override_price?: number | null
     override_reason?: string | null
     overridden_by_id?: string | null
@@ -95856,6 +96262,7 @@ export namespace Prisma {
     title: string
     status?: $Enums.ProposalStatus
     current_version?: number
+    language?: $Enums.Language
     price?: number | null
     created_at?: Date | string
     updated_at?: Date | string
@@ -95874,6 +96281,7 @@ export namespace Prisma {
     title: string
     status?: $Enums.ProposalStatus
     current_version?: number
+    language?: $Enums.Language
     price?: number | null
     created_at?: Date | string
     updated_at?: Date | string
@@ -96242,6 +96650,7 @@ export namespace Prisma {
     ai_score?: IntNullableFilter<"OpportunityMatch"> | number | null
     breakdown?: JsonFilter<"OpportunityMatch">
     explanation?: JsonNullableFilter<"OpportunityMatch">
+    explanation_language?: EnumLanguageNullableFilter<"OpportunityMatch"> | $Enums.Language | null
     risk_level?: StringNullableFilter<"OpportunityMatch"> | string | null
     status?: EnumMatchStatusFilter<"OpportunityMatch"> | $Enums.MatchStatus
     generated_by_ai?: BoolFilter<"OpportunityMatch"> | boolean
@@ -96499,6 +96908,7 @@ export namespace Prisma {
     password: string
     full_name?: string | null
     role: $Enums.AuthRole
+    language?: $Enums.Language
     is_active?: boolean
     last_login_at?: Date | string | null
     created_at?: Date | string
@@ -96529,6 +96939,7 @@ export namespace Prisma {
     password: string
     full_name?: string | null
     role: $Enums.AuthRole
+    language?: $Enums.Language
     is_active?: boolean
     last_login_at?: Date | string | null
     created_at?: Date | string
@@ -96668,6 +97079,7 @@ export namespace Prisma {
     password?: StringFieldUpdateOperationsInput | string
     full_name?: NullableStringFieldUpdateOperationsInput | string | null
     role?: EnumAuthRoleFieldUpdateOperationsInput | $Enums.AuthRole
+    language?: EnumLanguageFieldUpdateOperationsInput | $Enums.Language
     is_active?: BoolFieldUpdateOperationsInput | boolean
     last_login_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -96698,6 +97110,7 @@ export namespace Prisma {
     password?: StringFieldUpdateOperationsInput | string
     full_name?: NullableStringFieldUpdateOperationsInput | string | null
     role?: EnumAuthRoleFieldUpdateOperationsInput | $Enums.AuthRole
+    language?: EnumLanguageFieldUpdateOperationsInput | $Enums.Language
     is_active?: BoolFieldUpdateOperationsInput | boolean
     last_login_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -96920,6 +97333,7 @@ export namespace Prisma {
     password: string
     full_name?: string | null
     role: $Enums.AuthRole
+    language?: $Enums.Language
     is_active?: boolean
     last_login_at?: Date | string | null
     created_at?: Date | string
@@ -96950,6 +97364,7 @@ export namespace Prisma {
     password: string
     full_name?: string | null
     role: $Enums.AuthRole
+    language?: $Enums.Language
     is_active?: boolean
     last_login_at?: Date | string | null
     created_at?: Date | string
@@ -97095,6 +97510,7 @@ export namespace Prisma {
     password?: StringFieldUpdateOperationsInput | string
     full_name?: NullableStringFieldUpdateOperationsInput | string | null
     role?: EnumAuthRoleFieldUpdateOperationsInput | $Enums.AuthRole
+    language?: EnumLanguageFieldUpdateOperationsInput | $Enums.Language
     is_active?: BoolFieldUpdateOperationsInput | boolean
     last_login_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -97125,6 +97541,7 @@ export namespace Prisma {
     password?: StringFieldUpdateOperationsInput | string
     full_name?: NullableStringFieldUpdateOperationsInput | string | null
     role?: EnumAuthRoleFieldUpdateOperationsInput | $Enums.AuthRole
+    language?: EnumLanguageFieldUpdateOperationsInput | $Enums.Language
     is_active?: BoolFieldUpdateOperationsInput | boolean
     last_login_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -98429,7 +98846,7 @@ export namespace Prisma {
     opportunity?: OpportunityCreateNestedOneWithoutConsultationsInput
     documents?: ProcurementDocumentCreateNestedManyWithoutConsultationInput
     comments?: ConsultationCommentCreateNestedManyWithoutConsultationInput
-    comment_summary?: ConsultationCommentSummaryCreateNestedOneWithoutConsultationInput
+    comment_summaries?: ConsultationCommentSummaryCreateNestedManyWithoutConsultationInput
     trackings?: OpportunityTrackingCreateNestedManyWithoutConsultationInput
   }
 
@@ -98462,7 +98879,7 @@ export namespace Prisma {
     updated_at?: Date | string
     documents?: ProcurementDocumentUncheckedCreateNestedManyWithoutConsultationInput
     comments?: ConsultationCommentUncheckedCreateNestedManyWithoutConsultationInput
-    comment_summary?: ConsultationCommentSummaryUncheckedCreateNestedOneWithoutConsultationInput
+    comment_summaries?: ConsultationCommentSummaryUncheckedCreateNestedManyWithoutConsultationInput
     trackings?: OpportunityTrackingUncheckedCreateNestedManyWithoutConsultationInput
   }
 
@@ -98904,7 +99321,7 @@ export namespace Prisma {
     opportunity?: OpportunityUpdateOneWithoutConsultationsNestedInput
     documents?: ProcurementDocumentUpdateManyWithoutConsultationNestedInput
     comments?: ConsultationCommentUpdateManyWithoutConsultationNestedInput
-    comment_summary?: ConsultationCommentSummaryUpdateOneWithoutConsultationNestedInput
+    comment_summaries?: ConsultationCommentSummaryUpdateManyWithoutConsultationNestedInput
     trackings?: OpportunityTrackingUpdateManyWithoutConsultationNestedInput
   }
 
@@ -98937,7 +99354,7 @@ export namespace Prisma {
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
     documents?: ProcurementDocumentUncheckedUpdateManyWithoutConsultationNestedInput
     comments?: ConsultationCommentUncheckedUpdateManyWithoutConsultationNestedInput
-    comment_summary?: ConsultationCommentSummaryUncheckedUpdateOneWithoutConsultationNestedInput
+    comment_summaries?: ConsultationCommentSummaryUncheckedUpdateManyWithoutConsultationNestedInput
     trackings?: OpportunityTrackingUncheckedUpdateManyWithoutConsultationNestedInput
   }
 
@@ -99435,7 +99852,7 @@ export namespace Prisma {
     source_records?: SourceRecordCreateNestedManyWithoutConsultationInput
     documents?: ProcurementDocumentCreateNestedManyWithoutConsultationInput
     comments?: ConsultationCommentCreateNestedManyWithoutConsultationInput
-    comment_summary?: ConsultationCommentSummaryCreateNestedOneWithoutConsultationInput
+    comment_summaries?: ConsultationCommentSummaryCreateNestedManyWithoutConsultationInput
     trackings?: OpportunityTrackingCreateNestedManyWithoutConsultationInput
   }
 
@@ -99468,7 +99885,7 @@ export namespace Prisma {
     source_records?: SourceRecordUncheckedCreateNestedManyWithoutConsultationInput
     documents?: ProcurementDocumentUncheckedCreateNestedManyWithoutConsultationInput
     comments?: ConsultationCommentUncheckedCreateNestedManyWithoutConsultationInput
-    comment_summary?: ConsultationCommentSummaryUncheckedCreateNestedOneWithoutConsultationInput
+    comment_summaries?: ConsultationCommentSummaryUncheckedCreateNestedManyWithoutConsultationInput
     trackings?: OpportunityTrackingUncheckedCreateNestedManyWithoutConsultationInput
   }
 
@@ -100276,7 +100693,7 @@ export namespace Prisma {
     source_records?: SourceRecordCreateNestedManyWithoutConsultationInput
     documents?: ProcurementDocumentCreateNestedManyWithoutConsultationInput
     comments?: ConsultationCommentCreateNestedManyWithoutConsultationInput
-    comment_summary?: ConsultationCommentSummaryCreateNestedOneWithoutConsultationInput
+    comment_summaries?: ConsultationCommentSummaryCreateNestedManyWithoutConsultationInput
     trackings?: OpportunityTrackingCreateNestedManyWithoutConsultationInput
   }
 
@@ -100309,7 +100726,7 @@ export namespace Prisma {
     source_records?: SourceRecordUncheckedCreateNestedManyWithoutConsultationInput
     documents?: ProcurementDocumentUncheckedCreateNestedManyWithoutConsultationInput
     comments?: ConsultationCommentUncheckedCreateNestedManyWithoutConsultationInput
-    comment_summary?: ConsultationCommentSummaryUncheckedCreateNestedOneWithoutConsultationInput
+    comment_summaries?: ConsultationCommentSummaryUncheckedCreateNestedManyWithoutConsultationInput
     trackings?: OpportunityTrackingUncheckedCreateNestedManyWithoutConsultationInput
   }
 
@@ -100476,6 +100893,7 @@ export namespace Prisma {
     ai_score?: number | null
     breakdown: JsonNullValueInput | InputJsonValue
     explanation?: NullableJsonNullValueInput | InputJsonValue
+    explanation_language?: $Enums.Language | null
     risk_level?: string | null
     status?: $Enums.MatchStatus
     generated_by_ai?: boolean
@@ -100498,6 +100916,7 @@ export namespace Prisma {
     ai_score?: number | null
     breakdown: JsonNullValueInput | InputJsonValue
     explanation?: NullableJsonNullValueInput | InputJsonValue
+    explanation_language?: $Enums.Language | null
     risk_level?: string | null
     status?: $Enums.MatchStatus
     generated_by_ai?: boolean
@@ -100562,6 +100981,7 @@ export namespace Prisma {
   export type OpportunityAnalysisCreateWithoutOpportunityInput = {
     id?: string
     kind: $Enums.AnalysisKind
+    language?: $Enums.Language
     content: JsonNullValueInput | InputJsonValue
     model: string
     prompt_version: string
@@ -100572,6 +100992,7 @@ export namespace Prisma {
   export type OpportunityAnalysisUncheckedCreateWithoutOpportunityInput = {
     id?: string
     kind: $Enums.AnalysisKind
+    language?: $Enums.Language
     content: JsonNullValueInput | InputJsonValue
     model: string
     prompt_version: string
@@ -100597,6 +101018,7 @@ export namespace Prisma {
     strengths?: BidAnalysisCreatestrengthsInput | string[]
     risks?: BidAnalysisCreaterisksInput | string[]
     recommendation: string
+    language?: $Enums.Language
     generated_by_ai?: boolean
     model: string
     prompt_version: string
@@ -100618,6 +101040,7 @@ export namespace Prisma {
     strengths?: BidAnalysisCreatestrengthsInput | string[]
     risks?: BidAnalysisCreaterisksInput | string[]
     recommendation: string
+    language?: $Enums.Language
     generated_by_ai?: boolean
     model: string
     prompt_version: string
@@ -100653,6 +101076,7 @@ export namespace Prisma {
     range_high?: number | null
     confidence?: number | null
     reasoning: string
+    language?: $Enums.Language
     override_price?: number | null
     override_reason?: string | null
     overridden_by_id?: string | null
@@ -100685,6 +101109,7 @@ export namespace Prisma {
     range_high?: number | null
     confidence?: number | null
     reasoning: string
+    language?: $Enums.Language
     override_price?: number | null
     override_reason?: string | null
     overridden_by_id?: string | null
@@ -100710,6 +101135,7 @@ export namespace Prisma {
     title: string
     status?: $Enums.ProposalStatus
     current_version?: number
+    language?: $Enums.Language
     price?: number | null
     created_at?: Date | string
     updated_at?: Date | string
@@ -100728,6 +101154,7 @@ export namespace Prisma {
     title: string
     status?: $Enums.ProposalStatus
     current_version?: number
+    language?: $Enums.Language
     price?: number | null
     created_at?: Date | string
     updated_at?: Date | string
@@ -101073,6 +101500,7 @@ export namespace Prisma {
     id?: StringFilter<"OpportunityAnalysis"> | string
     opportunity_id?: StringFilter<"OpportunityAnalysis"> | string
     kind?: EnumAnalysisKindFilter<"OpportunityAnalysis"> | $Enums.AnalysisKind
+    language?: EnumLanguageFilter<"OpportunityAnalysis"> | $Enums.Language
     content?: JsonFilter<"OpportunityAnalysis">
     model?: StringFilter<"OpportunityAnalysis"> | string
     prompt_version?: StringFilter<"OpportunityAnalysis"> | string
@@ -101484,6 +101912,7 @@ export namespace Prisma {
 
   export type ConsultationCommentSummaryCreateWithoutConsultationInput = {
     id?: string
+    language?: $Enums.Language
     summary: string
     key_points?: ConsultationCommentSummaryCreatekey_pointsInput | string[]
     comment_count: number
@@ -101495,6 +101924,7 @@ export namespace Prisma {
 
   export type ConsultationCommentSummaryUncheckedCreateWithoutConsultationInput = {
     id?: string
+    language?: $Enums.Language
     summary: string
     key_points?: ConsultationCommentSummaryCreatekey_pointsInput | string[]
     comment_count: number
@@ -101507,6 +101937,11 @@ export namespace Prisma {
   export type ConsultationCommentSummaryCreateOrConnectWithoutConsultationInput = {
     where: ConsultationCommentSummaryWhereUniqueInput
     create: XOR<ConsultationCommentSummaryCreateWithoutConsultationInput, ConsultationCommentSummaryUncheckedCreateWithoutConsultationInput>
+  }
+
+  export type ConsultationCommentSummaryCreateManyConsultationInputEnvelope = {
+    data: ConsultationCommentSummaryCreateManyConsultationInput | ConsultationCommentSummaryCreateManyConsultationInput[]
+    skipDuplicates?: boolean
   }
 
   export type OpportunityTrackingCreateWithoutConsultationInput = {
@@ -101801,37 +102236,36 @@ export namespace Prisma {
     created_at?: DateTimeFilter<"ConsultationComment"> | Date | string
   }
 
-  export type ConsultationCommentSummaryUpsertWithoutConsultationInput = {
+  export type ConsultationCommentSummaryUpsertWithWhereUniqueWithoutConsultationInput = {
+    where: ConsultationCommentSummaryWhereUniqueInput
     update: XOR<ConsultationCommentSummaryUpdateWithoutConsultationInput, ConsultationCommentSummaryUncheckedUpdateWithoutConsultationInput>
     create: XOR<ConsultationCommentSummaryCreateWithoutConsultationInput, ConsultationCommentSummaryUncheckedCreateWithoutConsultationInput>
-    where?: ConsultationCommentSummaryWhereInput
   }
 
-  export type ConsultationCommentSummaryUpdateToOneWithWhereWithoutConsultationInput = {
-    where?: ConsultationCommentSummaryWhereInput
+  export type ConsultationCommentSummaryUpdateWithWhereUniqueWithoutConsultationInput = {
+    where: ConsultationCommentSummaryWhereUniqueInput
     data: XOR<ConsultationCommentSummaryUpdateWithoutConsultationInput, ConsultationCommentSummaryUncheckedUpdateWithoutConsultationInput>
   }
 
-  export type ConsultationCommentSummaryUpdateWithoutConsultationInput = {
-    id?: StringFieldUpdateOperationsInput | string
-    summary?: StringFieldUpdateOperationsInput | string
-    key_points?: ConsultationCommentSummaryUpdatekey_pointsInput | string[]
-    comment_count?: IntFieldUpdateOperationsInput | number
-    model?: StringFieldUpdateOperationsInput | string
-    prompt_version?: StringFieldUpdateOperationsInput | string
-    generated_at?: DateTimeFieldUpdateOperationsInput | Date | string
-    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  export type ConsultationCommentSummaryUpdateManyWithWhereWithoutConsultationInput = {
+    where: ConsultationCommentSummaryScalarWhereInput
+    data: XOR<ConsultationCommentSummaryUpdateManyMutationInput, ConsultationCommentSummaryUncheckedUpdateManyWithoutConsultationInput>
   }
 
-  export type ConsultationCommentSummaryUncheckedUpdateWithoutConsultationInput = {
-    id?: StringFieldUpdateOperationsInput | string
-    summary?: StringFieldUpdateOperationsInput | string
-    key_points?: ConsultationCommentSummaryUpdatekey_pointsInput | string[]
-    comment_count?: IntFieldUpdateOperationsInput | number
-    model?: StringFieldUpdateOperationsInput | string
-    prompt_version?: StringFieldUpdateOperationsInput | string
-    generated_at?: DateTimeFieldUpdateOperationsInput | Date | string
-    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  export type ConsultationCommentSummaryScalarWhereInput = {
+    AND?: ConsultationCommentSummaryScalarWhereInput | ConsultationCommentSummaryScalarWhereInput[]
+    OR?: ConsultationCommentSummaryScalarWhereInput[]
+    NOT?: ConsultationCommentSummaryScalarWhereInput | ConsultationCommentSummaryScalarWhereInput[]
+    id?: StringFilter<"ConsultationCommentSummary"> | string
+    consultation_id?: StringFilter<"ConsultationCommentSummary"> | string
+    language?: EnumLanguageFilter<"ConsultationCommentSummary"> | $Enums.Language
+    summary?: StringFilter<"ConsultationCommentSummary"> | string
+    key_points?: StringNullableListFilter<"ConsultationCommentSummary">
+    comment_count?: IntFilter<"ConsultationCommentSummary"> | number
+    model?: StringFilter<"ConsultationCommentSummary"> | string
+    prompt_version?: StringFilter<"ConsultationCommentSummary"> | string
+    generated_at?: DateTimeFilter<"ConsultationCommentSummary"> | Date | string
+    updated_at?: DateTimeFilter<"ConsultationCommentSummary"> | Date | string
   }
 
   export type OpportunityTrackingUpsertWithWhereUniqueWithoutConsultationInput = {
@@ -101879,7 +102313,7 @@ export namespace Prisma {
     opportunity?: OpportunityCreateNestedOneWithoutConsultationsInput
     source_records?: SourceRecordCreateNestedManyWithoutConsultationInput
     documents?: ProcurementDocumentCreateNestedManyWithoutConsultationInput
-    comment_summary?: ConsultationCommentSummaryCreateNestedOneWithoutConsultationInput
+    comment_summaries?: ConsultationCommentSummaryCreateNestedManyWithoutConsultationInput
     trackings?: OpportunityTrackingCreateNestedManyWithoutConsultationInput
   }
 
@@ -101912,7 +102346,7 @@ export namespace Prisma {
     updated_at?: Date | string
     source_records?: SourceRecordUncheckedCreateNestedManyWithoutConsultationInput
     documents?: ProcurementDocumentUncheckedCreateNestedManyWithoutConsultationInput
-    comment_summary?: ConsultationCommentSummaryUncheckedCreateNestedOneWithoutConsultationInput
+    comment_summaries?: ConsultationCommentSummaryUncheckedCreateNestedManyWithoutConsultationInput
     trackings?: OpportunityTrackingUncheckedCreateNestedManyWithoutConsultationInput
   }
 
@@ -101961,7 +102395,7 @@ export namespace Prisma {
     opportunity?: OpportunityUpdateOneWithoutConsultationsNestedInput
     source_records?: SourceRecordUpdateManyWithoutConsultationNestedInput
     documents?: ProcurementDocumentUpdateManyWithoutConsultationNestedInput
-    comment_summary?: ConsultationCommentSummaryUpdateOneWithoutConsultationNestedInput
+    comment_summaries?: ConsultationCommentSummaryUpdateManyWithoutConsultationNestedInput
     trackings?: OpportunityTrackingUpdateManyWithoutConsultationNestedInput
   }
 
@@ -101994,11 +102428,11 @@ export namespace Prisma {
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
     source_records?: SourceRecordUncheckedUpdateManyWithoutConsultationNestedInput
     documents?: ProcurementDocumentUncheckedUpdateManyWithoutConsultationNestedInput
-    comment_summary?: ConsultationCommentSummaryUncheckedUpdateOneWithoutConsultationNestedInput
+    comment_summaries?: ConsultationCommentSummaryUncheckedUpdateManyWithoutConsultationNestedInput
     trackings?: OpportunityTrackingUncheckedUpdateManyWithoutConsultationNestedInput
   }
 
-  export type ConsultationCreateWithoutComment_summaryInput = {
+  export type ConsultationCreateWithoutComment_summariesInput = {
     id?: string
     country_code?: string
     source_code: string
@@ -102031,7 +102465,7 @@ export namespace Prisma {
     trackings?: OpportunityTrackingCreateNestedManyWithoutConsultationInput
   }
 
-  export type ConsultationUncheckedCreateWithoutComment_summaryInput = {
+  export type ConsultationUncheckedCreateWithoutComment_summariesInput = {
     id?: string
     country_code?: string
     source_code: string
@@ -102064,23 +102498,23 @@ export namespace Prisma {
     trackings?: OpportunityTrackingUncheckedCreateNestedManyWithoutConsultationInput
   }
 
-  export type ConsultationCreateOrConnectWithoutComment_summaryInput = {
+  export type ConsultationCreateOrConnectWithoutComment_summariesInput = {
     where: ConsultationWhereUniqueInput
-    create: XOR<ConsultationCreateWithoutComment_summaryInput, ConsultationUncheckedCreateWithoutComment_summaryInput>
+    create: XOR<ConsultationCreateWithoutComment_summariesInput, ConsultationUncheckedCreateWithoutComment_summariesInput>
   }
 
-  export type ConsultationUpsertWithoutComment_summaryInput = {
-    update: XOR<ConsultationUpdateWithoutComment_summaryInput, ConsultationUncheckedUpdateWithoutComment_summaryInput>
-    create: XOR<ConsultationCreateWithoutComment_summaryInput, ConsultationUncheckedCreateWithoutComment_summaryInput>
+  export type ConsultationUpsertWithoutComment_summariesInput = {
+    update: XOR<ConsultationUpdateWithoutComment_summariesInput, ConsultationUncheckedUpdateWithoutComment_summariesInput>
+    create: XOR<ConsultationCreateWithoutComment_summariesInput, ConsultationUncheckedCreateWithoutComment_summariesInput>
     where?: ConsultationWhereInput
   }
 
-  export type ConsultationUpdateToOneWithWhereWithoutComment_summaryInput = {
+  export type ConsultationUpdateToOneWithWhereWithoutComment_summariesInput = {
     where?: ConsultationWhereInput
-    data: XOR<ConsultationUpdateWithoutComment_summaryInput, ConsultationUncheckedUpdateWithoutComment_summaryInput>
+    data: XOR<ConsultationUpdateWithoutComment_summariesInput, ConsultationUncheckedUpdateWithoutComment_summariesInput>
   }
 
-  export type ConsultationUpdateWithoutComment_summaryInput = {
+  export type ConsultationUpdateWithoutComment_summariesInput = {
     id?: StringFieldUpdateOperationsInput | string
     country_code?: StringFieldUpdateOperationsInput | string
     source_code?: StringFieldUpdateOperationsInput | string
@@ -102113,7 +102547,7 @@ export namespace Prisma {
     trackings?: OpportunityTrackingUpdateManyWithoutConsultationNestedInput
   }
 
-  export type ConsultationUncheckedUpdateWithoutComment_summaryInput = {
+  export type ConsultationUncheckedUpdateWithoutComment_summariesInput = {
     id?: StringFieldUpdateOperationsInput | string
     country_code?: StringFieldUpdateOperationsInput | string
     source_code?: StringFieldUpdateOperationsInput | string
@@ -104104,7 +104538,7 @@ export namespace Prisma {
     opportunity?: OpportunityCreateNestedOneWithoutConsultationsInput
     source_records?: SourceRecordCreateNestedManyWithoutConsultationInput
     comments?: ConsultationCommentCreateNestedManyWithoutConsultationInput
-    comment_summary?: ConsultationCommentSummaryCreateNestedOneWithoutConsultationInput
+    comment_summaries?: ConsultationCommentSummaryCreateNestedManyWithoutConsultationInput
     trackings?: OpportunityTrackingCreateNestedManyWithoutConsultationInput
   }
 
@@ -104137,7 +104571,7 @@ export namespace Prisma {
     updated_at?: Date | string
     source_records?: SourceRecordUncheckedCreateNestedManyWithoutConsultationInput
     comments?: ConsultationCommentUncheckedCreateNestedManyWithoutConsultationInput
-    comment_summary?: ConsultationCommentSummaryUncheckedCreateNestedOneWithoutConsultationInput
+    comment_summaries?: ConsultationCommentSummaryUncheckedCreateNestedManyWithoutConsultationInput
     trackings?: OpportunityTrackingUncheckedCreateNestedManyWithoutConsultationInput
   }
 
@@ -104180,6 +104614,7 @@ export namespace Prisma {
 
   export type DocumentAnalysisCreateWithoutDocumentInput = {
     id?: string
+    language?: $Enums.Language
     content: JsonNullValueInput | InputJsonValue
     model: string
     prompt_version: string
@@ -104189,6 +104624,7 @@ export namespace Prisma {
 
   export type DocumentAnalysisUncheckedCreateWithoutDocumentInput = {
     id?: string
+    language?: $Enums.Language
     content: JsonNullValueInput | InputJsonValue
     model: string
     prompt_version: string
@@ -104383,7 +104819,7 @@ export namespace Prisma {
     opportunity?: OpportunityUpdateOneWithoutConsultationsNestedInput
     source_records?: SourceRecordUpdateManyWithoutConsultationNestedInput
     comments?: ConsultationCommentUpdateManyWithoutConsultationNestedInput
-    comment_summary?: ConsultationCommentSummaryUpdateOneWithoutConsultationNestedInput
+    comment_summaries?: ConsultationCommentSummaryUpdateManyWithoutConsultationNestedInput
     trackings?: OpportunityTrackingUpdateManyWithoutConsultationNestedInput
   }
 
@@ -104416,7 +104852,7 @@ export namespace Prisma {
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
     source_records?: SourceRecordUncheckedUpdateManyWithoutConsultationNestedInput
     comments?: ConsultationCommentUncheckedUpdateManyWithoutConsultationNestedInput
-    comment_summary?: ConsultationCommentSummaryUncheckedUpdateOneWithoutConsultationNestedInput
+    comment_summaries?: ConsultationCommentSummaryUncheckedUpdateManyWithoutConsultationNestedInput
     trackings?: OpportunityTrackingUncheckedUpdateManyWithoutConsultationNestedInput
   }
 
@@ -104473,6 +104909,7 @@ export namespace Prisma {
     NOT?: DocumentAnalysisScalarWhereInput | DocumentAnalysisScalarWhereInput[]
     id?: StringFilter<"DocumentAnalysis"> | string
     document_id?: StringFilter<"DocumentAnalysis"> | string
+    language?: EnumLanguageFilter<"DocumentAnalysis"> | $Enums.Language
     content?: JsonFilter<"DocumentAnalysis">
     model?: StringFilter<"DocumentAnalysis"> | string
     prompt_version?: StringFilter<"DocumentAnalysis"> | string
@@ -105056,6 +105493,7 @@ export namespace Prisma {
     password: string
     full_name?: string | null
     role: $Enums.AuthRole
+    language?: $Enums.Language
     is_active?: boolean
     last_login_at?: Date | string | null
     created_at?: Date | string
@@ -105086,6 +105524,7 @@ export namespace Prisma {
     password: string
     full_name?: string | null
     role: $Enums.AuthRole
+    language?: $Enums.Language
     is_active?: boolean
     last_login_at?: Date | string | null
     created_at?: Date | string
@@ -105199,6 +105638,7 @@ export namespace Prisma {
     ai_score?: number | null
     breakdown: JsonNullValueInput | InputJsonValue
     explanation?: NullableJsonNullValueInput | InputJsonValue
+    explanation_language?: $Enums.Language | null
     risk_level?: string | null
     status?: $Enums.MatchStatus
     generated_by_ai?: boolean
@@ -105221,6 +105661,7 @@ export namespace Prisma {
     ai_score?: number | null
     breakdown: JsonNullValueInput | InputJsonValue
     explanation?: NullableJsonNullValueInput | InputJsonValue
+    explanation_language?: $Enums.Language | null
     risk_level?: string | null
     status?: $Enums.MatchStatus
     generated_by_ai?: boolean
@@ -105334,6 +105775,7 @@ export namespace Prisma {
     strengths?: BidAnalysisCreatestrengthsInput | string[]
     risks?: BidAnalysisCreaterisksInput | string[]
     recommendation: string
+    language?: $Enums.Language
     generated_by_ai?: boolean
     model: string
     prompt_version: string
@@ -105355,6 +105797,7 @@ export namespace Prisma {
     strengths?: BidAnalysisCreatestrengthsInput | string[]
     risks?: BidAnalysisCreaterisksInput | string[]
     recommendation: string
+    language?: $Enums.Language
     generated_by_ai?: boolean
     model: string
     prompt_version: string
@@ -105377,6 +105820,7 @@ export namespace Prisma {
     title: string
     status?: $Enums.ProposalStatus
     current_version?: number
+    language?: $Enums.Language
     price?: number | null
     created_at?: Date | string
     updated_at?: Date | string
@@ -105395,6 +105839,7 @@ export namespace Prisma {
     title: string
     status?: $Enums.ProposalStatus
     current_version?: number
+    language?: $Enums.Language
     price?: number | null
     created_at?: Date | string
     updated_at?: Date | string
@@ -105529,6 +105974,7 @@ export namespace Prisma {
     password?: StringFieldUpdateOperationsInput | string
     full_name?: NullableStringFieldUpdateOperationsInput | string | null
     role?: EnumAuthRoleFieldUpdateOperationsInput | $Enums.AuthRole
+    language?: EnumLanguageFieldUpdateOperationsInput | $Enums.Language
     is_active?: BoolFieldUpdateOperationsInput | boolean
     last_login_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -105559,6 +106005,7 @@ export namespace Prisma {
     password?: StringFieldUpdateOperationsInput | string
     full_name?: NullableStringFieldUpdateOperationsInput | string | null
     role?: EnumAuthRoleFieldUpdateOperationsInput | $Enums.AuthRole
+    language?: EnumLanguageFieldUpdateOperationsInput | $Enums.Language
     is_active?: BoolFieldUpdateOperationsInput | boolean
     last_login_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -105956,6 +106403,7 @@ export namespace Prisma {
     password: string
     full_name?: string | null
     role: $Enums.AuthRole
+    language?: $Enums.Language
     is_active?: boolean
     last_login_at?: Date | string | null
     created_at?: Date | string
@@ -105986,6 +106434,7 @@ export namespace Prisma {
     password: string
     full_name?: string | null
     role: $Enums.AuthRole
+    language?: $Enums.Language
     is_active?: boolean
     last_login_at?: Date | string | null
     created_at?: Date | string
@@ -106184,6 +106633,7 @@ export namespace Prisma {
     password?: StringFieldUpdateOperationsInput | string
     full_name?: NullableStringFieldUpdateOperationsInput | string | null
     role?: EnumAuthRoleFieldUpdateOperationsInput | $Enums.AuthRole
+    language?: EnumLanguageFieldUpdateOperationsInput | $Enums.Language
     is_active?: BoolFieldUpdateOperationsInput | boolean
     last_login_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -106214,6 +106664,7 @@ export namespace Prisma {
     password?: StringFieldUpdateOperationsInput | string
     full_name?: NullableStringFieldUpdateOperationsInput | string | null
     role?: EnumAuthRoleFieldUpdateOperationsInput | $Enums.AuthRole
+    language?: EnumLanguageFieldUpdateOperationsInput | $Enums.Language
     is_active?: BoolFieldUpdateOperationsInput | boolean
     last_login_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -107051,7 +107502,7 @@ export namespace Prisma {
     source_records?: SourceRecordCreateNestedManyWithoutConsultationInput
     documents?: ProcurementDocumentCreateNestedManyWithoutConsultationInput
     comments?: ConsultationCommentCreateNestedManyWithoutConsultationInput
-    comment_summary?: ConsultationCommentSummaryCreateNestedOneWithoutConsultationInput
+    comment_summaries?: ConsultationCommentSummaryCreateNestedManyWithoutConsultationInput
   }
 
   export type ConsultationUncheckedCreateWithoutTrackingsInput = {
@@ -107084,7 +107535,7 @@ export namespace Prisma {
     source_records?: SourceRecordUncheckedCreateNestedManyWithoutConsultationInput
     documents?: ProcurementDocumentUncheckedCreateNestedManyWithoutConsultationInput
     comments?: ConsultationCommentUncheckedCreateNestedManyWithoutConsultationInput
-    comment_summary?: ConsultationCommentSummaryUncheckedCreateNestedOneWithoutConsultationInput
+    comment_summaries?: ConsultationCommentSummaryUncheckedCreateNestedManyWithoutConsultationInput
   }
 
   export type ConsultationCreateOrConnectWithoutTrackingsInput = {
@@ -107099,6 +107550,7 @@ export namespace Prisma {
     password: string
     full_name?: string | null
     role: $Enums.AuthRole
+    language?: $Enums.Language
     is_active?: boolean
     last_login_at?: Date | string | null
     created_at?: Date | string
@@ -107129,6 +107581,7 @@ export namespace Prisma {
     password: string
     full_name?: string | null
     role: $Enums.AuthRole
+    language?: $Enums.Language
     is_active?: boolean
     last_login_at?: Date | string | null
     created_at?: Date | string
@@ -107434,7 +107887,7 @@ export namespace Prisma {
     source_records?: SourceRecordUpdateManyWithoutConsultationNestedInput
     documents?: ProcurementDocumentUpdateManyWithoutConsultationNestedInput
     comments?: ConsultationCommentUpdateManyWithoutConsultationNestedInput
-    comment_summary?: ConsultationCommentSummaryUpdateOneWithoutConsultationNestedInput
+    comment_summaries?: ConsultationCommentSummaryUpdateManyWithoutConsultationNestedInput
   }
 
   export type ConsultationUncheckedUpdateWithoutTrackingsInput = {
@@ -107467,7 +107920,7 @@ export namespace Prisma {
     source_records?: SourceRecordUncheckedUpdateManyWithoutConsultationNestedInput
     documents?: ProcurementDocumentUncheckedUpdateManyWithoutConsultationNestedInput
     comments?: ConsultationCommentUncheckedUpdateManyWithoutConsultationNestedInput
-    comment_summary?: ConsultationCommentSummaryUncheckedUpdateOneWithoutConsultationNestedInput
+    comment_summaries?: ConsultationCommentSummaryUncheckedUpdateManyWithoutConsultationNestedInput
   }
 
   export type UserUpsertWithoutAssigned_trackingsInput = {
@@ -107488,6 +107941,7 @@ export namespace Prisma {
     password?: StringFieldUpdateOperationsInput | string
     full_name?: NullableStringFieldUpdateOperationsInput | string | null
     role?: EnumAuthRoleFieldUpdateOperationsInput | $Enums.AuthRole
+    language?: EnumLanguageFieldUpdateOperationsInput | $Enums.Language
     is_active?: BoolFieldUpdateOperationsInput | boolean
     last_login_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -107518,6 +107972,7 @@ export namespace Prisma {
     password?: StringFieldUpdateOperationsInput | string
     full_name?: NullableStringFieldUpdateOperationsInput | string | null
     role?: EnumAuthRoleFieldUpdateOperationsInput | $Enums.AuthRole
+    language?: EnumLanguageFieldUpdateOperationsInput | $Enums.Language
     is_active?: BoolFieldUpdateOperationsInput | boolean
     last_login_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -107772,6 +108227,7 @@ export namespace Prisma {
     password: string
     full_name?: string | null
     role: $Enums.AuthRole
+    language?: $Enums.Language
     is_active?: boolean
     last_login_at?: Date | string | null
     created_at?: Date | string
@@ -107802,6 +108258,7 @@ export namespace Prisma {
     password: string
     full_name?: string | null
     role: $Enums.AuthRole
+    language?: $Enums.Language
     is_active?: boolean
     last_login_at?: Date | string | null
     created_at?: Date | string
@@ -108084,6 +108541,7 @@ export namespace Prisma {
     password?: StringFieldUpdateOperationsInput | string
     full_name?: NullableStringFieldUpdateOperationsInput | string | null
     role?: EnumAuthRoleFieldUpdateOperationsInput | $Enums.AuthRole
+    language?: EnumLanguageFieldUpdateOperationsInput | $Enums.Language
     is_active?: BoolFieldUpdateOperationsInput | boolean
     last_login_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -108114,6 +108572,7 @@ export namespace Prisma {
     password?: StringFieldUpdateOperationsInput | string
     full_name?: NullableStringFieldUpdateOperationsInput | string | null
     role?: EnumAuthRoleFieldUpdateOperationsInput | $Enums.AuthRole
+    language?: EnumLanguageFieldUpdateOperationsInput | $Enums.Language
     is_active?: BoolFieldUpdateOperationsInput | boolean
     last_login_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -108368,6 +108827,7 @@ export namespace Prisma {
     password: string
     full_name?: string | null
     role: $Enums.AuthRole
+    language?: $Enums.Language
     is_active?: boolean
     last_login_at?: Date | string | null
     created_at?: Date | string
@@ -108398,6 +108858,7 @@ export namespace Prisma {
     password: string
     full_name?: string | null
     role: $Enums.AuthRole
+    language?: $Enums.Language
     is_active?: boolean
     last_login_at?: Date | string | null
     created_at?: Date | string
@@ -108433,6 +108894,7 @@ export namespace Prisma {
     password: string
     full_name?: string | null
     role: $Enums.AuthRole
+    language?: $Enums.Language
     is_active?: boolean
     last_login_at?: Date | string | null
     created_at?: Date | string
@@ -108463,6 +108925,7 @@ export namespace Prisma {
     password: string
     full_name?: string | null
     role: $Enums.AuthRole
+    language?: $Enums.Language
     is_active?: boolean
     last_login_at?: Date | string | null
     created_at?: Date | string
@@ -108745,6 +109208,7 @@ export namespace Prisma {
     password?: StringFieldUpdateOperationsInput | string
     full_name?: NullableStringFieldUpdateOperationsInput | string | null
     role?: EnumAuthRoleFieldUpdateOperationsInput | $Enums.AuthRole
+    language?: EnumLanguageFieldUpdateOperationsInput | $Enums.Language
     is_active?: BoolFieldUpdateOperationsInput | boolean
     last_login_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -108775,6 +109239,7 @@ export namespace Prisma {
     password?: StringFieldUpdateOperationsInput | string
     full_name?: NullableStringFieldUpdateOperationsInput | string | null
     role?: EnumAuthRoleFieldUpdateOperationsInput | $Enums.AuthRole
+    language?: EnumLanguageFieldUpdateOperationsInput | $Enums.Language
     is_active?: BoolFieldUpdateOperationsInput | boolean
     last_login_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -108816,6 +109281,7 @@ export namespace Prisma {
     password?: StringFieldUpdateOperationsInput | string
     full_name?: NullableStringFieldUpdateOperationsInput | string | null
     role?: EnumAuthRoleFieldUpdateOperationsInput | $Enums.AuthRole
+    language?: EnumLanguageFieldUpdateOperationsInput | $Enums.Language
     is_active?: BoolFieldUpdateOperationsInput | boolean
     last_login_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -108846,6 +109312,7 @@ export namespace Prisma {
     password?: StringFieldUpdateOperationsInput | string
     full_name?: NullableStringFieldUpdateOperationsInput | string | null
     role?: EnumAuthRoleFieldUpdateOperationsInput | $Enums.AuthRole
+    language?: EnumLanguageFieldUpdateOperationsInput | $Enums.Language
     is_active?: BoolFieldUpdateOperationsInput | boolean
     last_login_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -109147,6 +109614,7 @@ export namespace Prisma {
     password: string
     full_name?: string | null
     role: $Enums.AuthRole
+    language?: $Enums.Language
     is_active?: boolean
     last_login_at?: Date | string | null
     created_at?: Date | string
@@ -109177,6 +109645,7 @@ export namespace Prisma {
     password: string
     full_name?: string | null
     role: $Enums.AuthRole
+    language?: $Enums.Language
     is_active?: boolean
     last_login_at?: Date | string | null
     created_at?: Date | string
@@ -109512,6 +109981,7 @@ export namespace Prisma {
     password?: StringFieldUpdateOperationsInput | string
     full_name?: NullableStringFieldUpdateOperationsInput | string | null
     role?: EnumAuthRoleFieldUpdateOperationsInput | $Enums.AuthRole
+    language?: EnumLanguageFieldUpdateOperationsInput | $Enums.Language
     is_active?: BoolFieldUpdateOperationsInput | boolean
     last_login_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -109542,6 +110012,7 @@ export namespace Prisma {
     password?: StringFieldUpdateOperationsInput | string
     full_name?: NullableStringFieldUpdateOperationsInput | string | null
     role?: EnumAuthRoleFieldUpdateOperationsInput | $Enums.AuthRole
+    language?: EnumLanguageFieldUpdateOperationsInput | $Enums.Language
     is_active?: BoolFieldUpdateOperationsInput | boolean
     last_login_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -109796,6 +110267,7 @@ export namespace Prisma {
     password: string
     full_name?: string | null
     role: $Enums.AuthRole
+    language?: $Enums.Language
     is_active?: boolean
     last_login_at?: Date | string | null
     created_at?: Date | string
@@ -109826,6 +110298,7 @@ export namespace Prisma {
     password: string
     full_name?: string | null
     role: $Enums.AuthRole
+    language?: $Enums.Language
     is_active?: boolean
     last_login_at?: Date | string | null
     created_at?: Date | string
@@ -110108,6 +110581,7 @@ export namespace Prisma {
     password?: StringFieldUpdateOperationsInput | string
     full_name?: NullableStringFieldUpdateOperationsInput | string | null
     role?: EnumAuthRoleFieldUpdateOperationsInput | $Enums.AuthRole
+    language?: EnumLanguageFieldUpdateOperationsInput | $Enums.Language
     is_active?: BoolFieldUpdateOperationsInput | boolean
     last_login_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -110138,6 +110612,7 @@ export namespace Prisma {
     password?: StringFieldUpdateOperationsInput | string
     full_name?: NullableStringFieldUpdateOperationsInput | string | null
     role?: EnumAuthRoleFieldUpdateOperationsInput | $Enums.AuthRole
+    language?: EnumLanguageFieldUpdateOperationsInput | $Enums.Language
     is_active?: BoolFieldUpdateOperationsInput | boolean
     last_login_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -110439,6 +110914,7 @@ export namespace Prisma {
     password: string
     full_name?: string | null
     role: $Enums.AuthRole
+    language?: $Enums.Language
     is_active?: boolean
     last_login_at?: Date | string | null
     created_at?: Date | string
@@ -110469,6 +110945,7 @@ export namespace Prisma {
     password: string
     full_name?: string | null
     role: $Enums.AuthRole
+    language?: $Enums.Language
     is_active?: boolean
     last_login_at?: Date | string | null
     created_at?: Date | string
@@ -110870,6 +111347,7 @@ export namespace Prisma {
     password?: StringFieldUpdateOperationsInput | string
     full_name?: NullableStringFieldUpdateOperationsInput | string | null
     role?: EnumAuthRoleFieldUpdateOperationsInput | $Enums.AuthRole
+    language?: EnumLanguageFieldUpdateOperationsInput | $Enums.Language
     is_active?: BoolFieldUpdateOperationsInput | boolean
     last_login_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -110900,6 +111378,7 @@ export namespace Prisma {
     password?: StringFieldUpdateOperationsInput | string
     full_name?: NullableStringFieldUpdateOperationsInput | string | null
     role?: EnumAuthRoleFieldUpdateOperationsInput | $Enums.AuthRole
+    language?: EnumLanguageFieldUpdateOperationsInput | $Enums.Language
     is_active?: BoolFieldUpdateOperationsInput | boolean
     last_login_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -110960,6 +111439,7 @@ export namespace Prisma {
     title: string
     status?: $Enums.ProposalStatus
     current_version?: number
+    language?: $Enums.Language
     price?: number | null
     created_at?: Date | string
     updated_at?: Date | string
@@ -110979,6 +111459,7 @@ export namespace Prisma {
     title: string
     status?: $Enums.ProposalStatus
     current_version?: number
+    language?: $Enums.Language
     price?: number | null
     created_at?: Date | string
     updated_at?: Date | string
@@ -110997,6 +111478,7 @@ export namespace Prisma {
     password: string
     full_name?: string | null
     role: $Enums.AuthRole
+    language?: $Enums.Language
     is_active?: boolean
     last_login_at?: Date | string | null
     created_at?: Date | string
@@ -111027,6 +111509,7 @@ export namespace Prisma {
     password: string
     full_name?: string | null
     role: $Enums.AuthRole
+    language?: $Enums.Language
     is_active?: boolean
     last_login_at?: Date | string | null
     created_at?: Date | string
@@ -111071,6 +111554,7 @@ export namespace Prisma {
     title?: StringFieldUpdateOperationsInput | string
     status?: EnumProposalStatusFieldUpdateOperationsInput | $Enums.ProposalStatus
     current_version?: IntFieldUpdateOperationsInput | number
+    language?: EnumLanguageFieldUpdateOperationsInput | $Enums.Language
     price?: NullableFloatFieldUpdateOperationsInput | number | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -111090,6 +111574,7 @@ export namespace Prisma {
     title?: StringFieldUpdateOperationsInput | string
     status?: EnumProposalStatusFieldUpdateOperationsInput | $Enums.ProposalStatus
     current_version?: IntFieldUpdateOperationsInput | number
+    language?: EnumLanguageFieldUpdateOperationsInput | $Enums.Language
     price?: NullableFloatFieldUpdateOperationsInput | number | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -111114,6 +111599,7 @@ export namespace Prisma {
     password?: StringFieldUpdateOperationsInput | string
     full_name?: NullableStringFieldUpdateOperationsInput | string | null
     role?: EnumAuthRoleFieldUpdateOperationsInput | $Enums.AuthRole
+    language?: EnumLanguageFieldUpdateOperationsInput | $Enums.Language
     is_active?: BoolFieldUpdateOperationsInput | boolean
     last_login_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -111144,6 +111630,7 @@ export namespace Prisma {
     password?: StringFieldUpdateOperationsInput | string
     full_name?: NullableStringFieldUpdateOperationsInput | string | null
     role?: EnumAuthRoleFieldUpdateOperationsInput | $Enums.AuthRole
+    language?: EnumLanguageFieldUpdateOperationsInput | $Enums.Language
     is_active?: BoolFieldUpdateOperationsInput | boolean
     last_login_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -111267,6 +111754,7 @@ export namespace Prisma {
     password: string
     full_name?: string | null
     role: $Enums.AuthRole
+    language?: $Enums.Language
     is_active?: boolean
     last_login_at?: Date | string | null
     created_at?: Date | string
@@ -111297,6 +111785,7 @@ export namespace Prisma {
     password: string
     full_name?: string | null
     role: $Enums.AuthRole
+    language?: $Enums.Language
     is_active?: boolean
     last_login_at?: Date | string | null
     created_at?: Date | string
@@ -111620,6 +112109,7 @@ export namespace Prisma {
     password?: StringFieldUpdateOperationsInput | string
     full_name?: NullableStringFieldUpdateOperationsInput | string | null
     role?: EnumAuthRoleFieldUpdateOperationsInput | $Enums.AuthRole
+    language?: EnumLanguageFieldUpdateOperationsInput | $Enums.Language
     is_active?: BoolFieldUpdateOperationsInput | boolean
     last_login_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -111650,6 +112140,7 @@ export namespace Prisma {
     password?: StringFieldUpdateOperationsInput | string
     full_name?: NullableStringFieldUpdateOperationsInput | string | null
     role?: EnumAuthRoleFieldUpdateOperationsInput | $Enums.AuthRole
+    language?: EnumLanguageFieldUpdateOperationsInput | $Enums.Language
     is_active?: BoolFieldUpdateOperationsInput | boolean
     last_login_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -112010,6 +112501,7 @@ export namespace Prisma {
     password: string
     full_name?: string | null
     role: $Enums.AuthRole
+    language?: $Enums.Language
     is_active?: boolean
     last_login_at?: Date | string | null
     created_at?: Date | string
@@ -112040,6 +112532,7 @@ export namespace Prisma {
     password: string
     full_name?: string | null
     role: $Enums.AuthRole
+    language?: $Enums.Language
     is_active?: boolean
     last_login_at?: Date | string | null
     created_at?: Date | string
@@ -112238,6 +112731,7 @@ export namespace Prisma {
     password?: StringFieldUpdateOperationsInput | string
     full_name?: NullableStringFieldUpdateOperationsInput | string | null
     role?: EnumAuthRoleFieldUpdateOperationsInput | $Enums.AuthRole
+    language?: EnumLanguageFieldUpdateOperationsInput | $Enums.Language
     is_active?: BoolFieldUpdateOperationsInput | boolean
     last_login_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -112268,6 +112762,7 @@ export namespace Prisma {
     password?: StringFieldUpdateOperationsInput | string
     full_name?: NullableStringFieldUpdateOperationsInput | string | null
     role?: EnumAuthRoleFieldUpdateOperationsInput | $Enums.AuthRole
+    language?: EnumLanguageFieldUpdateOperationsInput | $Enums.Language
     is_active?: BoolFieldUpdateOperationsInput | boolean
     last_login_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -112391,6 +112886,7 @@ export namespace Prisma {
     password: string
     full_name?: string | null
     role: $Enums.AuthRole
+    language?: $Enums.Language
     is_active?: boolean
     last_login_at?: Date | string | null
     created_at?: Date | string
@@ -112421,6 +112917,7 @@ export namespace Prisma {
     password: string
     full_name?: string | null
     role: $Enums.AuthRole
+    language?: $Enums.Language
     is_active?: boolean
     last_login_at?: Date | string | null
     created_at?: Date | string
@@ -112596,6 +113093,7 @@ export namespace Prisma {
     password?: StringFieldUpdateOperationsInput | string
     full_name?: NullableStringFieldUpdateOperationsInput | string | null
     role?: EnumAuthRoleFieldUpdateOperationsInput | $Enums.AuthRole
+    language?: EnumLanguageFieldUpdateOperationsInput | $Enums.Language
     is_active?: BoolFieldUpdateOperationsInput | boolean
     last_login_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -112626,6 +113124,7 @@ export namespace Prisma {
     password?: StringFieldUpdateOperationsInput | string
     full_name?: NullableStringFieldUpdateOperationsInput | string | null
     role?: EnumAuthRoleFieldUpdateOperationsInput | $Enums.AuthRole
+    language?: EnumLanguageFieldUpdateOperationsInput | $Enums.Language
     is_active?: BoolFieldUpdateOperationsInput | boolean
     last_login_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -112835,6 +113334,7 @@ export namespace Prisma {
     password: string
     full_name?: string | null
     role: $Enums.AuthRole
+    language?: $Enums.Language
     is_active?: boolean
     last_login_at?: Date | string | null
     created_at?: Date | string
@@ -112865,6 +113365,7 @@ export namespace Prisma {
     password: string
     full_name?: string | null
     role: $Enums.AuthRole
+    language?: $Enums.Language
     is_active?: boolean
     last_login_at?: Date | string | null
     created_at?: Date | string
@@ -113010,6 +113511,7 @@ export namespace Prisma {
     password?: StringFieldUpdateOperationsInput | string
     full_name?: NullableStringFieldUpdateOperationsInput | string | null
     role?: EnumAuthRoleFieldUpdateOperationsInput | $Enums.AuthRole
+    language?: EnumLanguageFieldUpdateOperationsInput | $Enums.Language
     is_active?: BoolFieldUpdateOperationsInput | boolean
     last_login_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -113040,6 +113542,7 @@ export namespace Prisma {
     password?: StringFieldUpdateOperationsInput | string
     full_name?: NullableStringFieldUpdateOperationsInput | string | null
     role?: EnumAuthRoleFieldUpdateOperationsInput | $Enums.AuthRole
+    language?: EnumLanguageFieldUpdateOperationsInput | $Enums.Language
     is_active?: BoolFieldUpdateOperationsInput | boolean
     last_login_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -113355,6 +113858,7 @@ export namespace Prisma {
     password: string
     full_name?: string | null
     role: $Enums.AuthRole
+    language?: $Enums.Language
     is_active?: boolean
     last_login_at?: Date | string | null
     created_at?: Date | string
@@ -113385,6 +113889,7 @@ export namespace Prisma {
     password: string
     full_name?: string | null
     role: $Enums.AuthRole
+    language?: $Enums.Language
     is_active?: boolean
     last_login_at?: Date | string | null
     created_at?: Date | string
@@ -113530,6 +114035,7 @@ export namespace Prisma {
     password?: StringFieldUpdateOperationsInput | string
     full_name?: NullableStringFieldUpdateOperationsInput | string | null
     role?: EnumAuthRoleFieldUpdateOperationsInput | $Enums.AuthRole
+    language?: EnumLanguageFieldUpdateOperationsInput | $Enums.Language
     is_active?: BoolFieldUpdateOperationsInput | boolean
     last_login_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -113560,6 +114066,7 @@ export namespace Prisma {
     password?: StringFieldUpdateOperationsInput | string
     full_name?: NullableStringFieldUpdateOperationsInput | string | null
     role?: EnumAuthRoleFieldUpdateOperationsInput | $Enums.AuthRole
+    language?: EnumLanguageFieldUpdateOperationsInput | $Enums.Language
     is_active?: BoolFieldUpdateOperationsInput | boolean
     last_login_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -114298,6 +114805,7 @@ export namespace Prisma {
     title: string
     status?: $Enums.ProposalStatus
     current_version?: number
+    language?: $Enums.Language
     price?: number | null
     created_at?: Date | string
     updated_at?: Date | string
@@ -114362,6 +114870,7 @@ export namespace Prisma {
     strengths?: BidAnalysisCreatestrengthsInput | string[]
     risks?: BidAnalysisCreaterisksInput | string[]
     recommendation: string
+    language?: $Enums.Language
     generated_by_ai?: boolean
     model: string
     prompt_version: string
@@ -114389,6 +114898,7 @@ export namespace Prisma {
     range_high?: number | null
     confidence?: number | null
     reasoning: string
+    language?: $Enums.Language
     override_price?: number | null
     override_reason?: string | null
     overridden_by_id?: string | null
@@ -114862,6 +115372,7 @@ export namespace Prisma {
     title?: StringFieldUpdateOperationsInput | string
     status?: EnumProposalStatusFieldUpdateOperationsInput | $Enums.ProposalStatus
     current_version?: IntFieldUpdateOperationsInput | number
+    language?: EnumLanguageFieldUpdateOperationsInput | $Enums.Language
     price?: NullableFloatFieldUpdateOperationsInput | number | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -114880,6 +115391,7 @@ export namespace Prisma {
     title?: StringFieldUpdateOperationsInput | string
     status?: EnumProposalStatusFieldUpdateOperationsInput | $Enums.ProposalStatus
     current_version?: IntFieldUpdateOperationsInput | number
+    language?: EnumLanguageFieldUpdateOperationsInput | $Enums.Language
     price?: NullableFloatFieldUpdateOperationsInput | number | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -114895,6 +115407,7 @@ export namespace Prisma {
     title?: StringFieldUpdateOperationsInput | string
     status?: EnumProposalStatusFieldUpdateOperationsInput | $Enums.ProposalStatus
     current_version?: IntFieldUpdateOperationsInput | number
+    language?: EnumLanguageFieldUpdateOperationsInput | $Enums.Language
     price?: NullableFloatFieldUpdateOperationsInput | number | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -115054,6 +115567,7 @@ export namespace Prisma {
     strengths?: BidAnalysisUpdatestrengthsInput | string[]
     risks?: BidAnalysisUpdaterisksInput | string[]
     recommendation?: StringFieldUpdateOperationsInput | string
+    language?: EnumLanguageFieldUpdateOperationsInput | $Enums.Language
     generated_by_ai?: BoolFieldUpdateOperationsInput | boolean
     model?: StringFieldUpdateOperationsInput | string
     prompt_version?: StringFieldUpdateOperationsInput | string
@@ -115075,6 +115589,7 @@ export namespace Prisma {
     strengths?: BidAnalysisUpdatestrengthsInput | string[]
     risks?: BidAnalysisUpdaterisksInput | string[]
     recommendation?: StringFieldUpdateOperationsInput | string
+    language?: EnumLanguageFieldUpdateOperationsInput | $Enums.Language
     generated_by_ai?: BoolFieldUpdateOperationsInput | boolean
     model?: StringFieldUpdateOperationsInput | string
     prompt_version?: StringFieldUpdateOperationsInput | string
@@ -115093,6 +115608,7 @@ export namespace Prisma {
     strengths?: BidAnalysisUpdatestrengthsInput | string[]
     risks?: BidAnalysisUpdaterisksInput | string[]
     recommendation?: StringFieldUpdateOperationsInput | string
+    language?: EnumLanguageFieldUpdateOperationsInput | $Enums.Language
     generated_by_ai?: BoolFieldUpdateOperationsInput | boolean
     model?: StringFieldUpdateOperationsInput | string
     prompt_version?: StringFieldUpdateOperationsInput | string
@@ -115118,6 +115634,7 @@ export namespace Prisma {
     range_high?: NullableFloatFieldUpdateOperationsInput | number | null
     confidence?: NullableIntFieldUpdateOperationsInput | number | null
     reasoning?: StringFieldUpdateOperationsInput | string
+    language?: EnumLanguageFieldUpdateOperationsInput | $Enums.Language
     override_price?: NullableFloatFieldUpdateOperationsInput | number | null
     override_reason?: NullableStringFieldUpdateOperationsInput | string | null
     overridden_by_id?: NullableStringFieldUpdateOperationsInput | string | null
@@ -115150,6 +115667,7 @@ export namespace Prisma {
     range_high?: NullableFloatFieldUpdateOperationsInput | number | null
     confidence?: NullableIntFieldUpdateOperationsInput | number | null
     reasoning?: StringFieldUpdateOperationsInput | string
+    language?: EnumLanguageFieldUpdateOperationsInput | $Enums.Language
     override_price?: NullableFloatFieldUpdateOperationsInput | number | null
     override_reason?: NullableStringFieldUpdateOperationsInput | string | null
     overridden_by_id?: NullableStringFieldUpdateOperationsInput | string | null
@@ -115180,6 +115698,7 @@ export namespace Prisma {
     range_high?: NullableFloatFieldUpdateOperationsInput | number | null
     confidence?: NullableIntFieldUpdateOperationsInput | number | null
     reasoning?: StringFieldUpdateOperationsInput | string
+    language?: EnumLanguageFieldUpdateOperationsInput | $Enums.Language
     override_price?: NullableFloatFieldUpdateOperationsInput | number | null
     override_reason?: NullableStringFieldUpdateOperationsInput | string | null
     overridden_by_id?: NullableStringFieldUpdateOperationsInput | string | null
@@ -115251,6 +115770,7 @@ export namespace Prisma {
     ai_score?: number | null
     breakdown: JsonNullValueInput | InputJsonValue
     explanation?: NullableJsonNullValueInput | InputJsonValue
+    explanation_language?: $Enums.Language | null
     risk_level?: string | null
     status?: $Enums.MatchStatus
     generated_by_ai?: boolean
@@ -115314,6 +115834,7 @@ export namespace Prisma {
     strengths?: BidAnalysisCreatestrengthsInput | string[]
     risks?: BidAnalysisCreaterisksInput | string[]
     recommendation: string
+    language?: $Enums.Language
     generated_by_ai?: boolean
     model: string
     prompt_version: string
@@ -115341,6 +115862,7 @@ export namespace Prisma {
     range_high?: number | null
     confidence?: number | null
     reasoning: string
+    language?: $Enums.Language
     override_price?: number | null
     override_reason?: string | null
     overridden_by_id?: string | null
@@ -115359,6 +115881,7 @@ export namespace Prisma {
     title: string
     status?: $Enums.ProposalStatus
     current_version?: number
+    language?: $Enums.Language
     price?: number | null
     created_at?: Date | string
     updated_at?: Date | string
@@ -115634,6 +116157,7 @@ export namespace Prisma {
     ai_score?: NullableIntFieldUpdateOperationsInput | number | null
     breakdown?: JsonNullValueInput | InputJsonValue
     explanation?: NullableJsonNullValueInput | InputJsonValue
+    explanation_language?: NullableEnumLanguageFieldUpdateOperationsInput | $Enums.Language | null
     risk_level?: NullableStringFieldUpdateOperationsInput | string | null
     status?: EnumMatchStatusFieldUpdateOperationsInput | $Enums.MatchStatus
     generated_by_ai?: BoolFieldUpdateOperationsInput | boolean
@@ -115656,6 +116180,7 @@ export namespace Prisma {
     ai_score?: NullableIntFieldUpdateOperationsInput | number | null
     breakdown?: JsonNullValueInput | InputJsonValue
     explanation?: NullableJsonNullValueInput | InputJsonValue
+    explanation_language?: NullableEnumLanguageFieldUpdateOperationsInput | $Enums.Language | null
     risk_level?: NullableStringFieldUpdateOperationsInput | string | null
     status?: EnumMatchStatusFieldUpdateOperationsInput | $Enums.MatchStatus
     generated_by_ai?: BoolFieldUpdateOperationsInput | boolean
@@ -115676,6 +116201,7 @@ export namespace Prisma {
     ai_score?: NullableIntFieldUpdateOperationsInput | number | null
     breakdown?: JsonNullValueInput | InputJsonValue
     explanation?: NullableJsonNullValueInput | InputJsonValue
+    explanation_language?: NullableEnumLanguageFieldUpdateOperationsInput | $Enums.Language | null
     risk_level?: NullableStringFieldUpdateOperationsInput | string | null
     status?: EnumMatchStatusFieldUpdateOperationsInput | $Enums.MatchStatus
     generated_by_ai?: BoolFieldUpdateOperationsInput | boolean
@@ -115818,6 +116344,7 @@ export namespace Prisma {
     strengths?: BidAnalysisUpdatestrengthsInput | string[]
     risks?: BidAnalysisUpdaterisksInput | string[]
     recommendation?: StringFieldUpdateOperationsInput | string
+    language?: EnumLanguageFieldUpdateOperationsInput | $Enums.Language
     generated_by_ai?: BoolFieldUpdateOperationsInput | boolean
     model?: StringFieldUpdateOperationsInput | string
     prompt_version?: StringFieldUpdateOperationsInput | string
@@ -115839,6 +116366,7 @@ export namespace Prisma {
     strengths?: BidAnalysisUpdatestrengthsInput | string[]
     risks?: BidAnalysisUpdaterisksInput | string[]
     recommendation?: StringFieldUpdateOperationsInput | string
+    language?: EnumLanguageFieldUpdateOperationsInput | $Enums.Language
     generated_by_ai?: BoolFieldUpdateOperationsInput | boolean
     model?: StringFieldUpdateOperationsInput | string
     prompt_version?: StringFieldUpdateOperationsInput | string
@@ -115857,6 +116385,7 @@ export namespace Prisma {
     strengths?: BidAnalysisUpdatestrengthsInput | string[]
     risks?: BidAnalysisUpdaterisksInput | string[]
     recommendation?: StringFieldUpdateOperationsInput | string
+    language?: EnumLanguageFieldUpdateOperationsInput | $Enums.Language
     generated_by_ai?: BoolFieldUpdateOperationsInput | boolean
     model?: StringFieldUpdateOperationsInput | string
     prompt_version?: StringFieldUpdateOperationsInput | string
@@ -115882,6 +116411,7 @@ export namespace Prisma {
     range_high?: NullableFloatFieldUpdateOperationsInput | number | null
     confidence?: NullableIntFieldUpdateOperationsInput | number | null
     reasoning?: StringFieldUpdateOperationsInput | string
+    language?: EnumLanguageFieldUpdateOperationsInput | $Enums.Language
     override_price?: NullableFloatFieldUpdateOperationsInput | number | null
     override_reason?: NullableStringFieldUpdateOperationsInput | string | null
     overridden_by_id?: NullableStringFieldUpdateOperationsInput | string | null
@@ -115914,6 +116444,7 @@ export namespace Prisma {
     range_high?: NullableFloatFieldUpdateOperationsInput | number | null
     confidence?: NullableIntFieldUpdateOperationsInput | number | null
     reasoning?: StringFieldUpdateOperationsInput | string
+    language?: EnumLanguageFieldUpdateOperationsInput | $Enums.Language
     override_price?: NullableFloatFieldUpdateOperationsInput | number | null
     override_reason?: NullableStringFieldUpdateOperationsInput | string | null
     overridden_by_id?: NullableStringFieldUpdateOperationsInput | string | null
@@ -115944,6 +116475,7 @@ export namespace Prisma {
     range_high?: NullableFloatFieldUpdateOperationsInput | number | null
     confidence?: NullableIntFieldUpdateOperationsInput | number | null
     reasoning?: StringFieldUpdateOperationsInput | string
+    language?: EnumLanguageFieldUpdateOperationsInput | $Enums.Language
     override_price?: NullableFloatFieldUpdateOperationsInput | number | null
     override_reason?: NullableStringFieldUpdateOperationsInput | string | null
     overridden_by_id?: NullableStringFieldUpdateOperationsInput | string | null
@@ -115959,6 +116491,7 @@ export namespace Prisma {
     title?: StringFieldUpdateOperationsInput | string
     status?: EnumProposalStatusFieldUpdateOperationsInput | $Enums.ProposalStatus
     current_version?: IntFieldUpdateOperationsInput | number
+    language?: EnumLanguageFieldUpdateOperationsInput | $Enums.Language
     price?: NullableFloatFieldUpdateOperationsInput | number | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -115977,6 +116510,7 @@ export namespace Prisma {
     title?: StringFieldUpdateOperationsInput | string
     status?: EnumProposalStatusFieldUpdateOperationsInput | $Enums.ProposalStatus
     current_version?: IntFieldUpdateOperationsInput | number
+    language?: EnumLanguageFieldUpdateOperationsInput | $Enums.Language
     price?: NullableFloatFieldUpdateOperationsInput | number | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -115992,6 +116526,7 @@ export namespace Prisma {
     title?: StringFieldUpdateOperationsInput | string
     status?: EnumProposalStatusFieldUpdateOperationsInput | $Enums.ProposalStatus
     current_version?: IntFieldUpdateOperationsInput | number
+    language?: EnumLanguageFieldUpdateOperationsInput | $Enums.Language
     price?: NullableFloatFieldUpdateOperationsInput | number | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -117170,7 +117705,7 @@ export namespace Prisma {
     source_records?: SourceRecordUpdateManyWithoutConsultationNestedInput
     documents?: ProcurementDocumentUpdateManyWithoutConsultationNestedInput
     comments?: ConsultationCommentUpdateManyWithoutConsultationNestedInput
-    comment_summary?: ConsultationCommentSummaryUpdateOneWithoutConsultationNestedInput
+    comment_summaries?: ConsultationCommentSummaryUpdateManyWithoutConsultationNestedInput
     trackings?: OpportunityTrackingUpdateManyWithoutConsultationNestedInput
   }
 
@@ -117203,7 +117738,7 @@ export namespace Prisma {
     source_records?: SourceRecordUncheckedUpdateManyWithoutConsultationNestedInput
     documents?: ProcurementDocumentUncheckedUpdateManyWithoutConsultationNestedInput
     comments?: ConsultationCommentUncheckedUpdateManyWithoutConsultationNestedInput
-    comment_summary?: ConsultationCommentSummaryUncheckedUpdateOneWithoutConsultationNestedInput
+    comment_summaries?: ConsultationCommentSummaryUncheckedUpdateManyWithoutConsultationNestedInput
     trackings?: OpportunityTrackingUncheckedUpdateManyWithoutConsultationNestedInput
   }
 
@@ -117748,6 +118283,7 @@ export namespace Prisma {
     ai_score?: number | null
     breakdown: JsonNullValueInput | InputJsonValue
     explanation?: NullableJsonNullValueInput | InputJsonValue
+    explanation_language?: $Enums.Language | null
     risk_level?: string | null
     status?: $Enums.MatchStatus
     generated_by_ai?: boolean
@@ -117777,6 +118313,7 @@ export namespace Prisma {
   export type OpportunityAnalysisCreateManyOpportunityInput = {
     id?: string
     kind: $Enums.AnalysisKind
+    language?: $Enums.Language
     content: JsonNullValueInput | InputJsonValue
     model: string
     prompt_version: string
@@ -117795,6 +118332,7 @@ export namespace Prisma {
     strengths?: BidAnalysisCreatestrengthsInput | string[]
     risks?: BidAnalysisCreaterisksInput | string[]
     recommendation: string
+    language?: $Enums.Language
     generated_by_ai?: boolean
     model: string
     prompt_version: string
@@ -117822,6 +118360,7 @@ export namespace Prisma {
     range_high?: number | null
     confidence?: number | null
     reasoning: string
+    language?: $Enums.Language
     override_price?: number | null
     override_reason?: string | null
     overridden_by_id?: string | null
@@ -117840,6 +118379,7 @@ export namespace Prisma {
     title: string
     status?: $Enums.ProposalStatus
     current_version?: number
+    language?: $Enums.Language
     price?: number | null
     created_at?: Date | string
     updated_at?: Date | string
@@ -118032,7 +118572,7 @@ export namespace Prisma {
     source_records?: SourceRecordUpdateManyWithoutConsultationNestedInput
     documents?: ProcurementDocumentUpdateManyWithoutConsultationNestedInput
     comments?: ConsultationCommentUpdateManyWithoutConsultationNestedInput
-    comment_summary?: ConsultationCommentSummaryUpdateOneWithoutConsultationNestedInput
+    comment_summaries?: ConsultationCommentSummaryUpdateManyWithoutConsultationNestedInput
     trackings?: OpportunityTrackingUpdateManyWithoutConsultationNestedInput
   }
 
@@ -118065,7 +118605,7 @@ export namespace Prisma {
     source_records?: SourceRecordUncheckedUpdateManyWithoutConsultationNestedInput
     documents?: ProcurementDocumentUncheckedUpdateManyWithoutConsultationNestedInput
     comments?: ConsultationCommentUncheckedUpdateManyWithoutConsultationNestedInput
-    comment_summary?: ConsultationCommentSummaryUncheckedUpdateOneWithoutConsultationNestedInput
+    comment_summaries?: ConsultationCommentSummaryUncheckedUpdateManyWithoutConsultationNestedInput
     trackings?: OpportunityTrackingUncheckedUpdateManyWithoutConsultationNestedInput
   }
 
@@ -118288,6 +118828,7 @@ export namespace Prisma {
     ai_score?: NullableIntFieldUpdateOperationsInput | number | null
     breakdown?: JsonNullValueInput | InputJsonValue
     explanation?: NullableJsonNullValueInput | InputJsonValue
+    explanation_language?: NullableEnumLanguageFieldUpdateOperationsInput | $Enums.Language | null
     risk_level?: NullableStringFieldUpdateOperationsInput | string | null
     status?: EnumMatchStatusFieldUpdateOperationsInput | $Enums.MatchStatus
     generated_by_ai?: BoolFieldUpdateOperationsInput | boolean
@@ -118310,6 +118851,7 @@ export namespace Prisma {
     ai_score?: NullableIntFieldUpdateOperationsInput | number | null
     breakdown?: JsonNullValueInput | InputJsonValue
     explanation?: NullableJsonNullValueInput | InputJsonValue
+    explanation_language?: NullableEnumLanguageFieldUpdateOperationsInput | $Enums.Language | null
     risk_level?: NullableStringFieldUpdateOperationsInput | string | null
     status?: EnumMatchStatusFieldUpdateOperationsInput | $Enums.MatchStatus
     generated_by_ai?: BoolFieldUpdateOperationsInput | boolean
@@ -118330,6 +118872,7 @@ export namespace Prisma {
     ai_score?: NullableIntFieldUpdateOperationsInput | number | null
     breakdown?: JsonNullValueInput | InputJsonValue
     explanation?: NullableJsonNullValueInput | InputJsonValue
+    explanation_language?: NullableEnumLanguageFieldUpdateOperationsInput | $Enums.Language | null
     risk_level?: NullableStringFieldUpdateOperationsInput | string | null
     status?: EnumMatchStatusFieldUpdateOperationsInput | $Enums.MatchStatus
     generated_by_ai?: BoolFieldUpdateOperationsInput | boolean
@@ -118389,6 +118932,7 @@ export namespace Prisma {
   export type OpportunityAnalysisUpdateWithoutOpportunityInput = {
     id?: StringFieldUpdateOperationsInput | string
     kind?: EnumAnalysisKindFieldUpdateOperationsInput | $Enums.AnalysisKind
+    language?: EnumLanguageFieldUpdateOperationsInput | $Enums.Language
     content?: JsonNullValueInput | InputJsonValue
     model?: StringFieldUpdateOperationsInput | string
     prompt_version?: StringFieldUpdateOperationsInput | string
@@ -118399,6 +118943,7 @@ export namespace Prisma {
   export type OpportunityAnalysisUncheckedUpdateWithoutOpportunityInput = {
     id?: StringFieldUpdateOperationsInput | string
     kind?: EnumAnalysisKindFieldUpdateOperationsInput | $Enums.AnalysisKind
+    language?: EnumLanguageFieldUpdateOperationsInput | $Enums.Language
     content?: JsonNullValueInput | InputJsonValue
     model?: StringFieldUpdateOperationsInput | string
     prompt_version?: StringFieldUpdateOperationsInput | string
@@ -118409,6 +118954,7 @@ export namespace Prisma {
   export type OpportunityAnalysisUncheckedUpdateManyWithoutOpportunityInput = {
     id?: StringFieldUpdateOperationsInput | string
     kind?: EnumAnalysisKindFieldUpdateOperationsInput | $Enums.AnalysisKind
+    language?: EnumLanguageFieldUpdateOperationsInput | $Enums.Language
     content?: JsonNullValueInput | InputJsonValue
     model?: StringFieldUpdateOperationsInput | string
     prompt_version?: StringFieldUpdateOperationsInput | string
@@ -118424,6 +118970,7 @@ export namespace Prisma {
     strengths?: BidAnalysisUpdatestrengthsInput | string[]
     risks?: BidAnalysisUpdaterisksInput | string[]
     recommendation?: StringFieldUpdateOperationsInput | string
+    language?: EnumLanguageFieldUpdateOperationsInput | $Enums.Language
     generated_by_ai?: BoolFieldUpdateOperationsInput | boolean
     model?: StringFieldUpdateOperationsInput | string
     prompt_version?: StringFieldUpdateOperationsInput | string
@@ -118445,6 +118992,7 @@ export namespace Prisma {
     strengths?: BidAnalysisUpdatestrengthsInput | string[]
     risks?: BidAnalysisUpdaterisksInput | string[]
     recommendation?: StringFieldUpdateOperationsInput | string
+    language?: EnumLanguageFieldUpdateOperationsInput | $Enums.Language
     generated_by_ai?: BoolFieldUpdateOperationsInput | boolean
     model?: StringFieldUpdateOperationsInput | string
     prompt_version?: StringFieldUpdateOperationsInput | string
@@ -118463,6 +119011,7 @@ export namespace Prisma {
     strengths?: BidAnalysisUpdatestrengthsInput | string[]
     risks?: BidAnalysisUpdaterisksInput | string[]
     recommendation?: StringFieldUpdateOperationsInput | string
+    language?: EnumLanguageFieldUpdateOperationsInput | $Enums.Language
     generated_by_ai?: BoolFieldUpdateOperationsInput | boolean
     model?: StringFieldUpdateOperationsInput | string
     prompt_version?: StringFieldUpdateOperationsInput | string
@@ -118488,6 +119037,7 @@ export namespace Prisma {
     range_high?: NullableFloatFieldUpdateOperationsInput | number | null
     confidence?: NullableIntFieldUpdateOperationsInput | number | null
     reasoning?: StringFieldUpdateOperationsInput | string
+    language?: EnumLanguageFieldUpdateOperationsInput | $Enums.Language
     override_price?: NullableFloatFieldUpdateOperationsInput | number | null
     override_reason?: NullableStringFieldUpdateOperationsInput | string | null
     overridden_by_id?: NullableStringFieldUpdateOperationsInput | string | null
@@ -118520,6 +119070,7 @@ export namespace Prisma {
     range_high?: NullableFloatFieldUpdateOperationsInput | number | null
     confidence?: NullableIntFieldUpdateOperationsInput | number | null
     reasoning?: StringFieldUpdateOperationsInput | string
+    language?: EnumLanguageFieldUpdateOperationsInput | $Enums.Language
     override_price?: NullableFloatFieldUpdateOperationsInput | number | null
     override_reason?: NullableStringFieldUpdateOperationsInput | string | null
     overridden_by_id?: NullableStringFieldUpdateOperationsInput | string | null
@@ -118550,6 +119101,7 @@ export namespace Prisma {
     range_high?: NullableFloatFieldUpdateOperationsInput | number | null
     confidence?: NullableIntFieldUpdateOperationsInput | number | null
     reasoning?: StringFieldUpdateOperationsInput | string
+    language?: EnumLanguageFieldUpdateOperationsInput | $Enums.Language
     override_price?: NullableFloatFieldUpdateOperationsInput | number | null
     override_reason?: NullableStringFieldUpdateOperationsInput | string | null
     overridden_by_id?: NullableStringFieldUpdateOperationsInput | string | null
@@ -118565,6 +119117,7 @@ export namespace Prisma {
     title?: StringFieldUpdateOperationsInput | string
     status?: EnumProposalStatusFieldUpdateOperationsInput | $Enums.ProposalStatus
     current_version?: IntFieldUpdateOperationsInput | number
+    language?: EnumLanguageFieldUpdateOperationsInput | $Enums.Language
     price?: NullableFloatFieldUpdateOperationsInput | number | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -118583,6 +119136,7 @@ export namespace Prisma {
     title?: StringFieldUpdateOperationsInput | string
     status?: EnumProposalStatusFieldUpdateOperationsInput | $Enums.ProposalStatus
     current_version?: IntFieldUpdateOperationsInput | number
+    language?: EnumLanguageFieldUpdateOperationsInput | $Enums.Language
     price?: NullableFloatFieldUpdateOperationsInput | number | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -118598,6 +119152,7 @@ export namespace Prisma {
     title?: StringFieldUpdateOperationsInput | string
     status?: EnumProposalStatusFieldUpdateOperationsInput | $Enums.ProposalStatus
     current_version?: IntFieldUpdateOperationsInput | number
+    language?: EnumLanguageFieldUpdateOperationsInput | $Enums.Language
     price?: NullableFloatFieldUpdateOperationsInput | number | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -118779,6 +119334,18 @@ export namespace Prisma {
     created_at?: Date | string
   }
 
+  export type ConsultationCommentSummaryCreateManyConsultationInput = {
+    id?: string
+    language?: $Enums.Language
+    summary: string
+    key_points?: ConsultationCommentSummaryCreatekey_pointsInput | string[]
+    comment_count: number
+    model: string
+    prompt_version: string
+    generated_at?: Date | string
+    updated_at?: Date | string
+  }
+
   export type OpportunityTrackingCreateManyConsultationInput = {
     id?: string
     organization_id: string
@@ -118937,6 +119504,42 @@ export namespace Prisma {
     body?: StringFieldUpdateOperationsInput | string
     posted_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ConsultationCommentSummaryUpdateWithoutConsultationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    language?: EnumLanguageFieldUpdateOperationsInput | $Enums.Language
+    summary?: StringFieldUpdateOperationsInput | string
+    key_points?: ConsultationCommentSummaryUpdatekey_pointsInput | string[]
+    comment_count?: IntFieldUpdateOperationsInput | number
+    model?: StringFieldUpdateOperationsInput | string
+    prompt_version?: StringFieldUpdateOperationsInput | string
+    generated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ConsultationCommentSummaryUncheckedUpdateWithoutConsultationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    language?: EnumLanguageFieldUpdateOperationsInput | $Enums.Language
+    summary?: StringFieldUpdateOperationsInput | string
+    key_points?: ConsultationCommentSummaryUpdatekey_pointsInput | string[]
+    comment_count?: IntFieldUpdateOperationsInput | number
+    model?: StringFieldUpdateOperationsInput | string
+    prompt_version?: StringFieldUpdateOperationsInput | string
+    generated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ConsultationCommentSummaryUncheckedUpdateManyWithoutConsultationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    language?: EnumLanguageFieldUpdateOperationsInput | $Enums.Language
+    summary?: StringFieldUpdateOperationsInput | string
+    key_points?: ConsultationCommentSummaryUpdatekey_pointsInput | string[]
+    comment_count?: IntFieldUpdateOperationsInput | number
+    model?: StringFieldUpdateOperationsInput | string
+    prompt_version?: StringFieldUpdateOperationsInput | string
+    generated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type OpportunityTrackingUpdateWithoutConsultationInput = {
@@ -119327,6 +119930,7 @@ export namespace Prisma {
 
   export type DocumentAnalysisCreateManyDocumentInput = {
     id?: string
+    language?: $Enums.Language
     content: JsonNullValueInput | InputJsonValue
     model: string
     prompt_version: string
@@ -119369,6 +119973,7 @@ export namespace Prisma {
 
   export type DocumentAnalysisUpdateWithoutDocumentInput = {
     id?: StringFieldUpdateOperationsInput | string
+    language?: EnumLanguageFieldUpdateOperationsInput | $Enums.Language
     content?: JsonNullValueInput | InputJsonValue
     model?: StringFieldUpdateOperationsInput | string
     prompt_version?: StringFieldUpdateOperationsInput | string
@@ -119378,6 +119983,7 @@ export namespace Prisma {
 
   export type DocumentAnalysisUncheckedUpdateWithoutDocumentInput = {
     id?: StringFieldUpdateOperationsInput | string
+    language?: EnumLanguageFieldUpdateOperationsInput | $Enums.Language
     content?: JsonNullValueInput | InputJsonValue
     model?: StringFieldUpdateOperationsInput | string
     prompt_version?: StringFieldUpdateOperationsInput | string
@@ -119387,6 +119993,7 @@ export namespace Prisma {
 
   export type DocumentAnalysisUncheckedUpdateManyWithoutDocumentInput = {
     id?: StringFieldUpdateOperationsInput | string
+    language?: EnumLanguageFieldUpdateOperationsInput | $Enums.Language
     content?: JsonNullValueInput | InputJsonValue
     model?: StringFieldUpdateOperationsInput | string
     prompt_version?: StringFieldUpdateOperationsInput | string
@@ -119432,6 +120039,7 @@ export namespace Prisma {
     ai_score?: number | null
     breakdown: JsonNullValueInput | InputJsonValue
     explanation?: NullableJsonNullValueInput | InputJsonValue
+    explanation_language?: $Enums.Language | null
     risk_level?: string | null
     status?: $Enums.MatchStatus
     generated_by_ai?: boolean
@@ -119486,6 +120094,7 @@ export namespace Prisma {
     strengths?: BidAnalysisCreatestrengthsInput | string[]
     risks?: BidAnalysisCreaterisksInput | string[]
     recommendation: string
+    language?: $Enums.Language
     generated_by_ai?: boolean
     model: string
     prompt_version: string
@@ -119501,6 +120110,7 @@ export namespace Prisma {
     title: string
     status?: $Enums.ProposalStatus
     current_version?: number
+    language?: $Enums.Language
     price?: number | null
     created_at?: Date | string
     updated_at?: Date | string
@@ -119600,6 +120210,7 @@ export namespace Prisma {
     ai_score?: NullableIntFieldUpdateOperationsInput | number | null
     breakdown?: JsonNullValueInput | InputJsonValue
     explanation?: NullableJsonNullValueInput | InputJsonValue
+    explanation_language?: NullableEnumLanguageFieldUpdateOperationsInput | $Enums.Language | null
     risk_level?: NullableStringFieldUpdateOperationsInput | string | null
     status?: EnumMatchStatusFieldUpdateOperationsInput | $Enums.MatchStatus
     generated_by_ai?: BoolFieldUpdateOperationsInput | boolean
@@ -119622,6 +120233,7 @@ export namespace Prisma {
     ai_score?: NullableIntFieldUpdateOperationsInput | number | null
     breakdown?: JsonNullValueInput | InputJsonValue
     explanation?: NullableJsonNullValueInput | InputJsonValue
+    explanation_language?: NullableEnumLanguageFieldUpdateOperationsInput | $Enums.Language | null
     risk_level?: NullableStringFieldUpdateOperationsInput | string | null
     status?: EnumMatchStatusFieldUpdateOperationsInput | $Enums.MatchStatus
     generated_by_ai?: BoolFieldUpdateOperationsInput | boolean
@@ -119642,6 +120254,7 @@ export namespace Prisma {
     ai_score?: NullableIntFieldUpdateOperationsInput | number | null
     breakdown?: JsonNullValueInput | InputJsonValue
     explanation?: NullableJsonNullValueInput | InputJsonValue
+    explanation_language?: NullableEnumLanguageFieldUpdateOperationsInput | $Enums.Language | null
     risk_level?: NullableStringFieldUpdateOperationsInput | string | null
     status?: EnumMatchStatusFieldUpdateOperationsInput | $Enums.MatchStatus
     generated_by_ai?: BoolFieldUpdateOperationsInput | boolean
@@ -119757,6 +120370,7 @@ export namespace Prisma {
     strengths?: BidAnalysisUpdatestrengthsInput | string[]
     risks?: BidAnalysisUpdaterisksInput | string[]
     recommendation?: StringFieldUpdateOperationsInput | string
+    language?: EnumLanguageFieldUpdateOperationsInput | $Enums.Language
     generated_by_ai?: BoolFieldUpdateOperationsInput | boolean
     model?: StringFieldUpdateOperationsInput | string
     prompt_version?: StringFieldUpdateOperationsInput | string
@@ -119778,6 +120392,7 @@ export namespace Prisma {
     strengths?: BidAnalysisUpdatestrengthsInput | string[]
     risks?: BidAnalysisUpdaterisksInput | string[]
     recommendation?: StringFieldUpdateOperationsInput | string
+    language?: EnumLanguageFieldUpdateOperationsInput | $Enums.Language
     generated_by_ai?: BoolFieldUpdateOperationsInput | boolean
     model?: StringFieldUpdateOperationsInput | string
     prompt_version?: StringFieldUpdateOperationsInput | string
@@ -119796,6 +120411,7 @@ export namespace Prisma {
     strengths?: BidAnalysisUpdatestrengthsInput | string[]
     risks?: BidAnalysisUpdaterisksInput | string[]
     recommendation?: StringFieldUpdateOperationsInput | string
+    language?: EnumLanguageFieldUpdateOperationsInput | $Enums.Language
     generated_by_ai?: BoolFieldUpdateOperationsInput | boolean
     model?: StringFieldUpdateOperationsInput | string
     prompt_version?: StringFieldUpdateOperationsInput | string
@@ -119808,6 +120424,7 @@ export namespace Prisma {
     title?: StringFieldUpdateOperationsInput | string
     status?: EnumProposalStatusFieldUpdateOperationsInput | $Enums.ProposalStatus
     current_version?: IntFieldUpdateOperationsInput | number
+    language?: EnumLanguageFieldUpdateOperationsInput | $Enums.Language
     price?: NullableFloatFieldUpdateOperationsInput | number | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -119826,6 +120443,7 @@ export namespace Prisma {
     title?: StringFieldUpdateOperationsInput | string
     status?: EnumProposalStatusFieldUpdateOperationsInput | $Enums.ProposalStatus
     current_version?: IntFieldUpdateOperationsInput | number
+    language?: EnumLanguageFieldUpdateOperationsInput | $Enums.Language
     price?: NullableFloatFieldUpdateOperationsInput | number | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -119841,6 +120459,7 @@ export namespace Prisma {
     title?: StringFieldUpdateOperationsInput | string
     status?: EnumProposalStatusFieldUpdateOperationsInput | $Enums.ProposalStatus
     current_version?: IntFieldUpdateOperationsInput | number
+    language?: EnumLanguageFieldUpdateOperationsInput | $Enums.Language
     price?: NullableFloatFieldUpdateOperationsInput | number | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string

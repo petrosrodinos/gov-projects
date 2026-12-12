@@ -17,6 +17,7 @@ import { Routes } from "@/routes/routes";
 import { formatDate, formatNumber } from "@/lib/format";
 import { getRegionLabel } from "@/config/constants/dropdowns/shared/region.options";
 import { useGetAuthorityProfile } from "@/features/competitors/hooks/use-competitors";
+import { officialHref } from "@/lib/official-link.utils";
 
 const AuthorityDetailPage: FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -147,7 +148,7 @@ const AuthorityDetailPage: FC = () => {
                       </TableCell>
                       <TableCell className="align-top">
                         {c.official_url && (
-                          <a href={c.official_url} target="_blank" rel="noopener noreferrer" className="inline-flex text-primary" aria-label="Official record (opens in new tab)">
+                          <a href={officialHref(c.official_url)} target="_blank" rel="noopener noreferrer" className="inline-flex text-primary" aria-label="Official record (opens in new tab)">
                             <ExternalLink className="size-4" />
                           </a>
                         )}

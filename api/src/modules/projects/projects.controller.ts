@@ -2,6 +2,7 @@ import { Body, Controller, Delete, Get, HttpCode, Param, ParseUUIDPipe, Patch, P
 import { Throttle } from '@nestjs/throttler';
 import { ApiBearerAuth, ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { OrgRole } from 'generated/prisma';
+import { AiLanguageDto } from '@/modules/ai/dto/ai-language.dto';
 import { JwtGuard } from '@/shared/guards/jwt.guard';
 import { OrgGuard } from '@/shared/guards/org.guard';
 import { OrgRoles } from '@/shared/decorators/org-roles.decorator';
@@ -41,7 +42,7 @@ export class ProjectsController {
     @Throttle({ default: { limit: 10, ttl: 60_000 } })
     @ApiOperation({ summary: 'AI-propose all project fields from a plain-language objective' })
     suggest(@CurrentOrg('id') orgId: string, @CurrentUser('id') userId: string, @Body() dto: SuggestProjectDto) {
-        return this.projects.suggest(orgId, userId, dto.prompt, dto.current);
+        return this.projects.suggest(orgId, userId, dto.prompt, dto.current, dto.language);
     }
 
     @Get(':id')
@@ -108,7 +109,7 @@ export class ProjectsController {
     @Post(':id/matches/:matchId/explain')
     @OrgRoles(OrgRole.MEMBER)
     @ApiOperation({ summary: 'Generate / refresh the AI match explanation' })
-    explain(@CurrentOrg('id') orgId: string, @CurrentUser('id') userId: string, @Param('id', ParseUUIDPipe) id: string, @Param('matchId', ParseUUIDPipe) matchId: string) {
-        return this.projects.explainMatch(orgId, id, matchId, userId);
+    explain(@CurrentOrg('id') orgId: string, @CurrentUser('id') userId: string, @Param('id', ParseUUIDPipe) id: string, @Param('matchId', ParseUUIDPipe) matchId: string, @Body() dto: AiLanguageDto) {
+        return this.projects.explainMatch(orgId, id, matchId, userId, dto?.language);
     }
 }

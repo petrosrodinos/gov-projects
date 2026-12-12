@@ -4,6 +4,9 @@ import { Sparkles } from "lucide-react";
 import { ScorePill } from "@/components/ui/score-pill";
 import { ExplainWhy, FactorBreakdown } from "@/components/ui/explain-why";
 import { AiList, AiPanel } from "@/components/ui/ai-panel";
+import { AiLanguagePicker } from "@/components/ui/ai-language-picker";
+import { useAiLanguage } from "@/hooks/use-ai-language";
+import { getLanguageLabel } from "@/config/constants/dropdowns/users/language.options";
 import { Button } from "@/components/ui/button";
 import { Routes } from "@/routes/routes";
 import { getDropdownOptionLabel } from "@/lib/dropdown-option-label.utils";
@@ -16,6 +19,7 @@ const RISK_TONE: Record<string, string> = { LOW: "text-success", MEDIUM: "text-w
 
 const MatchRow: FC<{ match: OpportunityMatchDetail; canEdit: boolean }> = ({ match, canEdit }) => {
   const explain = useExplainProjectMatch();
+  const [language, setLanguage] = useAiLanguage();
   const factors = match.breakdown?.factors ?? [];
   const ex = match.explanation;
   return (
@@ -36,7 +40,7 @@ const MatchRow: FC<{ match: OpportunityMatchDetail; canEdit: boolean }> = ({ mat
         </ExplainWhy>
       )}
       {ex ? (
-        <AiPanel title="AI match explanation" model={match.model} generatedAt={match.generated_at} hideDisclaimer className="p-3">
+        <AiPanel title="AI match explanation" model={[match.model, match.explanation_language && getLanguageLabel(match.explanation_language)].filter(Boolean).join(" · ")} generatedAt={match.generated_at} hideDisclaimer className="p-3">
           <AiList items={ex.why} tone="success" />
           {(ex.potential_problems.length > 0 || ex.missing_requirements.length > 0) && <AiList items={[...ex.potential_problems, ...ex.missing_requirements]} tone="warning" />}
           <dl className="grid gap-1.5 text-caption">
@@ -55,10 +59,13 @@ const MatchRow: FC<{ match: OpportunityMatchDetail; canEdit: boolean }> = ({ mat
         </AiPanel>
       ) : null}
       {canEdit && (
-        <Button type="button" variant="ai" size="sm" className="w-full" loading={explain.isPending} onClick={() => explain.mutate({ projectId: match.project.id, matchId: match.id })}>
-          {!explain.isPending && <Sparkles />}
-          {explain.isPending ? "Analyzing…" : ex ? "Refresh AI explanation" : "Explain with AI"}
-        </Button>
+        <div className="flex items-center gap-2">
+          <AiLanguagePicker value={language} onChange={setLanguage} disabled={explain.isPending} label="Explanation language" className="h-9" />
+          <Button type="button" variant="ai" size="sm" className="flex-1" loading={explain.isPending} onClick={() => explain.mutate({ projectId: match.project.id, matchId: match.id, language })}>
+            {!explain.isPending && <Sparkles />}
+            {explain.isPending ? "Analyzing…" : ex ? "Refresh AI explanation" : "Explain with AI"}
+          </Button>
+        </div>
       )}
     </li>
   );

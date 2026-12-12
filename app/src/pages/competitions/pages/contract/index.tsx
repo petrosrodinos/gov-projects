@@ -18,6 +18,7 @@ import { Routes } from "@/routes/routes";
 import { useGetHistoricalContract } from "@/features/historical/hooks/use-historical";
 import { ProcurementStatuses } from "@/features/procurement/interfaces/procurement.interfaces";
 import { AuthorityCard, CpvDescriptionList, DateValue, DetailCard, DetailHeader, Field, FieldGrid, LinkedOpportunityCard, OfficialDocumentsCard, ProvenanceBlock, SuppliersCard } from "@/pages/competitions/components/detail-parts";
+import { officialHref } from "@/lib/official-link.utils";
 
 const ContractDetailPage: FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -136,7 +137,7 @@ const ContractDetailPage: FC = () => {
                         </TableCell>
                         <TableCell>
                           {p.official_url ? (
-                            <a href={p.official_url} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
+                            <a href={officialHref(p.official_url)} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
                               View ↗
                             </a>
                           ) : (

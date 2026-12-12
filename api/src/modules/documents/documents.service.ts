@@ -1,7 +1,7 @@
 import { BadRequestException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { InjectQueue } from '@nestjs/bullmq';
 import { Queue } from 'bullmq';
-import { DocumentTextStatus, Prisma } from 'generated/prisma';
+import { DocumentTextStatus, Language, Prisma } from 'generated/prisma';
 import { PrismaService } from '@/core/databases/prisma/prisma.service';
 import { DocumentJobNames, Queues } from '@/core/queues/queues.constants';
 import { SourceHttpClient } from '@/integrations/procurement/http/source-http.client';
@@ -47,7 +47,7 @@ export class DocumentsService {
     listForOpportunity(opportunityId: string) {
         return this.prisma.procurementDocument.findMany({
             where: { opportunity_id: opportunityId },
-            select: { id: true, name: true, document_type: true, source_url: true, source_code: true, published_at: true, retrieved_at: true, text_status: true, text_error: true, page_count: true, size_bytes: true, analyses: { orderBy: { generated_at: 'desc' }, take: 1 } },
+            select: { id: true, name: true, document_type: true, source_url: true, source_code: true, published_at: true, retrieved_at: true, text_status: true, text_error: true, page_count: true, size_bytes: true, analyses: { orderBy: { generated_at: 'desc' } } },
             orderBy: [{ published_at: 'desc' }, { created_at: 'asc' }],
         });
     }
@@ -58,6 +58,78 @@ export class DocumentsService {
         await this.prisma.procurementDocument.update({ where: { id: documentId }, data: { text_status: DocumentTextStatus.PENDING, text_error: null } });
         await this.queue.add(DocumentJobNames.EXTRACT_TEXT, { documentId }, { jobId: `extract-${documentId}-${Date.now()}`, attempts: 2 });
         return { status: DocumentTextStatus.PENDING };
+    }
+
+    /** Proxies the official file so the app can preview it inline (sources often force a download). */
+    async getFile(documentId: string): Promise<{ body: Buffer; contentType: string; filename: string }> {
+        const doc = await this.get(documentId);
+        const response = await this.http.request<ArrayBuffer>({
+            sourceCode: doc.source_code,
+            url: doc.source_url,
+            responseType: 'arraybuffer',
+            maxContentLength: MAX_DOWNLOAD_BYTES,
+            timeout: 90_000,
+            retries: 1,
+        });
+        const body = Buffer.from(response.data);
+        const header = String(response.headers['content-type'] ?? '').split(';')[0].trim().toLowerCase();
+        const sniffed = this.sniffMime(body);
+        const contentType = sniffed ?? (header && header !== 'application/octet-stream' ? header : doc.mime_type || 'application/octet-stream');
+        return { body, contentType, filename: doc.name };
+    }
+
+    /**
+     * Fetches an official-portal URL for in-app preview. Only government hosts are allowed
+     * (also on every redirect) so this cannot be used as an open proxy. HTML pages are not
+     * proxied: the caller gets `kind: 'page'` and should open the original URL instead.
+     */
+    async previewExternal(rawUrl: string): Promise<{ kind: 'page' } | { kind: 'file'; body: Buffer; contentType: string; filename: string }> {
+        const url = this.assertAllowedUrl(rawUrl);
+        const response = await this.http.request<ArrayBuffer>({
+            sourceCode: 'PREVIEW',
+            url: url.toString(),
+            responseType: 'arraybuffer',
+            maxContentLength: MAX_DOWNLOAD_BYTES,
+            timeout: 60_000,
+            retries: 1,
+            headers: { Accept: '*/*' },
+            maxRedirects: 5,
+            beforeRedirect: (options: { hostname?: string; protocol?: string }) => {
+                this.assertAllowedUrl(`${options.protocol ?? 'https:'}//${options.hostname ?? ''}/`);
+            },
+        } as Parameters<SourceHttpClient['request']>[0]);
+        const body = Buffer.from(response.data);
+        const header = String(response.headers['content-type'] ?? '').split(';')[0].trim().toLowerCase();
+        const sniffed = this.sniffMime(body);
+        if (!sniffed && (header.includes('html') || /^\s*<(!doctype html|html)/i.test(body.subarray(0, 200).toString()))) return { kind: 'page' };
+        const contentType = sniffed ?? (header && header !== 'application/octet-stream' ? header : 'application/octet-stream');
+        const disposition = String(response.headers['content-disposition'] ?? '');
+        const match = /filename\*=UTF-8''([^;]+)|filename="?([^";]+)"?/i.exec(disposition);
+        const filename = match ? decodeURIComponent(match[1] ?? match[2]) : decodeURIComponent(url.pathname.split('/').pop() || 'document');
+        return { kind: 'file', body, contentType, filename };
+    }
+
+    private assertAllowedUrl(raw: string): URL {
+        let url: URL;
+        try {
+            url = new URL(raw);
+        } catch {
+            throw new BadRequestException('Invalid URL');
+        }
+        const host = url.hostname.toLowerCase();
+        const extra = (process.env.PREVIEW_ALLOWED_HOSTS ?? '').split(',').map((h) => h.trim().toLowerCase()).filter(Boolean);
+        const allowed = host.endsWith('.gov.gr') || host === 'gov.gr' || extra.some((h) => host === h || host.endsWith(`.${h}`));
+        if (!['http:', 'https:'].includes(url.protocol) || !allowed) throw new BadRequestException('Previews are only available for official government sources');
+        return url;
+    }
+
+    private sniffMime(buf: Buffer): string | null {
+        const head = buf.subarray(0, 8);
+        if (head.subarray(0, 5).toString() === '%PDF-') return 'application/pdf';
+        if (head[0] === 0x89 && head.subarray(1, 4).toString() === 'PNG') return 'image/png';
+        if (head[0] === 0xff && head[1] === 0xd8) return 'image/jpeg';
+        if (head.subarray(0, 4).toString() === 'GIF8') return 'image/gif';
+        return null;
     }
 
     /** Downloads and extracts text. Safe to call repeatedly (idempotent per content hash). */
@@ -174,7 +246,8 @@ export class DocumentsService {
             .join('\n\n');
     }
 
-    async analyze(documentId: string, ctx: AiCallContext, force = false) {
+    async analyze(documentId: string, ctx: AiCallContext, force = false, requestedLanguage?: Language) {
+        const language = await this.ai.resolveLanguage(ctx.userId, requestedLanguage);
         const doc = await this.get(documentId);
         if (doc.text_status !== DocumentTextStatus.EXTRACTED) {
             const status = await this.extract(documentId);
@@ -183,19 +256,20 @@ export class DocumentsService {
         const fresh = await this.get(documentId);
         const version = fresh.content_hash ?? 'unknown';
         if (!force) {
-            const existing = await this.prisma.documentAnalysis.findUnique({ where: { document_id_source_data_version_prompt_version: { document_id: documentId, source_data_version: version, prompt_version: PromptVersions.DOCUMENT } } });
+            const existing = await this.prisma.documentAnalysis.findUnique({ where: { document_id_language_source_data_version_prompt_version: { document_id: documentId, language, source_data_version: version, prompt_version: PromptVersions.DOCUMENT } } });
             if (existing) return existing;
         }
         const chunks = await this.retrieve({ documentId }, undefined, 22_000);
-        const result = await this.ai.analyzeDocument(`Document: ${fresh.name} (${fresh.page_count ?? '?'} pages)\n\n${this.formatChunks(chunks)}`, ctx);
+        const result = await this.ai.analyzeDocument(`Document: ${fresh.name} (${fresh.page_count ?? '?'} pages)\n\n${this.formatChunks(chunks)}`, { ...ctx, language });
         return this.prisma.documentAnalysis.upsert({
-            where: { document_id_source_data_version_prompt_version: { document_id: documentId, source_data_version: version, prompt_version: result.promptVersion } },
-            create: { document_id: documentId, content: result.output as unknown as Prisma.InputJsonValue, model: result.model, prompt_version: result.promptVersion, source_data_version: version, generated_at: result.generatedAt },
+            where: { document_id_language_source_data_version_prompt_version: { document_id: documentId, language, source_data_version: version, prompt_version: result.promptVersion } },
+            create: { document_id: documentId, language, content: result.output as unknown as Prisma.InputJsonValue, model: result.model, prompt_version: result.promptVersion, source_data_version: version, generated_at: result.generatedAt },
             update: { content: result.output as unknown as Prisma.InputJsonValue, model: result.model, generated_at: result.generatedAt },
         });
     }
 
-    async ask(opportunityId: string, question: string, ctx: AiCallContext, documentId?: string) {
+    async ask(opportunityId: string, question: string, ctx: AiCallContext, documentId?: string, requestedLanguage?: Language) {
+        const language = await this.ai.resolveLanguage(ctx.userId, requestedLanguage);
         if (documentId) {
             const doc = await this.get(documentId);
             if (doc.opportunity_id !== opportunityId) throw new NotFoundException('Document not found for this opportunity');
@@ -205,10 +279,16 @@ export class DocumentsService {
         }
         const chunks = await this.retrieve({ opportunityId, documentId }, question, 12_000);
         if (!chunks.length) {
-            return { answer: 'Data unavailable — no extracted document text exists for this opportunity yet.', references: [], found_in_document: false, generated_by_ai: false };
+            return {
+                answer: language === Language.el ? 'Δεν υπάρχουν δεδομένα — δεν έχει εξαχθεί ακόμη κείμενο εγγράφων για αυτόν τον διαγωνισμό.' : 'Data unavailable — no extracted document text exists for this opportunity yet.',
+                references: [],
+                found_in_document: false,
+                generated_by_ai: false,
+                language,
+            };
         }
-        const result = await this.ai.answerDocumentQuestion(`Question: ${question}\n\nExcerpts:\n${this.formatChunks(chunks)}`, ctx);
-        return { ...result.output, generated_by_ai: true, model: result.model, generated_at: result.generatedAt, documents: Array.from(new Set(chunks.map((c) => c.document_id))) };
+        const result = await this.ai.answerDocumentQuestion(`Question: ${question}\n\nExcerpts:\n${this.formatChunks(chunks)}`, { ...ctx, language });
+        return { ...result.output, language, generated_by_ai: true, model: result.model, generated_at: result.generatedAt, documents: Array.from(new Set(chunks.map((c) => c.document_id))) };
     }
 
     private async get(id: string) {

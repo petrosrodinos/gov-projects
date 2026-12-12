@@ -16,6 +16,7 @@ import type {
   UserRef,
   WorkflowStatus,
 } from "@/features/procurement/interfaces/procurement.interfaces";
+import type { Language } from "@/features/user/interfaces/user.interface";
 
 export type { OpportunityListItem, Paginated };
 
@@ -159,6 +160,8 @@ export interface OpportunityMatchDetail {
   ai_score: number | null;
   breakdown: { factors?: MatchFactor[]; semantic_similarity?: number | null } | null;
   explanation: MatchExplanation | null;
+  /** Language the AI explanation is written in (null until explained). */
+  explanation_language: Language | null;
   risk_level: RiskLevel | null;
   status: MatchStatus;
   generated_by_ai: boolean;
@@ -195,6 +198,7 @@ export interface OpportunityAnalysis<T> {
   id: string;
   opportunity_id: string;
   kind: "SUMMARY" | "REQUIREMENTS";
+  language: Language;
   content: T;
   model: string;
   prompt_version: string;
@@ -212,6 +216,7 @@ export interface BidFactor {
 
 export interface BidAnalysis {
   id: string;
+  language: Language;
   organization_id: string;
   opportunity_id: string;
   project_id: string | null;
@@ -261,6 +266,7 @@ export interface PriceCriteria {
 
 export interface PriceAnalysis {
   id: string;
+  language: Language;
   organization_id: string;
   opportunity_id: string;
   created_by_id: string;
@@ -354,7 +360,8 @@ export interface OpportunityDetail {
   proposals: ProposalRef[];
   cpvs: CpvDescription[];
   tracking: OpportunityTracking | null;
-  analysis: { summary: OpportunityAnalysis<OpportunitySummary> | null; requirements: OpportunityAnalysis<Requirements> | null };
+  /** Shared AI analyses, one per language (null when not generated in that language yet). */
+  analysis: { summary: Record<Language, OpportunityAnalysis<OpportunitySummary> | null>; requirements: Record<Language, OpportunityAnalysis<Requirements> | null> };
   bid_analysis: BidAnalysis | null;
   price_analysis: PriceAnalysis | null;
   is_biddable: boolean;
@@ -436,6 +443,7 @@ export interface DocumentAnalysisContent {
 export interface DocumentAnalysis {
   id: string;
   document_id: string;
+  language: Language;
   content: DocumentAnalysisContent;
   model: string;
   prompt_version: string;
@@ -463,6 +471,7 @@ export interface DocumentAnswer {
   references: { page: number | null; quote: string }[];
   found_in_document: boolean;
   generated_by_ai: boolean;
+  language: Language;
   model?: string;
   generated_at?: string;
   documents?: string[];
@@ -508,4 +517,6 @@ export interface CreateProposalForOpportunityDto {
   project_id?: string;
   title?: string;
   generate: boolean;
+  /** Language the AI draft is written in (defaults to the user's preference). */
+  language?: Language;
 }

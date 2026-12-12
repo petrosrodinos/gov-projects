@@ -2,6 +2,7 @@ import { z } from "zod";
 
 export const regenerateSectionSchema = z.object({
   instructions: z.string().trim().max(2000, "Keep instructions under 2,000 characters"),
+  language: z.enum(["el", "en"]),
 });
 export type RegenerateSectionFormValues = z.infer<typeof regenerateSectionSchema>;
 

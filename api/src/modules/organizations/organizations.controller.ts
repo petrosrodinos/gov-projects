@@ -32,7 +32,8 @@ export class OrganizationsController {
     @ApiOperation({ summary: 'AI-propose the "what you offer" profile fields from the organization description (onboarding)' })
     async suggestOffer(@CurrentUser('id') userId: string, @Body() dto: SuggestOfferDto) {
         const context = [`Company name: ${dto.name}`, dto.website ? `Website: ${dto.website}` : null, `Description:\n${dto.description}`].filter(Boolean).join('\n');
-        const { output } = await this.ai.suggestOrganizationOffer(context, { userId });
+        const language = await this.ai.resolveLanguage(userId, dto.language);
+        const { output } = await this.ai.suggestOrganizationOffer(context, { userId, language });
         const cpvs = await this.organizations.validCpvCodes(output.cpv_codes);
         return { ...output, cpv_codes: cpvs.map((c) => c.code), cpv_labels: Object.fromEntries(cpvs.map((c) => [c.code, c.label])) };
     }

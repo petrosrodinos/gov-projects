@@ -11,6 +11,8 @@ import {
   deleteOpportunityComment,
   extractDocumentText,
   getBidAnalyses,
+  getDocumentFile,
+  getExternalPreview,
   getOpportunities,
   getOpportunity,
   getOpportunityActivity,
@@ -26,6 +28,8 @@ import {
   updateOpportunityTracking,
 } from "../services/opportunities.services";
 import type { OpportunityDocument, OpportunityQuery } from "../interfaces/opportunities.interfaces";
+import type { Language } from "@/features/user/interfaces/user.interface";
+import { useUserLanguage } from "@/hooks/use-ai-language";
 
 /** Mutation keys shared between the detail rail and tabs (pending state survives navigation). */
 export const OpportunityMutationKeys = {
@@ -131,11 +135,13 @@ export const useRecordBidDecision = () => {
   });
 };
 
+/** Reads (or generates) the summary in the given language; quick actions without a picker use the user's language. */
 export const useRunOpportunitySummary = (id: string) => {
   const qc = useQueryClient();
+  const userLanguage = useUserLanguage();
   return useMutation({
     mutationKey: OpportunityMutationKeys.summary(id),
-    mutationFn: (force?: boolean) => runOpportunitySummary({ id, force }),
+    mutationFn: ({ force, language }: { force?: boolean; language?: Language } = {}) => runOpportunitySummary({ id, force, language: language ?? userLanguage }),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["opportunity"] });
       toast({ title: "AI summary ready", duration: 2000 });
@@ -146,9 +152,10 @@ export const useRunOpportunitySummary = (id: string) => {
 
 export const useRunOpportunityRequirements = (id: string) => {
   const qc = useQueryClient();
+  const userLanguage = useUserLanguage();
   return useMutation({
     mutationKey: OpportunityMutationKeys.requirements(id),
-    mutationFn: (force?: boolean) => runOpportunityRequirements({ id, force }),
+    mutationFn: ({ force, language }: { force?: boolean; language?: Language } = {}) => runOpportunityRequirements({ id, force, language: language ?? userLanguage }),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["opportunity"] });
       qc.invalidateQueries({ queryKey: ["opportunity-espd"] });
@@ -161,9 +168,10 @@ export const useRunOpportunityRequirements = (id: string) => {
 
 export const useCreateBidAnalysis = (id: string) => {
   const qc = useQueryClient();
+  const userLanguage = useUserLanguage();
   return useMutation({
     mutationKey: OpportunityMutationKeys.bidAnalysis(id),
-    mutationFn: (projectId?: string) => createBidAnalysis({ id, project_id: projectId }),
+    mutationFn: ({ projectId, language }: { projectId?: string; language?: Language } = {}) => createBidAnalysis({ id, project_id: projectId, language: language ?? userLanguage }),
     onSuccess: (res) => {
       qc.invalidateQueries({ queryKey: ["bid-analyses"] });
       qc.invalidateQueries({ queryKey: ["opportunity"] });
@@ -176,9 +184,10 @@ export const useCreateBidAnalysis = (id: string) => {
 
 export const useCreatePriceAnalysis = (id: string) => {
   const qc = useQueryClient();
+  const userLanguage = useUserLanguage();
   return useMutation({
     mutationKey: OpportunityMutationKeys.priceAnalysis(id),
-    mutationFn: () => createPriceAnalysis(id),
+    mutationFn: (language?: Language) => createPriceAnalysis({ id, language: language ?? userLanguage }),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["price-analyses"] });
       qc.invalidateQueries({ queryKey: ["opportunity"] });
@@ -274,5 +283,31 @@ export const useCreateProposalForOpportunity = () => {
       toast({ title: vars.generate ? "AI proposal draft created" : "Proposal created", description: vars.generate ? "Review every generated section before submission." : undefined, duration: 3000 });
     },
     onError: (error: Error) => toast({ title: "Could not create proposal", description: error.message, variant: "error" }),
+  });
+};
+
+/** Fetches the proxied official file (auth headers required, so not a plain link). */
+export const useGetDocumentFile = (documentId: string | undefined) => {
+  const orgId = useOrgId();
+  return useQuery({
+    queryKey: ["document-file", orgId, documentId],
+    queryFn: () => getDocumentFile(documentId!),
+    enabled: !!orgId && !!documentId,
+    staleTime: 5 * 60_000,
+    gcTime: 60_000,
+    retry: false,
+  });
+};
+
+/** Fetches an official-portal URL through the preview proxy (`null` = it's a web page). */
+export const useGetExternalPreview = (url: string | null) => {
+  const orgId = useOrgId();
+  return useQuery({
+    queryKey: ["external-preview", orgId, url],
+    queryFn: () => getExternalPreview(url!),
+    enabled: !!orgId && !!url,
+    staleTime: 5 * 60_000,
+    gcTime: 60_000,
+    retry: false,
   });
 };

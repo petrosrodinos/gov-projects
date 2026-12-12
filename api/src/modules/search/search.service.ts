@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { ProcurementStatus } from 'generated/prisma';
+import { Language, ProcurementStatus } from 'generated/prisma';
 import { PrismaService } from '@/core/databases/prisma/prisma.service';
 import { NUTS_REGIONS } from '@/shared/config/geography/nuts-regions';
 import { normalizeText } from '@/shared/utils/text/text.utils';
@@ -64,11 +64,12 @@ export class SearchService {
     }
 
     /** Natural language → structured, validated search parameters. */
-    async interpret(orgId: string, userId: string, query: string, extra: { useProfile?: boolean } = {}): Promise<StructuredSearch & { model: string }> {
+    async interpret(orgId: string, userId: string, query: string, extra: { useProfile?: boolean; language?: Language } = {}): Promise<StructuredSearch & { model: string }> {
+        const language = await this.ai.resolveLanguage(userId, extra.language);
         const org = await this.prisma.organization.findUnique({ where: { id: orgId }, select: { name: true, services: true, keywords: true, cpv_codes: true, geographic_coverage: true } });
         const regions = NUTS_REGIONS.GR.map((r) => `${r.code}=${r.name_en}/${r.name_local}`).join(', ');
         const prompt = [`User question: ${query}`, `Today: ${new Date().toISOString().slice(0, 10)}`, `Region codes: ${regions}`, `Company keywords: ${[...(org?.services ?? []), ...(org?.keywords ?? [])].slice(0, 15).join(', ') || 'n/a'}`].join('\n');
-        const result = await this.ai.interpretSearch(prompt, { organizationId: orgId, userId });
+        const result = await this.ai.interpretSearch(prompt, { organizationId: orgId, userId, language });
         const i = result.output;
         const params: Record<string, string> = {};
         const validCpvs = await this.validCpvPrefixes(i.cpv_prefixes);
@@ -106,8 +107,8 @@ export class SearchService {
         return { scope: i.scope, intent: i.intent, params, explanation: i.explanation, model: result.model };
     }
 
-    async aiSearch(orgId: string, userId: string, query: string, page = 1) {
-        const s = await this.interpret(orgId, userId, query);
+    async aiSearch(orgId: string, userId: string, query: string, page = 1, language?: Language) {
+        const s = await this.interpret(orgId, userId, query, { language });
         const results = await this.execute(orgId, userId, s, page);
         this.log(orgId, userId, 'ai', query, s, (results as any)?.pagination?.total ?? 0);
         return { interpretation: s.explanation, structured_query: { scope: s.scope, intent: s.intent, params: s.params }, model: s.model, generated_by_ai: true, results };

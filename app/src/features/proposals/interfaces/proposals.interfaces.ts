@@ -1,4 +1,5 @@
 import type { ProcurementStatus, UserRef } from "@/features/procurement/interfaces/procurement.interfaces";
+import type { Language } from "@/features/user/interfaces/user.interface";
 
 export const ProposalStatuses = { DRAFT: "DRAFT", IN_REVIEW: "IN_REVIEW", APPROVED: "APPROVED", SUBMITTED: "SUBMITTED", ARCHIVED: "ARCHIVED" } as const;
 export type ProposalStatus = (typeof ProposalStatuses)[keyof typeof ProposalStatuses];
@@ -36,6 +37,8 @@ export interface ProposalListItem {
   project_id: string | null;
   title: string;
   status: ProposalStatus;
+  /** Language the AI drafts sections in. */
+  language: Language;
   current_version: number;
   price: number | null;
   created_at: string;

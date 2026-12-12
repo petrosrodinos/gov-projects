@@ -9,6 +9,8 @@ import { DecisionBadge } from "@/components/ui/decision-badge";
 import { WorkflowStepper } from "@/components/ui/workflow-stepper";
 import { Button } from "@/components/ui/button";
 import { SaveButton } from "@/components/ui/save-button";
+import { AiLanguagePicker } from "@/components/ui/ai-language-picker";
+import { useAiLanguage } from "@/hooks/use-ai-language";
 import { Routes } from "@/routes/routes";
 import { useUiStore } from "@/stores/ui";
 import { formatDate, formatDateTime } from "@/lib/format";
@@ -32,6 +34,7 @@ export const DetailRail: FC<{ opportunity: OpportunityDetail; onNavigateTab: (ta
   const bid = useCreateBidAnalysis(o.id);
   const price = useCreatePriceAnalysis(o.id);
   const proposal = useCreateProposalForOpportunity();
+  const [language, setLanguage] = useAiLanguage();
   const bidRunning = useIsOpportunityMutating(OpportunityMutationKeys.bidAnalysis(o.id));
   const priceRunning = useIsOpportunityMutating(OpportunityMutationKeys.priceAnalysis(o.id));
   const t = o.tracking;
@@ -131,7 +134,7 @@ export const DetailRail: FC<{ opportunity: OpportunityDetail; onNavigateTab: (ta
         </div>
       </SectionCard>
 
-      <SectionCard title="AI actions" description="AI output is guidance — verify against the official documents.">
+      <SectionCard title="AI actions" description="AI output is guidance — verify against the official documents." actions={canEdit ? <AiLanguagePicker value={language} onChange={setLanguage} label="Language of AI actions" /> : undefined}>
         <div className="grid gap-2">
           <Button type="button" variant="ai" onClick={() => openAssistant({ opportunity_id: o.id, label: o.title })}>
             <MessageSquareText /> Ask AI about this opportunity
@@ -145,7 +148,7 @@ export const DetailRail: FC<{ opportunity: OpportunityDetail; onNavigateTab: (ta
                 disabled={!o.is_biddable}
                 title={o.is_biddable ? undefined : "Only active opportunities with an open deadline can be analysed for bidding"}
                 onClick={() => {
-                  bid.mutate(bestProject);
+                  bid.mutate({ projectId: bestProject, language });
                   onNavigateTab("bid");
                 }}
               >
@@ -156,7 +159,7 @@ export const DetailRail: FC<{ opportunity: OpportunityDetail; onNavigateTab: (ta
                 variant="ai"
                 loading={priceRunning}
                 onClick={() => {
-                  price.mutate();
+                  price.mutate(language);
                   onNavigateTab("pricing");
                 }}
               >
@@ -168,7 +171,7 @@ export const DetailRail: FC<{ opportunity: OpportunityDetail; onNavigateTab: (ta
                 loading={proposal.isPending}
                 disabled={!o.is_biddable}
                 title={o.is_biddable ? undefined : "Proposals can only be prepared for active opportunities"}
-                onClick={() => proposal.mutate({ opportunity_id: o.id, project_id: bestProject, generate: true }, { onSuccess: (p) => navigate(Routes.proposals.detail(p.id)) })}
+                onClick={() => proposal.mutate({ opportunity_id: o.id, project_id: bestProject, generate: true, language }, { onSuccess: (p) => navigate(Routes.proposals.detail(p.id)) })}
               >
                 {!proposal.isPending && <FileText />} {proposal.isPending ? "Generating draft…" : "Generate proposal"}
               </Button>

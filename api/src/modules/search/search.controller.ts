@@ -6,9 +6,11 @@ import { JwtGuard } from '@/shared/guards/jwt.guard';
 import { OrgGuard } from '@/shared/guards/org.guard';
 import { CurrentOrg } from '@/shared/decorators/current-org.decorator';
 import { CurrentUser } from '@/shared/decorators/current-user.decorator';
+import { AiLanguageDto } from '@/modules/ai/dto/ai-language.dto';
 import { SearchService } from './search.service';
 
-class AiSearchDto {
+
+class AiSearchDto extends AiLanguageDto {
     @ApiProperty({ example: 'Find active competitions in Crete under €50,000 related to software' })
     @IsString()
     @Length(3, 500)
@@ -41,6 +43,6 @@ export class SearchController {
     @Throttle({ default: { limit: 20, ttl: 60_000 } })
     @ApiOperation({ summary: 'Natural-language procurement search (AI → validated structured query)' })
     aiSearch(@CurrentOrg('id') orgId: string, @CurrentUser('id') userId: string, @Body() dto: AiSearchDto) {
-        return this.search.aiSearch(orgId, userId, dto.query, dto.page ?? 1);
+        return this.search.aiSearch(orgId, userId, dto.query, dto.page ?? 1, dto.language);
     }
 }

@@ -6,6 +6,7 @@ import { DataUnavailable } from "@/components/ui/data-unavailable";
 import { Routes } from "@/routes/routes";
 import { cn } from "@/lib/utils";
 import type { NamedRef } from "@/features/historical/interfaces/historical.interfaces";
+import { officialHref } from "@/lib/official-link.utils";
 
 /** Two-line clamped record title; full title in tooltip (DESIGN.MD long Greek titles). */
 export const RecordTitle: FC<{ title: string; to?: string; reference?: string | null; className?: string }> = ({ title, to, reference, className }) => {
@@ -57,7 +58,7 @@ export const SupplierLinks: FC<{ suppliers: NamedRef[] | null | undefined; max?:
 export const OfficialLink: FC<{ url: string | null | undefined; label?: ReactNode; iconOnly?: boolean }> = ({ url, label = "Official record", iconOnly }) => {
   if (!url) return <span className="text-caption italic text-muted-foreground">No link</span>;
   return (
-    <a href={url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 whitespace-nowrap text-[13px] text-primary hover:underline" aria-label={iconOnly ? "Open official record (new tab)" : undefined}>
+    <a href={officialHref(url)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 whitespace-nowrap text-[13px] text-primary hover:underline" aria-label={iconOnly ? "Open official record (new tab)" : undefined}>
       {!iconOnly && label}
       <ExternalLink className="size-3.5" aria-hidden />
     </a>

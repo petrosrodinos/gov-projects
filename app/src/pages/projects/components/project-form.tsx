@@ -16,6 +16,8 @@ import { MultiSelect } from "@/components/ui/multi-select";
 import { CpvPicker } from "@/components/ui/cpv-picker";
 import { FilterBuilder } from "@/components/ui/filter-builder";
 import { AiBadge } from "@/components/ui/ai-panel";
+import { AiLanguagePicker } from "@/components/ui/ai-language-picker";
+import { useAiLanguage } from "@/hooks/use-ai-language";
 import { Money } from "@/components/ui/data-unavailable";
 import { projectWizardSchema, type ProjectWizardFormValues } from "@/features/projects/validation-schemas/projects.schema";
 import { countAdvancedOnly, getBudget, getQuickList, setBudget, setQuickList, type QuickListKey } from "@/features/projects/utils/project-filter.utils";
@@ -190,6 +192,7 @@ type FormApi = ReturnType<typeof useForm<ProjectWizardFormValues>>;
 const AiProjectCard: FC<{ form: FormApi }> = ({ form }) => {
   const [prompt, setPrompt] = useState("");
   const suggest = useSuggestProject();
+  const [language, setLanguage] = useAiLanguage();
   const generate = () => {
     if (prompt.trim().length < 10) {
       toast({ title: "Describe your objective", description: "Write a sentence or two about what you want to achieve.", variant: "error" });
@@ -202,7 +205,7 @@ const AiProjectCard: FC<{ form: FormApi }> = ({ form }) => {
       deadline_within_days: !!form.formState.dirtyFields.deadline_within_days,
     };
     suggest.mutate(
-      { prompt: prompt.trim(), current: toSuggestionCurrent(form.getValues(), dirty.stages) },
+      { prompt: prompt.trim(), current: toSuggestionCurrent(form.getValues(), dirty.stages), language },
       {
         onSuccess: (s) => {
           const opts = { shouldDirty: true, shouldValidate: true } as const;
@@ -233,9 +236,12 @@ const AiProjectCard: FC<{ form: FormApi }> = ({ form }) => {
       />
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-caption text-muted-foreground">AI suggests the name, goals, stages, keywords, CPV codes, regions, budget and alerts based on what you write and what you have already entered. It only adds to your entries; nothing you filled in is removed or overwritten.</p>
-        <Button type="button" onClick={generate} loading={suggest.isPending} className="shrink-0">
-          {!suggest.isPending && <Sparkles />} Fill with AI
-        </Button>
+        <div className="flex shrink-0 items-center gap-2">
+          <AiLanguagePicker value={language} onChange={setLanguage} disabled={suggest.isPending} label="Suggestion language" />
+          <Button type="button" onClick={generate} loading={suggest.isPending} className="shrink-0">
+            {!suggest.isPending && <Sparkles />} Fill with AI
+          </Button>
+        </div>
       </div>
     </div>
   );

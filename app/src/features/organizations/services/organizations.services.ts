@@ -1,6 +1,7 @@
 import axiosInstance, { apiErrorMessage } from "@/config/api/axios";
 import { ApiRoutes } from "@/config/api/routes";
 import type { Invitation, InvitationLookup, Member, Organization, OrganizationProfileDto, OrganizationSummary, OrgRole } from "../interfaces/organizations.interfaces";
+import type { Language } from "@/features/user/interfaces/user.interface";
 
 export const getMyOrganizations = async (): Promise<OrganizationSummary[]> => {
   try {
@@ -28,7 +29,7 @@ export interface OfferSuggestion {
   cpv_labels: Record<string, string>;
 }
 
-export const suggestOrganizationOffer = async (data: { name: string; description: string; website?: string }): Promise<OfferSuggestion> => {
+export const suggestOrganizationOffer = async (data: { name: string; description: string; website?: string; language: Language }): Promise<OfferSuggestion> => {
   try {
     return (await axiosInstance.post(ApiRoutes.organizations.suggestOffer, data)).data;
   } catch (error) {

@@ -2,6 +2,9 @@ import { useState, type FC } from "react";
 import { Calculator, RefreshCw, Sparkles } from "lucide-react";
 import { SectionCard } from "@/components/ui/section-card";
 import { AiPanel } from "@/components/ui/ai-panel";
+import { AiLanguagePicker } from "@/components/ui/ai-language-picker";
+import { useAiLanguage } from "@/hooks/use-ai-language";
+import { getLanguageLabel } from "@/config/constants/dropdowns/users/language.options";
 import { ExplainWhy } from "@/components/ui/explain-why";
 import { KpiCard } from "@/components/ui/kpi-card";
 import { DataUnavailable, Money } from "@/components/ui/data-unavailable";
@@ -65,7 +68,7 @@ const Reasoning: FC<{ a: PriceAnalysis }> = ({ a }) => {
   );
   const text = <p className="whitespace-pre-line text-[13px] leading-relaxed">{a.reasoning}</p>;
   return a.generated_by_ai ? (
-    <AiPanel title="AI price reasoning" model={a.model} generatedAt={a.generated_at}>
+    <AiPanel title="AI price reasoning" model={a.model ? `${a.model} · ${getLanguageLabel(a.language)}` : getLanguageLabel(a.language)} generatedAt={a.generated_at}>
       {text}
       {why}
     </AiPanel>
@@ -86,15 +89,20 @@ export const PricingTab: FC<{ opportunity: OpportunityDetail }> = ({ opportunity
   const create = useCreatePriceAnalysis(opportunity.id);
   const running = useIsOpportunityMutating(OpportunityMutationKeys.priceAnalysis(opportunity.id));
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  // Prices are language-independent; the picker sets the language of the reasoning written by the next run.
+  const [language, setLanguage] = useAiLanguage();
 
   if (isPending) return <PricingSkeleton />;
   const list = analyses ?? [];
   const a = list.find((x) => x.id === selectedId) ?? list[0];
 
   const runButton = canEdit && (
-    <Button type="button" variant="ai" loading={running} onClick={() => create.mutate(undefined, { onSuccess: () => setSelectedId(null) })}>
-      {!running && (a ? <RefreshCw /> : <Sparkles />)} {running ? "Analyzing…" : a ? "Run new analysis" : "Recommend price"}
-    </Button>
+    <div className="flex flex-wrap items-center justify-center gap-2">
+      <AiLanguagePicker value={language} onChange={setLanguage} disabled={running} label="Price reasoning language" />
+      <Button type="button" variant="ai" loading={running} onClick={() => create.mutate(language, { onSuccess: () => setSelectedId(null) })}>
+        {!running && (a ? <RefreshCw /> : <Sparkles />)} {running ? "Analyzing…" : a ? "Run new analysis" : "Recommend price"}
+      </Button>
+    </div>
   );
 
   if (!a) {
@@ -212,6 +220,7 @@ export const PricingTab: FC<{ opportunity: OpportunityDetail }> = ({ opportunity
                 <TableHead className="text-right">Your price</TableHead>
                 <TableHead className="text-right">Confidence</TableHead>
                 <TableHead className="text-right">Comparables</TableHead>
+                <TableHead>Language</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -228,6 +237,7 @@ export const PricingTab: FC<{ opportunity: OpportunityDetail }> = ({ opportunity
                   <TableCell className="text-right text-[13px]">{x.override_price !== null ? <Money value={x.override_price} /> : <span className="text-muted-foreground">Not set</span>}</TableCell>
                   <TableCell className="text-right font-code">{x.confidence !== null ? `${x.confidence}%` : "n/a"}</TableCell>
                   <TableCell className="text-right text-[13px] tabular-nums">{x.comparable_count}</TableCell>
+                  <TableCell className="text-[13px] text-muted-foreground">{getLanguageLabel(x.language)}</TableCell>
                 </TableRow>
               ))}
             </TableBody>

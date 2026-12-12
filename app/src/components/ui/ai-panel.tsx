@@ -2,6 +2,8 @@ import type { ReactNode } from "react";
 import { Sparkles } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { formatDateTime } from "@/lib/format";
+import type { Language } from "@/features/user/interfaces/user.interface";
+import { AiLanguagePicker } from "./ai-language-picker";
 
 export const AI_DISCLAIMER = "AI-generated analysis — not legal advice. Verify against official tender documents.";
 
@@ -14,10 +16,14 @@ interface AiPanelProps {
   children: ReactNode;
   className?: string;
   hideDisclaimer?: boolean;
+  /** When set, an EL / EN picker is shown: switching it reads (or generates) the output in that language. */
+  language?: Language;
+  onLanguageChange?: (language: Language) => void;
+  languageDisabled?: boolean;
 }
 
 /** Teal AI surface: everything produced by a model lives in here (DESIGN.MD ai-panel). */
-export function AiPanel({ title = "AI analysis", model, generatedAt, stale, actions, children, className, hideDisclaimer }: AiPanelProps) {
+export function AiPanel({ title = "AI analysis", model, generatedAt, stale, actions, children, className, hideDisclaimer, language, onLanguageChange, languageDisabled }: AiPanelProps) {
   return (
     <section className={cn("rounded-lg border border-ai-border bg-ai-soft p-4", className)}>
       <header className="mb-3 flex flex-wrap items-start justify-between gap-2">
@@ -34,6 +40,7 @@ export function AiPanel({ title = "AI analysis", model, generatedAt, stale, acti
               {generatedAt ? formatDateTime(generatedAt) : ""}
             </span>
           )}
+          {language && onLanguageChange && <AiLanguagePicker value={language} onChange={onLanguageChange} disabled={languageDisabled} label={`${title} language`} />}
           {actions}
         </div>
       </header>

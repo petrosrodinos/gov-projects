@@ -116,7 +116,7 @@ export const OpportunitiesTab: FC<OpportunitiesTabProps> = ({ projectId, canEdit
               updating={updateMatch.isPending && updateMatch.variables?.matchId === m.id}
               explaining={explain.isPending && explain.variables?.matchId === m.id}
               onStatusChange={(status) => updateMatch.mutate({ projectId, matchId: m.id, status })}
-              onExplain={() => explain.mutate({ projectId, matchId: m.id })}
+              onExplain={(language) => explain.mutate({ projectId, matchId: m.id, language })}
             />
           ))}
           <PaginationBar page={data.pagination.page} totalPages={data.pagination.total_pages} total={data.pagination.total} limit={data.pagination.limit} onPageChange={(page) => setQuery((q) => ({ ...q, page }))} onLimitChange={(limit) => set({ limit })} />

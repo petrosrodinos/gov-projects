@@ -24,6 +24,7 @@ import type {
   Requirements,
   UpdateTrackingDto,
 } from "../interfaces/opportunities.interfaces";
+import type { Language } from "@/features/user/interfaces/user.interface";
 
 /** AI calls can take a while (document extraction + model call). */
 const AI_TIMEOUT = 120_000;
@@ -84,17 +85,17 @@ export const recordBidDecision = async ({ id, ...data }: BidDecisionDto & { id: 
   }
 };
 
-export const runOpportunitySummary = async ({ id, force }: { id: string; force?: boolean }): Promise<OpportunityAnalysis<OpportunitySummary>> => {
+export const runOpportunitySummary = async ({ id, force, language }: { id: string; force?: boolean; language: Language }): Promise<OpportunityAnalysis<OpportunitySummary>> => {
   try {
-    return (await axiosInstance.post(ApiRoutes.opportunities.analysis(id, "summary"), { force }, { timeout: AI_TIMEOUT })).data;
+    return (await axiosInstance.post(ApiRoutes.opportunities.analysis(id, "summary"), { force, language }, { timeout: AI_TIMEOUT })).data;
   } catch (error) {
     throw new Error(apiErrorMessage(error, "Failed to generate the AI summary."));
   }
 };
 
-export const runOpportunityRequirements = async ({ id, force }: { id: string; force?: boolean }): Promise<OpportunityAnalysis<Requirements>> => {
+export const runOpportunityRequirements = async ({ id, force, language }: { id: string; force?: boolean; language: Language }): Promise<OpportunityAnalysis<Requirements>> => {
   try {
-    return (await axiosInstance.post(ApiRoutes.opportunities.analysis(id, "requirements"), { force }, { timeout: AI_TIMEOUT })).data;
+    return (await axiosInstance.post(ApiRoutes.opportunities.analysis(id, "requirements"), { force, language }, { timeout: AI_TIMEOUT })).data;
   } catch (error) {
     throw new Error(apiErrorMessage(error, "Failed to extract requirements."));
   }
@@ -116,9 +117,9 @@ export const getBidAnalyses = async (id: string): Promise<BidAnalysis[]> => {
   }
 };
 
-export const createBidAnalysis = async ({ id, project_id }: { id: string; project_id?: string }): Promise<BidAnalysis> => {
+export const createBidAnalysis = async ({ id, project_id, language }: { id: string; project_id?: string; language: Language }): Promise<BidAnalysis> => {
   try {
-    return (await axiosInstance.post(ApiRoutes.opportunities.bidAnalysis(id), project_id ? { project_id } : {}, { timeout: AI_TIMEOUT })).data;
+    return (await axiosInstance.post(ApiRoutes.opportunities.bidAnalysis(id), { language, ...(project_id && { project_id }) }, { timeout: AI_TIMEOUT })).data;
   } catch (error) {
     throw new Error(apiErrorMessage(error, "Bid analysis failed."));
   }
@@ -132,9 +133,9 @@ export const getPriceAnalyses = async (id: string): Promise<PriceAnalysis[]> => 
   }
 };
 
-export const createPriceAnalysis = async (id: string): Promise<PriceAnalysis> => {
+export const createPriceAnalysis = async ({ id, language }: { id: string; language: Language }): Promise<PriceAnalysis> => {
   try {
-    return (await axiosInstance.post(ApiRoutes.opportunities.priceAnalysis(id), {}, { timeout: AI_TIMEOUT })).data;
+    return (await axiosInstance.post(ApiRoutes.opportunities.priceAnalysis(id), { language }, { timeout: AI_TIMEOUT })).data;
   } catch (error) {
     throw new Error(apiErrorMessage(error, "Price recommendation failed."));
   }
@@ -156,6 +157,27 @@ export const getOpportunityDocuments = async (id: string): Promise<OpportunityDo
   }
 };
 
+export const getDocumentFile = async (documentId: string): Promise<Blob> => {
+  try {
+    return (await axiosInstance.get(ApiRoutes.documents.file(documentId), { responseType: "blob", timeout: AI_TIMEOUT })).data;
+  } catch (error) {
+    throw new Error(apiErrorMessage(error, "Could not load the document."));
+  }
+};
+
+/** `null` means the URL is a web page (open it directly), otherwise the file to preview. */
+export const getExternalPreview = async (url: string): Promise<{ blob: Blob; filename: string } | null> => {
+  try {
+    const res = await axiosInstance.get(ApiRoutes.external.preview, { params: { url }, responseType: "blob", timeout: AI_TIMEOUT });
+    if (res.status === 204) return null;
+    const disposition = String(res.headers["content-disposition"] ?? "");
+    const match = /filename\*=UTF-8''([^;]+)/i.exec(disposition);
+    return { blob: res.data, filename: match ? decodeURIComponent(match[1]) : "document" };
+  } catch (error) {
+    throw new Error(apiErrorMessage(error, "Could not load the document from the official source."));
+  }
+};
+
 export const extractDocumentText = async (documentId: string): Promise<{ status: string }> => {
   try {
     return (await axiosInstance.post(ApiRoutes.documents.extract(documentId))).data;
@@ -164,17 +186,17 @@ export const extractDocumentText = async (documentId: string): Promise<{ status:
   }
 };
 
-export const analyzeDocument = async ({ documentId, force }: { documentId: string; force?: boolean }): Promise<DocumentAnalysis> => {
+export const analyzeDocument = async ({ documentId, force, language }: { documentId: string; force?: boolean; language: Language }): Promise<DocumentAnalysis> => {
   try {
-    return (await axiosInstance.post(ApiRoutes.documents.analyze(documentId), { force }, { timeout: AI_TIMEOUT })).data;
+    return (await axiosInstance.post(ApiRoutes.documents.analyze(documentId), { force, language }, { timeout: AI_TIMEOUT })).data;
   } catch (error) {
     throw new Error(apiErrorMessage(error, "Document analysis failed."));
   }
 };
 
-export const askOpportunityDocuments = async ({ id, question, document_id }: { id: string; question: string; document_id?: string }): Promise<DocumentAnswer> => {
+export const askOpportunityDocuments = async ({ id, question, document_id, language }: { id: string; question: string; document_id?: string; language: Language }): Promise<DocumentAnswer> => {
   try {
-    return (await axiosInstance.post(ApiRoutes.opportunities.askDocuments(id), { question, ...(document_id && { document_id }) }, { timeout: AI_TIMEOUT })).data;
+    return (await axiosInstance.post(ApiRoutes.opportunities.askDocuments(id), { question, language, ...(document_id && { document_id }) }, { timeout: AI_TIMEOUT })).data;
   } catch (error) {
     throw new Error(apiErrorMessage(error, "Could not answer the question."));
   }

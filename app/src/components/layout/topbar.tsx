@@ -1,6 +1,4 @@
-import { CircleHelp, Moon, Search, Sparkles, Sun } from "lucide-react";
-import { Link } from "react-router-dom";
-import { Routes } from "@/routes/routes";
+import { Moon, Search, Sparkles, Sun } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { Separator } from "@/components/ui/separator";
@@ -39,11 +37,6 @@ export function Topbar() {
           <Sparkles />
         </Button>
       )}
-      <Button variant="ghost" size="icon" asChild>
-        <Link to={Routes.howItWorks} aria-label="How it works" title="How it works">
-          <CircleHelp />
-        </Link>
-      </Button>
       <Button variant="ghost" size="icon" onClick={toggleTheme} aria-label="Toggle theme" className="hidden sm:inline-flex">
         {getThemeIconType() === "sun" ? <Sun /> : <Moon />}
       </Button>

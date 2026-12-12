@@ -7,6 +7,7 @@ import { JwtGuard } from '@/shared/guards/jwt.guard';
 import { OrgGuard } from '@/shared/guards/org.guard';
 import { CurrentOrg } from '@/shared/decorators/current-org.decorator';
 import { CurrentUser } from '@/shared/decorators/current-user.decorator';
+import { AiLanguageDto } from '@/modules/ai/dto/ai-language.dto';
 import { AssistantService } from './assistant.service';
 
 class AssistantContextDto {
@@ -29,7 +30,7 @@ class CreateConversationDto {
     context?: AssistantContextDto;
 }
 
-class SendMessageDto {
+class SendMessageDto extends AiLanguageDto {
     @ApiProperty({ example: 'Find me the 10 most promising opportunities' })
     @IsString()
     @Length(1, 4000)
@@ -74,6 +75,6 @@ export class AssistantController {
     @Throttle({ default: { limit: 20, ttl: 60_000 } })
     @ApiOperation({ summary: 'Ask the assistant (answers are grounded in internal data with citations)' })
     send(@CurrentOrg('id') orgId: string, @CurrentUser('id') userId: string, @Param('id', ParseUUIDPipe) id: string, @Body() dto: SendMessageDto) {
-        return this.assistant.send(orgId, userId, id, dto.content.trim(), dto.context);
+        return this.assistant.send(orgId, userId, id, dto.content.trim(), dto.context, dto.language);
     }
 }

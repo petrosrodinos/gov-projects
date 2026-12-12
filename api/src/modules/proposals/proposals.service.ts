@@ -1,6 +1,6 @@
 import { BadRequestException, ForbiddenException, Injectable, Logger, NotFoundException, ServiceUnavailableException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { AnalysisKind, DocumentType, OrgRole, Prisma, ProposalStatus } from 'generated/prisma';
+import { AnalysisKind, DocumentType, Language, OrgRole, Prisma, ProposalStatus } from 'generated/prisma';
 import { PrismaService } from '@/core/databases/prisma/prisma.service';
 import { GcsService } from '@/integrations/storage/gcs/services/gcs.service';
 import { OrgContext, hasOrgRole } from '@/shared/interfaces/org-context.interface';
@@ -27,18 +27,33 @@ export interface ProposalSection {
     generated_at?: string;
 }
 
-export const SECTION_TITLES: Record<ProposalSectionKey, string> = {
-    executive_summary: 'Executive summary',
-    understanding_of_requirements: 'Understanding of requirements',
-    proposed_solution: 'Proposed solution',
-    methodology: 'Methodology',
-    implementation_plan: 'Implementation plan',
-    timeline: 'Timeline',
-    deliverables: 'Deliverables',
-    team: 'Team',
-    support: 'Support',
-    assumptions: 'Assumptions',
-    pricing: 'Pricing',
+export const SECTION_TITLES: Record<Language, Record<ProposalSectionKey, string>> = {
+    en: {
+        executive_summary: 'Executive summary',
+        understanding_of_requirements: 'Understanding of requirements',
+        proposed_solution: 'Proposed solution',
+        methodology: 'Methodology',
+        implementation_plan: 'Implementation plan',
+        timeline: 'Timeline',
+        deliverables: 'Deliverables',
+        team: 'Team',
+        support: 'Support',
+        assumptions: 'Assumptions',
+        pricing: 'Pricing',
+    },
+    el: {
+        executive_summary: 'Συνοπτική παρουσίαση',
+        understanding_of_requirements: 'Κατανόηση των απαιτήσεων',
+        proposed_solution: 'Προτεινόμενη λύση',
+        methodology: 'Μεθοδολογία',
+        implementation_plan: 'Σχέδιο υλοποίησης',
+        timeline: 'Χρονοδιάγραμμα',
+        deliverables: 'Παραδοτέα',
+        team: 'Ομάδα έργου',
+        support: 'Υποστήριξη',
+        assumptions: 'Παραδοχές',
+        pricing: 'Τιμολόγηση',
+    },
 };
 
 const MAX_ATTACHMENT_BYTES = 20 * 1024 * 1024;
@@ -83,11 +98,12 @@ export class ProposalsService {
 
         const latestPrice = await this.prisma.priceAnalysis.findFirst({ where: { organization_id: org.id, opportunity_id: opp.id }, orderBy: { generated_at: 'desc' } });
         const price = latestPrice?.override_price ?? latestPrice?.recommended_price ?? null;
-        const sections = dto.generate ? await this.generateSections(org.id, userId, opp, price) : this.emptySections();
+        const language = await this.ai.resolveLanguage(userId, dto.language);
+        const sections = dto.generate ? await this.generateSections(org.id, userId, opp, price, language) : this.emptySections(language);
 
         const proposal = await this.prisma.$transaction(async (tx) => {
             const created = await tx.proposal.create({
-                data: { organization_id: org.id, opportunity_id: opp.id, project_id: dto.project_id, created_by_id: userId, title: dto.title?.trim() || `Proposal — ${opp.title}`.slice(0, 200), price },
+                data: { organization_id: org.id, opportunity_id: opp.id, project_id: dto.project_id, created_by_id: userId, title: dto.title?.trim() || `${language === Language.el ? 'Προσφορά' : 'Proposal'} — ${opp.title}`.slice(0, 200), language, price },
             });
             await tx.proposalVersion.create({ data: { proposal_id: created.id, version: 1, sections: sections as unknown as Prisma.InputJsonValue, price, change_note: dto.generate ? 'AI draft generated' : 'Empty outline', created_by_id: userId } });
             await tx.opportunityTracking.upsert({
@@ -155,7 +171,8 @@ export class ProposalsService {
         return { success: true };
     }
 
-    async regenerateSection(org: OrgContext, userId: string, id: string, key: string, instructions?: string): Promise<ProposalSection> {
+    /** Rewrites one section in the picked language (else the proposal's own language). */
+    async regenerateSection(org: OrgContext, userId: string, id: string, key: string, instructions?: string, requestedLanguage?: Language): Promise<ProposalSection> {
         this.assertMember(org);
         if (!(ProposalSectionKeys as readonly string[]).includes(key)) throw new BadRequestException('Unknown section');
         const proposal = await this.get(org.id, id);
@@ -171,8 +188,9 @@ export class ProposalsService {
             proposal.price ? `Proposed price: €${proposal.price}` : '',
             instructions ? `## Instructions from the user\n${instructions}` : '',
         ].join('\n\n');
-        const result = await this.ai.regenerateSection(prompt, key as ProposalSectionKey, { organizationId: org.id, userId });
-        return { key: key as ProposalSectionKey, title: SECTION_TITLES[key as ProposalSectionKey], content: result.output.content, generated_by_ai: true, approved: false, model: result.model, generated_at: result.generatedAt.toISOString() };
+        const language = requestedLanguage ?? proposal.language;
+        const result = await this.ai.regenerateSection(prompt, key as ProposalSectionKey, { organizationId: org.id, userId, language });
+        return { key: key as ProposalSectionKey, title: SECTION_TITLES[language][key as ProposalSectionKey], content: result.output.content, generated_by_ai: true, approved: false, model: result.model, generated_at: result.generatedAt.toISOString() };
     }
 
     async export(orgId: string, id: string, format: ProposalExportFormat, version?: number): Promise<{ filename: string; contentType: string; body: string | Buffer }> {
@@ -225,9 +243,9 @@ export class ProposalsService {
         return { success: true };
     }
 
-    private async generateSections(orgId: string, userId: string, opp: any, price: number | null): Promise<ProposalSection[]> {
+    private async generateSections(orgId: string, userId: string, opp: any, price: number | null, language: Language): Promise<ProposalSection[]> {
         const organization = await this.prisma.organization.findUnique({ where: { id: orgId } });
-        const requirements = await this.analysis.getOrGenerate(opp.id, AnalysisKind.REQUIREMENTS, { organizationId: orgId, userId });
+        const requirements = await this.analysis.getOrGenerate(opp.id, AnalysisKind.REQUIREMENTS, { organizationId: orgId, userId }, false, language);
         const history = await this.comparables.find({ ...opp, authority_type: opp.authority?.authority_type }, { months: 36, limit: 10 });
         const prompt = [
             formatOpportunity(opp, await this.analysis.cpvLabels(opp.cpv_codes)),
@@ -237,11 +255,11 @@ export class ProposalsService {
             price ? `## Pricing\nPlanned bid price: €${Math.round(price)} (excl. VAT). Use it in the pricing section.` : '## Pricing\nNo price decided yet — leave [TO CONFIRM: price] placeholders.',
             `Write all of these sections in order: ${ProposalSectionKeys.join(', ')}.`,
         ].join('\n\n');
-        const result = await this.ai.generateProposal(prompt, { organizationId: orgId, userId });
+        const result = await this.ai.generateProposal(prompt, { organizationId: orgId, userId, language });
         const byKey = new Map(result.output.sections.map((s) => [s.key, s]));
         return ProposalSectionKeys.map((key) => ({
             key,
-            title: byKey.get(key)?.title || SECTION_TITLES[key],
+            title: byKey.get(key)?.title || SECTION_TITLES[language][key],
             content: byKey.get(key)?.content ?? '',
             generated_by_ai: byKey.has(key),
             approved: false,
@@ -250,8 +268,8 @@ export class ProposalsService {
         }));
     }
 
-    private emptySections(): ProposalSection[] {
-        return ProposalSectionKeys.map((key) => ({ key, title: SECTION_TITLES[key], content: '', generated_by_ai: false, approved: false }));
+    private emptySections(language: Language): ProposalSection[] {
+        return ProposalSectionKeys.map((key) => ({ key, title: SECTION_TITLES[language][key], content: '', generated_by_ai: false, approved: false }));
     }
 
     private assertMember(org: OrgContext) {

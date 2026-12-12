@@ -3,6 +3,7 @@ import { toast } from "@/hooks/use-toast";
 import { useOrganizationStore } from "@/stores/organization";
 import { generateConsultationCommentSummary, getConsultation, getConsultationCommentSummary, getConsultationComments, getConsultations, updateConsultationTracking } from "../services/consultations.services";
 import type { ConsultationQuery } from "../interfaces/consultations.interfaces";
+import type { Language } from "@/features/user/interfaces/user.interface";
 
 export const useGetConsultations = (query: ConsultationQuery) => {
   const orgId = useOrganizationStore((s) => s.organizationId);
@@ -19,19 +20,20 @@ export const useGetConsultationComments = (id: string | undefined, page: number)
   return useQuery({ queryKey: ["consultation-comments", orgId, id, page], queryFn: () => getConsultationComments(id!, page), enabled: !!orgId && !!id, placeholderData: keepPreviousData, staleTime: 60_000 });
 };
 
-export const useGetConsultationCommentSummary = (id: string | undefined) => {
+/** The shared summary in one language (each language is generated and stored separately). */
+export const useGetConsultationCommentSummary = (id: string | undefined, language: Language) => {
   const orgId = useOrganizationStore((s) => s.organizationId);
-  return useQuery({ queryKey: ["consultation-comment-summary", orgId, id], queryFn: () => getConsultationCommentSummary(id!), enabled: !!orgId && !!id, staleTime: 60_000 });
+  return useQuery({ queryKey: ["consultation-comment-summary", orgId, id, language], queryFn: () => getConsultationCommentSummary(id!, language), enabled: !!orgId && !!id, staleTime: 60_000 });
 };
 
 /** Generates the shared summary. The server refuses unless the public comment count changed, so errors are expected and re-sync the button state. */
-export const useGenerateConsultationCommentSummary = (id: string | undefined) => {
+export const useGenerateConsultationCommentSummary = (id: string | undefined, language: Language) => {
   const queryClient = useQueryClient();
   const orgId = useOrganizationStore((s) => s.organizationId);
   return useMutation({
-    mutationFn: () => generateConsultationCommentSummary(id!),
+    mutationFn: () => generateConsultationCommentSummary(id!, language),
     onSuccess: (status) => {
-      queryClient.setQueryData(["consultation-comment-summary", orgId, id], status);
+      queryClient.setQueryData(["consultation-comment-summary", orgId, id, language], status);
       toast({ title: "Summary generated", description: "It is now visible to everyone who opens this consultation.", duration: 3000 });
     },
     onError: (error: Error) => {

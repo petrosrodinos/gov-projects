@@ -10,8 +10,8 @@ interface SaveButtonProps {
   disabled?: boolean;
   /** What is being saved, for the accessible name and the block label ("opportunity", "consultation"). */
   itemLabel: string;
-  /** `inline`: compact ghost button for card footers. `block`: full-width outline button for detail side rails. */
-  variant?: "inline" | "block";
+  /** `inline`: compact ghost button for card footers. `block`: full-width outline button for detail side rails. `icon`: square outline icon button for page headers. */
+  variant?: "inline" | "block" | "icon";
   className?: string;
 }
 
@@ -23,6 +23,14 @@ export const SaveButton: FC<SaveButtonProps> = ({ saved, onToggle, loading, disa
       <Button type="button" variant="outline" className={cn("w-full", className)} aria-pressed={saved} disabled={disabled} loading={loading} onClick={onToggle}>
         {icon}
         {saved ? "Saved" : `Save ${itemLabel}`}
+      </Button>
+    );
+  }
+  if (variant === "icon") {
+    const label = saved ? "Remove from saved" : `Save ${itemLabel}`;
+    return (
+      <Button type="button" variant="outline" size="icon" className={className} disabled={disabled} loading={loading} aria-pressed={saved} aria-label={label} title={label} onClick={onToggle}>
+        {icon}
       </Button>
     );
   }

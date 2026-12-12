@@ -16,6 +16,7 @@ import { formatDate, formatNumber } from "@/lib/format";
 import { getRegionLabel } from "@/config/constants/dropdowns/shared/region.options";
 import { useGetSupplierProfile } from "@/features/competitors/hooks/use-competitors";
 import type { NamedRef } from "@/features/competitors/interfaces/competitors.interfaces";
+import { officialHref } from "@/lib/official-link.utils";
 
 interface Row {
   id: string;
@@ -69,7 +70,7 @@ const RecordsTable: FC<{ rows: Row[]; kind: "contract" | "award"; dateLabel: str
           </TableCell>
           <TableCell className="align-top">
             {r.official_url && (
-              <a href={r.official_url} target="_blank" rel="noopener noreferrer" className="inline-flex text-primary" aria-label="Official record (opens in new tab)">
+              <a href={officialHref(r.official_url)} target="_blank" rel="noopener noreferrer" className="inline-flex text-primary" aria-label="Official record (opens in new tab)">
                 <ExternalLink className="size-4" />
               </a>
             )}

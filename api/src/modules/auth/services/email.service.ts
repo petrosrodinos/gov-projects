@@ -10,13 +10,14 @@ import { RegisterEmailDto } from '../dto/register-email.dto';
 import { LoginEmailDto } from '../dto/login-email.dto';
 import { AuthRoles } from '../interfaces/auth.interface';
 import { WaitlistDto } from '../dto/waitlist.dto';
+import { Language } from 'generated/prisma';
 
 export interface RequestMeta {
     ip?: string | null;
     userAgent?: string | null;
 }
 
-const PUBLIC_USER_SELECT = { id: true, email: true, full_name: true, role: true, phone: true, last_login_at: true, created_at: true, updated_at: true } as const;
+const PUBLIC_USER_SELECT = { id: true, email: true, full_name: true, role: true, language: true, phone: true, last_login_at: true, created_at: true, updated_at: true } as const;
 
 @Injectable()
 export class EmailAuthService {
@@ -91,9 +92,10 @@ export class EmailAuthService {
         };
     }
 
-    async updateProfile(userId: string, data: { full_name?: string; current_password?: string; new_password?: string }) {
-        const update: { full_name?: string; password?: string } = {};
+    async updateProfile(userId: string, data: { full_name?: string; language?: Language; current_password?: string; new_password?: string }) {
+        const update: { full_name?: string; language?: Language; password?: string } = {};
         if (data.full_name !== undefined) update.full_name = data.full_name.trim();
+        if (data.language !== undefined) update.language = data.language;
         if (data.new_password) {
             const user = await this.prisma.user.findUnique({ where: { id: userId } });
             if (!user?.password || !data.current_password || !(await bcrypt.compare(data.current_password, user.password))) {

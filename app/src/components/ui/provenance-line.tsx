@@ -3,6 +3,7 @@ import { cn } from "@/lib/utils";
 import { formatDateTime } from "@/lib/format";
 import { SourceCodeOptions } from "@/config/constants/dropdowns/procurement/procurement-type-form.options";
 import { getDropdownOptionLabel } from "@/lib/dropdown-option-label.utils";
+import { officialHref } from "@/lib/official-link.utils";
 
 interface ProvenanceLineProps {
   source: string;
@@ -35,7 +36,7 @@ export function ProvenanceLine({ source, recordId, retrievedAt, url, className }
       {url && (
         <>
           <span aria-hidden>·</span>
-          <a href={url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-0.5 text-primary hover:underline">
+          <a href={officialHref(url)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-0.5 text-primary hover:underline">
             View original <ExternalLink className="size-3" aria-hidden />
           </a>
         </>

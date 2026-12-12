@@ -4,6 +4,8 @@ import { ArrowUpRight, Search, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { AiPanel } from "@/components/ui/ai-panel";
+import { AiLanguagePicker } from "@/components/ui/ai-language-picker";
+import { useAiLanguage } from "@/hooks/use-ai-language";
 import { ExplainWhy } from "@/components/ui/explain-why";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PaginationBar } from "@/components/ui/pagination-bar";
@@ -42,6 +44,7 @@ export const AiSearchPanel: FC<{ initialQuery?: string; onQueryRun?: (q: string)
   const [query, setQuery] = useState(initialQuery ?? "");
   const [lastQuery, setLastQuery] = useState<string | null>(null);
   const search = useAiSearch();
+  const [language, setLanguage] = useAiLanguage();
   const autoRan = useRef(false);
 
   const run = (q: string, page = 1) => {
@@ -49,7 +52,7 @@ export const AiSearchPanel: FC<{ initialQuery?: string; onQueryRun?: (q: string)
     if (text.length < 3 || search.isPending) return;
     setLastQuery(text);
     onQueryRun?.(text);
-    search.mutate({ query: text, page });
+    search.mutate({ query: text, page, language });
   };
 
   useEffect(() => {
@@ -76,6 +79,7 @@ export const AiSearchPanel: FC<{ initialQuery?: string; onQueryRun?: (q: string)
           <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
           <Input value={query} onChange={(e) => setQuery(e.target.value)} maxLength={500} placeholder="Ask in plain language, e.g. “IT services contracts in Attica over €100k last year”" aria-label="Natural-language search" className="h-10 bg-card pl-9" />
         </div>
+        <AiLanguagePicker value={language} onChange={setLanguage} disabled={search.isPending} label="Interpretation language" className="h-10 self-start sm:self-auto" />
         <Button type="submit" variant="ai" size="lg" className="px-5" loading={search.isPending} disabled={query.trim().length < 3}>
           {!search.isPending && <Sparkles />} {search.isPending ? "Searching…" : "AI search"}
         </Button>

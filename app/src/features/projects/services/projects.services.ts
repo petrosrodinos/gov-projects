@@ -21,6 +21,7 @@ import type {
   ProjectSuggestionCurrent,
   UpdateProjectDto,
 } from "../interfaces/projects.interfaces";
+import type { Language } from "@/features/user/interfaces/user.interface";
 
 export const getProjects = async (params?: { status?: string; search?: string }): Promise<Project[]> => {
   try {
@@ -110,9 +111,9 @@ export const updateProjectMatch = async ({ projectId, matchId, status }: { proje
   }
 };
 
-export const explainProjectMatch = async ({ projectId, matchId }: { projectId: string; matchId: string }) => {
+export const explainProjectMatch = async ({ projectId, matchId, language }: { projectId: string; matchId: string; language: Language }) => {
   try {
-    return (await axiosInstance.post(ApiRoutes.projects.explainMatch(projectId, matchId), {}, { timeout: 90_000 })).data;
+    return (await axiosInstance.post(ApiRoutes.projects.explainMatch(projectId, matchId), { language }, { timeout: 90_000 })).data;
   } catch (error) {
     throw new Error(apiErrorMessage(error, "Failed to generate match explanation."));
   }
@@ -140,9 +141,9 @@ export const getProjectAnalyticsAuthorities = (projectId: string, query: Project
 export const getProjectAnalyticsSuppliers = (projectId: string, query: ProjectAnalyticsQuery) => analyticsGet<AnalyticsSupplierRow[]>(ApiRoutes.analytics.suppliers, projectId, query);
 export const getProjectAnalyticsTrends = (projectId: string, query: ProjectAnalyticsQuery) => analyticsGet<AnalyticsTrendRow[]>(ApiRoutes.analytics.trends, projectId, query);
 
-export const suggestProject = async ({ prompt, current }: { prompt: string; current?: ProjectSuggestionCurrent }): Promise<ProjectSuggestion> => {
+export const suggestProject = async ({ prompt, current, language }: { prompt: string; current?: ProjectSuggestionCurrent; language: Language }): Promise<ProjectSuggestion> => {
   try {
-    return (await axiosInstance.post(ApiRoutes.projects.suggest, { prompt, current })).data;
+    return (await axiosInstance.post(ApiRoutes.projects.suggest, { prompt, current, language })).data;
   } catch (error) {
     throw new Error(apiErrorMessage(error, "Could not generate the project with AI."));
   }

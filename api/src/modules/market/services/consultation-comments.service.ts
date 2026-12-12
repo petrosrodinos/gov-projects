@@ -1,5 +1,5 @@
 import { ConflictException, Injectable, Logger, NotFoundException, ServiceUnavailableException } from '@nestjs/common';
-import { ConsultationStatus } from 'generated/prisma';
+import { ConsultationStatus, Language } from 'generated/prisma';
 import { PrismaService } from '@/core/databases/prisma/prisma.service';
 import { ConsultationsAdapter } from '@/integrations/procurement/adapters/consultations/consultations.adapter';
 import { SourceCodes } from '@/integrations/procurement/interfaces/procurement-source.interface';
@@ -94,7 +94,8 @@ export class ConsultationCommentsService {
      * reports is kept as fresh as the comments list: it goes through the same TTL-gated sync, and a sync already running
      * for the list is shared, so both panels always agree.
      */
-    async getSummaryStatus(consultationId: string) {
+    async getSummaryStatus(consultationId: string, userId?: string, requestedLanguage?: Language) {
+        const language = await this.ai.resolveLanguage(userId, requestedLanguage);
         const target = await this.getSyncTarget(consultationId);
         try {
             await this.sync(target);
@@ -103,13 +104,15 @@ export class ConsultationCommentsService {
         }
         const consultation = await this.prisma.consultation.findUnique({
             where: { id: consultationId },
-            select: { comment_count: true, summary_lock_until: true, comment_summary: true },
+            select: { comment_count: true, summary_lock_until: true, comment_summaries: { where: { language } } },
         });
         if (!consultation) throw new NotFoundException('Consultation not found');
-        return this.toStatus(consultation.comment_count, consultation.summary_lock_until, consultation.comment_summary);
+        return this.toStatus(consultation.comment_count, consultation.summary_lock_until, consultation.comment_summaries[0] ?? null, language);
     }
 
-    async generateSummary(consultationId: string, ctx: { organizationId: string; userId: string }) {
+    /** Summaries are kept per language: each language has its own "up to date" and cooldown state. */
+    async generateSummary(consultationId: string, ctx: { organizationId: string; userId: string }, requestedLanguage?: Language) {
+        const language = await this.ai.resolveLanguage(ctx.userId, requestedLanguage);
         const target = await this.getSyncTarget(consultationId);
 
         // 1) Always decide on a fresh comment count, never on a stale one.
@@ -132,9 +135,9 @@ export class ConsultationCommentsService {
             // 3) Re-check the rules under the lock, against the data we are about to summarize.
             const current = await this.prisma.consultation.findUniqueOrThrow({
                 where: { id: consultationId },
-                select: { title: true, description: true, authority_name: true, reference_number: true, comment_count: true, comment_summary: true },
+                select: { title: true, description: true, authority_name: true, reference_number: true, comment_count: true, comment_summaries: { where: { language } } },
             });
-            const reason = this.blockReason(current.comment_count, null, current.comment_summary);
+            const reason = this.blockReason(current.comment_count, null, current.comment_summaries[0] ?? null);
             if (reason) this.block(reason);
 
             const comments = await this.prisma.consultationComment.findMany({
@@ -146,14 +149,14 @@ export class ConsultationCommentsService {
             const total = current.comment_count;
 
             // The AI call is attributed to the caller's org/user only for quota and usage accounting; the stored summary is not.
-            const { output, model, promptVersion, generatedAt } = await this.ai.summarizeConsultationComments(this.buildPrompt(current, comments.reverse(), total), ctx);
+            const { output, model, promptVersion, generatedAt } = await this.ai.summarizeConsultationComments(this.buildPrompt(current, comments.reverse(), total), { ...ctx, language });
 
             const saved = await this.prisma.consultationCommentSummary.upsert({
-                where: { consultation_id: consultationId },
-                create: { consultation_id: consultationId, summary: output.summary.trim(), key_points: output.key_points, comment_count: total, model, prompt_version: promptVersion, generated_at: generatedAt },
+                where: { consultation_id_language: { consultation_id: consultationId, language } },
+                create: { consultation_id: consultationId, language, summary: output.summary.trim(), key_points: output.key_points, comment_count: total, model, prompt_version: promptVersion, generated_at: generatedAt },
                 update: { summary: output.summary.trim(), key_points: output.key_points, comment_count: total, model, prompt_version: promptVersion, generated_at: generatedAt },
             });
-            return this.toStatus(total, null, saved);
+            return this.toStatus(total, null, saved, language);
         } finally {
             await this.prisma.consultation.update({ where: { id: consultationId }, data: { summary_lock_until: null } }).catch(() => undefined);
         }
@@ -233,9 +236,11 @@ export class ConsultationCommentsService {
         commentCount: number,
         lockUntil: Date | null,
         summary: { summary: string; key_points: string[]; comment_count: number; model: string; generated_at: Date } | null,
+        language: Language,
     ) {
         const reason = this.blockReason(commentCount, lockUntil, summary);
         return {
+            language,
             summary: summary ? { summary: summary.summary, key_points: summary.key_points, comment_count: summary.comment_count, model: summary.model, generated_at: summary.generated_at } : null,
             comment_count: commentCount,
             can_generate: reason === null,

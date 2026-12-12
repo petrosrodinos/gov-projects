@@ -1,6 +1,7 @@
 import axiosInstance, { apiErrorMessage } from "@/config/api/axios";
 import { ApiRoutes } from "@/config/api/routes";
 import type { AssistantContext, AssistantMessage, Conversation } from "../interfaces/assistant.interfaces";
+import type { Language } from "@/features/user/interfaces/user.interface";
 
 export const getConversations = async (): Promise<Conversation[]> => {
   try {
@@ -34,9 +35,9 @@ export const deleteConversation = async (id: string) => {
   }
 };
 
-export const sendAssistantMessage = async ({ conversationId, content, context }: { conversationId: string; content: string; context?: AssistantContext }): Promise<AssistantMessage> => {
+export const sendAssistantMessage = async ({ conversationId, content, context, language }: { conversationId: string; content: string; context?: AssistantContext; language: Language }): Promise<AssistantMessage> => {
   try {
-    return (await axiosInstance.post(ApiRoutes.assistant.messages(conversationId), { content, context }, { timeout: 120_000 })).data;
+    return (await axiosInstance.post(ApiRoutes.assistant.messages(conversationId), { content, context, language }, { timeout: 120_000 })).data;
   } catch (error) {
     throw new Error(apiErrorMessage(error, "The assistant could not answer right now."));
   }

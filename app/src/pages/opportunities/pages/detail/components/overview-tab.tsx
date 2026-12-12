@@ -16,12 +16,13 @@ import { useCpvLabels } from "@/features/reference/hooks/use-reference";
 import type { OpportunityDetail, SupplierRef } from "@/features/opportunities/interfaces/opportunities.interfaces";
 import { AiSummaryPanel } from "./ai-summary-panel";
 import { EspdCard } from "./espd-card";
+import { officialHref } from "@/lib/official-link.utils";
 
 const Value: FC<{ value: React.ReactNode }> = ({ value }) => (value === null || value === undefined || value === "" ? <DataUnavailable /> : <>{value}</>);
 
 const OfficialLink: FC<{ url: string | null }> = ({ url }) =>
   url ? (
-    <a href={url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-0.5 text-caption text-primary hover:underline" aria-label="Official record (opens in new tab)">
+    <a href={officialHref(url)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-0.5 text-caption text-primary hover:underline" aria-label="Official record (opens in new tab)">
       Official <ExternalLink className="size-3" aria-hidden />
     </a>
   ) : null;

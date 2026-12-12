@@ -1,5 +1,5 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { AnalysisKind, Prisma } from 'generated/prisma';
+import { AnalysisKind, Language, Prisma } from 'generated/prisma';
 import { PrismaService } from '@/core/databases/prisma/prisma.service';
 import { ProcurementAiService, AiCallContext } from '@/modules/ai/procurement-ai.service';
 import { PromptVersions } from '@/modules/ai/prompts/prompts';
@@ -22,14 +22,16 @@ export class AnalysisService {
         private readonly documents: DocumentsService,
     ) {}
 
-    async getOrGenerate(opportunityId: string, kind: AnalysisKind, ctx: AiCallContext, force = false) {
+    /** One stored analysis per language: `requestedLanguage` (else the user's preference) picks which one is read or generated. */
+    async getOrGenerate(opportunityId: string, kind: AnalysisKind, ctx: AiCallContext, force = false, requestedLanguage?: Language) {
+        const language = await this.ai.resolveLanguage(ctx.userId, requestedLanguage);
         const opp = await this.prisma.opportunity.findUnique({ where: { id: opportunityId }, include: OPPORTUNITY_CONTEXT_INCLUDE });
         if (!opp) throw new NotFoundException('Opportunity not found');
         const promptVersion = kind === AnalysisKind.SUMMARY ? PromptVersions.SUMMARY : PromptVersions.REQUIREMENTS;
 
         if (!force) {
             const existing = await this.prisma.opportunityAnalysis.findUnique({
-                where: { opportunity_id_kind_source_data_version_prompt_version: { opportunity_id: opportunityId, kind, source_data_version: opp.content_hash, prompt_version: promptVersion } },
+                where: { opportunity_id_kind_language_source_data_version_prompt_version: { opportunity_id: opportunityId, kind, language, source_data_version: opp.content_hash, prompt_version: promptVersion } },
             });
             if (existing) return { ...existing, is_stale: false };
         }
@@ -42,10 +44,11 @@ export class AnalysisService {
             chunks.length ? `## Document excerpts (pages marked [p.N])\n${this.documents.formatChunks(chunks)}` : '## Document excerpts\nData unavailable — no document text could be extracted. Base the analysis on metadata only and state this.',
         ].join('\n\n');
 
-        const result = kind === AnalysisKind.SUMMARY ? await this.ai.summarizeOpportunity(prompt, ctx) : await this.ai.analyzeRequirements(prompt, ctx);
+        const taskCtx = { ...ctx, language };
+        const result = kind === AnalysisKind.SUMMARY ? await this.ai.summarizeOpportunity(prompt, taskCtx) : await this.ai.analyzeRequirements(prompt, taskCtx);
         const saved = await this.prisma.opportunityAnalysis.upsert({
-            where: { opportunity_id_kind_source_data_version_prompt_version: { opportunity_id: opportunityId, kind, source_data_version: opp.content_hash, prompt_version: result.promptVersion } },
-            create: { opportunity_id: opportunityId, kind, content: { ...result.output, documents_used: chunks.length } as unknown as Prisma.InputJsonValue, model: result.model, prompt_version: result.promptVersion, source_data_version: opp.content_hash, generated_at: result.generatedAt },
+            where: { opportunity_id_kind_language_source_data_version_prompt_version: { opportunity_id: opportunityId, kind, language, source_data_version: opp.content_hash, prompt_version: result.promptVersion } },
+            create: { opportunity_id: opportunityId, kind, language, content: { ...result.output, documents_used: chunks.length } as unknown as Prisma.InputJsonValue, model: result.model, prompt_version: result.promptVersion, source_data_version: opp.content_hash, generated_at: result.generatedAt },
             update: { content: { ...result.output, documents_used: chunks.length } as unknown as Prisma.InputJsonValue, model: result.model, generated_at: result.generatedAt },
         });
         return { ...saved, is_stale: false };

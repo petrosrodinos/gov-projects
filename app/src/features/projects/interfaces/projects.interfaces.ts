@@ -1,4 +1,5 @@
 import type { FilterGroup, MatchFactor, MatchStatus, OpportunityListItem, ProcurementStage, RiskLevel, UserRef } from "@/features/procurement/interfaces/procurement.interfaces";
+import type { Language } from "@/features/user/interfaces/user.interface";
 
 export const ProjectStatuses = { ACTIVE: "ACTIVE", PAUSED: "PAUSED", ARCHIVED: "ARCHIVED" } as const;
 export type ProjectStatus = (typeof ProjectStatuses)[keyof typeof ProjectStatuses];
@@ -83,6 +84,8 @@ export interface ProjectMatch {
   generated_by_ai: boolean;
   breakdown: { factors: MatchFactor[]; semantic_similarity: number | null };
   explanation: MatchExplanation | null;
+  /** Language the AI explanation is written in (null until explained). */
+  explanation_language: Language | null;
   generated_at: string;
   opportunity: OpportunityListItem;
 }

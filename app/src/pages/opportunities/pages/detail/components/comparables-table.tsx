@@ -8,6 +8,7 @@ import { formatDate } from "@/lib/format";
 import { getDropdownOptionLabel } from "@/lib/dropdown-option-label.utils";
 import { ComparableTypeOptions } from "@/config/constants/dropdowns/procurement/opportunity-detail.options";
 import type { ComparableType } from "@/features/opportunities/interfaces/opportunities.interfaces";
+import { officialHref } from "@/lib/official-link.utils";
 
 export interface ComparableRow {
   id: string;
@@ -49,7 +50,7 @@ export const ComparablesTable: FC<{ rows: ComparableRow[] }> = ({ rows }) => (
               <span>{getDropdownOptionLabel(ComparableTypeOptions, r.type)}</span>
               <span className="font-code">{r.reference_number}</span>
               {r.official_url && (
-                <a href={r.official_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center text-primary hover:underline" aria-label="Official record">
+                <a href={officialHref(r.official_url)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center text-primary hover:underline" aria-label="Official record">
                   <ExternalLink className="size-3" />
                 </a>
               )}

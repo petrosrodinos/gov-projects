@@ -4,6 +4,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { MessageCircleQuestion, Quote, Sparkles } from "lucide-react";
 import { SectionCard } from "@/components/ui/section-card";
 import { AiPanel } from "@/components/ui/ai-panel";
+import { AiLanguagePicker } from "@/components/ui/ai-language-picker";
+import { useAiLanguage } from "@/hooks/use-ai-language";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
@@ -18,11 +20,12 @@ const ALL = "all";
 /** "Ask the documents": grounded Q&A with quoted page references. */
 export const DocumentQa: FC<{ opportunityId: string; documents: OpportunityDocument[] }> = ({ opportunityId, documents }) => {
   const ask = useAskOpportunityDocuments();
+  const [language, setLanguage] = useAiLanguage();
   const form = useForm<DocumentQuestionFormValues>({ resolver: zodResolver(documentQuestionSchema), defaultValues: { question: "", document_id: ALL } });
   const askable = documents.filter((d) => d.text_status !== "UNSUPPORTED");
   const answer = ask.data;
 
-  const onSubmit = (v: DocumentQuestionFormValues) => ask.mutate({ id: opportunityId, question: v.question.trim(), document_id: v.document_id === ALL ? undefined : v.document_id });
+  const onSubmit = (v: DocumentQuestionFormValues) => ask.mutate({ id: opportunityId, question: v.question.trim(), document_id: v.document_id === ALL ? undefined : v.document_id, language });
 
   return (
     <SectionCard title="Ask the documents" description="Answers are grounded in the extracted document text and quote the pages they rely on.">
@@ -73,6 +76,7 @@ export const DocumentQa: FC<{ opportunityId: string; documents: OpportunityDocum
                 </FormItem>
               )}
             />
+            <AiLanguagePicker value={language} onChange={setLanguage} disabled={ask.isPending} label="Answer language" className="h-9 self-start sm:self-auto" />
             <Button type="submit" variant="ai" loading={ask.isPending} className="sm:w-auto">
               {!ask.isPending && <Sparkles />} {ask.isPending ? "Reading documents…" : "Ask"}
             </Button>

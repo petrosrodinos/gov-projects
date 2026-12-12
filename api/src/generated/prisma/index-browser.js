@@ -127,6 +127,7 @@ exports.Prisma.UserScalarFieldEnum = {
   password: 'password',
   full_name: 'full_name',
   role: 'role',
+  language: 'language',
   is_active: 'is_active',
   last_login_at: 'last_login_at',
   created_at: 'created_at',
@@ -440,6 +441,7 @@ exports.Prisma.ConsultationCommentScalarFieldEnum = {
 exports.Prisma.ConsultationCommentSummaryScalarFieldEnum = {
   id: 'id',
   consultation_id: 'consultation_id',
+  language: 'language',
   summary: 'summary',
   key_points: 'key_points',
   comment_count: 'comment_count',
@@ -580,6 +582,7 @@ exports.Prisma.OpportunityAnalysisScalarFieldEnum = {
   id: 'id',
   opportunity_id: 'opportunity_id',
   kind: 'kind',
+  language: 'language',
   content: 'content',
   model: 'model',
   prompt_version: 'prompt_version',
@@ -590,6 +593,7 @@ exports.Prisma.OpportunityAnalysisScalarFieldEnum = {
 exports.Prisma.DocumentAnalysisScalarFieldEnum = {
   id: 'id',
   document_id: 'document_id',
+  language: 'language',
   content: 'content',
   model: 'model',
   prompt_version: 'prompt_version',
@@ -653,6 +657,7 @@ exports.Prisma.OpportunityMatchScalarFieldEnum = {
   ai_score: 'ai_score',
   breakdown: 'breakdown',
   explanation: 'explanation',
+  explanation_language: 'explanation_language',
   risk_level: 'risk_level',
   status: 'status',
   generated_by_ai: 'generated_by_ai',
@@ -720,6 +725,7 @@ exports.Prisma.BidAnalysisScalarFieldEnum = {
   strengths: 'strengths',
   risks: 'risks',
   recommendation: 'recommendation',
+  language: 'language',
   generated_by_ai: 'generated_by_ai',
   model: 'model',
   prompt_version: 'prompt_version',
@@ -748,6 +754,7 @@ exports.Prisma.PriceAnalysisScalarFieldEnum = {
   range_high: 'range_high',
   confidence: 'confidence',
   reasoning: 'reasoning',
+  language: 'language',
   override_price: 'override_price',
   override_reason: 'override_reason',
   overridden_by_id: 'overridden_by_id',
@@ -767,6 +774,7 @@ exports.Prisma.ProposalScalarFieldEnum = {
   title: 'title',
   status: 'status',
   current_version: 'current_version',
+  language: 'language',
   price: 'price',
   created_at: 'created_at',
   updated_at: 'updated_at'
@@ -978,6 +986,11 @@ exports.AuthRole = exports.$Enums.AuthRole = {
   ADMIN: 'ADMIN',
   SUPER_ADMIN: 'SUPER_ADMIN',
   SUPPORT: 'SUPPORT'
+};
+
+exports.Language = exports.$Enums.Language = {
+  el: 'el',
+  en: 'en'
 };
 
 exports.DocumentType = exports.$Enums.DocumentType = {

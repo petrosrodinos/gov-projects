@@ -209,6 +209,12 @@ enum AnalysisKind {
   REQUIREMENTS
 }
 
+/// Supported languages: the user's UI/AI preference and the language each AI generation was written in.
+enum Language {
+  el
+  en
+}
+
 enum CommentKind {
   COMMENT
   NOTE
@@ -231,6 +237,8 @@ model User {
   password      String
   full_name     String?
   role          AuthRole
+  /// Preferred language for the UI and the default for AI generations. Greek for everyone unless changed.
+  language      Language  @default(el)
   is_active     Boolean   @default(true)
   last_login_at DateTime?
   created_at    DateTime  @default(now())
@@ -727,13 +735,13 @@ model Consultation {
   created_at         DateTime           @default(now())
   updated_at         DateTime           @updatedAt
 
-  authority       Authority?                  @relation(fields: [authority_id], references: [id])
-  opportunity     Opportunity?                @relation(fields: [opportunity_id], references: [id], onDelete: SetNull)
-  source_records  SourceRecord[]
-  documents       ProcurementDocument[]
-  comments        ConsultationComment[]
-  comment_summary ConsultationCommentSummary?
-  trackings       OpportunityTracking[]
+  authority         Authority?                   @relation(fields: [authority_id], references: [id])
+  opportunity       Opportunity?                 @relation(fields: [opportunity_id], references: [id], onDelete: SetNull)
+  source_records    SourceRecord[]
+  documents         ProcurementDocument[]
+  comments          ConsultationComment[]
+  comment_summaries ConsultationCommentSummary[]
+  trackings         OpportunityTracking[]
 
   @@unique([source_code, source_record_id])
   @@index([status, comment_deadline])
@@ -766,7 +774,9 @@ model ConsultationComment {
 /// it is public-data analysis that every user reads, and one row per consultation caps generation cost.
 model ConsultationCommentSummary {
   id              String   @id @default(uuid())
-  consultation_id String   @unique
+  consultation_id String
+  /// One summary per consultation and language.
+  language        Language @default(en)
   summary         String
   key_points      String[] @default([])
   /// How many public comments the summary was generated from. A new summary is only allowed once the live count differs.
@@ -778,6 +788,7 @@ model ConsultationCommentSummary {
 
   consultation Consultation @relation(fields: [consultation_id], references: [id], onDelete: Cascade)
 
+  @@unique([consultation_id, language])
   @@map("consultation_comment_summaries")
 }
 
@@ -990,6 +1001,7 @@ model OpportunityAnalysis {
   id                  String       @id @default(uuid())
   opportunity_id      String
   kind                AnalysisKind
+  language            Language     @default(en)
   content             Json
   model               String
   prompt_version      String
@@ -998,7 +1010,7 @@ model OpportunityAnalysis {
 
   opportunity Opportunity @relation(fields: [opportunity_id], references: [id], onDelete: Cascade)
 
-  @@unique([opportunity_id, kind, source_data_version, prompt_version])
+  @@unique([opportunity_id, kind, language, source_data_version, prompt_version])
   @@index([opportunity_id, kind])
   @@map("opportunity_analyses")
 }
@@ -1006,6 +1018,7 @@ model OpportunityAnalysis {
 model DocumentAnalysis {
   id                  String   @id @default(uuid())
   document_id         String
+  language            Language @default(en)
   content             Json
   model               String
   prompt_version      String
@@ -1014,7 +1027,7 @@ model DocumentAnalysis {
 
   document ProcurementDocument @relation(fields: [document_id], references: [id], onDelete: Cascade)
 
-  @@unique([document_id, source_data_version, prompt_version])
+  @@unique([document_id, language, source_data_version, prompt_version])
   @@map("document_analyses")
 }
 
@@ -1098,24 +1111,26 @@ model SavedSearch {
 }
 
 model OpportunityMatch {
-  id                  String      @id @default(uuid())
-  organization_id     String
-  project_id          String
-  opportunity_id      String
-  score               Int // final 0–100
-  rule_score          Int
-  ai_score            Int?
-  breakdown           Json // per-factor scores (cpv, keywords, budget, geography, deadline, capability)
-  explanation         Json? // AI: why, requirements, risks, missing requirements
-  risk_level          String? // LOW | MEDIUM | HIGH
-  status              MatchStatus @default(NEW)
-  generated_by_ai     Boolean     @default(false)
-  model               String?
-  generated_at        DateTime    @default(now())
-  source_data_version String
-  notified_at         DateTime?
-  created_at          DateTime    @default(now())
-  updated_at          DateTime    @updatedAt
+  id                   String      @id @default(uuid())
+  organization_id      String
+  project_id           String
+  opportunity_id       String
+  score                Int // final 0–100
+  rule_score           Int
+  ai_score             Int?
+  breakdown            Json // per-factor scores (cpv, keywords, budget, geography, deadline, capability)
+  explanation          Json? // AI: why, requirements, risks, missing requirements
+  /// Language the AI explanation was written in (null until explained).
+  explanation_language Language?
+  risk_level           String? // LOW | MEDIUM | HIGH
+  status               MatchStatus @default(NEW)
+  generated_by_ai      Boolean     @default(false)
+  model                String?
+  generated_at         DateTime    @default(now())
+  source_data_version  String
+  notified_at          DateTime?
+  created_at           DateTime    @default(now())
+  updated_at           DateTime    @updatedAt
 
   organization Organization @relation(fields: [organization_id], references: [id], onDelete: Cascade)
   project      Project      @relation(fields: [project_id], references: [id], onDelete: Cascade)
@@ -1215,6 +1230,7 @@ model BidAnalysis {
   strengths           String[]    @default([])
   risks               String[]    @default([])
   recommendation      String
+  language            Language    @default(en)
   generated_by_ai     Boolean     @default(true)
   model               String
   prompt_version      String
@@ -1251,6 +1267,7 @@ model PriceAnalysis {
   range_high            Float?
   confidence            Int? // 0–100
   reasoning             String
+  language              Language  @default(en)
   override_price        Float?
   override_reason       String?
   overridden_by_id      String?
@@ -1277,6 +1294,8 @@ model Proposal {
   title           String
   status          ProposalStatus @default(DRAFT)
   current_version Int            @default(1)
+  /// Language the AI drafts sections in.
+  language        Language       @default(en)
   price           Float?
   created_at      DateTime       @default(now())
   updated_at      DateTime       @updatedAt

@@ -1,4 +1,5 @@
 import type { ConsultationStatus, DocumentTextStatus, Paginated, ProcurementStatus } from "@/features/procurement/interfaces/procurement.interfaces";
+import type { Language } from "@/features/user/interfaces/user.interface";
 
 export type { Paginated };
 
@@ -69,6 +70,8 @@ export type CommentSummaryBlockReason = "NO_COMMENTS" | "TOO_FEW_COMMENTS" | "UP
 
 /** GET/POST /consultations/:id/comment-summary: the shared AI summary and whether a new one may be generated. */
 export interface ConsultationCommentSummaryStatus {
+  /** Language of this summary: each language has its own stored summary and generation rules. */
+  language: Language;
   summary: { summary: string; key_points: string[]; comment_count: number; model: string; generated_at: string } | null;
   /** Public comments known at the last sync. */
   comment_count: number;

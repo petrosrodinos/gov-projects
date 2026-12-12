@@ -5,8 +5,9 @@ import { z } from 'zod';
 import { ProposalStatus } from 'generated/prisma';
 import { paginationFields } from '@/shared/utils/pagination/pagination.utils';
 import { ProposalSectionKeys } from '@/modules/ai/schemas/ai-output.schemas';
+import { AiLanguageDto } from '@/modules/ai/dto/ai-language.dto';
 
-export class CreateProposalDto {
+export class CreateProposalDto extends AiLanguageDto {
     @ApiProperty()
     @IsUUID()
     opportunity_id: string;
@@ -96,7 +97,7 @@ export class UpdateProposalDto {
     status?: ProposalStatus;
 }
 
-export class RegenerateSectionDto {
+export class RegenerateSectionDto extends AiLanguageDto {
     @ApiProperty({ required: false, example: 'Make it more concise and emphasise our ISO 27001 certification' })
     @IsOptional()
     @IsString()

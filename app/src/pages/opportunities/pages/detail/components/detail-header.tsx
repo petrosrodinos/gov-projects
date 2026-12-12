@@ -5,14 +5,21 @@ import { PageHeader } from "@/components/ui/page-header";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { ProvenanceLine } from "@/components/ui/provenance-line";
 import { Button } from "@/components/ui/button";
+import { SaveButton } from "@/components/ui/save-button";
+import { useUpdateOpportunityTracking } from "@/features/opportunities/hooks/use-opportunities";
+import { useCanEdit } from "@/pages/opportunities/hooks/use-can-edit";
 import { Routes } from "@/routes/routes";
 import { getDropdownOptionLabel } from "@/lib/dropdown-option-label.utils";
 import { ProcurementStageFormOptions, SourceCodeOptions } from "@/config/constants/dropdowns/procurement/procurement-type-form.options";
 import { getRegionLabel } from "@/config/constants/dropdowns/shared/region.options";
 import type { OpportunityDetail } from "@/features/opportunities/interfaces/opportunities.interfaces";
+import { officialHref } from "@/lib/official-link.utils";
 
 /** Status badge · title · authority link · provenance line per source record + official link. */
 export const DetailHeader: FC<{ opportunity: OpportunityDetail }> = ({ opportunity: o }) => {
+  const canEdit = useCanEdit();
+  const tracking = useUpdateOpportunityTracking();
+  const saved = !!o.tracking?.is_saved;
   const location = [o.city ?? o.authority?.city, getRegionLabel(o.region_code)].filter(Boolean).join(", ");
   const records = o.source_records.length
     ? o.source_records
@@ -52,13 +59,16 @@ export const DetailHeader: FC<{ opportunity: OpportunityDetail }> = ({ opportuni
           </span>
         }
         actions={
-          o.official_url && (
-            <Button asChild variant="outline">
-              <a href={o.official_url} target="_blank" rel="noopener noreferrer">
-                View on official portal <ExternalLink />
-              </a>
-            </Button>
-          )
+          <div className="flex items-center gap-2">
+            <SaveButton variant="icon" itemLabel="opportunity" saved={saved} disabled={!canEdit} loading={tracking.isPending && tracking.variables?.is_saved !== undefined} onToggle={() => tracking.mutate({ id: o.id, is_saved: !saved })} />
+            {o.official_url && (
+              <Button asChild variant="outline">
+                <a href={officialHref(o.official_url)} target="_blank" rel="noopener noreferrer">
+                  View on official portal <ExternalLink />
+                </a>
+              </Button>
+            )}
+          </div>
         }
       />
       <div className="space-y-0.5">

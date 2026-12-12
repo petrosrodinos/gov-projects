@@ -29,6 +29,7 @@ import { SectionEditor } from "./components/section-editor";
 import { RegenerateSectionDialog, SaveVersionDialog } from "./components/proposal-dialogs";
 import { VersionHistory } from "./components/version-history";
 import { AttachmentsPanel } from "./components/attachments-panel";
+import { officialHref } from "@/lib/official-link.utils";
 
 const ProposalDetailPage: FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -184,7 +185,7 @@ const ProposalDetailPage: FC = () => {
                 <Money value={data.opportunity.estimated_value} />
               </div>
               {data.opportunity.official_url && (
-                <a href={data.opportunity.official_url} target="_blank" rel="noopener noreferrer" className="inline-block text-[13px] text-primary hover:underline">
+                <a href={officialHref(data.opportunity.official_url)} target="_blank" rel="noopener noreferrer" className="inline-block text-[13px] text-primary hover:underline">
                   Official notice ↗
                 </a>
               )}
@@ -200,11 +201,12 @@ const ProposalDetailPage: FC = () => {
         sectionTitle={regenSection?.title ?? ""}
         hasManualEdits={!!regenSection && !regenSection.generated_by_ai && !!regenSection.content.trim()}
         isPending={regenerate.isPending}
+        defaultLanguage={data.language}
         onClose={() => setRegenTarget(null)}
         onSubmit={(values) =>
           regenTarget &&
           regenerate.mutate(
-            { id, key: regenTarget, instructions: values.instructions || undefined },
+            { id, key: regenTarget, instructions: values.instructions || undefined, language: values.language },
             {
               onSuccess: (section) => {
                 draft.replaceSection(section);

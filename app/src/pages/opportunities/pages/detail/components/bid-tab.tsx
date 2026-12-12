@@ -1,6 +1,9 @@
 import { useState, type FC } from "react";
 import { Gavel, RefreshCw, Sparkles } from "lucide-react";
 import { AiList, AiPanel } from "@/components/ui/ai-panel";
+import { AiLanguagePicker } from "@/components/ui/ai-language-picker";
+import { useAiLanguage } from "@/hooks/use-ai-language";
+import { getLanguageLabel } from "@/config/constants/dropdowns/users/language.options";
 import { DecisionBadge } from "@/components/ui/decision-badge";
 import { ScorePill } from "@/components/ui/score-pill";
 import { ExplainWhy, FactorBreakdown } from "@/components/ui/explain-why";
@@ -82,10 +85,21 @@ export const BidTab: FC<{ opportunity: OpportunityDetail }> = ({ opportunity }) 
   const running = useIsOpportunityMutating(OpportunityMutationKeys.bidAnalysis(opportunity.id));
   const [projectId, setProjectId] = useState<string>(opportunity.matches[0]?.project.id ?? AUTO);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [language, setLanguage] = useAiLanguage();
   const projectName = (id: string | null) => projects.find((p) => p.id === id)?.name ?? opportunity.matches.find((m) => m.project.id === id)?.project.name;
 
   const list = analyses ?? [];
-  const current = list.find((x) => x.id === selectedId) ?? list[0];
+  // The picker chooses the language of the next run and which analysis is shown: the latest one in that language.
+  const current = list.find((x) => x.id === selectedId && x.language === language) ?? list.find((x) => x.language === language);
+  const pickLanguage = (next: typeof language) => {
+    setLanguage(next);
+    setSelectedId(null);
+  };
+  const showAnalysis = (a: BidAnalysis) => {
+    setLanguage(a.language);
+    setSelectedId(a.id);
+  };
+  const picker = <AiLanguagePicker value={language} onChange={pickLanguage} disabled={running} label="Bid analysis language" />;
 
   const controls = canEdit && opportunity.is_biddable && (
     <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
@@ -102,7 +116,7 @@ export const BidTab: FC<{ opportunity: OpportunityDetail }> = ({ opportunity }) 
           ))}
         </SelectContent>
       </Select>
-      <Button type="button" variant="ai" loading={running} onClick={() => create.mutate(projectId === AUTO ? undefined : projectId, { onSuccess: () => setSelectedId(null) })}>
+      <Button type="button" variant="ai" loading={running} onClick={() => create.mutate({ projectId: projectId === AUTO ? undefined : projectId, language }, { onSuccess: () => setSelectedId(null) })}>
         {!running && (current ? <RefreshCw /> : <Sparkles />)} {running ? "Analyzing…" : current ? "Run again" : "Run bid analysis"}
       </Button>
     </div>
@@ -122,9 +136,12 @@ export const BidTab: FC<{ opportunity: OpportunityDetail }> = ({ opportunity }) 
         <div className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="text-[13px] text-muted-foreground">
-              {current.id === list[0]?.id ? "Latest analysis" : "Earlier analysis"} · {formatDateTime(current.generated_at)}
+              {current.id === list.find((x) => x.language === language)?.id ? "Latest analysis" : "Earlier analysis"} · {formatDateTime(current.generated_at)}
             </p>
-            {controls}
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+              {picker}
+              {controls}
+            </div>
           </div>
           {running && <AiSkeleton />}
           <BidAnalysisPanel a={current} projectName={projectName(current.project_id)} />
@@ -133,9 +150,14 @@ export const BidTab: FC<{ opportunity: OpportunityDetail }> = ({ opportunity }) 
         <div className="rounded-lg border border-border bg-card">
           <EmptyState
             icon={Gavel}
-            title="No bid analysis yet"
+            title={list.length ? `No bid analysis in ${getLanguageLabel(language)} yet` : "No bid analysis yet"}
             description="AI weighs requirements, your organization profile, historical competition and deadline into a Bid / Review / No-bid recommendation with an explained score."
-            action={controls || undefined}
+            action={
+              <div className="flex flex-col items-center gap-2 sm:flex-row">
+                {picker}
+                {controls}
+              </div>
+            }
           />
         </div>
       )}
@@ -147,21 +169,23 @@ export const BidTab: FC<{ opportunity: OpportunityDetail }> = ({ opportunity }) 
               <TableRow className="hover:bg-transparent">
                 <TableHead>Generated</TableHead>
                 <TableHead>AI suggestion</TableHead>
+                <TableHead>Language</TableHead>
                 <TableHead className="text-right">Score</TableHead>
                 <TableHead>Requested by</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {list.map((x) => (
-                <TableRow key={x.id} data-state={x.id === current?.id ? "selected" : undefined} className="cursor-pointer data-[state=selected]:bg-primary-soft" onClick={() => setSelectedId(x.id)}>
+                <TableRow key={x.id} data-state={x.id === current?.id ? "selected" : undefined} className="cursor-pointer data-[state=selected]:bg-primary-soft" onClick={() => showAnalysis(x)}>
                   <TableCell className="whitespace-nowrap text-[13px] tabular-nums">
-                    <button type="button" className="hover:underline focus-visible:underline focus-visible:outline-none" onClick={() => setSelectedId(x.id)}>
+                    <button type="button" className="hover:underline focus-visible:underline focus-visible:outline-none" onClick={() => showAnalysis(x)}>
                       {formatDateTime(x.generated_at)}
                     </button>
                   </TableCell>
                   <TableCell>
                     <DecisionBadge decision={x.decision} />
                   </TableCell>
+                  <TableCell className="text-[13px] text-muted-foreground">{getLanguageLabel(x.language)}</TableCell>
                   <TableCell className="text-right">
                     <ScorePill score={x.score} className="items-end" />
                   </TableCell>

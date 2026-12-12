@@ -26,6 +26,7 @@ import { useGetProjects } from "@/features/projects/hooks/use-projects";
 import { useCpvLabels } from "@/features/reference/hooks/use-reference";
 import type { ConsultationListItem, ConsultationQuery } from "@/features/consultations/interfaces/consultations.interfaces";
 import { ConsultationSaveButton } from "./components/consultation-save-button";
+import { officialHref } from "@/lib/official-link.utils";
 
 const DEFAULT_STATUS = "OPEN";
 const csv = (v: string | null) => (v ? v.split(",").filter(Boolean) : []);
@@ -231,7 +232,7 @@ const ConsultationsPage: FC = () => {
                         <div className="flex items-center gap-1">
                           <ConsultationSaveButton id={c.id} saved={!!c.tracking?.is_saved} />
                           {c.official_url && (
-                            <a href={c.official_url} target="_blank" rel="noopener noreferrer" className="inline-flex p-1.5 text-primary" aria-label={`Open ${c.title} on the official portal`}>
+                            <a href={officialHref(c.official_url)} target="_blank" rel="noopener noreferrer" className="inline-flex p-1.5 text-primary" aria-label={`Open ${c.title} on the official portal`}>
                               <ExternalLink className="size-4" />
                             </a>
                           )}

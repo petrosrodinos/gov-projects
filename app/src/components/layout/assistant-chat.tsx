@@ -6,6 +6,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Markdown } from "@/components/ui/markdown";
 import { AI_DISCLAIMER } from "@/components/ui/ai-panel";
+import { AiLanguagePicker } from "@/components/ui/ai-language-picker";
+import { useAiLanguage } from "@/hooks/use-ai-language";
 import { useConversation, useCreateConversation, useSendAssistantMessage } from "@/features/assistant/hooks/use-assistant";
 import type { AssistantCitation, AssistantContext, AssistantMessage } from "@/features/assistant/interfaces/assistant.interfaces";
 import { Routes } from "@/routes/routes";
@@ -117,6 +119,7 @@ export function AssistantChat({ conversationId, onConversationChange, context, o
   const { data: conversation, isLoading } = useConversation(conversationId);
   const create = useCreateConversation();
   const send = useSendAssistantMessage();
+  const [language, setLanguage] = useAiLanguage();
   const scrollRef = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
   const askedInitial = useRef(false);
@@ -139,7 +142,7 @@ export function AssistantChat({ conversationId, onConversationChange, context, o
         id = conv.id;
         onConversationChange(id);
       }
-      await send.mutateAsync({ conversationId: id, content: text, context: { project_id: context.project_id, opportunity_id: context.opportunity_id } });
+      await send.mutateAsync({ conversationId: id, content: text, context: { project_id: context.project_id, opportunity_id: context.opportunity_id }, language });
     } finally {
       setPending(null);
     }
@@ -220,6 +223,10 @@ export function AssistantChat({ conversationId, onConversationChange, context, o
         )}
       </div>
       <form onSubmit={onSubmit} className="border-t p-3">
+        <div className="mb-2 flex items-center justify-between gap-2">
+          <span className="text-caption text-muted-foreground">Answer language</span>
+          <AiLanguagePicker value={language} onChange={setLanguage} disabled={send.isPending} label="Answer language" />
+        </div>
         <div className="flex items-end gap-2 rounded-lg border border-input bg-card p-2 focus-within:border-primary">
           <Textarea
             value={draft}

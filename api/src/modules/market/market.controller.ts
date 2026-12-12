@@ -1,9 +1,10 @@
-import { Body, Controller, Get, HttpCode, Param, ParseUUIDPipe, Patch, Post, Query, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Param, ParseEnumPipe, ParseUUIDPipe, Patch, Post, Query, UseGuards } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 import { ApiBearerAuth, ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { JwtGuard } from '@/shared/guards/jwt.guard';
 import { OrgGuard } from '@/shared/guards/org.guard';
-import { OrgRole } from 'generated/prisma';
+import { Language, OrgRole } from 'generated/prisma';
+import { AiLanguageDto } from '@/modules/ai/dto/ai-language.dto';
 import { OrgRoles } from '@/shared/decorators/org-roles.decorator';
 import { CurrentOrg } from '@/shared/decorators/current-org.decorator';
 import { CurrentUser } from '@/shared/decorators/current-user.decorator';
@@ -80,8 +81,8 @@ export class MarketController {
 
     @Get('consultations/:id/comment-summary')
     @ApiOperation({ summary: 'Shared AI summary of the consultation comments, and whether a new one may be generated' })
-    consultationCommentSummary(@Param('id', ParseUUIDPipe) id: string) {
-        return this.consultationComments.getSummaryStatus(id);
+    consultationCommentSummary(@Param('id', ParseUUIDPipe) id: string, @CurrentUser('id') userId: string, @Query('language', new ParseEnumPipe(Language, { optional: true })) language?: Language) {
+        return this.consultationComments.getSummaryStatus(id, userId, language);
     }
 
     @Post('consultations/:id/comment-summary')
@@ -89,8 +90,8 @@ export class MarketController {
     @OrgRoles(OrgRole.MEMBER)
     @Throttle({ default: { limit: 5, ttl: 60_000 } })
     @ApiOperation({ summary: 'Generate the shared AI summary of the consultation comments (refused unless the comment count changed)' })
-    generateConsultationCommentSummary(@Param('id', ParseUUIDPipe) id: string, @CurrentOrg('id') orgId: string, @CurrentUser('id') userId: string) {
-        return this.consultationComments.generateSummary(id, { organizationId: orgId, userId });
+    generateConsultationCommentSummary(@Param('id', ParseUUIDPipe) id: string, @CurrentOrg('id') orgId: string, @CurrentUser('id') userId: string, @Body() dto: AiLanguageDto) {
+        return this.consultationComments.generateSummary(id, { organizationId: orgId, userId }, dto?.language);
     }
 
     @Get('historical/contracts')

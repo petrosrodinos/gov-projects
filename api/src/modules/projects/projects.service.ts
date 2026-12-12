@@ -1,5 +1,5 @@
 import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
-import { MatchStatus, OrgRole, Prisma, ProcurementStatus, ProjectStatus } from 'generated/prisma';
+import { Language, MatchStatus, OrgRole, Prisma, ProcurementStatus, ProjectStatus } from 'generated/prisma';
 import { PrismaService } from '@/core/databases/prisma/prisma.service';
 import { OrgContext, hasOrgRole } from '@/shared/interfaces/org-context.interface';
 import { paginate, skipTake } from '@/shared/utils/pagination/pagination.utils';
@@ -28,7 +28,8 @@ export class ProjectsService {
     ) {}
 
     /** AI-proposes every project field from a plain-language objective. Output is validated against reference data. */
-    async suggest(orgId: string, userId: string, prompt: string, rawCurrent?: Record<string, unknown>) {
+    async suggest(orgId: string, userId: string, prompt: string, rawCurrent?: Record<string, unknown>, requestedLanguage?: Language) {
+        const language = await this.ai.resolveLanguage(userId, requestedLanguage);
         const current = this.sanitizeCurrent(rawCurrent);
         const org = await this.prisma.organization.findUnique({
             where: { id: orgId },
@@ -45,7 +46,7 @@ export class ProjectsService {
             ...(current.summary ? [`Already entered by the user (kept as is; propose only complementary additions):\n${current.summary}`] : []),
         ].join('\n');
 
-        const { output } = await this.ai.suggestProject(context, { organizationId: orgId, userId });
+        const { output } = await this.ai.suggestProject(context, { organizationId: orgId, userId, language });
         const cpvs = await this.organizations.validCpvCodes(output.cpv_codes);
         const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, Math.round(n)));
         const min = output.min_budget != null && output.min_budget >= 0 ? output.min_budget : null;
@@ -260,7 +261,7 @@ export class ProjectsService {
                 where,
                 orderBy: [orderBy, { created_at: 'desc' }],
                 ...skipTake(query.page, query.limit),
-                select: { id: true, score: true, rule_score: true, ai_score: true, risk_level: true, status: true, generated_by_ai: true, breakdown: true, explanation: true, generated_at: true, opportunity: { select: opportunityListSelect(orgId) } },
+                select: { id: true, score: true, rule_score: true, ai_score: true, risk_level: true, status: true, generated_by_ai: true, breakdown: true, explanation: true, explanation_language: true, generated_at: true, opportunity: { select: opportunityListSelect(orgId) } },
             }),
             this.prisma.opportunityMatch.count({ where }),
         ]);
@@ -274,10 +275,10 @@ export class ProjectsService {
         return { success: true };
     }
 
-    async explainMatch(orgId: string, projectId: string, matchId: string, userId: string) {
+    async explainMatch(orgId: string, projectId: string, matchId: string, userId: string, language?: Language) {
         const match = await this.prisma.opportunityMatch.findFirst({ where: { id: matchId, project_id: projectId, organization_id: orgId } });
         if (!match) throw new NotFoundException('Match not found');
-        return this.matching.refineWithAi(matchId, { userId });
+        return this.matching.refineWithAi(matchId, { userId, language: await this.ai.resolveLanguage(userId, language) });
     }
 
     private async matchStats(projectIds: string[]) {

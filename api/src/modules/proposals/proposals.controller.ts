@@ -58,7 +58,7 @@ export class ProposalsController {
     @Throttle({ default: { limit: 20, ttl: 60_000 } })
     @ApiOperation({ summary: 'Regenerate one section with AI (not saved until a version is saved)' })
     regenerate(@CurrentOrg() org: OrgContext, @CurrentUser('id') userId: string, @Param('id', ParseUUIDPipe) id: string, @Param('key') key: string, @Body() dto: RegenerateSectionDto) {
-        return this.proposals.regenerateSection(org, userId, id, key, dto?.instructions);
+        return this.proposals.regenerateSection(org, userId, id, key, dto?.instructions, dto?.language);
     }
 
     @Get(':id/export')

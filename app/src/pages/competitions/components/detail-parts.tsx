@@ -13,6 +13,7 @@ import { Routes } from "@/routes/routes";
 import { useCpvLabels } from "@/features/reference/hooks/use-reference";
 import type { AuthorityFull, NamedRef, SourceRecordRef } from "@/features/historical/interfaces/historical.interfaces";
 import type { ProcurementStatus } from "@/features/procurement/interfaces/procurement.interfaces";
+import { officialHref } from "@/lib/official-link.utils";
 
 export const DetailCard: FC<{ title: string; icon?: React.ElementType; children: ReactNode; className?: string; actions?: ReactNode }> = ({ title, icon: Icon, children, className, actions }) => (
   <section className={cn("min-w-0 rounded-lg border border-border bg-card p-5", className)} aria-label={title}>
@@ -127,7 +128,7 @@ export const OfficialDocumentsCard: FC<{ links: { label: string; url: string | n
         <ul className="space-y-1.5">
           {available.map((l) => (
             <li key={l.label}>
-              <a href={l.url!} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-sm text-primary hover:underline">
+              <a href={officialHref(l.url!)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-sm text-primary hover:underline">
                 {l.label} <ExternalLink className="size-3.5" aria-hidden />
               </a>
             </li>

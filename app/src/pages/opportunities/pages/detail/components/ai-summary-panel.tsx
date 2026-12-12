@@ -1,6 +1,8 @@
 import type { FC } from "react";
 import { RefreshCw, Sparkles } from "lucide-react";
 import { AiList, AiPanel } from "@/components/ui/ai-panel";
+import { AiLanguagePicker } from "@/components/ui/ai-language-picker";
+import { useAiLanguage } from "@/hooks/use-ai-language";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { SectionCard } from "@/components/ui/section-card";
@@ -24,20 +26,27 @@ const Block: FC<{ title: string; children: React.ReactNode }> = ({ title, childr
   </div>
 );
 
-/** AI summary: shown when it exists; generated only on explicit click (never on page load). */
+/**
+ * AI summary: shown when it exists; generated only on explicit click (never on page load). Each language is stored
+ * separately: the picker shows the summary in that language, or offers to generate it.
+ */
 export const AiSummaryPanel: FC<{ opportunity: OpportunityDetail }> = ({ opportunity }) => {
+  const [language, setLanguage] = useAiLanguage();
   const run = useRunOpportunitySummary(opportunity.id);
   const running = useIsOpportunityMutating(OpportunityMutationKeys.summary(opportunity.id));
-  const analysis = opportunity.analysis.summary;
+  const analysis = opportunity.analysis.summary[language];
 
   if (running && !analysis) return <AiSkeleton />;
 
   if (!analysis) {
     return (
       <SectionCard title="AI summary" description="A plain-language summary of the notice and its documents, with risks and next steps.">
-        <Button type="button" variant="ai" onClick={() => run.mutate(false)}>
-          <Sparkles /> Summarize
-        </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          <AiLanguagePicker value={language} onChange={setLanguage} label="Summary language" />
+          <Button type="button" variant="ai" onClick={() => run.mutate({ language })}>
+            <Sparkles /> Summarize
+          </Button>
+        </div>
       </SectionCard>
     );
   }
@@ -49,8 +58,11 @@ export const AiSummaryPanel: FC<{ opportunity: OpportunityDetail }> = ({ opportu
       model={analysis.model}
       generatedAt={analysis.generated_at}
       stale={analysis.is_stale}
+      language={language}
+      onLanguageChange={setLanguage}
+      languageDisabled={running}
       actions={
-        <Button type="button" variant="ghost" size="sm" className="h-7 text-ai hover:text-ai" loading={running} onClick={() => run.mutate(true)} aria-label="Regenerate AI summary">
+        <Button type="button" variant="ghost" size="sm" className="h-7 text-ai hover:text-ai" loading={running} onClick={() => run.mutate({ force: true, language })} aria-label="Regenerate AI summary">
           {!running && <RefreshCw />} {analysis.is_stale ? "Regenerate" : "Refresh"}
         </Button>
       }

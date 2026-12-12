@@ -31,3 +31,13 @@ export const RoleTypes = {
 } as const;
 
 export type RoleType = (typeof RoleTypes)[keyof typeof RoleTypes];
+
+/** Supported languages: the user's UI preference and the language of each AI generation. Greek is the default. */
+export const Languages = {
+    EL: "el",
+    EN: "en",
+} as const;
+
+export type Language = (typeof Languages)[keyof typeof Languages];
+
+export const DEFAULT_LANGUAGE: Language = Languages.EL;

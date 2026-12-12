@@ -45,6 +45,7 @@ const OrganizationAuditPage = lazy(() => import("@/pages/organization/pages/audi
 const OrganizationAiUsagePage = lazy(() => import("@/pages/organization/pages/ai-usage"));
 const SettingsPage = lazy(() => import("@/pages/settings"));
 const SettingsNotificationsPage = lazy(() => import("@/pages/settings/pages/notifications"));
+const PreviewPage = lazy(() => import("@/pages/preview"));
 const HowItWorksPage = lazy(() => import("@/pages/how-it-works"));
 
 const AdminOverviewPage = lazy(() => import("@/pages/admin/pages/overview"));
@@ -92,6 +93,19 @@ export default function AppRoutes() {
             <Suspense fallback={<PageFallback />}>
               <OnboardingPage />
             </Suspense>
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/preview"
+        element={
+          <ProtectedRoute loggedIn>
+            <OrganizationGate>
+              <Suspense fallback={<PageFallback />}>
+                <PreviewPage />
+              </Suspense>
+            </OrganizationGate>
           </ProtectedRoute>
         }
       />

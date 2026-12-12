@@ -1,6 +1,7 @@
 import axiosInstance, { apiErrorMessage } from "@/config/api/axios";
 import { ApiRoutes } from "@/config/api/routes";
 import type { AiSearchResponse, GlobalSearchResults } from "../interfaces/search.interfaces";
+import type { Language } from "@/features/user/interfaces/user.interface";
 
 export const globalSearch = async (q: string): Promise<GlobalSearchResults> => {
   try {
@@ -10,7 +11,7 @@ export const globalSearch = async (q: string): Promise<GlobalSearchResults> => {
   }
 };
 
-export const aiSearch = async (data: { query: string; page?: number }): Promise<AiSearchResponse> => {
+export const aiSearch = async (data: { query: string; page?: number; language: Language }): Promise<AiSearchResponse> => {
   try {
     return (await axiosInstance.post(ApiRoutes.search.ai, data)).data;
   } catch (error) {

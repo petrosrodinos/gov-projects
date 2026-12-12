@@ -32,6 +32,7 @@ export const Routes = {
   organization: { root: "/organization", members: "/organization/members", audit: "/organization/audit", aiUsage: "/organization/ai-usage" },
   settings: { root: "/settings", notifications: "/settings/notifications" },
   howItWorks: "/how-it-works",
+  preview: (url: string) => `/preview?url=${encodeURIComponent(url)}`,
   admin: {
     root: "/admin",
     overview: "/admin/overview",

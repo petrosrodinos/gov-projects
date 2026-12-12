@@ -1,5 +1,5 @@
 import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
-import { OrgRole, Prisma } from 'generated/prisma';
+import { Language, OrgRole, Prisma } from 'generated/prisma';
 import { PrismaService } from '@/core/databases/prisma/prisma.service';
 import { OrgContext, hasOrgRole } from '@/shared/interfaces/org-context.interface';
 import { clamp, percentile, round } from '@/shared/utils/text/stats.utils';
@@ -77,7 +77,8 @@ export class PricingService {
         return { recommended: round(recommended, 0), low: round(low, 0), high: round(high, 0), confidence: clamp(Math.round(confidence), 10, 90), method, ratioP25, ratioP75 };
     }
 
-    async create(org: OrgContext, userId: string, opportunityId: string) {
+    async create(org: OrgContext, userId: string, opportunityId: string, requestedLanguage?: Language) {
+        const language = await this.ai.resolveLanguage(userId, requestedLanguage);
         if (!hasOrgRole(org.role, OrgRole.MEMBER)) throw new ForbiddenException('Viewers cannot run price analysis');
         const opp = await this.prisma.opportunity.findUnique({ where: { id: opportunityId }, include: { authority: { select: { name: true, authority_type: true } } } });
         if (!opp) throw new NotFoundException('Opportunity not found');
@@ -85,7 +86,7 @@ export class PricingService {
         const { records, criteria, stats } = await this.comparables.find({ ...opp, authority_type: opp.authority?.authority_type }, { months: 36, limit: 40 });
         const computed = this.compute(opp.estimated_value, stats, records, criteria.cpv_level);
 
-        let reasoning = this.deterministicReasoning(opp.estimated_value, stats, computed, criteria.cpv_level, criteria.months);
+        let reasoning = this.deterministicReasoning(opp.estimated_value, stats, computed, criteria.cpv_level, criteria.months, language);
         let model: string | null = null;
         let recommended = computed.recommended;
         let generatedByAi = false;
@@ -99,10 +100,10 @@ export class PricingService {
                     `## Top comparables`,
                     records.slice(0, 12).map((r, i) => `${i + 1}. ${r.title} — €${Math.round(r.value)}${r.budget ? ` (budget €${Math.round(r.budget)})` : ''} · ${r.authority_name ?? 'n/a'} · ${r.date ? new Date(r.date).toISOString().slice(0, 10) : 'n/a'} · ${r.reasons.join(', ')}`).join('\n'),
                 ].join('\n\n');
-                const result = await this.ai.recommendPrice(prompt, { organizationId: org.id, userId });
+                const result = await this.ai.recommendPrice(prompt, { organizationId: org.id, userId, language });
                 recommended = round(computed.recommended * result.output.adjustment_factor, 0);
                 if (opp.estimated_value) recommended = Math.min(recommended!, opp.estimated_value);
-                reasoning = `${result.output.reasoning}${result.output.caveats.length ? `\n\nCaveats:\n- ${result.output.caveats.join('\n- ')}` : ''}`;
+                reasoning = `${result.output.reasoning}${result.output.caveats.length ? `\n\n${language === Language.el ? 'Επιφυλάξεις' : 'Caveats'}:\n- ${result.output.caveats.join('\n- ')}` : ''}`;
                 model = result.model;
                 generatedByAi = true;
             } catch {
@@ -131,6 +132,7 @@ export class PricingService {
                 range_high: computed.high,
                 confidence: computed.confidence,
                 reasoning,
+                language,
                 generated_by_ai: generatedByAi,
                 model,
                 source_data_version: opp.content_hash,
@@ -157,20 +159,29 @@ export class PricingService {
         return updated;
     }
 
-    private deterministicReasoning(budget: number | null, stats: ComparableStats, c: PriceComputation, level: string, months: number): string {
+    private deterministicReasoning(budget: number | null, stats: ComparableStats, c: PriceComputation, level: string, months: number, language: Language): string {
+        const el = language === Language.el;
         if (c.method === 'insufficient_data') {
-            return `Data unavailable: only ${stats.count} comparable contract(s) found in the last ${months} months (minimum ${MIN_COMPARABLES}). No price recommendation is produced without sufficient historical evidence.`;
+            return el
+                ? `Δεν υπάρχουν επαρκή δεδομένα: βρέθηκαν μόνο ${stats.count} συγκρίσιμες συμβάσεις τους τελευταίους ${months} μήνες (ελάχιστο ${MIN_COMPARABLES}). Δεν παράγεται σύσταση τιμής χωρίς επαρκή ιστορικά στοιχεία.`
+                : `Data unavailable: only ${stats.count} comparable contract(s) found in the last ${months} months (minimum ${MIN_COMPARABLES}). No price recommendation is produced without sufficient historical evidence.`;
         }
         const eur = (v: number | null) => (v === null ? 'n/a' : `€${Math.round(v).toLocaleString('el-GR')}`);
-        const lines = [
-            `Based on ${stats.count} comparable contracts (${level === 'exact' ? 'same CPV' : level === 'group' ? 'same CPV group' : 'same CPV division'}, last ${months} months).`,
-            `Comparable values: median ${eur(stats.median)}, interquartile range ${eur(stats.p25)}–${eur(stats.p75)}.`,
-        ];
+        const levelText = el ? (level === 'exact' ? 'ίδιος CPV' : level === 'group' ? 'ίδια ομάδα CPV' : 'ίδιο τμήμα CPV') : level === 'exact' ? 'same CPV' : level === 'group' ? 'same CPV group' : 'same CPV division';
+        const lines = el
+            ? [`Βάσει ${stats.count} συγκρίσιμων συμβάσεων (${levelText}, τελευταίοι ${months} μήνες).`, `Αξίες συγκρίσιμων: διάμεσος ${eur(stats.median)}, ενδοτεταρτημοριακό εύρος ${eur(stats.p25)}–${eur(stats.p75)}.`]
+            : [`Based on ${stats.count} comparable contracts (${levelText}, last ${months} months).`, `Comparable values: median ${eur(stats.median)}, interquartile range ${eur(stats.p25)}–${eur(stats.p75)}.`];
         if (c.method === 'budget_ratio' && budget) {
-            lines.push(`Comparable awards were typically ${Math.round((stats.award_to_budget_ratio ?? 1) * 100)}% of their estimated budget${stats.below_budget_share !== null ? ` (${Math.round(stats.below_budget_share * 100)}% came in below budget)` : ''}; applied to this budget of ${eur(budget)}.`);
+            const ratio = Math.round((stats.award_to_budget_ratio ?? 1) * 100);
+            const below = stats.below_budget_share !== null ? Math.round(stats.below_budget_share * 100) : null;
+            lines.push(
+                el
+                    ? `Οι συγκρίσιμες κατακυρώσεις ήταν συνήθως στο ${ratio}% του προϋπολογισμού τους${below !== null ? ` (το ${below}% κάτω από τον προϋπολογισμό)` : ''}· εφαρμόστηκε στον προϋπολογισμό ${eur(budget)}.`
+                    : `Comparable awards were typically ${ratio}% of their estimated budget${below !== null ? ` (${below}% came in below budget)` : ''}; applied to this budget of ${eur(budget)}.`,
+            );
         }
-        if (budget) lines.push('The recommendation is capped at the estimated budget because offers above it are normally rejected.');
-        lines.push('This is statistical guidance, not a prediction of the winning price.');
+        if (budget) lines.push(el ? 'Η σύσταση περιορίζεται στον εκτιμώμενο προϋπολογισμό, καθώς προσφορές πάνω από αυτόν συνήθως απορρίπτονται.' : 'The recommendation is capped at the estimated budget because offers above it are normally rejected.');
+        lines.push(el ? 'Πρόκειται για στατιστική καθοδήγηση, όχι πρόβλεψη της τιμής που θα κερδίσει.' : 'This is statistical guidance, not a prediction of the winning price.');
         return lines.join(' ');
     }
 }

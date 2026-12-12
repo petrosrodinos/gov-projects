@@ -2,7 +2,7 @@ import { useEffect, useState, type FC, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Bell, ChevronRight, Monitor, Moon, Sun, Trash2 } from "lucide-react";
+import { Bell, Check, ChevronRight, Monitor, Moon, Sun, Trash2 } from "lucide-react";
 import { PageContainer, PageHeader } from "@/components/ui/page-header";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -12,6 +12,8 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { useGetMe, useUpdateMe } from "@/features/auth/hooks/use-auth";
 import { useTheme } from "@/hooks/use-theme";
 import { ThemePreferenceOptions } from "@/config/constants/dropdowns/users/theme-preference.options";
+import { LanguageOptions } from "@/config/constants/dropdowns/users/language.options";
+import { DEFAULT_LANGUAGE } from "@/features/user/interfaces/user.interface";
 import { OrgRoleFormOptions } from "@/config/constants/dropdowns/users/org-role-form.options";
 import { getDropdownOptionLabel } from "@/lib/dropdown-option-label.utils";
 import { formatDateTime } from "@/lib/format";
@@ -36,6 +38,8 @@ const SettingsPage: FC = () => {
   const { data: me, isPending } = useGetMe();
   const updateProfile = useUpdateMe();
   const updatePassword = useUpdateMe();
+  const updateLanguage = useUpdateMe();
+  const language = updateLanguage.isPending ? updateLanguage.variables?.language : (me?.language ?? DEFAULT_LANGUAGE);
   const { theme, setTheme } = useTheme();
   const [deleteOpen, setDeleteOpen] = useState(false);
 
@@ -156,6 +160,36 @@ const SettingsPage: FC = () => {
             </div>
           </form>
         </Form>
+      </SettingsCard>
+
+      <SettingsCard title="Language" description="Your language for the workspace, and the default language of AI summaries, analyses and drafts. You can still switch each AI result between Greek and English.">
+        {isPending ? (
+          <Skeleton className="h-16 w-full" />
+        ) : (
+          <div role="radiogroup" aria-label="Language" className="grid gap-2 sm:grid-cols-2">
+            {LanguageOptions.map((o) => {
+              const selected = language === o.id;
+              return (
+                <button
+                  key={o.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={selected}
+                  disabled={updateLanguage.isPending}
+                  onClick={() => !selected && updateLanguage.mutate({ language: o.id })}
+                  className={cn("flex items-start justify-between gap-3 rounded-md border px-3 py-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-wait", selected ? "border-primary bg-primary-soft" : "border-border hover:bg-accent")}
+                >
+                  <span>
+                    <span className={cn("block text-sm font-medium", selected && "text-primary")}>{o.label}</span>
+                    <span className="block text-caption text-muted-foreground">{o.description}</span>
+                  </span>
+                  {selected && <Check className="mt-0.5 size-4 text-primary" aria-hidden />}
+                </button>
+              );
+            })}
+          </div>
+        )}
+        <FormDescriptionStatic>Saved to your account and used on every device. The interface itself is in English for now; Greek interface text is coming.</FormDescriptionStatic>
       </SettingsCard>
 
       <SettingsCard title="Appearance" description="Choose how the workspace looks on this device.">

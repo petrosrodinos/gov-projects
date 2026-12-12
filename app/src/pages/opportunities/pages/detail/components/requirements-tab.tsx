@@ -1,6 +1,8 @@
 import type { FC } from "react";
 import { ListChecks, RefreshCw, Sparkles } from "lucide-react";
 import { AiPanel } from "@/components/ui/ai-panel";
+import { AiLanguagePicker } from "@/components/ui/ai-language-picker";
+import { useAiLanguage } from "@/hooks/use-ai-language";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { getDropdownOptionLabel } from "@/lib/dropdown-option-label.utils";
@@ -12,9 +14,10 @@ import { AiSkeleton } from "./ai-summary-panel";
 
 /** AI requirements extraction grouped by category, every item with its source reference. */
 export const RequirementsTab: FC<{ opportunity: OpportunityDetail }> = ({ opportunity }) => {
+  const [language, setLanguage] = useAiLanguage();
   const run = useRunOpportunityRequirements(opportunity.id);
   const running = useIsOpportunityMutating(OpportunityMutationKeys.requirements(opportunity.id));
-  const analysis = opportunity.analysis.requirements;
+  const analysis = opportunity.analysis.requirements[language];
 
   if (!analysis) {
     if (running) return <AiSkeleton />;
@@ -25,9 +28,12 @@ export const RequirementsTab: FC<{ opportunity: OpportunityDetail }> = ({ opport
           title="Requirements not analysed yet"
           description="AI reads the notice and up to three tender documents to extract technical, eligibility, experience, financial and submission requirements — each with a page reference."
           action={
-            <Button variant="ai" onClick={() => run.mutate(false)}>
-              <Sparkles /> Analyze requirements
-            </Button>
+            <div className="flex flex-wrap items-center justify-center gap-2">
+              <AiLanguagePicker value={language} onChange={setLanguage} label="Requirements language" />
+              <Button variant="ai" onClick={() => run.mutate({ language })}>
+                <Sparkles /> Analyze requirements
+              </Button>
+            </div>
           }
         />
       </div>
@@ -43,8 +49,11 @@ export const RequirementsTab: FC<{ opportunity: OpportunityDetail }> = ({ opport
       model={analysis.model}
       generatedAt={analysis.generated_at}
       stale={analysis.is_stale}
+      language={language}
+      onLanguageChange={setLanguage}
+      languageDisabled={running}
       actions={
-        <Button type="button" variant="ghost" size="sm" className="h-7 text-ai hover:text-ai" loading={running} onClick={() => run.mutate(true)}>
+        <Button type="button" variant="ghost" size="sm" className="h-7 text-ai hover:text-ai" loading={running} onClick={() => run.mutate({ force: true, language })}>
           {!running && <RefreshCw />} {analysis.is_stale ? "Re-analyze" : "Refresh"}
         </Button>
       }

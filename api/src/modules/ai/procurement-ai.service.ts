@@ -6,7 +6,8 @@ import { RedisService } from '@/core/databases/redis/redis.service';
 import { AiService } from '@/integrations/ai/services/ai.service';
 import { sha256, stableStringify } from '@/shared/utils/text/hash.utils';
 import { truncate } from '@/shared/utils/text/text.utils';
-import { PromptVersions, SystemPrompts } from './prompts/prompts';
+import { Language } from 'generated/prisma';
+import { OutputLanguageInstructions, PromptVersions, SystemPrompts } from './prompts/prompts';
 import { AiQuotaService } from './ai-quota.service';
 import {
     BidAnalysisOutput,
@@ -48,10 +49,16 @@ export interface AiCallContext {
     userId?: string | null;
 }
 
+/** A generation call: accounting context plus the language the output is written in. */
+export interface AiTaskContext extends AiCallContext {
+    language: Language;
+}
+
 export interface AiResult<T> {
     output: T;
     model: string;
     promptVersion: string;
+    language: Language;
     cached: boolean;
     generatedAt: Date;
 }
@@ -63,7 +70,7 @@ interface RunOptions<T extends z.ZodTypeAny> {
     system: string;
     prompt: string;
     schema: T;
-    context: AiCallContext;
+    context: AiTaskContext;
     /** Cache TTL in seconds; 0 disables caching. */
     cacheTtl?: number;
     maxTokens?: number;
@@ -104,33 +111,41 @@ export class ProcurementAiService {
         return this.models[tier];
     }
 
+    /** The language of a generation: the one picked for it, else the user's preference, else Greek. */
+    async resolveLanguage(userId?: string | null, requested?: Language | null): Promise<Language> {
+        if (requested) return requested;
+        if (!userId) return Language.el;
+        const user = await this.prisma.user.findUnique({ where: { id: userId }, select: { language: true } });
+        return user?.language ?? Language.el;
+    }
+
     // ── Task methods ──────────────────────────────────────────────────────
 
-    summarizeOpportunity(context: string, ctx: AiCallContext): Promise<AiResult<OpportunitySummary>> {
+    summarizeOpportunity(context: string, ctx: AiTaskContext): Promise<AiResult<OpportunitySummary>> {
         return this.run({ feature: 'summary', promptVersion: PromptVersions.SUMMARY, tier: 'fast', system: SystemPrompts.SUMMARY, prompt: context, schema: OpportunitySummarySchema, context: ctx });
     }
 
-    analyzeRequirements(context: string, ctx: AiCallContext): Promise<AiResult<Requirements>> {
+    analyzeRequirements(context: string, ctx: AiTaskContext): Promise<AiResult<Requirements>> {
         return this.run({ feature: 'requirements', promptVersion: PromptVersions.REQUIREMENTS, tier: 'smart', system: SystemPrompts.REQUIREMENTS, prompt: context, schema: RequirementsSchema, context: ctx, maxTokens: 4000 });
     }
 
-    calculateMatch(context: string, ctx: AiCallContext): Promise<AiResult<MatchExplanation>> {
+    calculateMatch(context: string, ctx: AiTaskContext): Promise<AiResult<MatchExplanation>> {
         return this.run({ feature: 'match', promptVersion: PromptVersions.MATCH, tier: 'fast', system: SystemPrompts.MATCH, prompt: context, schema: MatchExplanationSchema, context: ctx });
     }
 
-    analyzeBid(context: string, ctx: AiCallContext): Promise<AiResult<BidAnalysisOutput>> {
+    analyzeBid(context: string, ctx: AiTaskContext): Promise<AiResult<BidAnalysisOutput>> {
         return this.run({ feature: 'bid_analysis', promptVersion: PromptVersions.BID, tier: 'smart', system: SystemPrompts.BID, prompt: context, schema: BidAnalysisSchema, context: ctx, cacheTtl: 0 });
     }
 
-    recommendPrice(context: string, ctx: AiCallContext): Promise<AiResult<PriceReasoning>> {
+    recommendPrice(context: string, ctx: AiTaskContext): Promise<AiResult<PriceReasoning>> {
         return this.run({ feature: 'price', promptVersion: PromptVersions.PRICE, tier: 'fast', system: SystemPrompts.PRICE, prompt: context, schema: PriceReasoningSchema, context: ctx, cacheTtl: 0 });
     }
 
-    generateProposal(context: string, ctx: AiCallContext): Promise<AiResult<ProposalDraft>> {
+    generateProposal(context: string, ctx: AiTaskContext): Promise<AiResult<ProposalDraft>> {
         return this.run({ feature: 'proposal', promptVersion: PromptVersions.PROPOSAL, tier: 'smart', system: SystemPrompts.PROPOSAL, prompt: context, schema: ProposalDraftSchema, context: ctx, cacheTtl: 0, maxTokens: 8000 });
     }
 
-    regenerateSection(context: string, key: ProposalSectionKey, ctx: AiCallContext): Promise<AiResult<{ content: string }>> {
+    regenerateSection(context: string, key: ProposalSectionKey, ctx: AiTaskContext): Promise<AiResult<{ content: string }>> {
         return this.run({
             feature: 'proposal_section',
             promptVersion: PromptVersions.PROPOSAL_SECTION,
@@ -144,16 +159,16 @@ export class ProcurementAiService {
         });
     }
 
-    suggestOrganizationOffer(context: string, ctx: AiCallContext): Promise<AiResult<OrganizationOffer>> {
+    suggestOrganizationOffer(context: string, ctx: AiTaskContext): Promise<AiResult<OrganizationOffer>> {
         return this.run({ feature: 'org_offer', promptVersion: PromptVersions.ORG_OFFER, tier: 'fast', system: SystemPrompts.ORG_OFFER, prompt: context, schema: OrganizationOfferSchema, context: ctx, cacheTtl: 3600 });
     }
 
-    suggestProject(context: string, ctx: AiCallContext): Promise<AiResult<ProjectSuggestion>> {
+    suggestProject(context: string, ctx: AiTaskContext): Promise<AiResult<ProjectSuggestion>> {
         return this.run({ feature: 'project_setup', promptVersion: PromptVersions.PROJECT_SETUP, tier: 'smart', system: SystemPrompts.PROJECT_SETUP, prompt: context, schema: ProjectSuggestionSchema, context: ctx, cacheTtl: 0, maxTokens: 2500 });
     }
 
     /** Shared (org-agnostic) summary of a consultation's public comments. The caller stores the result; no response caching here. */
-    summarizeConsultationComments(context: string, ctx: AiCallContext): Promise<AiResult<ConsultationCommentSummary>> {
+    summarizeConsultationComments(context: string, ctx: AiTaskContext): Promise<AiResult<ConsultationCommentSummary>> {
         return this.run({
             feature: 'consultation_comments',
             promptVersion: PromptVersions.CONSULTATION_COMMENTS,
@@ -167,19 +182,19 @@ export class ProcurementAiService {
         });
     }
 
-    interpretSearch(context: string, ctx: AiCallContext): Promise<AiResult<SearchInterpretation>> {
+    interpretSearch(context: string, ctx: AiTaskContext): Promise<AiResult<SearchInterpretation>> {
         return this.run({ feature: 'search', promptVersion: PromptVersions.SEARCH, tier: 'fast', system: SystemPrompts.SEARCH, prompt: context, schema: SearchInterpretationSchema, context: ctx, cacheTtl: 3600 });
     }
 
-    answerProcurementQuestion(context: string, ctx: AiCallContext): Promise<AiResult<GroundedAnswer>> {
+    answerProcurementQuestion(context: string, ctx: AiTaskContext): Promise<AiResult<GroundedAnswer>> {
         return this.run({ feature: 'assistant', promptVersion: PromptVersions.ANSWER, tier: 'smart', system: SystemPrompts.ANSWER, prompt: context, schema: GroundedAnswerSchema, context: ctx, cacheTtl: 0, maxTokens: 2500 });
     }
 
-    analyzeDocument(context: string, ctx: AiCallContext): Promise<AiResult<DocumentAnalysisOutput>> {
+    analyzeDocument(context: string, ctx: AiTaskContext): Promise<AiResult<DocumentAnalysisOutput>> {
         return this.run({ feature: 'document_analysis', promptVersion: PromptVersions.DOCUMENT, tier: 'smart', system: SystemPrompts.DOCUMENT, prompt: context, schema: DocumentAnalysisSchema, context: ctx, maxTokens: 4000 });
     }
 
-    answerDocumentQuestion(context: string, ctx: AiCallContext): Promise<AiResult<DocumentAnswer>> {
+    answerDocumentQuestion(context: string, ctx: AiTaskContext): Promise<AiResult<DocumentAnswer>> {
         return this.run({ feature: 'document_qa', promptVersion: PromptVersions.DOCUMENT_QA, tier: 'fast', system: SystemPrompts.DOCUMENT_QA, prompt: context, schema: DocumentAnswerSchema, context: ctx, cacheTtl: 3600 });
     }
 
@@ -205,28 +220,30 @@ export class ProcurementAiService {
         this.assertConfigured();
         const model = this.models[options.tier];
         const prompt = truncate(options.prompt, this.maxInputChars);
+        const language = options.context.language;
+        const system = `${options.system}\n\n${OutputLanguageInstructions[language]}`;
         const ttl = options.cacheTtl ?? this.cacheTtl;
-        const cacheKey = `ai:${options.feature}:${sha256(stableStringify({ v: options.promptVersion, model, prompt }))}`;
+        const cacheKey = `ai:${options.feature}:${sha256(stableStringify({ v: options.promptVersion, model, language, prompt }))}`;
 
         if (ttl > 0) {
             const cached = await this.redis.get<{ output: z.infer<T>; generatedAt: string }>(cacheKey);
             if (cached) {
                 this.logUsage({ feature: options.feature, model, promptVersion: options.promptVersion, inputTokens: 0, outputTokens: 0, cost: 0, cached: true, success: true, latency: 0 }, options.context);
-                return { output: cached.output, model, promptVersion: options.promptVersion, cached: true, generatedAt: new Date(cached.generatedAt) };
+                return { output: cached.output, model, promptVersion: options.promptVersion, language, cached: true, generatedAt: new Date(cached.generatedAt) };
             }
         }
 
         await this.enforceQuota(options.feature, model, options.context, options.promptVersion);
         const started = Date.now();
         try {
-            const result = await this.ai.generateStructured({ model, system: options.system, prompt, schema: options.schema, maxTokens: options.maxTokens ?? 2000 });
+            const result = await this.ai.generateStructured({ model, system, prompt, schema: options.schema, maxTokens: options.maxTokens ?? 2000 });
             const generatedAt = new Date();
             if (ttl > 0) await this.redis.set(cacheKey, { output: result.object, generatedAt }, ttl);
             this.logUsage(
                 { feature: options.feature, model, promptVersion: options.promptVersion, inputTokens: result.usage.inputTokens, outputTokens: result.usage.outputTokens, cost: result.usage.totalCost, cached: false, success: true, latency: Date.now() - started },
                 options.context,
             );
-            return { output: result.object, model, promptVersion: options.promptVersion, cached: false, generatedAt };
+            return { output: result.object, model, promptVersion: options.promptVersion, language, cached: false, generatedAt };
         } catch (error) {
             this.logUsage({ feature: options.feature, model, promptVersion: options.promptVersion, inputTokens: 0, outputTokens: 0, cost: 0, cached: false, success: false, latency: Date.now() - started, error: error.message }, options.context);
             this.logger.error(`AI ${options.feature} failed: ${error.message}`);

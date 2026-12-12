@@ -9,6 +9,10 @@ import { DeadlineIndicator } from "@/components/ui/deadline-indicator";
 import { Money } from "@/components/ui/data-unavailable";
 import { CpvTagList } from "@/components/ui/cpv-tag";
 import { AiBadge, AiList, AiPanel } from "@/components/ui/ai-panel";
+import { AiLanguagePicker } from "@/components/ui/ai-language-picker";
+import { useAiLanguage } from "@/hooks/use-ai-language";
+import { getLanguageLabel } from "@/config/constants/dropdowns/users/language.options";
+import type { Language } from "@/features/user/interfaces/user.interface";
 import { ExplainWhy, FactorBreakdown } from "@/components/ui/explain-why";
 import type { ProjectMatch } from "@/features/projects/interfaces/projects.interfaces";
 import type { OpportunityListItem } from "@/features/procurement/interfaces/procurement.interfaces";
@@ -53,7 +57,8 @@ interface OpportunityMatchItemProps {
   match: ProjectMatch;
   canEdit: boolean;
   onStatusChange: (status: "SEEN" | "DISMISSED" | "NEW") => void;
-  onExplain: () => void;
+  /** Explain (or re-explain) the match in the picked language. */
+  onExplain: (language: Language) => void;
   explaining?: boolean;
   updating?: boolean;
 }
@@ -62,6 +67,7 @@ interface OpportunityMatchItemProps {
 export const OpportunityMatchItem: FC<OpportunityMatchItemProps> = ({ match, canEdit, onStatusChange, onExplain, explaining, updating }) => {
   const o = match.opportunity;
   const ex = match.explanation;
+  const [language, setLanguage] = useAiLanguage();
   const factors = match.breakdown?.factors ?? [];
   const location = [o.city, getRegionLabel(o.region_code)].filter(Boolean).join(", ");
 
@@ -109,7 +115,7 @@ export const OpportunityMatchItem: FC<OpportunityMatchItemProps> = ({ match, can
           <p className="text-caption text-muted-foreground">Semantic similarity to your AI criteria: {Math.round(match.breakdown.semantic_similarity * 100)}%</p>
         )}
         {ex ? (
-          <AiPanel title="AI match explanation" generatedAt={match.generated_at} className="mt-2">
+          <AiPanel title="AI match explanation" model={match.explanation_language ? getLanguageLabel(match.explanation_language) : undefined} generatedAt={match.generated_at} className="mt-2">
             <AiList items={ex.why} tone="success" />
             {(ex.budget_fit || ex.geographic_fit || ex.deadline_fit || ex.capability_fit) && (
               <dl className="grid gap-2 text-[13px] sm:grid-cols-2">
@@ -168,7 +174,8 @@ export const OpportunityMatchItem: FC<OpportunityMatchItemProps> = ({ match, can
                   <EyeOff /> Dismiss
                 </Button>
               )}
-              <Button variant="ai" size="sm" onClick={onExplain} loading={explaining}>
+              <AiLanguagePicker value={language} onChange={setLanguage} disabled={explaining} label="Explanation language" />
+              <Button variant="ai" size="sm" onClick={() => onExplain(language)} loading={explaining}>
                 {!explaining && <Sparkles />} {explaining ? "Analyzing…" : ex ? "Re-explain with AI" : "Explain with AI"}
               </Button>
             </>

@@ -9,6 +9,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import UnsavedChangesDialog from "@/components/ui/unsaved-changes-dialog";
 import { useUnsavedChangesGuard } from "@/hooks/use-unsaved-changes-guard";
+import { AiLanguagePicker } from "@/components/ui/ai-language-picker";
+import type { Language } from "@/features/user/interfaces/user.interface";
 import { regenerateSectionSchema, saveVersionSchema, type RegenerateSectionFormValues, type SaveVersionFormValues } from "@/features/proposals/validation-schemas/proposals.schema";
 
 interface RegenerateDialogProps {
@@ -16,15 +18,17 @@ interface RegenerateDialogProps {
   sectionTitle: string;
   hasManualEdits: boolean;
   isPending: boolean;
+  /** The proposal's language: the default for the rewrite. */
+  defaultLanguage: Language;
   onClose: () => void;
   onSubmit: (values: RegenerateSectionFormValues) => void;
 }
 
-export const RegenerateSectionDialog: FC<RegenerateDialogProps> = ({ open, sectionTitle, hasManualEdits, isPending, onClose, onSubmit }) => {
-  const form = useForm<RegenerateSectionFormValues>({ resolver: zodResolver(regenerateSectionSchema), defaultValues: { instructions: "" } });
+export const RegenerateSectionDialog: FC<RegenerateDialogProps> = ({ open, sectionTitle, hasManualEdits, isPending, defaultLanguage, onClose, onSubmit }) => {
+  const form = useForm<RegenerateSectionFormValues>({ resolver: zodResolver(regenerateSectionSchema), defaultValues: { instructions: "", language: defaultLanguage } });
   useEffect(() => {
-    if (open) form.reset({ instructions: "" });
-  }, [open, form]);
+    if (open) form.reset({ instructions: "", language: defaultLanguage });
+  }, [open, form, defaultLanguage]);
   const { requestClose, dialogProps } = useUnsavedChangesGuard({ isDirty: form.formState.isDirty, disabled: isPending, onClose });
 
   return (
@@ -50,6 +54,21 @@ export const RegenerateSectionDialog: FC<RegenerateDialogProps> = ({ open, secti
                     </FormControl>
                     <FormDescription>Guide tone, length or points to emphasise.</FormDescription>
                     <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="language"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Language</FormLabel>
+                    <FormControl>
+                      <div>
+                        <AiLanguagePicker value={field.value} onChange={field.onChange} disabled={isPending} label="Section language" />
+                      </div>
+                    </FormControl>
+                    <FormDescription>The section is rewritten in this language.</FormDescription>
                   </FormItem>
                 )}
               />

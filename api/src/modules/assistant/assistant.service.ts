@@ -1,5 +1,5 @@
 import { Injectable, Logger, NotFoundException } from '@nestjs/common';
-import { Prisma, ProcurementStatus } from 'generated/prisma';
+import { Language, Prisma, ProcurementStatus } from 'generated/prisma';
 import { PrismaService } from '@/core/databases/prisma/prisma.service';
 import { getRegion } from '@/shared/config/geography/nuts-regions';
 import { truncate } from '@/shared/utils/text/text.utils';
@@ -69,7 +69,8 @@ export class AssistantService {
         return { success: true };
     }
 
-    async send(orgId: string, userId: string, conversationId: string, content: string, context: AssistantContext = {}) {
+    async send(orgId: string, userId: string, conversationId: string, content: string, context: AssistantContext = {}, requestedLanguage?: Language) {
+        const language = await this.ai.resolveLanguage(userId, requestedLanguage);
         const conversation = await this.get(orgId, userId, conversationId);
         const merged: AssistantContext = { ...(conversation.context as AssistantContext), ...context };
         await this.prisma.aiMessage.create({ data: { conversation_id: conversationId, role: 'user', content } });
@@ -93,7 +94,7 @@ export class AssistantService {
         const needsSearch = !merged.opportunity_id || /(find|show|list|which|similar|top|average|median|how many|βρες|ποι|μέσ|παρόμοι|historical|ιστορικ|competitor|supplier|municipal)/i.test(content);
         if (needsSearch) {
             try {
-                const structured = await this.search.interpret(orgId, userId, content, { useProfile: /my company|match.*me|for us|για εμάς|εταιρεία μου/i.test(content) });
+                const structured = await this.search.interpret(orgId, userId, content, { useProfile: /my company|match.*me|for us|για εμάς|εταιρεία μου/i.test(content), language });
                 intent = structured;
                 const result: any = await this.search.execute(orgId, userId, structured, 1, 10);
                 this.addSearchResults(result, add);
@@ -113,13 +114,16 @@ export class AssistantService {
         let citations: { n: number; type: string; id: string | null; title: string }[] = [];
         let model: string | null = null;
         try {
-            const result = await this.ai.answerProcurementQuestion(prompt, { organizationId: orgId, userId });
+            const result = await this.ai.answerProcurementQuestion(prompt, { organizationId: orgId, userId, language });
             answer = result.output.answer;
             model = result.model;
             const cited = new Set(result.output.cited);
             citations = items.filter((i) => cited.has(i.n) && i.type !== 'organization').map((i) => ({ n: i.n, type: i.type, id: i.id, title: i.title }));
         } catch (error) {
-            answer = `I couldn't generate an answer right now (${error.message}). The records I found are listed below.`;
+            answer =
+                language === Language.el
+                    ? `Δεν ήταν δυνατή η δημιουργία απάντησης αυτή τη στιγμή (${error.message}). Οι εγγραφές που βρέθηκαν παρατίθενται παρακάτω.`
+                    : `I couldn't generate an answer right now (${error.message}). The records I found are listed below.`;
             citations = items.filter((i) => i.type !== 'organization').slice(0, 8).map((i) => ({ n: i.n, type: i.type, id: i.id, title: i.title }));
         }
 

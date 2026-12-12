@@ -1,7 +1,8 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { IsObject, IsOptional, IsString, Length } from 'class-validator';
+import { AiLanguageDto } from '@/modules/ai/dto/ai-language.dto';
 
-export class SuggestProjectDto {
+export class SuggestProjectDto extends AiLanguageDto {
     @ApiProperty({ example: 'Win 3 municipal software contracts in Crete this year' })
     @IsString()
     @Length(10, 2000)

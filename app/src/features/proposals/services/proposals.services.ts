@@ -14,6 +14,7 @@ import type {
   SaveProposalVersionDto,
   UpdateProposalDto,
 } from "../interfaces/proposals.interfaces";
+import type { Language } from "@/features/user/interfaces/user.interface";
 
 const STORAGE_UNAVAILABLE = "File storage is not configured on this server, so attachments are unavailable. Ask your administrator to enable it.";
 const isStatus = (error: unknown, status: number) => axios.isAxiosError(error) && error.response?.status === status;
@@ -58,9 +59,9 @@ export const saveProposalVersion = async ({ id, data }: { id: string; data: Save
   }
 };
 
-export const regenerateProposalSection = async ({ id, key, instructions }: { id: string; key: string; instructions?: string }): Promise<ProposalSection> => {
+export const regenerateProposalSection = async ({ id, key, instructions, language }: { id: string; key: string; instructions?: string; language: Language }): Promise<ProposalSection> => {
   try {
-    return (await axiosInstance.post(ApiRoutes.proposals.regenerate(id, key), instructions ? { instructions } : {})).data;
+    return (await axiosInstance.post(ApiRoutes.proposals.regenerate(id, key), { language, ...(instructions && { instructions }) })).data;
   } catch (error) {
     throw new Error(apiErrorMessage(error, "AI could not regenerate this section. Please try again."));
   }

@@ -21,7 +21,7 @@ jest.mock('@nestjs/common', () => {
         ServiceUnavailableException: class ServiceUnavailableException extends HttpError {},
     };
 });
-jest.mock('generated/prisma', () => ({ ConsultationStatus: { OPEN: 'OPEN', CLOSED: 'CLOSED', UNKNOWN: 'UNKNOWN' } }));
+jest.mock('generated/prisma', () => ({ ConsultationStatus: { OPEN: 'OPEN', CLOSED: 'CLOSED', UNKNOWN: 'UNKNOWN' }, Language: { el: 'el', en: 'en' } }));
 jest.mock('@/core/databases/prisma/prisma.service', () => ({ PrismaService: class {} }));
 jest.mock('@/integrations/procurement/adapters/consultations/consultations.adapter', () => ({ ConsultationsAdapter: class {} }));
 jest.mock('@/integrations/procurement/interfaces/procurement-source.interface', () => ({ SourceCodes: { CONSULTATIONS: 'CONSULTATIONS' } }));
@@ -45,7 +45,9 @@ interface Row {
     description: string | null;
     authority_name: string | null;
     reference_number: string | null;
-    comment_summary: { summary: string; key_points: string[]; comment_count: number; model: string; generated_at: Date } | null;
+    /** The stored summaries, one per language (`language` defaults to Greek, the user's default). */
+    comment_summary: { language?: string; summary: string; key_points: string[]; comment_count: number; model: string; generated_at: Date } | null;
+    other_summaries?: { language: string; summary: string; key_points: string[]; comment_count: number; model: string; generated_at: Date }[];
 }
 
 /** In-memory stand-ins for Prisma / the portal adapter / the AI service: enough to exercise the guard rules. */
@@ -65,14 +67,19 @@ const setup = (overrides: Partial<Row> = {}, portalCommentCount = 5) => {
         comment_summary: null,
         ...overrides,
     };
+    const withSummaries = (args: any) => {
+        const language = args?.select?.comment_summaries?.where?.language;
+        const all = [...(row.comment_summary ? [{ language: 'el', ...row.comment_summary }] : []), ...(row.other_summaries ?? [])];
+        return { ...row, comment_summaries: all.filter((s) => s.language === language) };
+    };
     const stored = new Map<number, { author_name: string | null; title: string | null; body: string; posted_at: Date | null }>();
 
     const prisma: any = {
         consultation: {
             fields: { comment_deadline: 'comment_deadline-field-ref' },
             findMany: jest.fn(async () => []),
-            findUnique: jest.fn(async () => ({ ...row })),
-            findUniqueOrThrow: jest.fn(async () => ({ ...row })),
+            findUnique: jest.fn(async (args: any) => withSummaries(args)),
+            findUniqueOrThrow: jest.fn(async (args: any) => withSummaries(args)),
             updateMany: jest.fn(async ({ where, data }: any) => {
                 const free = !row.summary_lock_until || row.summary_lock_until < where.OR[1].summary_lock_until.lt;
                 if (!free) return { count: 0 };
@@ -95,7 +102,7 @@ const setup = (overrides: Partial<Row> = {}, portalCommentCount = 5) => {
         },
         consultationCommentSummary: {
             upsert: jest.fn(async ({ create }: any) => {
-                row.comment_summary = { summary: create.summary, key_points: create.key_points, comment_count: create.comment_count, model: create.model, generated_at: create.generated_at };
+                row.comment_summary = { language: create.language, summary: create.summary, key_points: create.key_points, comment_count: create.comment_count, model: create.model, generated_at: create.generated_at };
                 return row.comment_summary;
             }),
         },
@@ -104,6 +111,7 @@ const setup = (overrides: Partial<Row> = {}, portalCommentCount = 5) => {
     const portal = Array.from({ length: portalCommentCount }, (_, i) => ({ sourceCommentId: i + 1, authorName: `Author ${i}`, title: null, body: `Comment ${i}`, postedAt: new Date() }));
     const adapter: any = { getComments: jest.fn(async () => portal) };
     const ai: any = {
+        resolveLanguage: jest.fn(async (_userId: string, requested?: string) => requested ?? 'el'),
         summarizeConsultationComments: jest.fn(async () => ({ output: { summary: 'Overview', key_points: ['A', 'B'] }, model: 'test-model', promptVersion: 'v1', cached: false, generatedAt: new Date() })),
     };
     const service = new ConsultationCommentsService(prisma, adapter, ai);
@@ -187,6 +195,24 @@ describe('ConsultationCommentsService.generateSummary safety rules', () => {
         await expect(service.generateSummary('c1', ctx)).rejects.toThrow('boom');
         expect(prisma.consultationCommentSummary.upsert).not.toHaveBeenCalled();
         expect(row.summary_lock_until).toBeNull();
+    });
+
+    it('keeps summaries per language: an up-to-date English summary does not block a Greek one', async () => {
+        const english = { language: 'en', summary: 'Overview', key_points: [], comment_count: 5, model: 'm', generated_at: new Date(Date.now() - 60 * MIN) };
+        const { service, ai, prisma } = setup({ other_summaries: [english] }, 5);
+        expect(await reasonOf(service.generateSummary('c1', ctx, 'en' as any))).toBe('UP_TO_DATE');
+        const status = await service.generateSummary('c1', ctx, 'el' as any);
+        expect(ai.summarizeConsultationComments).toHaveBeenCalledTimes(1);
+        expect(ai.summarizeConsultationComments.mock.calls[0][1].language).toBe('el');
+        expect(prisma.consultationCommentSummary.upsert.mock.calls[0][0].create.language).toBe('el');
+        expect(status.language).toBe('el');
+    });
+
+    it("defaults to the user's language when none is picked", async () => {
+        const { service, ai } = setup({}, 5);
+        await service.generateSummary('c1', ctx);
+        expect(ai.resolveLanguage).toHaveBeenCalledWith('user-1', undefined);
+        expect(ai.summarizeConsultationComments.mock.calls[0][1].language).toBe('el');
     });
 
     it('does not decide on a stale count when the portal is unreachable', async () => {

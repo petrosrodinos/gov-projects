@@ -28,7 +28,7 @@ export const OpportunityActions: FC<{ item: OpportunityListItem; layout?: "card"
   const assigning = tracking.isPending && tracking.variables?.assignee_id !== undefined;
 
   const runBid = () => {
-    bid.mutate(item.match?.project.id);
+    bid.mutate({ projectId: item.match?.project.id });
     navigate(opportunityTabUrl(item.id, "bid"));
   };
   const generate = () => proposal.mutate({ opportunity_id: item.id, project_id: item.match?.project.id, generate: true }, { onSuccess: (p) => navigate(Routes.proposals.detail(p.id)) });

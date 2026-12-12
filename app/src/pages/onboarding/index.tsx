@@ -5,6 +5,8 @@ import { Link, useNavigate } from "react-router-dom";
 import { Check, Landmark, LogOut, Sparkles } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
+import { AiLanguagePicker } from "@/components/ui/ai-language-picker";
+import { useAiLanguage } from "@/hooks/use-ai-language";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
@@ -30,6 +32,7 @@ const OnboardingPage: FC = () => {
   const navigate = useNavigate();
   const create = useCreateOrganization();
   const suggest = useSuggestOrganizationOffer();
+  const [language, setLanguage] = useAiLanguage();
   const { data: orgs } = useGetMyOrganizations();
   const logout = useAuthStore((s) => s.logout);
 
@@ -46,7 +49,7 @@ const OnboardingPage: FC = () => {
       return;
     }
     suggest.mutate(
-      { name, description: desc, website: website || undefined },
+      { name, description: desc, website: website || undefined, language },
       {
         onSuccess: (offer) => {
           (["industries", "services", "products", "keywords", "capabilities", "cpv_codes"] as const).forEach((key) => form.setValue(key, offer[key], { shouldDirty: true }));
@@ -164,9 +167,12 @@ const OnboardingPage: FC = () => {
                   <p className="text-[13px] text-muted-foreground">
                     {suggest.isPending ? "Generating suggestions from your description…" : "Let AI propose these fields from your organization description. You can edit everything."}
                   </p>
-                  <Button type="button" variant="outline" size="sm" onClick={() => fillWithAi()} loading={suggest.isPending}>
-                    {!suggest.isPending && <Sparkles />} Fill with AI
-                  </Button>
+                  <div className="flex shrink-0 items-center gap-2">
+                    <AiLanguagePicker value={language} onChange={setLanguage} disabled={suggest.isPending} label="Suggestion language" />
+                    <Button type="button" variant="outline" size="sm" onClick={() => fillWithAi()} loading={suggest.isPending}>
+                      {!suggest.isPending && <Sparkles />} Fill with AI
+                    </Button>
+                  </div>
                 </div>
                 <div className="grid gap-5 md:grid-cols-2">
                   {(

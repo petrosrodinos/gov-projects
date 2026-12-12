@@ -1,5 +1,5 @@
 import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
-import { AnalysisKind, OrgRole, Prisma } from 'generated/prisma';
+import { AnalysisKind, Language, OrgRole, Prisma } from 'generated/prisma';
 import { PrismaService } from '@/core/databases/prisma/prisma.service';
 import { OrgContext, hasOrgRole } from '@/shared/interfaces/org-context.interface';
 import { mean } from '@/shared/utils/text/stats.utils';
@@ -35,7 +35,8 @@ export class BidAnalysisService {
         private readonly audit: AuditService,
     ) {}
 
-    async create(org: OrgContext, userId: string, opportunityId: string, projectId?: string) {
+    async create(org: OrgContext, userId: string, opportunityId: string, projectId?: string, requestedLanguage?: Language) {
+        const language = await this.ai.resolveLanguage(userId, requestedLanguage);
         if (!hasOrgRole(org.role, OrgRole.MEMBER)) throw new ForbiddenException('Viewers cannot run bid analysis');
         const [opp, organization] = await Promise.all([
             this.prisma.opportunity.findUnique({ where: { id: opportunityId }, include: { authority: { select: { name: true, authority_type: true } } } }),
@@ -47,7 +48,7 @@ export class BidAnalysisService {
             if (!project) throw new NotFoundException('Project not found');
         }
 
-        const requirements = await this.analysis.getOrGenerate(opportunityId, AnalysisKind.REQUIREMENTS, { organizationId: org.id, userId });
+        const requirements = await this.analysis.getOrGenerate(opportunityId, AnalysisKind.REQUIREMENTS, { organizationId: org.id, userId }, false, language);
         const history = await this.comparables.find({ ...opp, authority_type: opp.authority?.authority_type }, { months: 36, limit: 25 });
         const match = await this.prisma.opportunityMatch.findFirst({ where: { organization_id: org.id, opportunity_id: opportunityId, ...(projectId && { project_id: projectId }) }, orderBy: { score: 'desc' } });
         const bids = (
@@ -70,7 +71,7 @@ export class BidAnalysisService {
             match ? `## Platform match score: ${match.score}/100\n${JSON.stringify((match.breakdown as any)?.factors ?? [])}` : '',
         ].join('\n\n');
 
-        const result = await this.ai.analyzeBid(prompt, { organizationId: org.id, userId });
+        const result = await this.ai.analyzeBid(prompt, { organizationId: org.id, userId, language });
         const factors = result.output.factors.map((f) => ({ ...f, label: FACTOR_LABELS[f.key] ?? f.key }));
         const saved = await this.prisma.bidAnalysis.create({
             data: {
@@ -84,6 +85,7 @@ export class BidAnalysisService {
                 strengths: result.output.strengths,
                 risks: result.output.risks,
                 recommendation: result.output.recommendation,
+                language,
                 model: result.model,
                 prompt_version: PromptVersions.BID,
                 source_data_version: opp.content_hash,

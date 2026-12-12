@@ -1,5 +1,5 @@
 import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
-import { BidDecision, NotificationType, OrgRole, Prisma, ProcurementStatus, WorkflowStatus } from 'generated/prisma';
+import { BidDecision, Language, NotificationType, OrgRole, Prisma, ProcurementStatus, WorkflowStatus } from 'generated/prisma';
 import { PrismaService } from '@/core/databases/prisma/prisma.service';
 import { OrgContext, hasOrgRole } from '@/shared/interfaces/org-context.interface';
 import { normalizeText } from '@/shared/utils/text/text.utils';
@@ -124,7 +124,12 @@ export class OpportunitiesService {
         const cpvs = opportunity.cpv_codes.length
             ? await this.prisma.cpv.findMany({ where: { code: { in: opportunity.cpv_codes } }, select: { code: true, description_el: true, description_en: true, parent_code: true } })
             : [];
-        const latest = (kind: string) => opportunity.analyses.find((a) => a.kind === kind && a.source_data_version === opportunity.content_hash) ?? opportunity.analyses.find((a) => a.kind === kind) ?? null;
+        // Per language: the analysis of the current source data, else the most recent one (shown as stale).
+        const latest = (kind: string, language: Language) => {
+            const ofKind = opportunity.analyses.filter((a) => a.kind === kind && a.language === language);
+            return ofKind.find((a) => a.source_data_version === opportunity.content_hash) ?? ofKind[0] ?? null;
+        };
+        const byLanguage = (kind: string) => ({ el: this.withStaleness(latest(kind, Language.el), opportunity.content_hash), en: this.withStaleness(latest(kind, Language.en), opportunity.content_hash) });
         const { trackings, analyses, bid_analyses, price_analyses, embedding, ...rest } = opportunity;
 
         return {
@@ -132,8 +137,8 @@ export class OpportunitiesService {
             cpvs,
             tracking: trackings[0] ?? null,
             analysis: {
-                summary: this.withStaleness(latest('SUMMARY'), opportunity.content_hash),
-                requirements: this.withStaleness(latest('REQUIREMENTS'), opportunity.content_hash),
+                summary: byLanguage('SUMMARY'),
+                requirements: byLanguage('REQUIREMENTS'),
             },
             bid_analysis: bid_analyses[0] ?? null,
             price_analysis: price_analyses[0] ?? null,

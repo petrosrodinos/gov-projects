@@ -2,7 +2,7 @@ import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { InjectQueue } from '@nestjs/bullmq';
 import { Queue } from 'bullmq';
-import { Prisma, ProcurementStage, ProcurementStatus, ProjectStatus } from 'generated/prisma';
+import { Language, Prisma, ProcurementStage, ProcurementStatus, ProjectStatus } from 'generated/prisma';
 import { PrismaService } from '@/core/databases/prisma/prisma.service';
 import { RedisService } from '@/core/databases/redis/redis.service';
 import { AiJobNames, MatchingJobNames, Queues } from '@/core/queues/queues.constants';
@@ -146,7 +146,7 @@ export class MatchingService {
             };
 
             const saved = current
-                ? await this.prisma.opportunityMatch.update({ where: { id: current.id }, data: { ...data, ai_score: null, explanation: Prisma.DbNull, generated_by_ai: false, score: rule.score } })
+                ? await this.prisma.opportunityMatch.update({ where: { id: current.id }, data: { ...data, ai_score: null, explanation: Prisma.DbNull, explanation_language: null, generated_by_ai: false, score: rule.score } })
                 : await this.prisma.opportunityMatch.create({ data: { ...data, organization_id: project.organization_id, project_id: project.id, opportunity_id: opp.id } });
 
             if (!current) newMatches.push({ matchId: saved.id, opportunityId: opp.id, score: saved.score, estimatedValue: opp.estimated_value });
@@ -164,11 +164,14 @@ export class MatchingService {
         return newMatches.length;
     }
 
-    /** AI refinement of a match: semantic score + explanation (why, requirements, risks). */
-    async refineWithAi(matchId: string, ctx: { userId?: string } = {}) {
+    /**
+     * AI refinement of a match: semantic score + explanation (why, requirements, risks). The explanation is written in the
+     * picked language; background runs use the language of whoever asked (else the project creator's preference).
+     */
+    async refineWithAi(matchId: string, ctx: { userId?: string; language?: Language } = {}) {
         const match = await this.prisma.opportunityMatch.findUnique({
             where: { id: matchId },
-            include: { project: { include: { filters: { where: { is_active: true } }, organization: true } }, opportunity: { include: { authority: true } } },
+            include: { project: { include: { filters: { where: { is_active: true } }, organization: true, created_by: { select: { language: true } } } }, opportunity: { include: { authority: true } } },
         });
         if (!match) throw new NotFoundException('Match not found');
         const criteria = this.buildCriteria(match.project);
@@ -182,7 +185,8 @@ export class MatchingService {
             breakdown.map((b: any) => `- ${b.label}: ${b.score}/${b.max} — ${b.detail}`).join('\n'),
         ].join('\n\n');
 
-        const result = await this.ai.calculateMatch(prompt, { organizationId: match.organization_id, userId: ctx.userId });
+        const language = ctx.language ?? (ctx.userId ? await this.ai.resolveLanguage(ctx.userId) : match.project.created_by.language);
+        const result = await this.ai.calculateMatch(prompt, { organizationId: match.organization_id, userId: ctx.userId, language });
         const aiScore = result.output.score;
         return this.prisma.opportunityMatch.update({
             where: { id: matchId },
@@ -190,6 +194,7 @@ export class MatchingService {
                 ai_score: aiScore,
                 score: Math.round(match.rule_score * 0.4 + aiScore * 0.6),
                 explanation: result.output as unknown as Prisma.InputJsonValue,
+                explanation_language: language,
                 risk_level: result.output.risk_level,
                 generated_by_ai: true,
                 model: result.model,

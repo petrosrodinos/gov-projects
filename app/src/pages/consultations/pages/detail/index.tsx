@@ -23,6 +23,7 @@ import { useGetConsultation } from "@/features/consultations/hooks/use-consultat
 import { CommentSummaryPanel } from "./components/comment-summary-panel";
 import { CommentsSection } from "./components/comments-section";
 import { ConsultationSaveButton } from "../../components/consultation-save-button";
+import { officialHref } from "@/lib/official-link.utils";
 
 const ConsultationDetailPage: FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -97,7 +98,7 @@ const ConsultationDetailPage: FC = () => {
               <ConsultationSaveButton id={c.id} saved={!!c.tracking?.is_saved} variant="block" className="w-auto" />
               {c.official_url && (
                 <Button asChild variant="outline">
-                  <a href={c.official_url} target="_blank" rel="noopener noreferrer">
+                  <a href={officialHref(c.official_url)} target="_blank" rel="noopener noreferrer">
                     View on official portal <ExternalLink />
                   </a>
                 </Button>
@@ -171,7 +172,7 @@ const ConsultationDetailPage: FC = () => {
                   <li key={d.id} className="flex items-start gap-2.5 py-2.5 first:pt-0 last:pb-0">
                     <FileText className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
                     <div className="min-w-0">
-                      <a href={d.source_url} target="_blank" rel="noopener noreferrer" className="inline-flex max-w-full items-center gap-1 break-all text-[13px] font-medium hover:text-primary hover:underline">
+                      <a href={officialHref(d.source_url)} target="_blank" rel="noopener noreferrer" className="inline-flex max-w-full items-center gap-1 break-all text-[13px] font-medium hover:text-primary hover:underline">
                         {d.name} <ExternalLink className="size-3 shrink-0" aria-hidden />
                       </a>
                       <p className="text-caption text-muted-foreground">
