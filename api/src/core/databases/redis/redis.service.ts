@@ -68,6 +68,33 @@ export class RedisService implements OnModuleDestroy {
         }
     }
 
+    /** Adds a member to a set and (re)sets the set's expiry. */
+    async addToSet(key: string, member: string, ttlSeconds?: number): Promise<void> {
+        try {
+            if (this.isRedisAvailable) {
+                const k = this.prefix + key;
+                await this.client!.sadd(k, member);
+                if (ttlSeconds) await this.client!.expire(k, Math.ceil(ttlSeconds));
+                return;
+            }
+            const members = new Set<string>(JSON.parse(this.memoryGet(key) ?? '[]'));
+            members.add(member);
+            this.memorySet(key, JSON.stringify([...members]), ttlSeconds);
+        } catch (error) {
+            this.logger.warn(`Set add failed for ${key}: ${error.message}`);
+        }
+    }
+
+    async setMembers(key: string): Promise<string[]> {
+        try {
+            if (this.isRedisAvailable) return await this.client!.smembers(this.prefix + key);
+            return JSON.parse(this.memoryGet(key) ?? '[]');
+        } catch (error) {
+            this.logger.warn(`Set read failed for ${key}: ${error.message}`);
+            return [];
+        }
+    }
+
     /** Cache-aside helper. */
     async remember<T>(key: string, ttlSeconds: number, factory: () => Promise<T>): Promise<T> {
         const cached = await this.get<T>(key);

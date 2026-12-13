@@ -32,6 +32,7 @@ export const ApiRoutes = {
     aiUsageFacets: "/organizations/current/ai-usage/facets",
   },
   invitations: { lookup: "/invitations/lookup", accept: "/invitations/accept" },
+  mcp: { info: "/mcp/info", tokens: "/mcp/tokens", oauthInteraction: (uid: string) => `/mcp/oauth/interactions/${encodeURIComponent(uid)}` },
   projects: {
     prefix: "/projects",
     suggest: "/projects/suggest",

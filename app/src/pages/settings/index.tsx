@@ -20,6 +20,7 @@ import { formatDateTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { Routes } from "@/routes/routes";
 import { DeleteAccountDialog } from "./components/delete-account-dialog";
+import { McpConnectionCard } from "./components/mcp-connection-card";
 import { passwordSchema, profileSchema, type PasswordFormValues, type ProfileFormValues } from "./validation-schemas/account.schema";
 
 const THEME_ICONS = { light: Sun, dark: Moon, system: Monitor } as const;
@@ -229,6 +230,10 @@ const SettingsPage: FC = () => {
           </span>
           <ChevronRight className="size-4 text-muted-foreground" aria-hidden />
         </Link>
+      </SettingsCard>
+
+      <SettingsCard title="AI assistants (MCP)" description="Connect Claude or another MCP client so it can work in the platform on your behalf, with your permissions.">
+        <McpConnectionCard />
       </SettingsCard>
 
       <SettingsCard title="Delete account" description="Permanently remove your account and personal data. This cannot be undone.">

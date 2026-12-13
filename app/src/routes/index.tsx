@@ -12,6 +12,7 @@ import { RoleTypes } from "@/features/user/interfaces/user.interface";
 const LandingPage = lazy(() => import("@/pages/landing"));
 const OnboardingPage = lazy(() => import("@/pages/onboarding"));
 const InvitationAcceptPage = lazy(() => import("@/pages/invitations/pages/accept"));
+const OAuthAuthorizePage = lazy(() => import("@/pages/oauth/pages/authorize"));
 const DashboardPage = lazy(() => import("@/pages/dashboard"));
 
 const ProjectsPage = lazy(() => import("@/pages/projects"));
@@ -83,6 +84,17 @@ export default function AppRoutes() {
           <Suspense fallback={<PageFallback />}>
             <InvitationAcceptPage />
           </Suspense>
+        }
+      />
+
+      <Route
+        path={Routes.oauth.authorize}
+        element={
+          <ProtectedRoute loggedIn>
+            <Suspense fallback={<PageFallback />}>
+              <OAuthAuthorizePage />
+            </Suspense>
+          </ProtectedRoute>
         }
       />
 

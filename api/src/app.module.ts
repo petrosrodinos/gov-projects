@@ -35,6 +35,7 @@ import { AdminModule } from './modules/admin/admin.module';
 import { AiUsageModule } from '@/modules/ai-usage/ai-usage.module';
 import { IngestionModule } from './modules/ingestion/ingestion.module';
 import { BackgroundModule } from './background/background.module';
+import { McpModule } from './modules/mcp/mcp.module';
 
 @Module({
     imports: [
@@ -78,6 +79,7 @@ import { BackgroundModule } from './background/background.module';
         AdminModule,
         AiUsageModule,
         IngestionModule,
+        McpModule,
         // Background workers & schedulers
         BackgroundModule,
     ],

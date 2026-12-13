@@ -34,6 +34,8 @@ export const AuditActions = {
     USER_DELETED: 'admin.user_deleted',
     ORG_DELETED: 'admin.organization_deleted',
     AI_LIMITS_UPDATED: 'admin.ai_limits_updated',
+    MCP_TOKENS_REVOKED: 'mcp.tokens_revoked',
+    MCP_CLIENT_AUTHORIZED: 'mcp.client_authorized',
 } as const;
 
 export interface AuditEntry {

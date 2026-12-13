@@ -7,6 +7,7 @@ export const Routes = {
     sign_up: "/auth/sign-up",
   },
   invitations: { accept: "/invitations/accept" },
+  oauth: { authorize: "/oauth/authorize" },
   onboarding: "/onboarding",
   dashboard: "/dashboard",
   projects: {
