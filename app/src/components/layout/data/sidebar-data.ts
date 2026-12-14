@@ -49,7 +49,7 @@ export const workNav: NavGroup = {
     { title: "AI Assistant", url: Routes.assistant, icon: Sparkles },
     { title: "Proposals", url: Routes.proposals.root, icon: FileText },
     { title: "Tasks", url: Routes.tasks, icon: ListChecks },
-    { title: "Saved Searches", url: Routes.savedSearches, icon: Bookmark },
+    { title: "Saved", url: Routes.saved, icon: Bookmark },
     { title: "Notifications", url: Routes.notifications, icon: Bell },
   ],
 };

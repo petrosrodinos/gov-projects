@@ -18,6 +18,7 @@ export const HistoricalQuerySchema = z.object({
     procedure_type: enumList(ProcedureType),
     contract_type: enumList(ContractType),
     project_id: z.string().uuid().optional(),
+    saved: booleanString().describe('Only awards / contracts the organization saved'),
     order_by: z.enum(['date', 'value']).optional().default('date'),
     order_direction: z.enum(['asc', 'desc']).optional().default('desc'),
 });

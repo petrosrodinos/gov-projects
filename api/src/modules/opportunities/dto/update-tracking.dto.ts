@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsBoolean, IsEnum, IsOptional, IsString, IsUUID, MaxLength, ValidateIf } from 'class-validator';
+import { IsEnum, IsOptional, IsString, IsUUID, MaxLength, ValidateIf } from 'class-validator';
 import { BidDecision, WorkflowStatus } from 'generated/prisma';
 
 export class UpdateTrackingDto {
@@ -13,11 +13,6 @@ export class UpdateTrackingDto {
     @ValidateIf((_, v) => v !== null)
     @IsUUID()
     assignee_id?: string | null;
-
-    @ApiProperty({ required: false })
-    @IsOptional()
-    @IsBoolean()
-    is_saved?: boolean;
 }
 
 export class BidDecisionDto {

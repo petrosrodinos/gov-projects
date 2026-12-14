@@ -105,12 +105,12 @@ describe('McpServerService', () => {
 
     it('fills path params, sends the rest as body and defaults to the first organization', async () => {
         const { client, api } = await connect();
-        await client.callTool({ name: 'update_opportunity_tracking', arguments: { id: OPP, is_saved: true, assignee_id: null } });
+        await client.callTool({ name: 'update_opportunity_tracking', arguments: { id: OPP, workflow_status: 'BID', assignee_id: null } });
         expect(api.request).toHaveBeenCalledWith(expect.anything(), {
             method: 'PATCH',
             path: `opportunities/${OPP}/tracking`,
             query: {},
-            body: { is_saved: true, assignee_id: null },
+            body: { workflow_status: 'BID', assignee_id: null },
             organizationId: ORG,
             file: undefined,
         });

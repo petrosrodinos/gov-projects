@@ -42,6 +42,8 @@ export interface HistoricalQuery {
   procedure_type?: ProcedureType[];
   contract_type?: ContractType[];
   project_id?: string;
+  /** Only awards / contracts the organization saved. */
+  saved?: boolean;
   order_by?: "date" | "value";
   order_direction?: "asc" | "desc";
 }
@@ -69,6 +71,8 @@ interface HistoricalRecordBase {
   source_code: string;
   authority: NamedRef | null;
   suppliers: NamedRef[];
+  /** Whether the organization saved this record. */
+  is_saved: boolean;
 }
 
 export interface ContractListItem extends HistoricalRecordBase {

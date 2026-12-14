@@ -74,8 +74,8 @@ export const opportunityTools: McpToolDefinition[] = [
     },
     {
         name: 'update_opportunity_tracking',
-        title: 'Save / assign / move opportunity',
-        description: 'Save or unsave an opportunity, assign it to a member (assignee_id, or null to unassign) and/or move it through the internal workflow. Requires MEMBER role.',
+        title: 'Assign / move opportunity',
+        description: 'Assign an opportunity to a member (assignee_id, or null to unassign) and/or move it through the internal workflow. To save it, use save_item. Requires MEMBER role.',
         method: 'PATCH',
         path: 'opportunities/:id/tracking',
         scope: 'org',
@@ -83,7 +83,6 @@ export const opportunityTools: McpToolDefinition[] = [
             id: uuid('Opportunity id'),
             workflow_status: z.nativeEnum(WorkflowStatus).optional(),
             assignee_id: z.string().uuid().nullable().optional().describe('Member user id, or null to unassign'),
-            is_saved: z.boolean().optional(),
         },
     },
     {

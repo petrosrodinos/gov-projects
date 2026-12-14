@@ -22,7 +22,7 @@ import { getRegionLabel } from "@/config/constants/dropdowns/shared/region.optio
 import { useGetConsultation } from "@/features/consultations/hooks/use-consultations";
 import { CommentSummaryPanel } from "./components/comment-summary-panel";
 import { CommentsSection } from "./components/comments-section";
-import { ConsultationSaveButton } from "../../components/consultation-save-button";
+import { SaveItemButton } from "@/features/saved-items/components/save-item-button";
 import { officialHref } from "@/lib/official-link.utils";
 
 const ConsultationDetailPage: FC = () => {
@@ -95,7 +95,7 @@ const ConsultationDetailPage: FC = () => {
           }
           actions={
             <div className="flex flex-wrap items-center gap-2">
-              <ConsultationSaveButton id={c.id} saved={!!c.tracking?.is_saved} variant="block" className="w-auto" />
+              <SaveItemButton type="consultation" id={c.id} saved={c.is_saved} variant="block" className="w-auto" />
               {c.official_url && (
                 <Button asChild variant="outline">
                   <a href={officialHref(c.official_url)} target="_blank" rel="noopener noreferrer">

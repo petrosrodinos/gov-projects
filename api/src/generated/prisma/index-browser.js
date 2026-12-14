@@ -673,9 +673,7 @@ exports.Prisma.OpportunityTrackingScalarFieldEnum = {
   id: 'id',
   organization_id: 'organization_id',
   opportunity_id: 'opportunity_id',
-  consultation_id: 'consultation_id',
   workflow_status: 'workflow_status',
-  is_saved: 'is_saved',
   assignee_id: 'assignee_id',
   bid_decision: 'bid_decision',
   decided_by_id: 'decided_by_id',
@@ -683,6 +681,18 @@ exports.Prisma.OpportunityTrackingScalarFieldEnum = {
   decision_note: 'decision_note',
   created_at: 'created_at',
   updated_at: 'updated_at'
+};
+
+exports.Prisma.SavedItemScalarFieldEnum = {
+  id: 'id',
+  organization_id: 'organization_id',
+  item_type: 'item_type',
+  opportunity_id: 'opportunity_id',
+  consultation_id: 'consultation_id',
+  award_id: 'award_id',
+  contract_id: 'contract_id',
+  saved_by_id: 'saved_by_id',
+  created_at: 'created_at'
 };
 
 exports.Prisma.CommentScalarFieldEnum = {
@@ -1138,6 +1148,13 @@ exports.BidDecision = exports.$Enums.BidDecision = {
   REVIEW: 'REVIEW'
 };
 
+exports.SavedItemType = exports.$Enums.SavedItemType = {
+  OPPORTUNITY: 'OPPORTUNITY',
+  CONSULTATION: 'CONSULTATION',
+  AWARD: 'AWARD',
+  CONTRACT: 'CONTRACT'
+};
+
 exports.CommentKind = exports.$Enums.CommentKind = {
   COMMENT: 'COMMENT',
   NOTE: 'NOTE'
@@ -1234,6 +1251,7 @@ exports.Prisma.ModelName = {
   SavedSearch: 'SavedSearch',
   OpportunityMatch: 'OpportunityMatch',
   OpportunityTracking: 'OpportunityTracking',
+  SavedItem: 'SavedItem',
   Comment: 'Comment',
   Task: 'Task',
   BidAnalysis: 'BidAnalysis',

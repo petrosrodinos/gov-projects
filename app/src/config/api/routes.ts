@@ -66,7 +66,7 @@ export const ApiRoutes = {
   documents: { file: (id: string) => `/documents/${id}/file`, extract: (id: string) => `/documents/${id}/extract`, analyze: (id: string) => `/documents/${id}/analyze` },
   comments: { detail: (id: string) => `/comments/${id}` },
   tasks: { prefix: "/tasks", detail: (id: string) => `/tasks/${id}` },
-  consultations: { prefix: "/consultations", detail: (id: string) => `/consultations/${id}`, tracking: (id: string) => `/consultations/${id}/tracking`, comments: (id: string) => `/consultations/${id}/comments`, commentSummary: (id: string) => `/consultations/${id}/comment-summary` },
+  consultations: { prefix: "/consultations", detail: (id: string) => `/consultations/${id}`, comments: (id: string) => `/consultations/${id}/comments`, commentSummary: (id: string) => `/consultations/${id}/comment-summary` },
   historical: {
     contracts: "/historical/contracts",
     contract: (id: string) => `/historical/contracts/${id}`,
@@ -122,6 +122,7 @@ export const ApiRoutes = {
     read: (id: string) => `/notifications/${id}/read`,
   },
   notificationRules: { prefix: "/notification-rules", detail: (id: string) => `/notification-rules/${id}` },
+  savedItems: { item: (type: string, id: string) => `/saved-items/${type}/${id}` },
   savedSearches: { prefix: "/saved-searches", detail: (id: string) => `/saved-searches/${id}`, run: (id: string) => `/saved-searches/${id}/run` },
   search: { global: "/search", ai: "/ai/search" },
   assistant: {

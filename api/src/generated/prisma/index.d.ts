@@ -181,10 +181,17 @@ export type SavedSearch = $Result.DefaultSelection<Prisma.$SavedSearchPayload>
 export type OpportunityMatch = $Result.DefaultSelection<Prisma.$OpportunityMatchPayload>
 /**
  * Model OpportunityTracking
- * An organization's own state for a procurement item: saved / assigned / workflow. One row targets EITHER an
- * opportunity OR a consultation (enforced by a CHECK constraint in the migration), so saving works the same for both.
+ * An organization's own workflow state for an opportunity: assigned / workflow status / bid decision. "Saved" is NOT
+ * stored here: every saved opportunity, consultation, award and contract lives in `SavedItem`.
  */
 export type OpportunityTracking = $Result.DefaultSelection<Prisma.$OpportunityTrackingPayload>
+/**
+ * Model SavedItem
+ * The single "saved" table: one row = one organization saved one opportunity, consultation, award or contract.
+ * A row exists only while the item is saved (unsaving deletes it). Exactly one target column is set and it matches
+ * `item_type` (CHECK constraint in the migration, since Prisma does not model CHECK constraints).
+ */
+export type SavedItem = $Result.DefaultSelection<Prisma.$SavedItemPayload>
 /**
  * Model Comment
  * 
@@ -566,6 +573,16 @@ export const ProjectStatus: {
 
 export type ProjectStatus = (typeof ProjectStatus)[keyof typeof ProjectStatus]
 
+
+export const SavedItemType: {
+  OPPORTUNITY: 'OPPORTUNITY',
+  CONSULTATION: 'CONSULTATION',
+  AWARD: 'AWARD',
+  CONTRACT: 'CONTRACT'
+};
+
+export type SavedItemType = (typeof SavedItemType)[keyof typeof SavedItemType]
+
 }
 
 export type AuthRole = $Enums.AuthRole
@@ -675,6 +692,10 @@ export const CommentKind: typeof $Enums.CommentKind
 export type ProjectStatus = $Enums.ProjectStatus
 
 export const ProjectStatus: typeof $Enums.ProjectStatus
+
+export type SavedItemType = $Enums.SavedItemType
+
+export const SavedItemType: typeof $Enums.SavedItemType
 
 /**
  * ##  Prisma Client ʲˢ
@@ -1136,6 +1157,16 @@ export class PrismaClient<
     * ```
     */
   get opportunityTracking(): Prisma.OpportunityTrackingDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.savedItem`: Exposes CRUD operations for the **SavedItem** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more SavedItems
+    * const savedItems = await prisma.savedItem.findMany()
+    * ```
+    */
+  get savedItem(): Prisma.SavedItemDelegate<ExtArgs, ClientOptions>;
 
   /**
    * `prisma.comment`: Exposes CRUD operations for the **Comment** model.
@@ -1787,6 +1818,7 @@ export namespace Prisma {
     SavedSearch: 'SavedSearch',
     OpportunityMatch: 'OpportunityMatch',
     OpportunityTracking: 'OpportunityTracking',
+    SavedItem: 'SavedItem',
     Comment: 'Comment',
     Task: 'Task',
     BidAnalysis: 'BidAnalysis',
@@ -1819,7 +1851,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "user" | "passwordResetToken" | "document" | "organization" | "membership" | "invitation" | "country" | "procurementSystem" | "procurementSource" | "syncCheckpoint" | "syncJob" | "integrationError" | "sourceRecord" | "cpv" | "authority" | "supplier" | "opportunity" | "consultation" | "consultationComment" | "consultationCommentSummary" | "award" | "awardSupplier" | "contract" | "contractSupplier" | "payment" | "procurementDocument" | "documentChunk" | "opportunityAnalysis" | "documentAnalysis" | "project" | "projectFilter" | "savedSearch" | "opportunityMatch" | "opportunityTracking" | "comment" | "task" | "bidAnalysis" | "priceAnalysis" | "proposal" | "proposalVersion" | "notification" | "notificationRule" | "aiConversation" | "aiMessage" | "aiUsageLog" | "searchLog" | "auditLog" | "backfillRun" | "backfillDataset" | "backfillDay" | "mcpTrustedIssuer"
+      modelProps: "user" | "passwordResetToken" | "document" | "organization" | "membership" | "invitation" | "country" | "procurementSystem" | "procurementSource" | "syncCheckpoint" | "syncJob" | "integrationError" | "sourceRecord" | "cpv" | "authority" | "supplier" | "opportunity" | "consultation" | "consultationComment" | "consultationCommentSummary" | "award" | "awardSupplier" | "contract" | "contractSupplier" | "payment" | "procurementDocument" | "documentChunk" | "opportunityAnalysis" | "documentAnalysis" | "project" | "projectFilter" | "savedSearch" | "opportunityMatch" | "opportunityTracking" | "savedItem" | "comment" | "task" | "bidAnalysis" | "priceAnalysis" | "proposal" | "proposalVersion" | "notification" | "notificationRule" | "aiConversation" | "aiMessage" | "aiUsageLog" | "searchLog" | "auditLog" | "backfillRun" | "backfillDataset" | "backfillDay" | "mcpTrustedIssuer"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -4339,6 +4371,80 @@ export namespace Prisma {
           }
         }
       }
+      SavedItem: {
+        payload: Prisma.$SavedItemPayload<ExtArgs>
+        fields: Prisma.SavedItemFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.SavedItemFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SavedItemPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.SavedItemFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SavedItemPayload>
+          }
+          findFirst: {
+            args: Prisma.SavedItemFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SavedItemPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.SavedItemFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SavedItemPayload>
+          }
+          findMany: {
+            args: Prisma.SavedItemFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SavedItemPayload>[]
+          }
+          create: {
+            args: Prisma.SavedItemCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SavedItemPayload>
+          }
+          createMany: {
+            args: Prisma.SavedItemCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.SavedItemCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SavedItemPayload>[]
+          }
+          delete: {
+            args: Prisma.SavedItemDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SavedItemPayload>
+          }
+          update: {
+            args: Prisma.SavedItemUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SavedItemPayload>
+          }
+          deleteMany: {
+            args: Prisma.SavedItemDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.SavedItemUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.SavedItemUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SavedItemPayload>[]
+          }
+          upsert: {
+            args: Prisma.SavedItemUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SavedItemPayload>
+          }
+          aggregate: {
+            args: Prisma.SavedItemAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateSavedItem>
+          }
+          groupBy: {
+            args: Prisma.SavedItemGroupByArgs<ExtArgs>
+            result: $Utils.Optional<SavedItemGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.SavedItemCountArgs<ExtArgs>
+            result: $Utils.Optional<SavedItemCountAggregateOutputType> | number
+          }
+        }
+      }
       Comment: {
         payload: Prisma.$CommentPayload<ExtArgs>
         fields: Prisma.CommentFieldRefs
@@ -5754,6 +5860,7 @@ export namespace Prisma {
     savedSearch?: SavedSearchOmit
     opportunityMatch?: OpportunityMatchOmit
     opportunityTracking?: OpportunityTrackingOmit
+    savedItem?: SavedItemOmit
     comment?: CommentOmit
     task?: TaskOmit
     bidAnalysis?: BidAnalysisOmit
@@ -6041,6 +6148,7 @@ export namespace Prisma {
     saved_searches: number
     matches: number
     trackings: number
+    saved_items: number
     comments: number
     tasks: number
     bid_analyses: number
@@ -6062,6 +6170,7 @@ export namespace Prisma {
     saved_searches?: boolean | OrganizationCountOutputTypeCountSaved_searchesArgs
     matches?: boolean | OrganizationCountOutputTypeCountMatchesArgs
     trackings?: boolean | OrganizationCountOutputTypeCountTrackingsArgs
+    saved_items?: boolean | OrganizationCountOutputTypeCountSaved_itemsArgs
     comments?: boolean | OrganizationCountOutputTypeCountCommentsArgs
     tasks?: boolean | OrganizationCountOutputTypeCountTasksArgs
     bid_analyses?: boolean | OrganizationCountOutputTypeCountBid_analysesArgs
@@ -6127,6 +6236,13 @@ export namespace Prisma {
    */
   export type OrganizationCountOutputTypeCountTrackingsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: OpportunityTrackingWhereInput
+  }
+
+  /**
+   * OrganizationCountOutputType without action
+   */
+  export type OrganizationCountOutputTypeCountSaved_itemsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: SavedItemWhereInput
   }
 
   /**
@@ -6502,6 +6618,7 @@ export namespace Prisma {
     contracts: number
     matches: number
     trackings: number
+    saves: number
     analyses: number
     bid_analyses: number
     price_analyses: number
@@ -6519,6 +6636,7 @@ export namespace Prisma {
     contracts?: boolean | OpportunityCountOutputTypeCountContractsArgs
     matches?: boolean | OpportunityCountOutputTypeCountMatchesArgs
     trackings?: boolean | OpportunityCountOutputTypeCountTrackingsArgs
+    saves?: boolean | OpportunityCountOutputTypeCountSavesArgs
     analyses?: boolean | OpportunityCountOutputTypeCountAnalysesArgs
     bid_analyses?: boolean | OpportunityCountOutputTypeCountBid_analysesArgs
     price_analyses?: boolean | OpportunityCountOutputTypeCountPrice_analysesArgs
@@ -6591,6 +6709,13 @@ export namespace Prisma {
   /**
    * OpportunityCountOutputType without action
    */
+  export type OpportunityCountOutputTypeCountSavesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: SavedItemWhereInput
+  }
+
+  /**
+   * OpportunityCountOutputType without action
+   */
   export type OpportunityCountOutputTypeCountAnalysesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: OpportunityAnalysisWhereInput
   }
@@ -6647,7 +6772,7 @@ export namespace Prisma {
     documents: number
     comments: number
     comment_summaries: number
-    trackings: number
+    saves: number
   }
 
   export type ConsultationCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -6655,7 +6780,7 @@ export namespace Prisma {
     documents?: boolean | ConsultationCountOutputTypeCountDocumentsArgs
     comments?: boolean | ConsultationCountOutputTypeCountCommentsArgs
     comment_summaries?: boolean | ConsultationCountOutputTypeCountComment_summariesArgs
-    trackings?: boolean | ConsultationCountOutputTypeCountTrackingsArgs
+    saves?: boolean | ConsultationCountOutputTypeCountSavesArgs
   }
 
   // Custom InputTypes
@@ -6700,8 +6825,8 @@ export namespace Prisma {
   /**
    * ConsultationCountOutputType without action
    */
-  export type ConsultationCountOutputTypeCountTrackingsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    where?: OpportunityTrackingWhereInput
+  export type ConsultationCountOutputTypeCountSavesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: SavedItemWhereInput
   }
 
 
@@ -6712,11 +6837,13 @@ export namespace Prisma {
   export type AwardCountOutputType = {
     suppliers: number
     source_records: number
+    saves: number
   }
 
   export type AwardCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     suppliers?: boolean | AwardCountOutputTypeCountSuppliersArgs
     source_records?: boolean | AwardCountOutputTypeCountSource_recordsArgs
+    saves?: boolean | AwardCountOutputTypeCountSavesArgs
   }
 
   // Custom InputTypes
@@ -6744,6 +6871,13 @@ export namespace Prisma {
     where?: SourceRecordWhereInput
   }
 
+  /**
+   * AwardCountOutputType without action
+   */
+  export type AwardCountOutputTypeCountSavesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: SavedItemWhereInput
+  }
+
 
   /**
    * Count Type ContractCountOutputType
@@ -6753,12 +6887,14 @@ export namespace Prisma {
     suppliers: number
     payments: number
     source_records: number
+    saves: number
   }
 
   export type ContractCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     suppliers?: boolean | ContractCountOutputTypeCountSuppliersArgs
     payments?: boolean | ContractCountOutputTypeCountPaymentsArgs
     source_records?: boolean | ContractCountOutputTypeCountSource_recordsArgs
+    saves?: boolean | ContractCountOutputTypeCountSavesArgs
   }
 
   // Custom InputTypes
@@ -6791,6 +6927,13 @@ export namespace Prisma {
    */
   export type ContractCountOutputTypeCountSource_recordsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: SourceRecordWhereInput
+  }
+
+  /**
+   * ContractCountOutputType without action
+   */
+  export type ContractCountOutputTypeCountSavesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: SavedItemWhereInput
   }
 
 
@@ -11326,6 +11469,7 @@ export namespace Prisma {
     saved_searches?: boolean | Organization$saved_searchesArgs<ExtArgs>
     matches?: boolean | Organization$matchesArgs<ExtArgs>
     trackings?: boolean | Organization$trackingsArgs<ExtArgs>
+    saved_items?: boolean | Organization$saved_itemsArgs<ExtArgs>
     comments?: boolean | Organization$commentsArgs<ExtArgs>
     tasks?: boolean | Organization$tasksArgs<ExtArgs>
     bid_analyses?: boolean | Organization$bid_analysesArgs<ExtArgs>
@@ -11431,6 +11575,7 @@ export namespace Prisma {
     saved_searches?: boolean | Organization$saved_searchesArgs<ExtArgs>
     matches?: boolean | Organization$matchesArgs<ExtArgs>
     trackings?: boolean | Organization$trackingsArgs<ExtArgs>
+    saved_items?: boolean | Organization$saved_itemsArgs<ExtArgs>
     comments?: boolean | Organization$commentsArgs<ExtArgs>
     tasks?: boolean | Organization$tasksArgs<ExtArgs>
     bid_analyses?: boolean | Organization$bid_analysesArgs<ExtArgs>
@@ -11458,6 +11603,7 @@ export namespace Prisma {
       saved_searches: Prisma.$SavedSearchPayload<ExtArgs>[]
       matches: Prisma.$OpportunityMatchPayload<ExtArgs>[]
       trackings: Prisma.$OpportunityTrackingPayload<ExtArgs>[]
+      saved_items: Prisma.$SavedItemPayload<ExtArgs>[]
       comments: Prisma.$CommentPayload<ExtArgs>[]
       tasks: Prisma.$TaskPayload<ExtArgs>[]
       bid_analyses: Prisma.$BidAnalysisPayload<ExtArgs>[]
@@ -11903,6 +12049,7 @@ export namespace Prisma {
     saved_searches<T extends Organization$saved_searchesArgs<ExtArgs> = {}>(args?: Subset<T, Organization$saved_searchesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SavedSearchPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     matches<T extends Organization$matchesArgs<ExtArgs> = {}>(args?: Subset<T, Organization$matchesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$OpportunityMatchPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     trackings<T extends Organization$trackingsArgs<ExtArgs> = {}>(args?: Subset<T, Organization$trackingsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$OpportunityTrackingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    saved_items<T extends Organization$saved_itemsArgs<ExtArgs> = {}>(args?: Subset<T, Organization$saved_itemsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SavedItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     comments<T extends Organization$commentsArgs<ExtArgs> = {}>(args?: Subset<T, Organization$commentsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CommentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     tasks<T extends Organization$tasksArgs<ExtArgs> = {}>(args?: Subset<T, Organization$tasksArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TaskPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     bid_analyses<T extends Organization$bid_analysesArgs<ExtArgs> = {}>(args?: Subset<T, Organization$bid_analysesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$BidAnalysisPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -12503,6 +12650,30 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: OpportunityTrackingScalarFieldEnum | OpportunityTrackingScalarFieldEnum[]
+  }
+
+  /**
+   * Organization.saved_items
+   */
+  export type Organization$saved_itemsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SavedItem
+     */
+    select?: SavedItemSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SavedItem
+     */
+    omit?: SavedItemOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SavedItemInclude<ExtArgs> | null
+    where?: SavedItemWhereInput
+    orderBy?: SavedItemOrderByWithRelationInput | SavedItemOrderByWithRelationInput[]
+    cursor?: SavedItemWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: SavedItemScalarFieldEnum | SavedItemScalarFieldEnum[]
   }
 
   /**
@@ -27771,6 +27942,7 @@ export namespace Prisma {
     contracts?: boolean | Opportunity$contractsArgs<ExtArgs>
     matches?: boolean | Opportunity$matchesArgs<ExtArgs>
     trackings?: boolean | Opportunity$trackingsArgs<ExtArgs>
+    saves?: boolean | Opportunity$savesArgs<ExtArgs>
     analyses?: boolean | Opportunity$analysesArgs<ExtArgs>
     bid_analyses?: boolean | Opportunity$bid_analysesArgs<ExtArgs>
     price_analyses?: boolean | Opportunity$price_analysesArgs<ExtArgs>
@@ -27943,6 +28115,7 @@ export namespace Prisma {
     contracts?: boolean | Opportunity$contractsArgs<ExtArgs>
     matches?: boolean | Opportunity$matchesArgs<ExtArgs>
     trackings?: boolean | Opportunity$trackingsArgs<ExtArgs>
+    saves?: boolean | Opportunity$savesArgs<ExtArgs>
     analyses?: boolean | Opportunity$analysesArgs<ExtArgs>
     bid_analyses?: boolean | Opportunity$bid_analysesArgs<ExtArgs>
     price_analyses?: boolean | Opportunity$price_analysesArgs<ExtArgs>
@@ -27970,6 +28143,7 @@ export namespace Prisma {
       contracts: Prisma.$ContractPayload<ExtArgs>[]
       matches: Prisma.$OpportunityMatchPayload<ExtArgs>[]
       trackings: Prisma.$OpportunityTrackingPayload<ExtArgs>[]
+      saves: Prisma.$SavedItemPayload<ExtArgs>[]
       analyses: Prisma.$OpportunityAnalysisPayload<ExtArgs>[]
       bid_analyses: Prisma.$BidAnalysisPayload<ExtArgs>[]
       price_analyses: Prisma.$PriceAnalysisPayload<ExtArgs>[]
@@ -28428,6 +28602,7 @@ export namespace Prisma {
     contracts<T extends Opportunity$contractsArgs<ExtArgs> = {}>(args?: Subset<T, Opportunity$contractsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ContractPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     matches<T extends Opportunity$matchesArgs<ExtArgs> = {}>(args?: Subset<T, Opportunity$matchesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$OpportunityMatchPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     trackings<T extends Opportunity$trackingsArgs<ExtArgs> = {}>(args?: Subset<T, Opportunity$trackingsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$OpportunityTrackingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    saves<T extends Opportunity$savesArgs<ExtArgs> = {}>(args?: Subset<T, Opportunity$savesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SavedItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     analyses<T extends Opportunity$analysesArgs<ExtArgs> = {}>(args?: Subset<T, Opportunity$analysesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$OpportunityAnalysisPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     bid_analyses<T extends Opportunity$bid_analysesArgs<ExtArgs> = {}>(args?: Subset<T, Opportunity$bid_analysesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$BidAnalysisPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     price_analyses<T extends Opportunity$price_analysesArgs<ExtArgs> = {}>(args?: Subset<T, Opportunity$price_analysesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PriceAnalysisPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -29099,6 +29274,30 @@ export namespace Prisma {
   }
 
   /**
+   * Opportunity.saves
+   */
+  export type Opportunity$savesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SavedItem
+     */
+    select?: SavedItemSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SavedItem
+     */
+    omit?: SavedItemOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SavedItemInclude<ExtArgs> | null
+    where?: SavedItemWhereInput
+    orderBy?: SavedItemOrderByWithRelationInput | SavedItemOrderByWithRelationInput[]
+    cursor?: SavedItemWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: SavedItemScalarFieldEnum | SavedItemScalarFieldEnum[]
+  }
+
+  /**
    * Opportunity.analyses
    */
   export type Opportunity$analysesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -29657,7 +29856,7 @@ export namespace Prisma {
     documents?: boolean | Consultation$documentsArgs<ExtArgs>
     comments?: boolean | Consultation$commentsArgs<ExtArgs>
     comment_summaries?: boolean | Consultation$comment_summariesArgs<ExtArgs>
-    trackings?: boolean | Consultation$trackingsArgs<ExtArgs>
+    saves?: boolean | Consultation$savesArgs<ExtArgs>
     _count?: boolean | ConsultationCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["consultation"]>
 
@@ -29760,7 +29959,7 @@ export namespace Prisma {
     documents?: boolean | Consultation$documentsArgs<ExtArgs>
     comments?: boolean | Consultation$commentsArgs<ExtArgs>
     comment_summaries?: boolean | Consultation$comment_summariesArgs<ExtArgs>
-    trackings?: boolean | Consultation$trackingsArgs<ExtArgs>
+    saves?: boolean | Consultation$savesArgs<ExtArgs>
     _count?: boolean | ConsultationCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type ConsultationIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -29781,7 +29980,7 @@ export namespace Prisma {
       documents: Prisma.$ProcurementDocumentPayload<ExtArgs>[]
       comments: Prisma.$ConsultationCommentPayload<ExtArgs>[]
       comment_summaries: Prisma.$ConsultationCommentSummaryPayload<ExtArgs>[]
-      trackings: Prisma.$OpportunityTrackingPayload<ExtArgs>[]
+      saves: Prisma.$SavedItemPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -30219,7 +30418,7 @@ export namespace Prisma {
     documents<T extends Consultation$documentsArgs<ExtArgs> = {}>(args?: Subset<T, Consultation$documentsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ProcurementDocumentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     comments<T extends Consultation$commentsArgs<ExtArgs> = {}>(args?: Subset<T, Consultation$commentsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ConsultationCommentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     comment_summaries<T extends Consultation$comment_summariesArgs<ExtArgs> = {}>(args?: Subset<T, Consultation$comment_summariesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ConsultationCommentSummaryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
-    trackings<T extends Consultation$trackingsArgs<ExtArgs> = {}>(args?: Subset<T, Consultation$trackingsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$OpportunityTrackingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    saves<T extends Consultation$savesArgs<ExtArgs> = {}>(args?: Subset<T, Consultation$savesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SavedItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -30810,27 +31009,27 @@ export namespace Prisma {
   }
 
   /**
-   * Consultation.trackings
+   * Consultation.saves
    */
-  export type Consultation$trackingsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+  export type Consultation$savesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
-     * Select specific fields to fetch from the OpportunityTracking
+     * Select specific fields to fetch from the SavedItem
      */
-    select?: OpportunityTrackingSelect<ExtArgs> | null
+    select?: SavedItemSelect<ExtArgs> | null
     /**
-     * Omit specific fields from the OpportunityTracking
+     * Omit specific fields from the SavedItem
      */
-    omit?: OpportunityTrackingOmit<ExtArgs> | null
+    omit?: SavedItemOmit<ExtArgs> | null
     /**
      * Choose, which related nodes to fetch as well
      */
-    include?: OpportunityTrackingInclude<ExtArgs> | null
-    where?: OpportunityTrackingWhereInput
-    orderBy?: OpportunityTrackingOrderByWithRelationInput | OpportunityTrackingOrderByWithRelationInput[]
-    cursor?: OpportunityTrackingWhereUniqueInput
+    include?: SavedItemInclude<ExtArgs> | null
+    where?: SavedItemWhereInput
+    orderBy?: SavedItemOrderByWithRelationInput | SavedItemOrderByWithRelationInput[]
+    cursor?: SavedItemWhereUniqueInput
     take?: number
     skip?: number
-    distinct?: OpportunityTrackingScalarFieldEnum | OpportunityTrackingScalarFieldEnum[]
+    distinct?: SavedItemScalarFieldEnum | SavedItemScalarFieldEnum[]
   }
 
   /**
@@ -33517,6 +33716,7 @@ export namespace Prisma {
     opportunity?: boolean | Award$opportunityArgs<ExtArgs>
     suppliers?: boolean | Award$suppliersArgs<ExtArgs>
     source_records?: boolean | Award$source_recordsArgs<ExtArgs>
+    saves?: boolean | Award$savesArgs<ExtArgs>
     _count?: boolean | AwardCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["award"]>
 
@@ -33614,6 +33814,7 @@ export namespace Prisma {
     opportunity?: boolean | Award$opportunityArgs<ExtArgs>
     suppliers?: boolean | Award$suppliersArgs<ExtArgs>
     source_records?: boolean | Award$source_recordsArgs<ExtArgs>
+    saves?: boolean | Award$savesArgs<ExtArgs>
     _count?: boolean | AwardCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type AwardIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -33632,6 +33833,7 @@ export namespace Prisma {
       opportunity: Prisma.$OpportunityPayload<ExtArgs> | null
       suppliers: Prisma.$AwardSupplierPayload<ExtArgs>[]
       source_records: Prisma.$SourceRecordPayload<ExtArgs>[]
+      saves: Prisma.$SavedItemPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -34057,6 +34259,7 @@ export namespace Prisma {
     opportunity<T extends Award$opportunityArgs<ExtArgs> = {}>(args?: Subset<T, Award$opportunityArgs<ExtArgs>>): Prisma__OpportunityClient<$Result.GetResult<Prisma.$OpportunityPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     suppliers<T extends Award$suppliersArgs<ExtArgs> = {}>(args?: Subset<T, Award$suppliersArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AwardSupplierPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     source_records<T extends Award$source_recordsArgs<ExtArgs> = {}>(args?: Subset<T, Award$source_recordsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SourceRecordPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    saves<T extends Award$savesArgs<ExtArgs> = {}>(args?: Subset<T, Award$savesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SavedItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -34595,6 +34798,30 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: SourceRecordScalarFieldEnum | SourceRecordScalarFieldEnum[]
+  }
+
+  /**
+   * Award.saves
+   */
+  export type Award$savesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SavedItem
+     */
+    select?: SavedItemSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SavedItem
+     */
+    omit?: SavedItemOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SavedItemInclude<ExtArgs> | null
+    where?: SavedItemWhereInput
+    orderBy?: SavedItemOrderByWithRelationInput | SavedItemOrderByWithRelationInput[]
+    cursor?: SavedItemWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: SavedItemScalarFieldEnum | SavedItemScalarFieldEnum[]
   }
 
   /**
@@ -36047,6 +36274,7 @@ export namespace Prisma {
     suppliers?: boolean | Contract$suppliersArgs<ExtArgs>
     payments?: boolean | Contract$paymentsArgs<ExtArgs>
     source_records?: boolean | Contract$source_recordsArgs<ExtArgs>
+    saves?: boolean | Contract$savesArgs<ExtArgs>
     _count?: boolean | ContractCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["contract"]>
 
@@ -36157,6 +36385,7 @@ export namespace Prisma {
     suppliers?: boolean | Contract$suppliersArgs<ExtArgs>
     payments?: boolean | Contract$paymentsArgs<ExtArgs>
     source_records?: boolean | Contract$source_recordsArgs<ExtArgs>
+    saves?: boolean | Contract$savesArgs<ExtArgs>
     _count?: boolean | ContractCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type ContractIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -36176,6 +36405,7 @@ export namespace Prisma {
       suppliers: Prisma.$ContractSupplierPayload<ExtArgs>[]
       payments: Prisma.$PaymentPayload<ExtArgs>[]
       source_records: Prisma.$SourceRecordPayload<ExtArgs>[]
+      saves: Prisma.$SavedItemPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -36606,6 +36836,7 @@ export namespace Prisma {
     suppliers<T extends Contract$suppliersArgs<ExtArgs> = {}>(args?: Subset<T, Contract$suppliersArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ContractSupplierPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     payments<T extends Contract$paymentsArgs<ExtArgs> = {}>(args?: Subset<T, Contract$paymentsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PaymentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     source_records<T extends Contract$source_recordsArgs<ExtArgs> = {}>(args?: Subset<T, Contract$source_recordsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SourceRecordPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    saves<T extends Contract$savesArgs<ExtArgs> = {}>(args?: Subset<T, Contract$savesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SavedItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -37172,6 +37403,30 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: SourceRecordScalarFieldEnum | SourceRecordScalarFieldEnum[]
+  }
+
+  /**
+   * Contract.saves
+   */
+  export type Contract$savesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SavedItem
+     */
+    select?: SavedItemSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SavedItem
+     */
+    omit?: SavedItemOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SavedItemInclude<ExtArgs> | null
+    where?: SavedItemWhereInput
+    orderBy?: SavedItemOrderByWithRelationInput | SavedItemOrderByWithRelationInput[]
+    cursor?: SavedItemWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: SavedItemScalarFieldEnum | SavedItemScalarFieldEnum[]
   }
 
   /**
@@ -49457,9 +49712,7 @@ export namespace Prisma {
     id: string | null
     organization_id: string | null
     opportunity_id: string | null
-    consultation_id: string | null
     workflow_status: $Enums.WorkflowStatus | null
-    is_saved: boolean | null
     assignee_id: string | null
     bid_decision: $Enums.BidDecision | null
     decided_by_id: string | null
@@ -49473,9 +49726,7 @@ export namespace Prisma {
     id: string | null
     organization_id: string | null
     opportunity_id: string | null
-    consultation_id: string | null
     workflow_status: $Enums.WorkflowStatus | null
-    is_saved: boolean | null
     assignee_id: string | null
     bid_decision: $Enums.BidDecision | null
     decided_by_id: string | null
@@ -49489,9 +49740,7 @@ export namespace Prisma {
     id: number
     organization_id: number
     opportunity_id: number
-    consultation_id: number
     workflow_status: number
-    is_saved: number
     assignee_id: number
     bid_decision: number
     decided_by_id: number
@@ -49507,9 +49756,7 @@ export namespace Prisma {
     id?: true
     organization_id?: true
     opportunity_id?: true
-    consultation_id?: true
     workflow_status?: true
-    is_saved?: true
     assignee_id?: true
     bid_decision?: true
     decided_by_id?: true
@@ -49523,9 +49770,7 @@ export namespace Prisma {
     id?: true
     organization_id?: true
     opportunity_id?: true
-    consultation_id?: true
     workflow_status?: true
-    is_saved?: true
     assignee_id?: true
     bid_decision?: true
     decided_by_id?: true
@@ -49539,9 +49784,7 @@ export namespace Prisma {
     id?: true
     organization_id?: true
     opportunity_id?: true
-    consultation_id?: true
     workflow_status?: true
-    is_saved?: true
     assignee_id?: true
     bid_decision?: true
     decided_by_id?: true
@@ -49627,10 +49870,8 @@ export namespace Prisma {
   export type OpportunityTrackingGroupByOutputType = {
     id: string
     organization_id: string
-    opportunity_id: string | null
-    consultation_id: string | null
+    opportunity_id: string
     workflow_status: $Enums.WorkflowStatus
-    is_saved: boolean
     assignee_id: string | null
     bid_decision: $Enums.BidDecision | null
     decided_by_id: string | null
@@ -49661,9 +49902,7 @@ export namespace Prisma {
     id?: boolean
     organization_id?: boolean
     opportunity_id?: boolean
-    consultation_id?: boolean
     workflow_status?: boolean
-    is_saved?: boolean
     assignee_id?: boolean
     bid_decision?: boolean
     decided_by_id?: boolean
@@ -49672,8 +49911,7 @@ export namespace Prisma {
     created_at?: boolean
     updated_at?: boolean
     organization?: boolean | OrganizationDefaultArgs<ExtArgs>
-    opportunity?: boolean | OpportunityTracking$opportunityArgs<ExtArgs>
-    consultation?: boolean | OpportunityTracking$consultationArgs<ExtArgs>
+    opportunity?: boolean | OpportunityDefaultArgs<ExtArgs>
     assignee?: boolean | OpportunityTracking$assigneeArgs<ExtArgs>
   }, ExtArgs["result"]["opportunityTracking"]>
 
@@ -49681,9 +49919,7 @@ export namespace Prisma {
     id?: boolean
     organization_id?: boolean
     opportunity_id?: boolean
-    consultation_id?: boolean
     workflow_status?: boolean
-    is_saved?: boolean
     assignee_id?: boolean
     bid_decision?: boolean
     decided_by_id?: boolean
@@ -49692,8 +49928,7 @@ export namespace Prisma {
     created_at?: boolean
     updated_at?: boolean
     organization?: boolean | OrganizationDefaultArgs<ExtArgs>
-    opportunity?: boolean | OpportunityTracking$opportunityArgs<ExtArgs>
-    consultation?: boolean | OpportunityTracking$consultationArgs<ExtArgs>
+    opportunity?: boolean | OpportunityDefaultArgs<ExtArgs>
     assignee?: boolean | OpportunityTracking$assigneeArgs<ExtArgs>
   }, ExtArgs["result"]["opportunityTracking"]>
 
@@ -49701,9 +49936,7 @@ export namespace Prisma {
     id?: boolean
     organization_id?: boolean
     opportunity_id?: boolean
-    consultation_id?: boolean
     workflow_status?: boolean
-    is_saved?: boolean
     assignee_id?: boolean
     bid_decision?: boolean
     decided_by_id?: boolean
@@ -49712,8 +49945,7 @@ export namespace Prisma {
     created_at?: boolean
     updated_at?: boolean
     organization?: boolean | OrganizationDefaultArgs<ExtArgs>
-    opportunity?: boolean | OpportunityTracking$opportunityArgs<ExtArgs>
-    consultation?: boolean | OpportunityTracking$consultationArgs<ExtArgs>
+    opportunity?: boolean | OpportunityDefaultArgs<ExtArgs>
     assignee?: boolean | OpportunityTracking$assigneeArgs<ExtArgs>
   }, ExtArgs["result"]["opportunityTracking"]>
 
@@ -49721,9 +49953,7 @@ export namespace Prisma {
     id?: boolean
     organization_id?: boolean
     opportunity_id?: boolean
-    consultation_id?: boolean
     workflow_status?: boolean
-    is_saved?: boolean
     assignee_id?: boolean
     bid_decision?: boolean
     decided_by_id?: boolean
@@ -49733,23 +49963,20 @@ export namespace Prisma {
     updated_at?: boolean
   }
 
-  export type OpportunityTrackingOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "organization_id" | "opportunity_id" | "consultation_id" | "workflow_status" | "is_saved" | "assignee_id" | "bid_decision" | "decided_by_id" | "decided_at" | "decision_note" | "created_at" | "updated_at", ExtArgs["result"]["opportunityTracking"]>
+  export type OpportunityTrackingOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "organization_id" | "opportunity_id" | "workflow_status" | "assignee_id" | "bid_decision" | "decided_by_id" | "decided_at" | "decision_note" | "created_at" | "updated_at", ExtArgs["result"]["opportunityTracking"]>
   export type OpportunityTrackingInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     organization?: boolean | OrganizationDefaultArgs<ExtArgs>
-    opportunity?: boolean | OpportunityTracking$opportunityArgs<ExtArgs>
-    consultation?: boolean | OpportunityTracking$consultationArgs<ExtArgs>
+    opportunity?: boolean | OpportunityDefaultArgs<ExtArgs>
     assignee?: boolean | OpportunityTracking$assigneeArgs<ExtArgs>
   }
   export type OpportunityTrackingIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     organization?: boolean | OrganizationDefaultArgs<ExtArgs>
-    opportunity?: boolean | OpportunityTracking$opportunityArgs<ExtArgs>
-    consultation?: boolean | OpportunityTracking$consultationArgs<ExtArgs>
+    opportunity?: boolean | OpportunityDefaultArgs<ExtArgs>
     assignee?: boolean | OpportunityTracking$assigneeArgs<ExtArgs>
   }
   export type OpportunityTrackingIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     organization?: boolean | OrganizationDefaultArgs<ExtArgs>
-    opportunity?: boolean | OpportunityTracking$opportunityArgs<ExtArgs>
-    consultation?: boolean | OpportunityTracking$consultationArgs<ExtArgs>
+    opportunity?: boolean | OpportunityDefaultArgs<ExtArgs>
     assignee?: boolean | OpportunityTracking$assigneeArgs<ExtArgs>
   }
 
@@ -49757,17 +49984,14 @@ export namespace Prisma {
     name: "OpportunityTracking"
     objects: {
       organization: Prisma.$OrganizationPayload<ExtArgs>
-      opportunity: Prisma.$OpportunityPayload<ExtArgs> | null
-      consultation: Prisma.$ConsultationPayload<ExtArgs> | null
+      opportunity: Prisma.$OpportunityPayload<ExtArgs>
       assignee: Prisma.$UserPayload<ExtArgs> | null
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
       organization_id: string
-      opportunity_id: string | null
-      consultation_id: string | null
+      opportunity_id: string
       workflow_status: $Enums.WorkflowStatus
-      is_saved: boolean
       assignee_id: string | null
       bid_decision: $Enums.BidDecision | null
       decided_by_id: string | null
@@ -50170,8 +50394,7 @@ export namespace Prisma {
   export interface Prisma__OpportunityTrackingClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: "PrismaPromise"
     organization<T extends OrganizationDefaultArgs<ExtArgs> = {}>(args?: Subset<T, OrganizationDefaultArgs<ExtArgs>>): Prisma__OrganizationClient<$Result.GetResult<Prisma.$OrganizationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
-    opportunity<T extends OpportunityTracking$opportunityArgs<ExtArgs> = {}>(args?: Subset<T, OpportunityTracking$opportunityArgs<ExtArgs>>): Prisma__OpportunityClient<$Result.GetResult<Prisma.$OpportunityPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
-    consultation<T extends OpportunityTracking$consultationArgs<ExtArgs> = {}>(args?: Subset<T, OpportunityTracking$consultationArgs<ExtArgs>>): Prisma__ConsultationClient<$Result.GetResult<Prisma.$ConsultationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    opportunity<T extends OpportunityDefaultArgs<ExtArgs> = {}>(args?: Subset<T, OpportunityDefaultArgs<ExtArgs>>): Prisma__OpportunityClient<$Result.GetResult<Prisma.$OpportunityPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
     assignee<T extends OpportunityTracking$assigneeArgs<ExtArgs> = {}>(args?: Subset<T, OpportunityTracking$assigneeArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -50205,9 +50428,7 @@ export namespace Prisma {
     readonly id: FieldRef<"OpportunityTracking", 'String'>
     readonly organization_id: FieldRef<"OpportunityTracking", 'String'>
     readonly opportunity_id: FieldRef<"OpportunityTracking", 'String'>
-    readonly consultation_id: FieldRef<"OpportunityTracking", 'String'>
     readonly workflow_status: FieldRef<"OpportunityTracking", 'WorkflowStatus'>
-    readonly is_saved: FieldRef<"OpportunityTracking", 'Boolean'>
     readonly assignee_id: FieldRef<"OpportunityTracking", 'String'>
     readonly bid_decision: FieldRef<"OpportunityTracking", 'BidDecision'>
     readonly decided_by_id: FieldRef<"OpportunityTracking", 'String'>
@@ -50616,44 +50837,6 @@ export namespace Prisma {
   }
 
   /**
-   * OpportunityTracking.opportunity
-   */
-  export type OpportunityTracking$opportunityArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the Opportunity
-     */
-    select?: OpportunitySelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the Opportunity
-     */
-    omit?: OpportunityOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: OpportunityInclude<ExtArgs> | null
-    where?: OpportunityWhereInput
-  }
-
-  /**
-   * OpportunityTracking.consultation
-   */
-  export type OpportunityTracking$consultationArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the Consultation
-     */
-    select?: ConsultationSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the Consultation
-     */
-    omit?: ConsultationOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: ConsultationInclude<ExtArgs> | null
-    where?: ConsultationWhereInput
-  }
-
-  /**
    * OpportunityTracking.assignee
    */
   export type OpportunityTracking$assigneeArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -50688,6 +50871,1229 @@ export namespace Prisma {
      * Choose, which related nodes to fetch as well
      */
     include?: OpportunityTrackingInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model SavedItem
+   */
+
+  export type AggregateSavedItem = {
+    _count: SavedItemCountAggregateOutputType | null
+    _min: SavedItemMinAggregateOutputType | null
+    _max: SavedItemMaxAggregateOutputType | null
+  }
+
+  export type SavedItemMinAggregateOutputType = {
+    id: string | null
+    organization_id: string | null
+    item_type: $Enums.SavedItemType | null
+    opportunity_id: string | null
+    consultation_id: string | null
+    award_id: string | null
+    contract_id: string | null
+    saved_by_id: string | null
+    created_at: Date | null
+  }
+
+  export type SavedItemMaxAggregateOutputType = {
+    id: string | null
+    organization_id: string | null
+    item_type: $Enums.SavedItemType | null
+    opportunity_id: string | null
+    consultation_id: string | null
+    award_id: string | null
+    contract_id: string | null
+    saved_by_id: string | null
+    created_at: Date | null
+  }
+
+  export type SavedItemCountAggregateOutputType = {
+    id: number
+    organization_id: number
+    item_type: number
+    opportunity_id: number
+    consultation_id: number
+    award_id: number
+    contract_id: number
+    saved_by_id: number
+    created_at: number
+    _all: number
+  }
+
+
+  export type SavedItemMinAggregateInputType = {
+    id?: true
+    organization_id?: true
+    item_type?: true
+    opportunity_id?: true
+    consultation_id?: true
+    award_id?: true
+    contract_id?: true
+    saved_by_id?: true
+    created_at?: true
+  }
+
+  export type SavedItemMaxAggregateInputType = {
+    id?: true
+    organization_id?: true
+    item_type?: true
+    opportunity_id?: true
+    consultation_id?: true
+    award_id?: true
+    contract_id?: true
+    saved_by_id?: true
+    created_at?: true
+  }
+
+  export type SavedItemCountAggregateInputType = {
+    id?: true
+    organization_id?: true
+    item_type?: true
+    opportunity_id?: true
+    consultation_id?: true
+    award_id?: true
+    contract_id?: true
+    saved_by_id?: true
+    created_at?: true
+    _all?: true
+  }
+
+  export type SavedItemAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which SavedItem to aggregate.
+     */
+    where?: SavedItemWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of SavedItems to fetch.
+     */
+    orderBy?: SavedItemOrderByWithRelationInput | SavedItemOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: SavedItemWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` SavedItems from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` SavedItems.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned SavedItems
+    **/
+    _count?: true | SavedItemCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: SavedItemMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: SavedItemMaxAggregateInputType
+  }
+
+  export type GetSavedItemAggregateType<T extends SavedItemAggregateArgs> = {
+        [P in keyof T & keyof AggregateSavedItem]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateSavedItem[P]>
+      : GetScalarType<T[P], AggregateSavedItem[P]>
+  }
+
+
+
+
+  export type SavedItemGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: SavedItemWhereInput
+    orderBy?: SavedItemOrderByWithAggregationInput | SavedItemOrderByWithAggregationInput[]
+    by: SavedItemScalarFieldEnum[] | SavedItemScalarFieldEnum
+    having?: SavedItemScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: SavedItemCountAggregateInputType | true
+    _min?: SavedItemMinAggregateInputType
+    _max?: SavedItemMaxAggregateInputType
+  }
+
+  export type SavedItemGroupByOutputType = {
+    id: string
+    organization_id: string
+    item_type: $Enums.SavedItemType
+    opportunity_id: string | null
+    consultation_id: string | null
+    award_id: string | null
+    contract_id: string | null
+    saved_by_id: string | null
+    created_at: Date
+    _count: SavedItemCountAggregateOutputType | null
+    _min: SavedItemMinAggregateOutputType | null
+    _max: SavedItemMaxAggregateOutputType | null
+  }
+
+  type GetSavedItemGroupByPayload<T extends SavedItemGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<SavedItemGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof SavedItemGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], SavedItemGroupByOutputType[P]>
+            : GetScalarType<T[P], SavedItemGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type SavedItemSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    organization_id?: boolean
+    item_type?: boolean
+    opportunity_id?: boolean
+    consultation_id?: boolean
+    award_id?: boolean
+    contract_id?: boolean
+    saved_by_id?: boolean
+    created_at?: boolean
+    organization?: boolean | OrganizationDefaultArgs<ExtArgs>
+    opportunity?: boolean | SavedItem$opportunityArgs<ExtArgs>
+    consultation?: boolean | SavedItem$consultationArgs<ExtArgs>
+    award?: boolean | SavedItem$awardArgs<ExtArgs>
+    contract?: boolean | SavedItem$contractArgs<ExtArgs>
+  }, ExtArgs["result"]["savedItem"]>
+
+  export type SavedItemSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    organization_id?: boolean
+    item_type?: boolean
+    opportunity_id?: boolean
+    consultation_id?: boolean
+    award_id?: boolean
+    contract_id?: boolean
+    saved_by_id?: boolean
+    created_at?: boolean
+    organization?: boolean | OrganizationDefaultArgs<ExtArgs>
+    opportunity?: boolean | SavedItem$opportunityArgs<ExtArgs>
+    consultation?: boolean | SavedItem$consultationArgs<ExtArgs>
+    award?: boolean | SavedItem$awardArgs<ExtArgs>
+    contract?: boolean | SavedItem$contractArgs<ExtArgs>
+  }, ExtArgs["result"]["savedItem"]>
+
+  export type SavedItemSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    organization_id?: boolean
+    item_type?: boolean
+    opportunity_id?: boolean
+    consultation_id?: boolean
+    award_id?: boolean
+    contract_id?: boolean
+    saved_by_id?: boolean
+    created_at?: boolean
+    organization?: boolean | OrganizationDefaultArgs<ExtArgs>
+    opportunity?: boolean | SavedItem$opportunityArgs<ExtArgs>
+    consultation?: boolean | SavedItem$consultationArgs<ExtArgs>
+    award?: boolean | SavedItem$awardArgs<ExtArgs>
+    contract?: boolean | SavedItem$contractArgs<ExtArgs>
+  }, ExtArgs["result"]["savedItem"]>
+
+  export type SavedItemSelectScalar = {
+    id?: boolean
+    organization_id?: boolean
+    item_type?: boolean
+    opportunity_id?: boolean
+    consultation_id?: boolean
+    award_id?: boolean
+    contract_id?: boolean
+    saved_by_id?: boolean
+    created_at?: boolean
+  }
+
+  export type SavedItemOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "organization_id" | "item_type" | "opportunity_id" | "consultation_id" | "award_id" | "contract_id" | "saved_by_id" | "created_at", ExtArgs["result"]["savedItem"]>
+  export type SavedItemInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    organization?: boolean | OrganizationDefaultArgs<ExtArgs>
+    opportunity?: boolean | SavedItem$opportunityArgs<ExtArgs>
+    consultation?: boolean | SavedItem$consultationArgs<ExtArgs>
+    award?: boolean | SavedItem$awardArgs<ExtArgs>
+    contract?: boolean | SavedItem$contractArgs<ExtArgs>
+  }
+  export type SavedItemIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    organization?: boolean | OrganizationDefaultArgs<ExtArgs>
+    opportunity?: boolean | SavedItem$opportunityArgs<ExtArgs>
+    consultation?: boolean | SavedItem$consultationArgs<ExtArgs>
+    award?: boolean | SavedItem$awardArgs<ExtArgs>
+    contract?: boolean | SavedItem$contractArgs<ExtArgs>
+  }
+  export type SavedItemIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    organization?: boolean | OrganizationDefaultArgs<ExtArgs>
+    opportunity?: boolean | SavedItem$opportunityArgs<ExtArgs>
+    consultation?: boolean | SavedItem$consultationArgs<ExtArgs>
+    award?: boolean | SavedItem$awardArgs<ExtArgs>
+    contract?: boolean | SavedItem$contractArgs<ExtArgs>
+  }
+
+  export type $SavedItemPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "SavedItem"
+    objects: {
+      organization: Prisma.$OrganizationPayload<ExtArgs>
+      opportunity: Prisma.$OpportunityPayload<ExtArgs> | null
+      consultation: Prisma.$ConsultationPayload<ExtArgs> | null
+      award: Prisma.$AwardPayload<ExtArgs> | null
+      contract: Prisma.$ContractPayload<ExtArgs> | null
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      organization_id: string
+      item_type: $Enums.SavedItemType
+      opportunity_id: string | null
+      consultation_id: string | null
+      award_id: string | null
+      contract_id: string | null
+      saved_by_id: string | null
+      created_at: Date
+    }, ExtArgs["result"]["savedItem"]>
+    composites: {}
+  }
+
+  type SavedItemGetPayload<S extends boolean | null | undefined | SavedItemDefaultArgs> = $Result.GetResult<Prisma.$SavedItemPayload, S>
+
+  type SavedItemCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<SavedItemFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: SavedItemCountAggregateInputType | true
+    }
+
+  export interface SavedItemDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['SavedItem'], meta: { name: 'SavedItem' } }
+    /**
+     * Find zero or one SavedItem that matches the filter.
+     * @param {SavedItemFindUniqueArgs} args - Arguments to find a SavedItem
+     * @example
+     * // Get one SavedItem
+     * const savedItem = await prisma.savedItem.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends SavedItemFindUniqueArgs>(args: SelectSubset<T, SavedItemFindUniqueArgs<ExtArgs>>): Prisma__SavedItemClient<$Result.GetResult<Prisma.$SavedItemPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one SavedItem that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {SavedItemFindUniqueOrThrowArgs} args - Arguments to find a SavedItem
+     * @example
+     * // Get one SavedItem
+     * const savedItem = await prisma.savedItem.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends SavedItemFindUniqueOrThrowArgs>(args: SelectSubset<T, SavedItemFindUniqueOrThrowArgs<ExtArgs>>): Prisma__SavedItemClient<$Result.GetResult<Prisma.$SavedItemPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first SavedItem that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SavedItemFindFirstArgs} args - Arguments to find a SavedItem
+     * @example
+     * // Get one SavedItem
+     * const savedItem = await prisma.savedItem.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends SavedItemFindFirstArgs>(args?: SelectSubset<T, SavedItemFindFirstArgs<ExtArgs>>): Prisma__SavedItemClient<$Result.GetResult<Prisma.$SavedItemPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first SavedItem that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SavedItemFindFirstOrThrowArgs} args - Arguments to find a SavedItem
+     * @example
+     * // Get one SavedItem
+     * const savedItem = await prisma.savedItem.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends SavedItemFindFirstOrThrowArgs>(args?: SelectSubset<T, SavedItemFindFirstOrThrowArgs<ExtArgs>>): Prisma__SavedItemClient<$Result.GetResult<Prisma.$SavedItemPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more SavedItems that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SavedItemFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all SavedItems
+     * const savedItems = await prisma.savedItem.findMany()
+     * 
+     * // Get first 10 SavedItems
+     * const savedItems = await prisma.savedItem.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const savedItemWithIdOnly = await prisma.savedItem.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends SavedItemFindManyArgs>(args?: SelectSubset<T, SavedItemFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SavedItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a SavedItem.
+     * @param {SavedItemCreateArgs} args - Arguments to create a SavedItem.
+     * @example
+     * // Create one SavedItem
+     * const SavedItem = await prisma.savedItem.create({
+     *   data: {
+     *     // ... data to create a SavedItem
+     *   }
+     * })
+     * 
+     */
+    create<T extends SavedItemCreateArgs>(args: SelectSubset<T, SavedItemCreateArgs<ExtArgs>>): Prisma__SavedItemClient<$Result.GetResult<Prisma.$SavedItemPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many SavedItems.
+     * @param {SavedItemCreateManyArgs} args - Arguments to create many SavedItems.
+     * @example
+     * // Create many SavedItems
+     * const savedItem = await prisma.savedItem.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends SavedItemCreateManyArgs>(args?: SelectSubset<T, SavedItemCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many SavedItems and returns the data saved in the database.
+     * @param {SavedItemCreateManyAndReturnArgs} args - Arguments to create many SavedItems.
+     * @example
+     * // Create many SavedItems
+     * const savedItem = await prisma.savedItem.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many SavedItems and only return the `id`
+     * const savedItemWithIdOnly = await prisma.savedItem.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends SavedItemCreateManyAndReturnArgs>(args?: SelectSubset<T, SavedItemCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SavedItemPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a SavedItem.
+     * @param {SavedItemDeleteArgs} args - Arguments to delete one SavedItem.
+     * @example
+     * // Delete one SavedItem
+     * const SavedItem = await prisma.savedItem.delete({
+     *   where: {
+     *     // ... filter to delete one SavedItem
+     *   }
+     * })
+     * 
+     */
+    delete<T extends SavedItemDeleteArgs>(args: SelectSubset<T, SavedItemDeleteArgs<ExtArgs>>): Prisma__SavedItemClient<$Result.GetResult<Prisma.$SavedItemPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one SavedItem.
+     * @param {SavedItemUpdateArgs} args - Arguments to update one SavedItem.
+     * @example
+     * // Update one SavedItem
+     * const savedItem = await prisma.savedItem.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends SavedItemUpdateArgs>(args: SelectSubset<T, SavedItemUpdateArgs<ExtArgs>>): Prisma__SavedItemClient<$Result.GetResult<Prisma.$SavedItemPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more SavedItems.
+     * @param {SavedItemDeleteManyArgs} args - Arguments to filter SavedItems to delete.
+     * @example
+     * // Delete a few SavedItems
+     * const { count } = await prisma.savedItem.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends SavedItemDeleteManyArgs>(args?: SelectSubset<T, SavedItemDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more SavedItems.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SavedItemUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many SavedItems
+     * const savedItem = await prisma.savedItem.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends SavedItemUpdateManyArgs>(args: SelectSubset<T, SavedItemUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more SavedItems and returns the data updated in the database.
+     * @param {SavedItemUpdateManyAndReturnArgs} args - Arguments to update many SavedItems.
+     * @example
+     * // Update many SavedItems
+     * const savedItem = await prisma.savedItem.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more SavedItems and only return the `id`
+     * const savedItemWithIdOnly = await prisma.savedItem.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends SavedItemUpdateManyAndReturnArgs>(args: SelectSubset<T, SavedItemUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SavedItemPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one SavedItem.
+     * @param {SavedItemUpsertArgs} args - Arguments to update or create a SavedItem.
+     * @example
+     * // Update or create a SavedItem
+     * const savedItem = await prisma.savedItem.upsert({
+     *   create: {
+     *     // ... data to create a SavedItem
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the SavedItem we want to update
+     *   }
+     * })
+     */
+    upsert<T extends SavedItemUpsertArgs>(args: SelectSubset<T, SavedItemUpsertArgs<ExtArgs>>): Prisma__SavedItemClient<$Result.GetResult<Prisma.$SavedItemPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of SavedItems.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SavedItemCountArgs} args - Arguments to filter SavedItems to count.
+     * @example
+     * // Count the number of SavedItems
+     * const count = await prisma.savedItem.count({
+     *   where: {
+     *     // ... the filter for the SavedItems we want to count
+     *   }
+     * })
+    **/
+    count<T extends SavedItemCountArgs>(
+      args?: Subset<T, SavedItemCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], SavedItemCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a SavedItem.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SavedItemAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends SavedItemAggregateArgs>(args: Subset<T, SavedItemAggregateArgs>): Prisma.PrismaPromise<GetSavedItemAggregateType<T>>
+
+    /**
+     * Group by SavedItem.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SavedItemGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends SavedItemGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: SavedItemGroupByArgs['orderBy'] }
+        : { orderBy?: SavedItemGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, SavedItemGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetSavedItemGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the SavedItem model
+   */
+  readonly fields: SavedItemFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for SavedItem.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__SavedItemClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    organization<T extends OrganizationDefaultArgs<ExtArgs> = {}>(args?: Subset<T, OrganizationDefaultArgs<ExtArgs>>): Prisma__OrganizationClient<$Result.GetResult<Prisma.$OrganizationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    opportunity<T extends SavedItem$opportunityArgs<ExtArgs> = {}>(args?: Subset<T, SavedItem$opportunityArgs<ExtArgs>>): Prisma__OpportunityClient<$Result.GetResult<Prisma.$OpportunityPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    consultation<T extends SavedItem$consultationArgs<ExtArgs> = {}>(args?: Subset<T, SavedItem$consultationArgs<ExtArgs>>): Prisma__ConsultationClient<$Result.GetResult<Prisma.$ConsultationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    award<T extends SavedItem$awardArgs<ExtArgs> = {}>(args?: Subset<T, SavedItem$awardArgs<ExtArgs>>): Prisma__AwardClient<$Result.GetResult<Prisma.$AwardPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    contract<T extends SavedItem$contractArgs<ExtArgs> = {}>(args?: Subset<T, SavedItem$contractArgs<ExtArgs>>): Prisma__ContractClient<$Result.GetResult<Prisma.$ContractPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the SavedItem model
+   */
+  interface SavedItemFieldRefs {
+    readonly id: FieldRef<"SavedItem", 'String'>
+    readonly organization_id: FieldRef<"SavedItem", 'String'>
+    readonly item_type: FieldRef<"SavedItem", 'SavedItemType'>
+    readonly opportunity_id: FieldRef<"SavedItem", 'String'>
+    readonly consultation_id: FieldRef<"SavedItem", 'String'>
+    readonly award_id: FieldRef<"SavedItem", 'String'>
+    readonly contract_id: FieldRef<"SavedItem", 'String'>
+    readonly saved_by_id: FieldRef<"SavedItem", 'String'>
+    readonly created_at: FieldRef<"SavedItem", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * SavedItem findUnique
+   */
+  export type SavedItemFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SavedItem
+     */
+    select?: SavedItemSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SavedItem
+     */
+    omit?: SavedItemOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SavedItemInclude<ExtArgs> | null
+    /**
+     * Filter, which SavedItem to fetch.
+     */
+    where: SavedItemWhereUniqueInput
+  }
+
+  /**
+   * SavedItem findUniqueOrThrow
+   */
+  export type SavedItemFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SavedItem
+     */
+    select?: SavedItemSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SavedItem
+     */
+    omit?: SavedItemOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SavedItemInclude<ExtArgs> | null
+    /**
+     * Filter, which SavedItem to fetch.
+     */
+    where: SavedItemWhereUniqueInput
+  }
+
+  /**
+   * SavedItem findFirst
+   */
+  export type SavedItemFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SavedItem
+     */
+    select?: SavedItemSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SavedItem
+     */
+    omit?: SavedItemOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SavedItemInclude<ExtArgs> | null
+    /**
+     * Filter, which SavedItem to fetch.
+     */
+    where?: SavedItemWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of SavedItems to fetch.
+     */
+    orderBy?: SavedItemOrderByWithRelationInput | SavedItemOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for SavedItems.
+     */
+    cursor?: SavedItemWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` SavedItems from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` SavedItems.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of SavedItems.
+     */
+    distinct?: SavedItemScalarFieldEnum | SavedItemScalarFieldEnum[]
+  }
+
+  /**
+   * SavedItem findFirstOrThrow
+   */
+  export type SavedItemFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SavedItem
+     */
+    select?: SavedItemSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SavedItem
+     */
+    omit?: SavedItemOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SavedItemInclude<ExtArgs> | null
+    /**
+     * Filter, which SavedItem to fetch.
+     */
+    where?: SavedItemWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of SavedItems to fetch.
+     */
+    orderBy?: SavedItemOrderByWithRelationInput | SavedItemOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for SavedItems.
+     */
+    cursor?: SavedItemWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` SavedItems from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` SavedItems.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of SavedItems.
+     */
+    distinct?: SavedItemScalarFieldEnum | SavedItemScalarFieldEnum[]
+  }
+
+  /**
+   * SavedItem findMany
+   */
+  export type SavedItemFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SavedItem
+     */
+    select?: SavedItemSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SavedItem
+     */
+    omit?: SavedItemOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SavedItemInclude<ExtArgs> | null
+    /**
+     * Filter, which SavedItems to fetch.
+     */
+    where?: SavedItemWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of SavedItems to fetch.
+     */
+    orderBy?: SavedItemOrderByWithRelationInput | SavedItemOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing SavedItems.
+     */
+    cursor?: SavedItemWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` SavedItems from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` SavedItems.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of SavedItems.
+     */
+    distinct?: SavedItemScalarFieldEnum | SavedItemScalarFieldEnum[]
+  }
+
+  /**
+   * SavedItem create
+   */
+  export type SavedItemCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SavedItem
+     */
+    select?: SavedItemSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SavedItem
+     */
+    omit?: SavedItemOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SavedItemInclude<ExtArgs> | null
+    /**
+     * The data needed to create a SavedItem.
+     */
+    data: XOR<SavedItemCreateInput, SavedItemUncheckedCreateInput>
+  }
+
+  /**
+   * SavedItem createMany
+   */
+  export type SavedItemCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many SavedItems.
+     */
+    data: SavedItemCreateManyInput | SavedItemCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * SavedItem createManyAndReturn
+   */
+  export type SavedItemCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SavedItem
+     */
+    select?: SavedItemSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the SavedItem
+     */
+    omit?: SavedItemOmit<ExtArgs> | null
+    /**
+     * The data used to create many SavedItems.
+     */
+    data: SavedItemCreateManyInput | SavedItemCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SavedItemIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * SavedItem update
+   */
+  export type SavedItemUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SavedItem
+     */
+    select?: SavedItemSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SavedItem
+     */
+    omit?: SavedItemOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SavedItemInclude<ExtArgs> | null
+    /**
+     * The data needed to update a SavedItem.
+     */
+    data: XOR<SavedItemUpdateInput, SavedItemUncheckedUpdateInput>
+    /**
+     * Choose, which SavedItem to update.
+     */
+    where: SavedItemWhereUniqueInput
+  }
+
+  /**
+   * SavedItem updateMany
+   */
+  export type SavedItemUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update SavedItems.
+     */
+    data: XOR<SavedItemUpdateManyMutationInput, SavedItemUncheckedUpdateManyInput>
+    /**
+     * Filter which SavedItems to update
+     */
+    where?: SavedItemWhereInput
+    /**
+     * Limit how many SavedItems to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * SavedItem updateManyAndReturn
+   */
+  export type SavedItemUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SavedItem
+     */
+    select?: SavedItemSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the SavedItem
+     */
+    omit?: SavedItemOmit<ExtArgs> | null
+    /**
+     * The data used to update SavedItems.
+     */
+    data: XOR<SavedItemUpdateManyMutationInput, SavedItemUncheckedUpdateManyInput>
+    /**
+     * Filter which SavedItems to update
+     */
+    where?: SavedItemWhereInput
+    /**
+     * Limit how many SavedItems to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SavedItemIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * SavedItem upsert
+   */
+  export type SavedItemUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SavedItem
+     */
+    select?: SavedItemSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SavedItem
+     */
+    omit?: SavedItemOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SavedItemInclude<ExtArgs> | null
+    /**
+     * The filter to search for the SavedItem to update in case it exists.
+     */
+    where: SavedItemWhereUniqueInput
+    /**
+     * In case the SavedItem found by the `where` argument doesn't exist, create a new SavedItem with this data.
+     */
+    create: XOR<SavedItemCreateInput, SavedItemUncheckedCreateInput>
+    /**
+     * In case the SavedItem was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<SavedItemUpdateInput, SavedItemUncheckedUpdateInput>
+  }
+
+  /**
+   * SavedItem delete
+   */
+  export type SavedItemDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SavedItem
+     */
+    select?: SavedItemSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SavedItem
+     */
+    omit?: SavedItemOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SavedItemInclude<ExtArgs> | null
+    /**
+     * Filter which SavedItem to delete.
+     */
+    where: SavedItemWhereUniqueInput
+  }
+
+  /**
+   * SavedItem deleteMany
+   */
+  export type SavedItemDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which SavedItems to delete
+     */
+    where?: SavedItemWhereInput
+    /**
+     * Limit how many SavedItems to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * SavedItem.opportunity
+   */
+  export type SavedItem$opportunityArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Opportunity
+     */
+    select?: OpportunitySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Opportunity
+     */
+    omit?: OpportunityOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: OpportunityInclude<ExtArgs> | null
+    where?: OpportunityWhereInput
+  }
+
+  /**
+   * SavedItem.consultation
+   */
+  export type SavedItem$consultationArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Consultation
+     */
+    select?: ConsultationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Consultation
+     */
+    omit?: ConsultationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ConsultationInclude<ExtArgs> | null
+    where?: ConsultationWhereInput
+  }
+
+  /**
+   * SavedItem.award
+   */
+  export type SavedItem$awardArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Award
+     */
+    select?: AwardSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Award
+     */
+    omit?: AwardOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AwardInclude<ExtArgs> | null
+    where?: AwardWhereInput
+  }
+
+  /**
+   * SavedItem.contract
+   */
+  export type SavedItem$contractArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Contract
+     */
+    select?: ContractSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Contract
+     */
+    omit?: ContractOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ContractInclude<ExtArgs> | null
+    where?: ContractWhereInput
+  }
+
+  /**
+   * SavedItem without action
+   */
+  export type SavedItemDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SavedItem
+     */
+    select?: SavedItemSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SavedItem
+     */
+    omit?: SavedItemOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SavedItemInclude<ExtArgs> | null
   }
 
 
@@ -72250,9 +73656,7 @@ export namespace Prisma {
     id: 'id',
     organization_id: 'organization_id',
     opportunity_id: 'opportunity_id',
-    consultation_id: 'consultation_id',
     workflow_status: 'workflow_status',
-    is_saved: 'is_saved',
     assignee_id: 'assignee_id',
     bid_decision: 'bid_decision',
     decided_by_id: 'decided_by_id',
@@ -72263,6 +73667,21 @@ export namespace Prisma {
   };
 
   export type OpportunityTrackingScalarFieldEnum = (typeof OpportunityTrackingScalarFieldEnum)[keyof typeof OpportunityTrackingScalarFieldEnum]
+
+
+  export const SavedItemScalarFieldEnum: {
+    id: 'id',
+    organization_id: 'organization_id',
+    item_type: 'item_type',
+    opportunity_id: 'opportunity_id',
+    consultation_id: 'consultation_id',
+    award_id: 'award_id',
+    contract_id: 'contract_id',
+    saved_by_id: 'saved_by_id',
+    created_at: 'created_at'
+  };
+
+  export type SavedItemScalarFieldEnum = (typeof SavedItemScalarFieldEnum)[keyof typeof SavedItemScalarFieldEnum]
 
 
   export const CommentScalarFieldEnum: {
@@ -72989,6 +74408,20 @@ export namespace Prisma {
 
 
   /**
+   * Reference to a field of type 'SavedItemType'
+   */
+  export type EnumSavedItemTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SavedItemType'>
+    
+
+
+  /**
+   * Reference to a field of type 'SavedItemType[]'
+   */
+  export type ListEnumSavedItemTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SavedItemType[]'>
+    
+
+
+  /**
    * Reference to a field of type 'CommentKind'
    */
   export type EnumCommentKindFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'CommentKind'>
@@ -73423,6 +74856,7 @@ export namespace Prisma {
     saved_searches?: SavedSearchListRelationFilter
     matches?: OpportunityMatchListRelationFilter
     trackings?: OpportunityTrackingListRelationFilter
+    saved_items?: SavedItemListRelationFilter
     comments?: CommentListRelationFilter
     tasks?: TaskListRelationFilter
     bid_analyses?: BidAnalysisListRelationFilter
@@ -73469,6 +74903,7 @@ export namespace Prisma {
     saved_searches?: SavedSearchOrderByRelationAggregateInput
     matches?: OpportunityMatchOrderByRelationAggregateInput
     trackings?: OpportunityTrackingOrderByRelationAggregateInput
+    saved_items?: SavedItemOrderByRelationAggregateInput
     comments?: CommentOrderByRelationAggregateInput
     tasks?: TaskOrderByRelationAggregateInput
     bid_analyses?: BidAnalysisOrderByRelationAggregateInput
@@ -73518,6 +74953,7 @@ export namespace Prisma {
     saved_searches?: SavedSearchListRelationFilter
     matches?: OpportunityMatchListRelationFilter
     trackings?: OpportunityTrackingListRelationFilter
+    saved_items?: SavedItemListRelationFilter
     comments?: CommentListRelationFilter
     tasks?: TaskListRelationFilter
     bid_analyses?: BidAnalysisListRelationFilter
@@ -74729,6 +76165,7 @@ export namespace Prisma {
     contracts?: ContractListRelationFilter
     matches?: OpportunityMatchListRelationFilter
     trackings?: OpportunityTrackingListRelationFilter
+    saves?: SavedItemListRelationFilter
     analyses?: OpportunityAnalysisListRelationFilter
     bid_analyses?: BidAnalysisListRelationFilter
     price_analyses?: PriceAnalysisListRelationFilter
@@ -74794,6 +76231,7 @@ export namespace Prisma {
     contracts?: ContractOrderByRelationAggregateInput
     matches?: OpportunityMatchOrderByRelationAggregateInput
     trackings?: OpportunityTrackingOrderByRelationAggregateInput
+    saves?: SavedItemOrderByRelationAggregateInput
     analyses?: OpportunityAnalysisOrderByRelationAggregateInput
     bid_analyses?: BidAnalysisOrderByRelationAggregateInput
     price_analyses?: PriceAnalysisOrderByRelationAggregateInput
@@ -74863,6 +76301,7 @@ export namespace Prisma {
     contracts?: ContractListRelationFilter
     matches?: OpportunityMatchListRelationFilter
     trackings?: OpportunityTrackingListRelationFilter
+    saves?: SavedItemListRelationFilter
     analyses?: OpportunityAnalysisListRelationFilter
     bid_analyses?: BidAnalysisListRelationFilter
     price_analyses?: PriceAnalysisListRelationFilter
@@ -75016,7 +76455,7 @@ export namespace Prisma {
     documents?: ProcurementDocumentListRelationFilter
     comments?: ConsultationCommentListRelationFilter
     comment_summaries?: ConsultationCommentSummaryListRelationFilter
-    trackings?: OpportunityTrackingListRelationFilter
+    saves?: SavedItemListRelationFilter
   }
 
   export type ConsultationOrderByWithRelationInput = {
@@ -75052,7 +76491,7 @@ export namespace Prisma {
     documents?: ProcurementDocumentOrderByRelationAggregateInput
     comments?: ConsultationCommentOrderByRelationAggregateInput
     comment_summaries?: ConsultationCommentSummaryOrderByRelationAggregateInput
-    trackings?: OpportunityTrackingOrderByRelationAggregateInput
+    saves?: SavedItemOrderByRelationAggregateInput
   }
 
   export type ConsultationWhereUniqueInput = Prisma.AtLeast<{
@@ -75092,7 +76531,7 @@ export namespace Prisma {
     documents?: ProcurementDocumentListRelationFilter
     comments?: ConsultationCommentListRelationFilter
     comment_summaries?: ConsultationCommentSummaryListRelationFilter
-    trackings?: OpportunityTrackingListRelationFilter
+    saves?: SavedItemListRelationFilter
   }, "id" | "source_code_source_record_id">
 
   export type ConsultationOrderByWithAggregationInput = {
@@ -75350,6 +76789,7 @@ export namespace Prisma {
     opportunity?: XOR<OpportunityNullableScalarRelationFilter, OpportunityWhereInput> | null
     suppliers?: AwardSupplierListRelationFilter
     source_records?: SourceRecordListRelationFilter
+    saves?: SavedItemListRelationFilter
   }
 
   export type AwardOrderByWithRelationInput = {
@@ -75382,6 +76822,7 @@ export namespace Prisma {
     opportunity?: OpportunityOrderByWithRelationInput
     suppliers?: AwardSupplierOrderByRelationAggregateInput
     source_records?: SourceRecordOrderByRelationAggregateInput
+    saves?: SavedItemOrderByRelationAggregateInput
   }
 
   export type AwardWhereUniqueInput = Prisma.AtLeast<{
@@ -75418,6 +76859,7 @@ export namespace Prisma {
     opportunity?: XOR<OpportunityNullableScalarRelationFilter, OpportunityWhereInput> | null
     suppliers?: AwardSupplierListRelationFilter
     source_records?: SourceRecordListRelationFilter
+    saves?: SavedItemListRelationFilter
   }, "id" | "source_code_reference_number">
 
   export type AwardOrderByWithAggregationInput = {
@@ -75566,6 +77008,7 @@ export namespace Prisma {
     suppliers?: ContractSupplierListRelationFilter
     payments?: PaymentListRelationFilter
     source_records?: SourceRecordListRelationFilter
+    saves?: SavedItemListRelationFilter
   }
 
   export type ContractOrderByWithRelationInput = {
@@ -75603,6 +77046,7 @@ export namespace Prisma {
     suppliers?: ContractSupplierOrderByRelationAggregateInput
     payments?: PaymentOrderByRelationAggregateInput
     source_records?: SourceRecordOrderByRelationAggregateInput
+    saves?: SavedItemOrderByRelationAggregateInput
   }
 
   export type ContractWhereUniqueInput = Prisma.AtLeast<{
@@ -75644,6 +77088,7 @@ export namespace Prisma {
     suppliers?: ContractSupplierListRelationFilter
     payments?: PaymentListRelationFilter
     source_records?: SourceRecordListRelationFilter
+    saves?: SavedItemListRelationFilter
   }, "id" | "source_code_reference_number">
 
   export type ContractOrderByWithAggregationInput = {
@@ -76715,10 +78160,8 @@ export namespace Prisma {
     NOT?: OpportunityTrackingWhereInput | OpportunityTrackingWhereInput[]
     id?: StringFilter<"OpportunityTracking"> | string
     organization_id?: StringFilter<"OpportunityTracking"> | string
-    opportunity_id?: StringNullableFilter<"OpportunityTracking"> | string | null
-    consultation_id?: StringNullableFilter<"OpportunityTracking"> | string | null
+    opportunity_id?: StringFilter<"OpportunityTracking"> | string
     workflow_status?: EnumWorkflowStatusFilter<"OpportunityTracking"> | $Enums.WorkflowStatus
-    is_saved?: BoolFilter<"OpportunityTracking"> | boolean
     assignee_id?: StringNullableFilter<"OpportunityTracking"> | string | null
     bid_decision?: EnumBidDecisionNullableFilter<"OpportunityTracking"> | $Enums.BidDecision | null
     decided_by_id?: StringNullableFilter<"OpportunityTracking"> | string | null
@@ -76727,18 +78170,15 @@ export namespace Prisma {
     created_at?: DateTimeFilter<"OpportunityTracking"> | Date | string
     updated_at?: DateTimeFilter<"OpportunityTracking"> | Date | string
     organization?: XOR<OrganizationScalarRelationFilter, OrganizationWhereInput>
-    opportunity?: XOR<OpportunityNullableScalarRelationFilter, OpportunityWhereInput> | null
-    consultation?: XOR<ConsultationNullableScalarRelationFilter, ConsultationWhereInput> | null
+    opportunity?: XOR<OpportunityScalarRelationFilter, OpportunityWhereInput>
     assignee?: XOR<UserNullableScalarRelationFilter, UserWhereInput> | null
   }
 
   export type OpportunityTrackingOrderByWithRelationInput = {
     id?: SortOrder
     organization_id?: SortOrder
-    opportunity_id?: SortOrderInput | SortOrder
-    consultation_id?: SortOrderInput | SortOrder
+    opportunity_id?: SortOrder
     workflow_status?: SortOrder
-    is_saved?: SortOrder
     assignee_id?: SortOrderInput | SortOrder
     bid_decision?: SortOrderInput | SortOrder
     decided_by_id?: SortOrderInput | SortOrder
@@ -76748,22 +78188,18 @@ export namespace Prisma {
     updated_at?: SortOrder
     organization?: OrganizationOrderByWithRelationInput
     opportunity?: OpportunityOrderByWithRelationInput
-    consultation?: ConsultationOrderByWithRelationInput
     assignee?: UserOrderByWithRelationInput
   }
 
   export type OpportunityTrackingWhereUniqueInput = Prisma.AtLeast<{
     id?: string
     organization_id_opportunity_id?: OpportunityTrackingOrganization_idOpportunity_idCompoundUniqueInput
-    organization_id_consultation_id?: OpportunityTrackingOrganization_idConsultation_idCompoundUniqueInput
     AND?: OpportunityTrackingWhereInput | OpportunityTrackingWhereInput[]
     OR?: OpportunityTrackingWhereInput[]
     NOT?: OpportunityTrackingWhereInput | OpportunityTrackingWhereInput[]
     organization_id?: StringFilter<"OpportunityTracking"> | string
-    opportunity_id?: StringNullableFilter<"OpportunityTracking"> | string | null
-    consultation_id?: StringNullableFilter<"OpportunityTracking"> | string | null
+    opportunity_id?: StringFilter<"OpportunityTracking"> | string
     workflow_status?: EnumWorkflowStatusFilter<"OpportunityTracking"> | $Enums.WorkflowStatus
-    is_saved?: BoolFilter<"OpportunityTracking"> | boolean
     assignee_id?: StringNullableFilter<"OpportunityTracking"> | string | null
     bid_decision?: EnumBidDecisionNullableFilter<"OpportunityTracking"> | $Enums.BidDecision | null
     decided_by_id?: StringNullableFilter<"OpportunityTracking"> | string | null
@@ -76772,18 +78208,15 @@ export namespace Prisma {
     created_at?: DateTimeFilter<"OpportunityTracking"> | Date | string
     updated_at?: DateTimeFilter<"OpportunityTracking"> | Date | string
     organization?: XOR<OrganizationScalarRelationFilter, OrganizationWhereInput>
-    opportunity?: XOR<OpportunityNullableScalarRelationFilter, OpportunityWhereInput> | null
-    consultation?: XOR<ConsultationNullableScalarRelationFilter, ConsultationWhereInput> | null
+    opportunity?: XOR<OpportunityScalarRelationFilter, OpportunityWhereInput>
     assignee?: XOR<UserNullableScalarRelationFilter, UserWhereInput> | null
-  }, "id" | "organization_id_opportunity_id" | "organization_id_consultation_id">
+  }, "id" | "organization_id_opportunity_id">
 
   export type OpportunityTrackingOrderByWithAggregationInput = {
     id?: SortOrder
     organization_id?: SortOrder
-    opportunity_id?: SortOrderInput | SortOrder
-    consultation_id?: SortOrderInput | SortOrder
+    opportunity_id?: SortOrder
     workflow_status?: SortOrder
-    is_saved?: SortOrder
     assignee_id?: SortOrderInput | SortOrder
     bid_decision?: SortOrderInput | SortOrder
     decided_by_id?: SortOrderInput | SortOrder
@@ -76802,10 +78235,8 @@ export namespace Prisma {
     NOT?: OpportunityTrackingScalarWhereWithAggregatesInput | OpportunityTrackingScalarWhereWithAggregatesInput[]
     id?: StringWithAggregatesFilter<"OpportunityTracking"> | string
     organization_id?: StringWithAggregatesFilter<"OpportunityTracking"> | string
-    opportunity_id?: StringNullableWithAggregatesFilter<"OpportunityTracking"> | string | null
-    consultation_id?: StringNullableWithAggregatesFilter<"OpportunityTracking"> | string | null
+    opportunity_id?: StringWithAggregatesFilter<"OpportunityTracking"> | string
     workflow_status?: EnumWorkflowStatusWithAggregatesFilter<"OpportunityTracking"> | $Enums.WorkflowStatus
-    is_saved?: BoolWithAggregatesFilter<"OpportunityTracking"> | boolean
     assignee_id?: StringNullableWithAggregatesFilter<"OpportunityTracking"> | string | null
     bid_decision?: EnumBidDecisionNullableWithAggregatesFilter<"OpportunityTracking"> | $Enums.BidDecision | null
     decided_by_id?: StringNullableWithAggregatesFilter<"OpportunityTracking"> | string | null
@@ -76813,6 +78244,97 @@ export namespace Prisma {
     decision_note?: StringNullableWithAggregatesFilter<"OpportunityTracking"> | string | null
     created_at?: DateTimeWithAggregatesFilter<"OpportunityTracking"> | Date | string
     updated_at?: DateTimeWithAggregatesFilter<"OpportunityTracking"> | Date | string
+  }
+
+  export type SavedItemWhereInput = {
+    AND?: SavedItemWhereInput | SavedItemWhereInput[]
+    OR?: SavedItemWhereInput[]
+    NOT?: SavedItemWhereInput | SavedItemWhereInput[]
+    id?: StringFilter<"SavedItem"> | string
+    organization_id?: StringFilter<"SavedItem"> | string
+    item_type?: EnumSavedItemTypeFilter<"SavedItem"> | $Enums.SavedItemType
+    opportunity_id?: StringNullableFilter<"SavedItem"> | string | null
+    consultation_id?: StringNullableFilter<"SavedItem"> | string | null
+    award_id?: StringNullableFilter<"SavedItem"> | string | null
+    contract_id?: StringNullableFilter<"SavedItem"> | string | null
+    saved_by_id?: StringNullableFilter<"SavedItem"> | string | null
+    created_at?: DateTimeFilter<"SavedItem"> | Date | string
+    organization?: XOR<OrganizationScalarRelationFilter, OrganizationWhereInput>
+    opportunity?: XOR<OpportunityNullableScalarRelationFilter, OpportunityWhereInput> | null
+    consultation?: XOR<ConsultationNullableScalarRelationFilter, ConsultationWhereInput> | null
+    award?: XOR<AwardNullableScalarRelationFilter, AwardWhereInput> | null
+    contract?: XOR<ContractNullableScalarRelationFilter, ContractWhereInput> | null
+  }
+
+  export type SavedItemOrderByWithRelationInput = {
+    id?: SortOrder
+    organization_id?: SortOrder
+    item_type?: SortOrder
+    opportunity_id?: SortOrderInput | SortOrder
+    consultation_id?: SortOrderInput | SortOrder
+    award_id?: SortOrderInput | SortOrder
+    contract_id?: SortOrderInput | SortOrder
+    saved_by_id?: SortOrderInput | SortOrder
+    created_at?: SortOrder
+    organization?: OrganizationOrderByWithRelationInput
+    opportunity?: OpportunityOrderByWithRelationInput
+    consultation?: ConsultationOrderByWithRelationInput
+    award?: AwardOrderByWithRelationInput
+    contract?: ContractOrderByWithRelationInput
+  }
+
+  export type SavedItemWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    organization_id_opportunity_id?: SavedItemOrganization_idOpportunity_idCompoundUniqueInput
+    organization_id_consultation_id?: SavedItemOrganization_idConsultation_idCompoundUniqueInput
+    organization_id_award_id?: SavedItemOrganization_idAward_idCompoundUniqueInput
+    organization_id_contract_id?: SavedItemOrganization_idContract_idCompoundUniqueInput
+    AND?: SavedItemWhereInput | SavedItemWhereInput[]
+    OR?: SavedItemWhereInput[]
+    NOT?: SavedItemWhereInput | SavedItemWhereInput[]
+    organization_id?: StringFilter<"SavedItem"> | string
+    item_type?: EnumSavedItemTypeFilter<"SavedItem"> | $Enums.SavedItemType
+    opportunity_id?: StringNullableFilter<"SavedItem"> | string | null
+    consultation_id?: StringNullableFilter<"SavedItem"> | string | null
+    award_id?: StringNullableFilter<"SavedItem"> | string | null
+    contract_id?: StringNullableFilter<"SavedItem"> | string | null
+    saved_by_id?: StringNullableFilter<"SavedItem"> | string | null
+    created_at?: DateTimeFilter<"SavedItem"> | Date | string
+    organization?: XOR<OrganizationScalarRelationFilter, OrganizationWhereInput>
+    opportunity?: XOR<OpportunityNullableScalarRelationFilter, OpportunityWhereInput> | null
+    consultation?: XOR<ConsultationNullableScalarRelationFilter, ConsultationWhereInput> | null
+    award?: XOR<AwardNullableScalarRelationFilter, AwardWhereInput> | null
+    contract?: XOR<ContractNullableScalarRelationFilter, ContractWhereInput> | null
+  }, "id" | "organization_id_opportunity_id" | "organization_id_consultation_id" | "organization_id_award_id" | "organization_id_contract_id">
+
+  export type SavedItemOrderByWithAggregationInput = {
+    id?: SortOrder
+    organization_id?: SortOrder
+    item_type?: SortOrder
+    opportunity_id?: SortOrderInput | SortOrder
+    consultation_id?: SortOrderInput | SortOrder
+    award_id?: SortOrderInput | SortOrder
+    contract_id?: SortOrderInput | SortOrder
+    saved_by_id?: SortOrderInput | SortOrder
+    created_at?: SortOrder
+    _count?: SavedItemCountOrderByAggregateInput
+    _max?: SavedItemMaxOrderByAggregateInput
+    _min?: SavedItemMinOrderByAggregateInput
+  }
+
+  export type SavedItemScalarWhereWithAggregatesInput = {
+    AND?: SavedItemScalarWhereWithAggregatesInput | SavedItemScalarWhereWithAggregatesInput[]
+    OR?: SavedItemScalarWhereWithAggregatesInput[]
+    NOT?: SavedItemScalarWhereWithAggregatesInput | SavedItemScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"SavedItem"> | string
+    organization_id?: StringWithAggregatesFilter<"SavedItem"> | string
+    item_type?: EnumSavedItemTypeWithAggregatesFilter<"SavedItem"> | $Enums.SavedItemType
+    opportunity_id?: StringNullableWithAggregatesFilter<"SavedItem"> | string | null
+    consultation_id?: StringNullableWithAggregatesFilter<"SavedItem"> | string | null
+    award_id?: StringNullableWithAggregatesFilter<"SavedItem"> | string | null
+    contract_id?: StringNullableWithAggregatesFilter<"SavedItem"> | string | null
+    saved_by_id?: StringNullableWithAggregatesFilter<"SavedItem"> | string | null
+    created_at?: DateTimeWithAggregatesFilter<"SavedItem"> | Date | string
   }
 
   export type CommentWhereInput = {
@@ -78915,6 +80437,7 @@ export namespace Prisma {
     saved_searches?: SavedSearchCreateNestedManyWithoutOrganizationInput
     matches?: OpportunityMatchCreateNestedManyWithoutOrganizationInput
     trackings?: OpportunityTrackingCreateNestedManyWithoutOrganizationInput
+    saved_items?: SavedItemCreateNestedManyWithoutOrganizationInput
     comments?: CommentCreateNestedManyWithoutOrganizationInput
     tasks?: TaskCreateNestedManyWithoutOrganizationInput
     bid_analyses?: BidAnalysisCreateNestedManyWithoutOrganizationInput
@@ -78961,6 +80484,7 @@ export namespace Prisma {
     saved_searches?: SavedSearchUncheckedCreateNestedManyWithoutOrganizationInput
     matches?: OpportunityMatchUncheckedCreateNestedManyWithoutOrganizationInput
     trackings?: OpportunityTrackingUncheckedCreateNestedManyWithoutOrganizationInput
+    saved_items?: SavedItemUncheckedCreateNestedManyWithoutOrganizationInput
     comments?: CommentUncheckedCreateNestedManyWithoutOrganizationInput
     tasks?: TaskUncheckedCreateNestedManyWithoutOrganizationInput
     bid_analyses?: BidAnalysisUncheckedCreateNestedManyWithoutOrganizationInput
@@ -79007,6 +80531,7 @@ export namespace Prisma {
     saved_searches?: SavedSearchUpdateManyWithoutOrganizationNestedInput
     matches?: OpportunityMatchUpdateManyWithoutOrganizationNestedInput
     trackings?: OpportunityTrackingUpdateManyWithoutOrganizationNestedInput
+    saved_items?: SavedItemUpdateManyWithoutOrganizationNestedInput
     comments?: CommentUpdateManyWithoutOrganizationNestedInput
     tasks?: TaskUpdateManyWithoutOrganizationNestedInput
     bid_analyses?: BidAnalysisUpdateManyWithoutOrganizationNestedInput
@@ -79053,6 +80578,7 @@ export namespace Prisma {
     saved_searches?: SavedSearchUncheckedUpdateManyWithoutOrganizationNestedInput
     matches?: OpportunityMatchUncheckedUpdateManyWithoutOrganizationNestedInput
     trackings?: OpportunityTrackingUncheckedUpdateManyWithoutOrganizationNestedInput
+    saved_items?: SavedItemUncheckedUpdateManyWithoutOrganizationNestedInput
     comments?: CommentUncheckedUpdateManyWithoutOrganizationNestedInput
     tasks?: TaskUncheckedUpdateManyWithoutOrganizationNestedInput
     bid_analyses?: BidAnalysisUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -80400,6 +81926,7 @@ export namespace Prisma {
     contracts?: ContractCreateNestedManyWithoutOpportunityInput
     matches?: OpportunityMatchCreateNestedManyWithoutOpportunityInput
     trackings?: OpportunityTrackingCreateNestedManyWithoutOpportunityInput
+    saves?: SavedItemCreateNestedManyWithoutOpportunityInput
     analyses?: OpportunityAnalysisCreateNestedManyWithoutOpportunityInput
     bid_analyses?: BidAnalysisCreateNestedManyWithoutOpportunityInput
     price_analyses?: PriceAnalysisCreateNestedManyWithoutOpportunityInput
@@ -80464,6 +81991,7 @@ export namespace Prisma {
     contracts?: ContractUncheckedCreateNestedManyWithoutOpportunityInput
     matches?: OpportunityMatchUncheckedCreateNestedManyWithoutOpportunityInput
     trackings?: OpportunityTrackingUncheckedCreateNestedManyWithoutOpportunityInput
+    saves?: SavedItemUncheckedCreateNestedManyWithoutOpportunityInput
     analyses?: OpportunityAnalysisUncheckedCreateNestedManyWithoutOpportunityInput
     bid_analyses?: BidAnalysisUncheckedCreateNestedManyWithoutOpportunityInput
     price_analyses?: PriceAnalysisUncheckedCreateNestedManyWithoutOpportunityInput
@@ -80528,6 +82056,7 @@ export namespace Prisma {
     contracts?: ContractUpdateManyWithoutOpportunityNestedInput
     matches?: OpportunityMatchUpdateManyWithoutOpportunityNestedInput
     trackings?: OpportunityTrackingUpdateManyWithoutOpportunityNestedInput
+    saves?: SavedItemUpdateManyWithoutOpportunityNestedInput
     analyses?: OpportunityAnalysisUpdateManyWithoutOpportunityNestedInput
     bid_analyses?: BidAnalysisUpdateManyWithoutOpportunityNestedInput
     price_analyses?: PriceAnalysisUpdateManyWithoutOpportunityNestedInput
@@ -80592,6 +82121,7 @@ export namespace Prisma {
     contracts?: ContractUncheckedUpdateManyWithoutOpportunityNestedInput
     matches?: OpportunityMatchUncheckedUpdateManyWithoutOpportunityNestedInput
     trackings?: OpportunityTrackingUncheckedUpdateManyWithoutOpportunityNestedInput
+    saves?: SavedItemUncheckedUpdateManyWithoutOpportunityNestedInput
     analyses?: OpportunityAnalysisUncheckedUpdateManyWithoutOpportunityNestedInput
     bid_analyses?: BidAnalysisUncheckedUpdateManyWithoutOpportunityNestedInput
     price_analyses?: PriceAnalysisUncheckedUpdateManyWithoutOpportunityNestedInput
@@ -80781,7 +82311,7 @@ export namespace Prisma {
     documents?: ProcurementDocumentCreateNestedManyWithoutConsultationInput
     comments?: ConsultationCommentCreateNestedManyWithoutConsultationInput
     comment_summaries?: ConsultationCommentSummaryCreateNestedManyWithoutConsultationInput
-    trackings?: OpportunityTrackingCreateNestedManyWithoutConsultationInput
+    saves?: SavedItemCreateNestedManyWithoutConsultationInput
   }
 
   export type ConsultationUncheckedCreateInput = {
@@ -80815,7 +82345,7 @@ export namespace Prisma {
     documents?: ProcurementDocumentUncheckedCreateNestedManyWithoutConsultationInput
     comments?: ConsultationCommentUncheckedCreateNestedManyWithoutConsultationInput
     comment_summaries?: ConsultationCommentSummaryUncheckedCreateNestedManyWithoutConsultationInput
-    trackings?: OpportunityTrackingUncheckedCreateNestedManyWithoutConsultationInput
+    saves?: SavedItemUncheckedCreateNestedManyWithoutConsultationInput
   }
 
   export type ConsultationUpdateInput = {
@@ -80849,7 +82379,7 @@ export namespace Prisma {
     documents?: ProcurementDocumentUpdateManyWithoutConsultationNestedInput
     comments?: ConsultationCommentUpdateManyWithoutConsultationNestedInput
     comment_summaries?: ConsultationCommentSummaryUpdateManyWithoutConsultationNestedInput
-    trackings?: OpportunityTrackingUpdateManyWithoutConsultationNestedInput
+    saves?: SavedItemUpdateManyWithoutConsultationNestedInput
   }
 
   export type ConsultationUncheckedUpdateInput = {
@@ -80883,7 +82413,7 @@ export namespace Prisma {
     documents?: ProcurementDocumentUncheckedUpdateManyWithoutConsultationNestedInput
     comments?: ConsultationCommentUncheckedUpdateManyWithoutConsultationNestedInput
     comment_summaries?: ConsultationCommentSummaryUncheckedUpdateManyWithoutConsultationNestedInput
-    trackings?: OpportunityTrackingUncheckedUpdateManyWithoutConsultationNestedInput
+    saves?: SavedItemUncheckedUpdateManyWithoutConsultationNestedInput
   }
 
   export type ConsultationCreateManyInput = {
@@ -81165,6 +82695,7 @@ export namespace Prisma {
     opportunity?: OpportunityCreateNestedOneWithoutAwardsInput
     suppliers?: AwardSupplierCreateNestedManyWithoutAwardInput
     source_records?: SourceRecordCreateNestedManyWithoutAwardInput
+    saves?: SavedItemCreateNestedManyWithoutAwardInput
   }
 
   export type AwardUncheckedCreateInput = {
@@ -81195,6 +82726,7 @@ export namespace Prisma {
     updated_at?: Date | string
     suppliers?: AwardSupplierUncheckedCreateNestedManyWithoutAwardInput
     source_records?: SourceRecordUncheckedCreateNestedManyWithoutAwardInput
+    saves?: SavedItemUncheckedCreateNestedManyWithoutAwardInput
   }
 
   export type AwardUpdateInput = {
@@ -81225,6 +82757,7 @@ export namespace Prisma {
     opportunity?: OpportunityUpdateOneWithoutAwardsNestedInput
     suppliers?: AwardSupplierUpdateManyWithoutAwardNestedInput
     source_records?: SourceRecordUpdateManyWithoutAwardNestedInput
+    saves?: SavedItemUpdateManyWithoutAwardNestedInput
   }
 
   export type AwardUncheckedUpdateInput = {
@@ -81255,6 +82788,7 @@ export namespace Prisma {
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
     suppliers?: AwardSupplierUncheckedUpdateManyWithoutAwardNestedInput
     source_records?: SourceRecordUncheckedUpdateManyWithoutAwardNestedInput
+    saves?: SavedItemUncheckedUpdateManyWithoutAwardNestedInput
   }
 
   export type AwardCreateManyInput = {
@@ -81406,6 +82940,7 @@ export namespace Prisma {
     suppliers?: ContractSupplierCreateNestedManyWithoutContractInput
     payments?: PaymentCreateNestedManyWithoutContractInput
     source_records?: SourceRecordCreateNestedManyWithoutContractInput
+    saves?: SavedItemCreateNestedManyWithoutContractInput
   }
 
   export type ContractUncheckedCreateInput = {
@@ -81441,6 +82976,7 @@ export namespace Prisma {
     suppliers?: ContractSupplierUncheckedCreateNestedManyWithoutContractInput
     payments?: PaymentUncheckedCreateNestedManyWithoutContractInput
     source_records?: SourceRecordUncheckedCreateNestedManyWithoutContractInput
+    saves?: SavedItemUncheckedCreateNestedManyWithoutContractInput
   }
 
   export type ContractUpdateInput = {
@@ -81476,6 +83012,7 @@ export namespace Prisma {
     suppliers?: ContractSupplierUpdateManyWithoutContractNestedInput
     payments?: PaymentUpdateManyWithoutContractNestedInput
     source_records?: SourceRecordUpdateManyWithoutContractNestedInput
+    saves?: SavedItemUpdateManyWithoutContractNestedInput
   }
 
   export type ContractUncheckedUpdateInput = {
@@ -81511,6 +83048,7 @@ export namespace Prisma {
     suppliers?: ContractSupplierUncheckedUpdateManyWithoutContractNestedInput
     payments?: PaymentUncheckedUpdateManyWithoutContractNestedInput
     source_records?: SourceRecordUncheckedUpdateManyWithoutContractNestedInput
+    saves?: SavedItemUncheckedUpdateManyWithoutContractNestedInput
   }
 
   export type ContractCreateManyInput = {
@@ -82703,7 +84241,6 @@ export namespace Prisma {
   export type OpportunityTrackingCreateInput = {
     id?: string
     workflow_status?: $Enums.WorkflowStatus
-    is_saved?: boolean
     bid_decision?: $Enums.BidDecision | null
     decided_by_id?: string | null
     decided_at?: Date | string | null
@@ -82711,18 +84248,15 @@ export namespace Prisma {
     created_at?: Date | string
     updated_at?: Date | string
     organization: OrganizationCreateNestedOneWithoutTrackingsInput
-    opportunity?: OpportunityCreateNestedOneWithoutTrackingsInput
-    consultation?: ConsultationCreateNestedOneWithoutTrackingsInput
+    opportunity: OpportunityCreateNestedOneWithoutTrackingsInput
     assignee?: UserCreateNestedOneWithoutAssigned_trackingsInput
   }
 
   export type OpportunityTrackingUncheckedCreateInput = {
     id?: string
     organization_id: string
-    opportunity_id?: string | null
-    consultation_id?: string | null
+    opportunity_id: string
     workflow_status?: $Enums.WorkflowStatus
-    is_saved?: boolean
     assignee_id?: string | null
     bid_decision?: $Enums.BidDecision | null
     decided_by_id?: string | null
@@ -82735,7 +84269,6 @@ export namespace Prisma {
   export type OpportunityTrackingUpdateInput = {
     id?: StringFieldUpdateOperationsInput | string
     workflow_status?: EnumWorkflowStatusFieldUpdateOperationsInput | $Enums.WorkflowStatus
-    is_saved?: BoolFieldUpdateOperationsInput | boolean
     bid_decision?: NullableEnumBidDecisionFieldUpdateOperationsInput | $Enums.BidDecision | null
     decided_by_id?: NullableStringFieldUpdateOperationsInput | string | null
     decided_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -82743,18 +84276,15 @@ export namespace Prisma {
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
     organization?: OrganizationUpdateOneRequiredWithoutTrackingsNestedInput
-    opportunity?: OpportunityUpdateOneWithoutTrackingsNestedInput
-    consultation?: ConsultationUpdateOneWithoutTrackingsNestedInput
+    opportunity?: OpportunityUpdateOneRequiredWithoutTrackingsNestedInput
     assignee?: UserUpdateOneWithoutAssigned_trackingsNestedInput
   }
 
   export type OpportunityTrackingUncheckedUpdateInput = {
     id?: StringFieldUpdateOperationsInput | string
     organization_id?: StringFieldUpdateOperationsInput | string
-    opportunity_id?: NullableStringFieldUpdateOperationsInput | string | null
-    consultation_id?: NullableStringFieldUpdateOperationsInput | string | null
+    opportunity_id?: StringFieldUpdateOperationsInput | string
     workflow_status?: EnumWorkflowStatusFieldUpdateOperationsInput | $Enums.WorkflowStatus
-    is_saved?: BoolFieldUpdateOperationsInput | boolean
     assignee_id?: NullableStringFieldUpdateOperationsInput | string | null
     bid_decision?: NullableEnumBidDecisionFieldUpdateOperationsInput | $Enums.BidDecision | null
     decided_by_id?: NullableStringFieldUpdateOperationsInput | string | null
@@ -82767,10 +84297,8 @@ export namespace Prisma {
   export type OpportunityTrackingCreateManyInput = {
     id?: string
     organization_id: string
-    opportunity_id?: string | null
-    consultation_id?: string | null
+    opportunity_id: string
     workflow_status?: $Enums.WorkflowStatus
-    is_saved?: boolean
     assignee_id?: string | null
     bid_decision?: $Enums.BidDecision | null
     decided_by_id?: string | null
@@ -82783,7 +84311,6 @@ export namespace Prisma {
   export type OpportunityTrackingUpdateManyMutationInput = {
     id?: StringFieldUpdateOperationsInput | string
     workflow_status?: EnumWorkflowStatusFieldUpdateOperationsInput | $Enums.WorkflowStatus
-    is_saved?: BoolFieldUpdateOperationsInput | boolean
     bid_decision?: NullableEnumBidDecisionFieldUpdateOperationsInput | $Enums.BidDecision | null
     decided_by_id?: NullableStringFieldUpdateOperationsInput | string | null
     decided_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -82795,10 +84322,8 @@ export namespace Prisma {
   export type OpportunityTrackingUncheckedUpdateManyInput = {
     id?: StringFieldUpdateOperationsInput | string
     organization_id?: StringFieldUpdateOperationsInput | string
-    opportunity_id?: NullableStringFieldUpdateOperationsInput | string | null
-    consultation_id?: NullableStringFieldUpdateOperationsInput | string | null
+    opportunity_id?: StringFieldUpdateOperationsInput | string
     workflow_status?: EnumWorkflowStatusFieldUpdateOperationsInput | $Enums.WorkflowStatus
-    is_saved?: BoolFieldUpdateOperationsInput | boolean
     assignee_id?: NullableStringFieldUpdateOperationsInput | string | null
     bid_decision?: NullableEnumBidDecisionFieldUpdateOperationsInput | $Enums.BidDecision | null
     decided_by_id?: NullableStringFieldUpdateOperationsInput | string | null
@@ -82806,6 +84331,85 @@ export namespace Prisma {
     decision_note?: NullableStringFieldUpdateOperationsInput | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SavedItemCreateInput = {
+    id?: string
+    item_type: $Enums.SavedItemType
+    saved_by_id?: string | null
+    created_at?: Date | string
+    organization: OrganizationCreateNestedOneWithoutSaved_itemsInput
+    opportunity?: OpportunityCreateNestedOneWithoutSavesInput
+    consultation?: ConsultationCreateNestedOneWithoutSavesInput
+    award?: AwardCreateNestedOneWithoutSavesInput
+    contract?: ContractCreateNestedOneWithoutSavesInput
+  }
+
+  export type SavedItemUncheckedCreateInput = {
+    id?: string
+    organization_id: string
+    item_type: $Enums.SavedItemType
+    opportunity_id?: string | null
+    consultation_id?: string | null
+    award_id?: string | null
+    contract_id?: string | null
+    saved_by_id?: string | null
+    created_at?: Date | string
+  }
+
+  export type SavedItemUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    item_type?: EnumSavedItemTypeFieldUpdateOperationsInput | $Enums.SavedItemType
+    saved_by_id?: NullableStringFieldUpdateOperationsInput | string | null
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    organization?: OrganizationUpdateOneRequiredWithoutSaved_itemsNestedInput
+    opportunity?: OpportunityUpdateOneWithoutSavesNestedInput
+    consultation?: ConsultationUpdateOneWithoutSavesNestedInput
+    award?: AwardUpdateOneWithoutSavesNestedInput
+    contract?: ContractUpdateOneWithoutSavesNestedInput
+  }
+
+  export type SavedItemUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    organization_id?: StringFieldUpdateOperationsInput | string
+    item_type?: EnumSavedItemTypeFieldUpdateOperationsInput | $Enums.SavedItemType
+    opportunity_id?: NullableStringFieldUpdateOperationsInput | string | null
+    consultation_id?: NullableStringFieldUpdateOperationsInput | string | null
+    award_id?: NullableStringFieldUpdateOperationsInput | string | null
+    contract_id?: NullableStringFieldUpdateOperationsInput | string | null
+    saved_by_id?: NullableStringFieldUpdateOperationsInput | string | null
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SavedItemCreateManyInput = {
+    id?: string
+    organization_id: string
+    item_type: $Enums.SavedItemType
+    opportunity_id?: string | null
+    consultation_id?: string | null
+    award_id?: string | null
+    contract_id?: string | null
+    saved_by_id?: string | null
+    created_at?: Date | string
+  }
+
+  export type SavedItemUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    item_type?: EnumSavedItemTypeFieldUpdateOperationsInput | $Enums.SavedItemType
+    saved_by_id?: NullableStringFieldUpdateOperationsInput | string | null
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SavedItemUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    organization_id?: StringFieldUpdateOperationsInput | string
+    item_type?: EnumSavedItemTypeFieldUpdateOperationsInput | $Enums.SavedItemType
+    opportunity_id?: NullableStringFieldUpdateOperationsInput | string | null
+    consultation_id?: NullableStringFieldUpdateOperationsInput | string | null
+    award_id?: NullableStringFieldUpdateOperationsInput | string | null
+    contract_id?: NullableStringFieldUpdateOperationsInput | string | null
+    saved_by_id?: NullableStringFieldUpdateOperationsInput | string | null
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type CommentCreateInput = {
@@ -85296,6 +86900,12 @@ export namespace Prisma {
     none?: OpportunityMatchWhereInput
   }
 
+  export type SavedItemListRelationFilter = {
+    every?: SavedItemWhereInput
+    some?: SavedItemWhereInput
+    none?: SavedItemWhereInput
+  }
+
   export type DocumentListRelationFilter = {
     every?: DocumentWhereInput
     some?: DocumentWhereInput
@@ -85314,6 +86924,10 @@ export namespace Prisma {
   }
 
   export type OpportunityMatchOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type SavedItemOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -87858,18 +89472,11 @@ export namespace Prisma {
     opportunity_id: string
   }
 
-  export type OpportunityTrackingOrganization_idConsultation_idCompoundUniqueInput = {
-    organization_id: string
-    consultation_id: string
-  }
-
   export type OpportunityTrackingCountOrderByAggregateInput = {
     id?: SortOrder
     organization_id?: SortOrder
     opportunity_id?: SortOrder
-    consultation_id?: SortOrder
     workflow_status?: SortOrder
-    is_saved?: SortOrder
     assignee_id?: SortOrder
     bid_decision?: SortOrder
     decided_by_id?: SortOrder
@@ -87883,9 +89490,7 @@ export namespace Prisma {
     id?: SortOrder
     organization_id?: SortOrder
     opportunity_id?: SortOrder
-    consultation_id?: SortOrder
     workflow_status?: SortOrder
-    is_saved?: SortOrder
     assignee_id?: SortOrder
     bid_decision?: SortOrder
     decided_by_id?: SortOrder
@@ -87899,9 +89504,7 @@ export namespace Prisma {
     id?: SortOrder
     organization_id?: SortOrder
     opportunity_id?: SortOrder
-    consultation_id?: SortOrder
     workflow_status?: SortOrder
-    is_saved?: SortOrder
     assignee_id?: SortOrder
     bid_decision?: SortOrder
     decided_by_id?: SortOrder
@@ -87929,6 +89532,79 @@ export namespace Prisma {
     _count?: NestedIntNullableFilter<$PrismaModel>
     _min?: NestedEnumBidDecisionNullableFilter<$PrismaModel>
     _max?: NestedEnumBidDecisionNullableFilter<$PrismaModel>
+  }
+
+  export type EnumSavedItemTypeFilter<$PrismaModel = never> = {
+    equals?: $Enums.SavedItemType | EnumSavedItemTypeFieldRefInput<$PrismaModel>
+    in?: $Enums.SavedItemType[] | ListEnumSavedItemTypeFieldRefInput<$PrismaModel>
+    notIn?: $Enums.SavedItemType[] | ListEnumSavedItemTypeFieldRefInput<$PrismaModel>
+    not?: NestedEnumSavedItemTypeFilter<$PrismaModel> | $Enums.SavedItemType
+  }
+
+  export type SavedItemOrganization_idOpportunity_idCompoundUniqueInput = {
+    organization_id: string
+    opportunity_id: string
+  }
+
+  export type SavedItemOrganization_idConsultation_idCompoundUniqueInput = {
+    organization_id: string
+    consultation_id: string
+  }
+
+  export type SavedItemOrganization_idAward_idCompoundUniqueInput = {
+    organization_id: string
+    award_id: string
+  }
+
+  export type SavedItemOrganization_idContract_idCompoundUniqueInput = {
+    organization_id: string
+    contract_id: string
+  }
+
+  export type SavedItemCountOrderByAggregateInput = {
+    id?: SortOrder
+    organization_id?: SortOrder
+    item_type?: SortOrder
+    opportunity_id?: SortOrder
+    consultation_id?: SortOrder
+    award_id?: SortOrder
+    contract_id?: SortOrder
+    saved_by_id?: SortOrder
+    created_at?: SortOrder
+  }
+
+  export type SavedItemMaxOrderByAggregateInput = {
+    id?: SortOrder
+    organization_id?: SortOrder
+    item_type?: SortOrder
+    opportunity_id?: SortOrder
+    consultation_id?: SortOrder
+    award_id?: SortOrder
+    contract_id?: SortOrder
+    saved_by_id?: SortOrder
+    created_at?: SortOrder
+  }
+
+  export type SavedItemMinOrderByAggregateInput = {
+    id?: SortOrder
+    organization_id?: SortOrder
+    item_type?: SortOrder
+    opportunity_id?: SortOrder
+    consultation_id?: SortOrder
+    award_id?: SortOrder
+    contract_id?: SortOrder
+    saved_by_id?: SortOrder
+    created_at?: SortOrder
+  }
+
+  export type EnumSavedItemTypeWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.SavedItemType | EnumSavedItemTypeFieldRefInput<$PrismaModel>
+    in?: $Enums.SavedItemType[] | ListEnumSavedItemTypeFieldRefInput<$PrismaModel>
+    notIn?: $Enums.SavedItemType[] | ListEnumSavedItemTypeFieldRefInput<$PrismaModel>
+    not?: NestedEnumSavedItemTypeWithAggregatesFilter<$PrismaModel> | $Enums.SavedItemType
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumSavedItemTypeFilter<$PrismaModel>
+    _max?: NestedEnumSavedItemTypeFilter<$PrismaModel>
   }
 
   export type EnumCommentKindFilter<$PrismaModel = never> = {
@@ -90020,6 +91696,13 @@ export namespace Prisma {
     connect?: OpportunityTrackingWhereUniqueInput | OpportunityTrackingWhereUniqueInput[]
   }
 
+  export type SavedItemCreateNestedManyWithoutOrganizationInput = {
+    create?: XOR<SavedItemCreateWithoutOrganizationInput, SavedItemUncheckedCreateWithoutOrganizationInput> | SavedItemCreateWithoutOrganizationInput[] | SavedItemUncheckedCreateWithoutOrganizationInput[]
+    connectOrCreate?: SavedItemCreateOrConnectWithoutOrganizationInput | SavedItemCreateOrConnectWithoutOrganizationInput[]
+    createMany?: SavedItemCreateManyOrganizationInputEnvelope
+    connect?: SavedItemWhereUniqueInput | SavedItemWhereUniqueInput[]
+  }
+
   export type CommentCreateNestedManyWithoutOrganizationInput = {
     create?: XOR<CommentCreateWithoutOrganizationInput, CommentUncheckedCreateWithoutOrganizationInput> | CommentCreateWithoutOrganizationInput[] | CommentUncheckedCreateWithoutOrganizationInput[]
     connectOrCreate?: CommentCreateOrConnectWithoutOrganizationInput | CommentCreateOrConnectWithoutOrganizationInput[]
@@ -90150,6 +91833,13 @@ export namespace Prisma {
     connectOrCreate?: OpportunityTrackingCreateOrConnectWithoutOrganizationInput | OpportunityTrackingCreateOrConnectWithoutOrganizationInput[]
     createMany?: OpportunityTrackingCreateManyOrganizationInputEnvelope
     connect?: OpportunityTrackingWhereUniqueInput | OpportunityTrackingWhereUniqueInput[]
+  }
+
+  export type SavedItemUncheckedCreateNestedManyWithoutOrganizationInput = {
+    create?: XOR<SavedItemCreateWithoutOrganizationInput, SavedItemUncheckedCreateWithoutOrganizationInput> | SavedItemCreateWithoutOrganizationInput[] | SavedItemUncheckedCreateWithoutOrganizationInput[]
+    connectOrCreate?: SavedItemCreateOrConnectWithoutOrganizationInput | SavedItemCreateOrConnectWithoutOrganizationInput[]
+    createMany?: SavedItemCreateManyOrganizationInputEnvelope
+    connect?: SavedItemWhereUniqueInput | SavedItemWhereUniqueInput[]
   }
 
   export type CommentUncheckedCreateNestedManyWithoutOrganizationInput = {
@@ -90380,6 +92070,20 @@ export namespace Prisma {
     update?: OpportunityTrackingUpdateWithWhereUniqueWithoutOrganizationInput | OpportunityTrackingUpdateWithWhereUniqueWithoutOrganizationInput[]
     updateMany?: OpportunityTrackingUpdateManyWithWhereWithoutOrganizationInput | OpportunityTrackingUpdateManyWithWhereWithoutOrganizationInput[]
     deleteMany?: OpportunityTrackingScalarWhereInput | OpportunityTrackingScalarWhereInput[]
+  }
+
+  export type SavedItemUpdateManyWithoutOrganizationNestedInput = {
+    create?: XOR<SavedItemCreateWithoutOrganizationInput, SavedItemUncheckedCreateWithoutOrganizationInput> | SavedItemCreateWithoutOrganizationInput[] | SavedItemUncheckedCreateWithoutOrganizationInput[]
+    connectOrCreate?: SavedItemCreateOrConnectWithoutOrganizationInput | SavedItemCreateOrConnectWithoutOrganizationInput[]
+    upsert?: SavedItemUpsertWithWhereUniqueWithoutOrganizationInput | SavedItemUpsertWithWhereUniqueWithoutOrganizationInput[]
+    createMany?: SavedItemCreateManyOrganizationInputEnvelope
+    set?: SavedItemWhereUniqueInput | SavedItemWhereUniqueInput[]
+    disconnect?: SavedItemWhereUniqueInput | SavedItemWhereUniqueInput[]
+    delete?: SavedItemWhereUniqueInput | SavedItemWhereUniqueInput[]
+    connect?: SavedItemWhereUniqueInput | SavedItemWhereUniqueInput[]
+    update?: SavedItemUpdateWithWhereUniqueWithoutOrganizationInput | SavedItemUpdateWithWhereUniqueWithoutOrganizationInput[]
+    updateMany?: SavedItemUpdateManyWithWhereWithoutOrganizationInput | SavedItemUpdateManyWithWhereWithoutOrganizationInput[]
+    deleteMany?: SavedItemScalarWhereInput | SavedItemScalarWhereInput[]
   }
 
   export type CommentUpdateManyWithoutOrganizationNestedInput = {
@@ -90642,6 +92346,20 @@ export namespace Prisma {
     update?: OpportunityTrackingUpdateWithWhereUniqueWithoutOrganizationInput | OpportunityTrackingUpdateWithWhereUniqueWithoutOrganizationInput[]
     updateMany?: OpportunityTrackingUpdateManyWithWhereWithoutOrganizationInput | OpportunityTrackingUpdateManyWithWhereWithoutOrganizationInput[]
     deleteMany?: OpportunityTrackingScalarWhereInput | OpportunityTrackingScalarWhereInput[]
+  }
+
+  export type SavedItemUncheckedUpdateManyWithoutOrganizationNestedInput = {
+    create?: XOR<SavedItemCreateWithoutOrganizationInput, SavedItemUncheckedCreateWithoutOrganizationInput> | SavedItemCreateWithoutOrganizationInput[] | SavedItemUncheckedCreateWithoutOrganizationInput[]
+    connectOrCreate?: SavedItemCreateOrConnectWithoutOrganizationInput | SavedItemCreateOrConnectWithoutOrganizationInput[]
+    upsert?: SavedItemUpsertWithWhereUniqueWithoutOrganizationInput | SavedItemUpsertWithWhereUniqueWithoutOrganizationInput[]
+    createMany?: SavedItemCreateManyOrganizationInputEnvelope
+    set?: SavedItemWhereUniqueInput | SavedItemWhereUniqueInput[]
+    disconnect?: SavedItemWhereUniqueInput | SavedItemWhereUniqueInput[]
+    delete?: SavedItemWhereUniqueInput | SavedItemWhereUniqueInput[]
+    connect?: SavedItemWhereUniqueInput | SavedItemWhereUniqueInput[]
+    update?: SavedItemUpdateWithWhereUniqueWithoutOrganizationInput | SavedItemUpdateWithWhereUniqueWithoutOrganizationInput[]
+    updateMany?: SavedItemUpdateManyWithWhereWithoutOrganizationInput | SavedItemUpdateManyWithWhereWithoutOrganizationInput[]
+    deleteMany?: SavedItemScalarWhereInput | SavedItemScalarWhereInput[]
   }
 
   export type CommentUncheckedUpdateManyWithoutOrganizationNestedInput = {
@@ -91817,6 +93535,13 @@ export namespace Prisma {
     connect?: OpportunityTrackingWhereUniqueInput | OpportunityTrackingWhereUniqueInput[]
   }
 
+  export type SavedItemCreateNestedManyWithoutOpportunityInput = {
+    create?: XOR<SavedItemCreateWithoutOpportunityInput, SavedItemUncheckedCreateWithoutOpportunityInput> | SavedItemCreateWithoutOpportunityInput[] | SavedItemUncheckedCreateWithoutOpportunityInput[]
+    connectOrCreate?: SavedItemCreateOrConnectWithoutOpportunityInput | SavedItemCreateOrConnectWithoutOpportunityInput[]
+    createMany?: SavedItemCreateManyOpportunityInputEnvelope
+    connect?: SavedItemWhereUniqueInput | SavedItemWhereUniqueInput[]
+  }
+
   export type OpportunityAnalysisCreateNestedManyWithoutOpportunityInput = {
     create?: XOR<OpportunityAnalysisCreateWithoutOpportunityInput, OpportunityAnalysisUncheckedCreateWithoutOpportunityInput> | OpportunityAnalysisCreateWithoutOpportunityInput[] | OpportunityAnalysisUncheckedCreateWithoutOpportunityInput[]
     connectOrCreate?: OpportunityAnalysisCreateOrConnectWithoutOpportunityInput | OpportunityAnalysisCreateOrConnectWithoutOpportunityInput[]
@@ -91913,6 +93638,13 @@ export namespace Prisma {
     connectOrCreate?: OpportunityTrackingCreateOrConnectWithoutOpportunityInput | OpportunityTrackingCreateOrConnectWithoutOpportunityInput[]
     createMany?: OpportunityTrackingCreateManyOpportunityInputEnvelope
     connect?: OpportunityTrackingWhereUniqueInput | OpportunityTrackingWhereUniqueInput[]
+  }
+
+  export type SavedItemUncheckedCreateNestedManyWithoutOpportunityInput = {
+    create?: XOR<SavedItemCreateWithoutOpportunityInput, SavedItemUncheckedCreateWithoutOpportunityInput> | SavedItemCreateWithoutOpportunityInput[] | SavedItemUncheckedCreateWithoutOpportunityInput[]
+    connectOrCreate?: SavedItemCreateOrConnectWithoutOpportunityInput | SavedItemCreateOrConnectWithoutOpportunityInput[]
+    createMany?: SavedItemCreateManyOpportunityInputEnvelope
+    connect?: SavedItemWhereUniqueInput | SavedItemWhereUniqueInput[]
   }
 
   export type OpportunityAnalysisUncheckedCreateNestedManyWithoutOpportunityInput = {
@@ -92105,6 +93837,20 @@ export namespace Prisma {
     update?: OpportunityTrackingUpdateWithWhereUniqueWithoutOpportunityInput | OpportunityTrackingUpdateWithWhereUniqueWithoutOpportunityInput[]
     updateMany?: OpportunityTrackingUpdateManyWithWhereWithoutOpportunityInput | OpportunityTrackingUpdateManyWithWhereWithoutOpportunityInput[]
     deleteMany?: OpportunityTrackingScalarWhereInput | OpportunityTrackingScalarWhereInput[]
+  }
+
+  export type SavedItemUpdateManyWithoutOpportunityNestedInput = {
+    create?: XOR<SavedItemCreateWithoutOpportunityInput, SavedItemUncheckedCreateWithoutOpportunityInput> | SavedItemCreateWithoutOpportunityInput[] | SavedItemUncheckedCreateWithoutOpportunityInput[]
+    connectOrCreate?: SavedItemCreateOrConnectWithoutOpportunityInput | SavedItemCreateOrConnectWithoutOpportunityInput[]
+    upsert?: SavedItemUpsertWithWhereUniqueWithoutOpportunityInput | SavedItemUpsertWithWhereUniqueWithoutOpportunityInput[]
+    createMany?: SavedItemCreateManyOpportunityInputEnvelope
+    set?: SavedItemWhereUniqueInput | SavedItemWhereUniqueInput[]
+    disconnect?: SavedItemWhereUniqueInput | SavedItemWhereUniqueInput[]
+    delete?: SavedItemWhereUniqueInput | SavedItemWhereUniqueInput[]
+    connect?: SavedItemWhereUniqueInput | SavedItemWhereUniqueInput[]
+    update?: SavedItemUpdateWithWhereUniqueWithoutOpportunityInput | SavedItemUpdateWithWhereUniqueWithoutOpportunityInput[]
+    updateMany?: SavedItemUpdateManyWithWhereWithoutOpportunityInput | SavedItemUpdateManyWithWhereWithoutOpportunityInput[]
+    deleteMany?: SavedItemScalarWhereInput | SavedItemScalarWhereInput[]
   }
 
   export type OpportunityAnalysisUpdateManyWithoutOpportunityNestedInput = {
@@ -92303,6 +94049,20 @@ export namespace Prisma {
     deleteMany?: OpportunityTrackingScalarWhereInput | OpportunityTrackingScalarWhereInput[]
   }
 
+  export type SavedItemUncheckedUpdateManyWithoutOpportunityNestedInput = {
+    create?: XOR<SavedItemCreateWithoutOpportunityInput, SavedItemUncheckedCreateWithoutOpportunityInput> | SavedItemCreateWithoutOpportunityInput[] | SavedItemUncheckedCreateWithoutOpportunityInput[]
+    connectOrCreate?: SavedItemCreateOrConnectWithoutOpportunityInput | SavedItemCreateOrConnectWithoutOpportunityInput[]
+    upsert?: SavedItemUpsertWithWhereUniqueWithoutOpportunityInput | SavedItemUpsertWithWhereUniqueWithoutOpportunityInput[]
+    createMany?: SavedItemCreateManyOpportunityInputEnvelope
+    set?: SavedItemWhereUniqueInput | SavedItemWhereUniqueInput[]
+    disconnect?: SavedItemWhereUniqueInput | SavedItemWhereUniqueInput[]
+    delete?: SavedItemWhereUniqueInput | SavedItemWhereUniqueInput[]
+    connect?: SavedItemWhereUniqueInput | SavedItemWhereUniqueInput[]
+    update?: SavedItemUpdateWithWhereUniqueWithoutOpportunityInput | SavedItemUpdateWithWhereUniqueWithoutOpportunityInput[]
+    updateMany?: SavedItemUpdateManyWithWhereWithoutOpportunityInput | SavedItemUpdateManyWithWhereWithoutOpportunityInput[]
+    deleteMany?: SavedItemScalarWhereInput | SavedItemScalarWhereInput[]
+  }
+
   export type OpportunityAnalysisUncheckedUpdateManyWithoutOpportunityNestedInput = {
     create?: XOR<OpportunityAnalysisCreateWithoutOpportunityInput, OpportunityAnalysisUncheckedCreateWithoutOpportunityInput> | OpportunityAnalysisCreateWithoutOpportunityInput[] | OpportunityAnalysisUncheckedCreateWithoutOpportunityInput[]
     connectOrCreate?: OpportunityAnalysisCreateOrConnectWithoutOpportunityInput | OpportunityAnalysisCreateOrConnectWithoutOpportunityInput[]
@@ -92445,11 +94205,11 @@ export namespace Prisma {
     connect?: ConsultationCommentSummaryWhereUniqueInput | ConsultationCommentSummaryWhereUniqueInput[]
   }
 
-  export type OpportunityTrackingCreateNestedManyWithoutConsultationInput = {
-    create?: XOR<OpportunityTrackingCreateWithoutConsultationInput, OpportunityTrackingUncheckedCreateWithoutConsultationInput> | OpportunityTrackingCreateWithoutConsultationInput[] | OpportunityTrackingUncheckedCreateWithoutConsultationInput[]
-    connectOrCreate?: OpportunityTrackingCreateOrConnectWithoutConsultationInput | OpportunityTrackingCreateOrConnectWithoutConsultationInput[]
-    createMany?: OpportunityTrackingCreateManyConsultationInputEnvelope
-    connect?: OpportunityTrackingWhereUniqueInput | OpportunityTrackingWhereUniqueInput[]
+  export type SavedItemCreateNestedManyWithoutConsultationInput = {
+    create?: XOR<SavedItemCreateWithoutConsultationInput, SavedItemUncheckedCreateWithoutConsultationInput> | SavedItemCreateWithoutConsultationInput[] | SavedItemUncheckedCreateWithoutConsultationInput[]
+    connectOrCreate?: SavedItemCreateOrConnectWithoutConsultationInput | SavedItemCreateOrConnectWithoutConsultationInput[]
+    createMany?: SavedItemCreateManyConsultationInputEnvelope
+    connect?: SavedItemWhereUniqueInput | SavedItemWhereUniqueInput[]
   }
 
   export type SourceRecordUncheckedCreateNestedManyWithoutConsultationInput = {
@@ -92480,11 +94240,11 @@ export namespace Prisma {
     connect?: ConsultationCommentSummaryWhereUniqueInput | ConsultationCommentSummaryWhereUniqueInput[]
   }
 
-  export type OpportunityTrackingUncheckedCreateNestedManyWithoutConsultationInput = {
-    create?: XOR<OpportunityTrackingCreateWithoutConsultationInput, OpportunityTrackingUncheckedCreateWithoutConsultationInput> | OpportunityTrackingCreateWithoutConsultationInput[] | OpportunityTrackingUncheckedCreateWithoutConsultationInput[]
-    connectOrCreate?: OpportunityTrackingCreateOrConnectWithoutConsultationInput | OpportunityTrackingCreateOrConnectWithoutConsultationInput[]
-    createMany?: OpportunityTrackingCreateManyConsultationInputEnvelope
-    connect?: OpportunityTrackingWhereUniqueInput | OpportunityTrackingWhereUniqueInput[]
+  export type SavedItemUncheckedCreateNestedManyWithoutConsultationInput = {
+    create?: XOR<SavedItemCreateWithoutConsultationInput, SavedItemUncheckedCreateWithoutConsultationInput> | SavedItemCreateWithoutConsultationInput[] | SavedItemUncheckedCreateWithoutConsultationInput[]
+    connectOrCreate?: SavedItemCreateOrConnectWithoutConsultationInput | SavedItemCreateOrConnectWithoutConsultationInput[]
+    createMany?: SavedItemCreateManyConsultationInputEnvelope
+    connect?: SavedItemWhereUniqueInput | SavedItemWhereUniqueInput[]
   }
 
   export type EnumConsultationStatusFieldUpdateOperationsInput = {
@@ -92572,18 +94332,18 @@ export namespace Prisma {
     deleteMany?: ConsultationCommentSummaryScalarWhereInput | ConsultationCommentSummaryScalarWhereInput[]
   }
 
-  export type OpportunityTrackingUpdateManyWithoutConsultationNestedInput = {
-    create?: XOR<OpportunityTrackingCreateWithoutConsultationInput, OpportunityTrackingUncheckedCreateWithoutConsultationInput> | OpportunityTrackingCreateWithoutConsultationInput[] | OpportunityTrackingUncheckedCreateWithoutConsultationInput[]
-    connectOrCreate?: OpportunityTrackingCreateOrConnectWithoutConsultationInput | OpportunityTrackingCreateOrConnectWithoutConsultationInput[]
-    upsert?: OpportunityTrackingUpsertWithWhereUniqueWithoutConsultationInput | OpportunityTrackingUpsertWithWhereUniqueWithoutConsultationInput[]
-    createMany?: OpportunityTrackingCreateManyConsultationInputEnvelope
-    set?: OpportunityTrackingWhereUniqueInput | OpportunityTrackingWhereUniqueInput[]
-    disconnect?: OpportunityTrackingWhereUniqueInput | OpportunityTrackingWhereUniqueInput[]
-    delete?: OpportunityTrackingWhereUniqueInput | OpportunityTrackingWhereUniqueInput[]
-    connect?: OpportunityTrackingWhereUniqueInput | OpportunityTrackingWhereUniqueInput[]
-    update?: OpportunityTrackingUpdateWithWhereUniqueWithoutConsultationInput | OpportunityTrackingUpdateWithWhereUniqueWithoutConsultationInput[]
-    updateMany?: OpportunityTrackingUpdateManyWithWhereWithoutConsultationInput | OpportunityTrackingUpdateManyWithWhereWithoutConsultationInput[]
-    deleteMany?: OpportunityTrackingScalarWhereInput | OpportunityTrackingScalarWhereInput[]
+  export type SavedItemUpdateManyWithoutConsultationNestedInput = {
+    create?: XOR<SavedItemCreateWithoutConsultationInput, SavedItemUncheckedCreateWithoutConsultationInput> | SavedItemCreateWithoutConsultationInput[] | SavedItemUncheckedCreateWithoutConsultationInput[]
+    connectOrCreate?: SavedItemCreateOrConnectWithoutConsultationInput | SavedItemCreateOrConnectWithoutConsultationInput[]
+    upsert?: SavedItemUpsertWithWhereUniqueWithoutConsultationInput | SavedItemUpsertWithWhereUniqueWithoutConsultationInput[]
+    createMany?: SavedItemCreateManyConsultationInputEnvelope
+    set?: SavedItemWhereUniqueInput | SavedItemWhereUniqueInput[]
+    disconnect?: SavedItemWhereUniqueInput | SavedItemWhereUniqueInput[]
+    delete?: SavedItemWhereUniqueInput | SavedItemWhereUniqueInput[]
+    connect?: SavedItemWhereUniqueInput | SavedItemWhereUniqueInput[]
+    update?: SavedItemUpdateWithWhereUniqueWithoutConsultationInput | SavedItemUpdateWithWhereUniqueWithoutConsultationInput[]
+    updateMany?: SavedItemUpdateManyWithWhereWithoutConsultationInput | SavedItemUpdateManyWithWhereWithoutConsultationInput[]
+    deleteMany?: SavedItemScalarWhereInput | SavedItemScalarWhereInput[]
   }
 
   export type SourceRecordUncheckedUpdateManyWithoutConsultationNestedInput = {
@@ -92642,18 +94402,18 @@ export namespace Prisma {
     deleteMany?: ConsultationCommentSummaryScalarWhereInput | ConsultationCommentSummaryScalarWhereInput[]
   }
 
-  export type OpportunityTrackingUncheckedUpdateManyWithoutConsultationNestedInput = {
-    create?: XOR<OpportunityTrackingCreateWithoutConsultationInput, OpportunityTrackingUncheckedCreateWithoutConsultationInput> | OpportunityTrackingCreateWithoutConsultationInput[] | OpportunityTrackingUncheckedCreateWithoutConsultationInput[]
-    connectOrCreate?: OpportunityTrackingCreateOrConnectWithoutConsultationInput | OpportunityTrackingCreateOrConnectWithoutConsultationInput[]
-    upsert?: OpportunityTrackingUpsertWithWhereUniqueWithoutConsultationInput | OpportunityTrackingUpsertWithWhereUniqueWithoutConsultationInput[]
-    createMany?: OpportunityTrackingCreateManyConsultationInputEnvelope
-    set?: OpportunityTrackingWhereUniqueInput | OpportunityTrackingWhereUniqueInput[]
-    disconnect?: OpportunityTrackingWhereUniqueInput | OpportunityTrackingWhereUniqueInput[]
-    delete?: OpportunityTrackingWhereUniqueInput | OpportunityTrackingWhereUniqueInput[]
-    connect?: OpportunityTrackingWhereUniqueInput | OpportunityTrackingWhereUniqueInput[]
-    update?: OpportunityTrackingUpdateWithWhereUniqueWithoutConsultationInput | OpportunityTrackingUpdateWithWhereUniqueWithoutConsultationInput[]
-    updateMany?: OpportunityTrackingUpdateManyWithWhereWithoutConsultationInput | OpportunityTrackingUpdateManyWithWhereWithoutConsultationInput[]
-    deleteMany?: OpportunityTrackingScalarWhereInput | OpportunityTrackingScalarWhereInput[]
+  export type SavedItemUncheckedUpdateManyWithoutConsultationNestedInput = {
+    create?: XOR<SavedItemCreateWithoutConsultationInput, SavedItemUncheckedCreateWithoutConsultationInput> | SavedItemCreateWithoutConsultationInput[] | SavedItemUncheckedCreateWithoutConsultationInput[]
+    connectOrCreate?: SavedItemCreateOrConnectWithoutConsultationInput | SavedItemCreateOrConnectWithoutConsultationInput[]
+    upsert?: SavedItemUpsertWithWhereUniqueWithoutConsultationInput | SavedItemUpsertWithWhereUniqueWithoutConsultationInput[]
+    createMany?: SavedItemCreateManyConsultationInputEnvelope
+    set?: SavedItemWhereUniqueInput | SavedItemWhereUniqueInput[]
+    disconnect?: SavedItemWhereUniqueInput | SavedItemWhereUniqueInput[]
+    delete?: SavedItemWhereUniqueInput | SavedItemWhereUniqueInput[]
+    connect?: SavedItemWhereUniqueInput | SavedItemWhereUniqueInput[]
+    update?: SavedItemUpdateWithWhereUniqueWithoutConsultationInput | SavedItemUpdateWithWhereUniqueWithoutConsultationInput[]
+    updateMany?: SavedItemUpdateManyWithWhereWithoutConsultationInput | SavedItemUpdateManyWithWhereWithoutConsultationInput[]
+    deleteMany?: SavedItemScalarWhereInput | SavedItemScalarWhereInput[]
   }
 
   export type ConsultationCreateNestedOneWithoutCommentsInput = {
@@ -92727,6 +94487,13 @@ export namespace Prisma {
     connect?: SourceRecordWhereUniqueInput | SourceRecordWhereUniqueInput[]
   }
 
+  export type SavedItemCreateNestedManyWithoutAwardInput = {
+    create?: XOR<SavedItemCreateWithoutAwardInput, SavedItemUncheckedCreateWithoutAwardInput> | SavedItemCreateWithoutAwardInput[] | SavedItemUncheckedCreateWithoutAwardInput[]
+    connectOrCreate?: SavedItemCreateOrConnectWithoutAwardInput | SavedItemCreateOrConnectWithoutAwardInput[]
+    createMany?: SavedItemCreateManyAwardInputEnvelope
+    connect?: SavedItemWhereUniqueInput | SavedItemWhereUniqueInput[]
+  }
+
   export type AwardSupplierUncheckedCreateNestedManyWithoutAwardInput = {
     create?: XOR<AwardSupplierCreateWithoutAwardInput, AwardSupplierUncheckedCreateWithoutAwardInput> | AwardSupplierCreateWithoutAwardInput[] | AwardSupplierUncheckedCreateWithoutAwardInput[]
     connectOrCreate?: AwardSupplierCreateOrConnectWithoutAwardInput | AwardSupplierCreateOrConnectWithoutAwardInput[]
@@ -92739,6 +94506,13 @@ export namespace Prisma {
     connectOrCreate?: SourceRecordCreateOrConnectWithoutAwardInput | SourceRecordCreateOrConnectWithoutAwardInput[]
     createMany?: SourceRecordCreateManyAwardInputEnvelope
     connect?: SourceRecordWhereUniqueInput | SourceRecordWhereUniqueInput[]
+  }
+
+  export type SavedItemUncheckedCreateNestedManyWithoutAwardInput = {
+    create?: XOR<SavedItemCreateWithoutAwardInput, SavedItemUncheckedCreateWithoutAwardInput> | SavedItemCreateWithoutAwardInput[] | SavedItemUncheckedCreateWithoutAwardInput[]
+    connectOrCreate?: SavedItemCreateOrConnectWithoutAwardInput | SavedItemCreateOrConnectWithoutAwardInput[]
+    createMany?: SavedItemCreateManyAwardInputEnvelope
+    connect?: SavedItemWhereUniqueInput | SavedItemWhereUniqueInput[]
   }
 
   export type AwardUpdatecpv_codesInput = {
@@ -92799,6 +94573,20 @@ export namespace Prisma {
     deleteMany?: SourceRecordScalarWhereInput | SourceRecordScalarWhereInput[]
   }
 
+  export type SavedItemUpdateManyWithoutAwardNestedInput = {
+    create?: XOR<SavedItemCreateWithoutAwardInput, SavedItemUncheckedCreateWithoutAwardInput> | SavedItemCreateWithoutAwardInput[] | SavedItemUncheckedCreateWithoutAwardInput[]
+    connectOrCreate?: SavedItemCreateOrConnectWithoutAwardInput | SavedItemCreateOrConnectWithoutAwardInput[]
+    upsert?: SavedItemUpsertWithWhereUniqueWithoutAwardInput | SavedItemUpsertWithWhereUniqueWithoutAwardInput[]
+    createMany?: SavedItemCreateManyAwardInputEnvelope
+    set?: SavedItemWhereUniqueInput | SavedItemWhereUniqueInput[]
+    disconnect?: SavedItemWhereUniqueInput | SavedItemWhereUniqueInput[]
+    delete?: SavedItemWhereUniqueInput | SavedItemWhereUniqueInput[]
+    connect?: SavedItemWhereUniqueInput | SavedItemWhereUniqueInput[]
+    update?: SavedItemUpdateWithWhereUniqueWithoutAwardInput | SavedItemUpdateWithWhereUniqueWithoutAwardInput[]
+    updateMany?: SavedItemUpdateManyWithWhereWithoutAwardInput | SavedItemUpdateManyWithWhereWithoutAwardInput[]
+    deleteMany?: SavedItemScalarWhereInput | SavedItemScalarWhereInput[]
+  }
+
   export type AwardSupplierUncheckedUpdateManyWithoutAwardNestedInput = {
     create?: XOR<AwardSupplierCreateWithoutAwardInput, AwardSupplierUncheckedCreateWithoutAwardInput> | AwardSupplierCreateWithoutAwardInput[] | AwardSupplierUncheckedCreateWithoutAwardInput[]
     connectOrCreate?: AwardSupplierCreateOrConnectWithoutAwardInput | AwardSupplierCreateOrConnectWithoutAwardInput[]
@@ -92825,6 +94613,20 @@ export namespace Prisma {
     update?: SourceRecordUpdateWithWhereUniqueWithoutAwardInput | SourceRecordUpdateWithWhereUniqueWithoutAwardInput[]
     updateMany?: SourceRecordUpdateManyWithWhereWithoutAwardInput | SourceRecordUpdateManyWithWhereWithoutAwardInput[]
     deleteMany?: SourceRecordScalarWhereInput | SourceRecordScalarWhereInput[]
+  }
+
+  export type SavedItemUncheckedUpdateManyWithoutAwardNestedInput = {
+    create?: XOR<SavedItemCreateWithoutAwardInput, SavedItemUncheckedCreateWithoutAwardInput> | SavedItemCreateWithoutAwardInput[] | SavedItemUncheckedCreateWithoutAwardInput[]
+    connectOrCreate?: SavedItemCreateOrConnectWithoutAwardInput | SavedItemCreateOrConnectWithoutAwardInput[]
+    upsert?: SavedItemUpsertWithWhereUniqueWithoutAwardInput | SavedItemUpsertWithWhereUniqueWithoutAwardInput[]
+    createMany?: SavedItemCreateManyAwardInputEnvelope
+    set?: SavedItemWhereUniqueInput | SavedItemWhereUniqueInput[]
+    disconnect?: SavedItemWhereUniqueInput | SavedItemWhereUniqueInput[]
+    delete?: SavedItemWhereUniqueInput | SavedItemWhereUniqueInput[]
+    connect?: SavedItemWhereUniqueInput | SavedItemWhereUniqueInput[]
+    update?: SavedItemUpdateWithWhereUniqueWithoutAwardInput | SavedItemUpdateWithWhereUniqueWithoutAwardInput[]
+    updateMany?: SavedItemUpdateManyWithWhereWithoutAwardInput | SavedItemUpdateManyWithWhereWithoutAwardInput[]
+    deleteMany?: SavedItemScalarWhereInput | SavedItemScalarWhereInput[]
   }
 
   export type AwardCreateNestedOneWithoutSuppliersInput = {
@@ -92896,6 +94698,13 @@ export namespace Prisma {
     connect?: SourceRecordWhereUniqueInput | SourceRecordWhereUniqueInput[]
   }
 
+  export type SavedItemCreateNestedManyWithoutContractInput = {
+    create?: XOR<SavedItemCreateWithoutContractInput, SavedItemUncheckedCreateWithoutContractInput> | SavedItemCreateWithoutContractInput[] | SavedItemUncheckedCreateWithoutContractInput[]
+    connectOrCreate?: SavedItemCreateOrConnectWithoutContractInput | SavedItemCreateOrConnectWithoutContractInput[]
+    createMany?: SavedItemCreateManyContractInputEnvelope
+    connect?: SavedItemWhereUniqueInput | SavedItemWhereUniqueInput[]
+  }
+
   export type ContractSupplierUncheckedCreateNestedManyWithoutContractInput = {
     create?: XOR<ContractSupplierCreateWithoutContractInput, ContractSupplierUncheckedCreateWithoutContractInput> | ContractSupplierCreateWithoutContractInput[] | ContractSupplierUncheckedCreateWithoutContractInput[]
     connectOrCreate?: ContractSupplierCreateOrConnectWithoutContractInput | ContractSupplierCreateOrConnectWithoutContractInput[]
@@ -92915,6 +94724,13 @@ export namespace Prisma {
     connectOrCreate?: SourceRecordCreateOrConnectWithoutContractInput | SourceRecordCreateOrConnectWithoutContractInput[]
     createMany?: SourceRecordCreateManyContractInputEnvelope
     connect?: SourceRecordWhereUniqueInput | SourceRecordWhereUniqueInput[]
+  }
+
+  export type SavedItemUncheckedCreateNestedManyWithoutContractInput = {
+    create?: XOR<SavedItemCreateWithoutContractInput, SavedItemUncheckedCreateWithoutContractInput> | SavedItemCreateWithoutContractInput[] | SavedItemUncheckedCreateWithoutContractInput[]
+    connectOrCreate?: SavedItemCreateOrConnectWithoutContractInput | SavedItemCreateOrConnectWithoutContractInput[]
+    createMany?: SavedItemCreateManyContractInputEnvelope
+    connect?: SavedItemWhereUniqueInput | SavedItemWhereUniqueInput[]
   }
 
   export type ContractUpdatecpv_codesInput = {
@@ -92989,6 +94805,20 @@ export namespace Prisma {
     deleteMany?: SourceRecordScalarWhereInput | SourceRecordScalarWhereInput[]
   }
 
+  export type SavedItemUpdateManyWithoutContractNestedInput = {
+    create?: XOR<SavedItemCreateWithoutContractInput, SavedItemUncheckedCreateWithoutContractInput> | SavedItemCreateWithoutContractInput[] | SavedItemUncheckedCreateWithoutContractInput[]
+    connectOrCreate?: SavedItemCreateOrConnectWithoutContractInput | SavedItemCreateOrConnectWithoutContractInput[]
+    upsert?: SavedItemUpsertWithWhereUniqueWithoutContractInput | SavedItemUpsertWithWhereUniqueWithoutContractInput[]
+    createMany?: SavedItemCreateManyContractInputEnvelope
+    set?: SavedItemWhereUniqueInput | SavedItemWhereUniqueInput[]
+    disconnect?: SavedItemWhereUniqueInput | SavedItemWhereUniqueInput[]
+    delete?: SavedItemWhereUniqueInput | SavedItemWhereUniqueInput[]
+    connect?: SavedItemWhereUniqueInput | SavedItemWhereUniqueInput[]
+    update?: SavedItemUpdateWithWhereUniqueWithoutContractInput | SavedItemUpdateWithWhereUniqueWithoutContractInput[]
+    updateMany?: SavedItemUpdateManyWithWhereWithoutContractInput | SavedItemUpdateManyWithWhereWithoutContractInput[]
+    deleteMany?: SavedItemScalarWhereInput | SavedItemScalarWhereInput[]
+  }
+
   export type ContractSupplierUncheckedUpdateManyWithoutContractNestedInput = {
     create?: XOR<ContractSupplierCreateWithoutContractInput, ContractSupplierUncheckedCreateWithoutContractInput> | ContractSupplierCreateWithoutContractInput[] | ContractSupplierUncheckedCreateWithoutContractInput[]
     connectOrCreate?: ContractSupplierCreateOrConnectWithoutContractInput | ContractSupplierCreateOrConnectWithoutContractInput[]
@@ -93029,6 +94859,20 @@ export namespace Prisma {
     update?: SourceRecordUpdateWithWhereUniqueWithoutContractInput | SourceRecordUpdateWithWhereUniqueWithoutContractInput[]
     updateMany?: SourceRecordUpdateManyWithWhereWithoutContractInput | SourceRecordUpdateManyWithWhereWithoutContractInput[]
     deleteMany?: SourceRecordScalarWhereInput | SourceRecordScalarWhereInput[]
+  }
+
+  export type SavedItemUncheckedUpdateManyWithoutContractNestedInput = {
+    create?: XOR<SavedItemCreateWithoutContractInput, SavedItemUncheckedCreateWithoutContractInput> | SavedItemCreateWithoutContractInput[] | SavedItemUncheckedCreateWithoutContractInput[]
+    connectOrCreate?: SavedItemCreateOrConnectWithoutContractInput | SavedItemCreateOrConnectWithoutContractInput[]
+    upsert?: SavedItemUpsertWithWhereUniqueWithoutContractInput | SavedItemUpsertWithWhereUniqueWithoutContractInput[]
+    createMany?: SavedItemCreateManyContractInputEnvelope
+    set?: SavedItemWhereUniqueInput | SavedItemWhereUniqueInput[]
+    disconnect?: SavedItemWhereUniqueInput | SavedItemWhereUniqueInput[]
+    delete?: SavedItemWhereUniqueInput | SavedItemWhereUniqueInput[]
+    connect?: SavedItemWhereUniqueInput | SavedItemWhereUniqueInput[]
+    update?: SavedItemUpdateWithWhereUniqueWithoutContractInput | SavedItemUpdateWithWhereUniqueWithoutContractInput[]
+    updateMany?: SavedItemUpdateManyWithWhereWithoutContractInput | SavedItemUpdateManyWithWhereWithoutContractInput[]
+    deleteMany?: SavedItemScalarWhereInput | SavedItemScalarWhereInput[]
   }
 
   export type ContractCreateNestedOneWithoutSuppliersInput = {
@@ -93805,12 +95649,6 @@ export namespace Prisma {
     connect?: OpportunityWhereUniqueInput
   }
 
-  export type ConsultationCreateNestedOneWithoutTrackingsInput = {
-    create?: XOR<ConsultationCreateWithoutTrackingsInput, ConsultationUncheckedCreateWithoutTrackingsInput>
-    connectOrCreate?: ConsultationCreateOrConnectWithoutTrackingsInput
-    connect?: ConsultationWhereUniqueInput
-  }
-
   export type UserCreateNestedOneWithoutAssigned_trackingsInput = {
     create?: XOR<UserCreateWithoutAssigned_trackingsInput, UserUncheckedCreateWithoutAssigned_trackingsInput>
     connectOrCreate?: UserCreateOrConnectWithoutAssigned_trackingsInput
@@ -93833,24 +95671,12 @@ export namespace Prisma {
     update?: XOR<XOR<OrganizationUpdateToOneWithWhereWithoutTrackingsInput, OrganizationUpdateWithoutTrackingsInput>, OrganizationUncheckedUpdateWithoutTrackingsInput>
   }
 
-  export type OpportunityUpdateOneWithoutTrackingsNestedInput = {
+  export type OpportunityUpdateOneRequiredWithoutTrackingsNestedInput = {
     create?: XOR<OpportunityCreateWithoutTrackingsInput, OpportunityUncheckedCreateWithoutTrackingsInput>
     connectOrCreate?: OpportunityCreateOrConnectWithoutTrackingsInput
     upsert?: OpportunityUpsertWithoutTrackingsInput
-    disconnect?: OpportunityWhereInput | boolean
-    delete?: OpportunityWhereInput | boolean
     connect?: OpportunityWhereUniqueInput
     update?: XOR<XOR<OpportunityUpdateToOneWithWhereWithoutTrackingsInput, OpportunityUpdateWithoutTrackingsInput>, OpportunityUncheckedUpdateWithoutTrackingsInput>
-  }
-
-  export type ConsultationUpdateOneWithoutTrackingsNestedInput = {
-    create?: XOR<ConsultationCreateWithoutTrackingsInput, ConsultationUncheckedCreateWithoutTrackingsInput>
-    connectOrCreate?: ConsultationCreateOrConnectWithoutTrackingsInput
-    upsert?: ConsultationUpsertWithoutTrackingsInput
-    disconnect?: ConsultationWhereInput | boolean
-    delete?: ConsultationWhereInput | boolean
-    connect?: ConsultationWhereUniqueInput
-    update?: XOR<XOR<ConsultationUpdateToOneWithWhereWithoutTrackingsInput, ConsultationUpdateWithoutTrackingsInput>, ConsultationUncheckedUpdateWithoutTrackingsInput>
   }
 
   export type UserUpdateOneWithoutAssigned_trackingsNestedInput = {
@@ -93861,6 +95687,88 @@ export namespace Prisma {
     delete?: UserWhereInput | boolean
     connect?: UserWhereUniqueInput
     update?: XOR<XOR<UserUpdateToOneWithWhereWithoutAssigned_trackingsInput, UserUpdateWithoutAssigned_trackingsInput>, UserUncheckedUpdateWithoutAssigned_trackingsInput>
+  }
+
+  export type OrganizationCreateNestedOneWithoutSaved_itemsInput = {
+    create?: XOR<OrganizationCreateWithoutSaved_itemsInput, OrganizationUncheckedCreateWithoutSaved_itemsInput>
+    connectOrCreate?: OrganizationCreateOrConnectWithoutSaved_itemsInput
+    connect?: OrganizationWhereUniqueInput
+  }
+
+  export type OpportunityCreateNestedOneWithoutSavesInput = {
+    create?: XOR<OpportunityCreateWithoutSavesInput, OpportunityUncheckedCreateWithoutSavesInput>
+    connectOrCreate?: OpportunityCreateOrConnectWithoutSavesInput
+    connect?: OpportunityWhereUniqueInput
+  }
+
+  export type ConsultationCreateNestedOneWithoutSavesInput = {
+    create?: XOR<ConsultationCreateWithoutSavesInput, ConsultationUncheckedCreateWithoutSavesInput>
+    connectOrCreate?: ConsultationCreateOrConnectWithoutSavesInput
+    connect?: ConsultationWhereUniqueInput
+  }
+
+  export type AwardCreateNestedOneWithoutSavesInput = {
+    create?: XOR<AwardCreateWithoutSavesInput, AwardUncheckedCreateWithoutSavesInput>
+    connectOrCreate?: AwardCreateOrConnectWithoutSavesInput
+    connect?: AwardWhereUniqueInput
+  }
+
+  export type ContractCreateNestedOneWithoutSavesInput = {
+    create?: XOR<ContractCreateWithoutSavesInput, ContractUncheckedCreateWithoutSavesInput>
+    connectOrCreate?: ContractCreateOrConnectWithoutSavesInput
+    connect?: ContractWhereUniqueInput
+  }
+
+  export type EnumSavedItemTypeFieldUpdateOperationsInput = {
+    set?: $Enums.SavedItemType
+  }
+
+  export type OrganizationUpdateOneRequiredWithoutSaved_itemsNestedInput = {
+    create?: XOR<OrganizationCreateWithoutSaved_itemsInput, OrganizationUncheckedCreateWithoutSaved_itemsInput>
+    connectOrCreate?: OrganizationCreateOrConnectWithoutSaved_itemsInput
+    upsert?: OrganizationUpsertWithoutSaved_itemsInput
+    connect?: OrganizationWhereUniqueInput
+    update?: XOR<XOR<OrganizationUpdateToOneWithWhereWithoutSaved_itemsInput, OrganizationUpdateWithoutSaved_itemsInput>, OrganizationUncheckedUpdateWithoutSaved_itemsInput>
+  }
+
+  export type OpportunityUpdateOneWithoutSavesNestedInput = {
+    create?: XOR<OpportunityCreateWithoutSavesInput, OpportunityUncheckedCreateWithoutSavesInput>
+    connectOrCreate?: OpportunityCreateOrConnectWithoutSavesInput
+    upsert?: OpportunityUpsertWithoutSavesInput
+    disconnect?: OpportunityWhereInput | boolean
+    delete?: OpportunityWhereInput | boolean
+    connect?: OpportunityWhereUniqueInput
+    update?: XOR<XOR<OpportunityUpdateToOneWithWhereWithoutSavesInput, OpportunityUpdateWithoutSavesInput>, OpportunityUncheckedUpdateWithoutSavesInput>
+  }
+
+  export type ConsultationUpdateOneWithoutSavesNestedInput = {
+    create?: XOR<ConsultationCreateWithoutSavesInput, ConsultationUncheckedCreateWithoutSavesInput>
+    connectOrCreate?: ConsultationCreateOrConnectWithoutSavesInput
+    upsert?: ConsultationUpsertWithoutSavesInput
+    disconnect?: ConsultationWhereInput | boolean
+    delete?: ConsultationWhereInput | boolean
+    connect?: ConsultationWhereUniqueInput
+    update?: XOR<XOR<ConsultationUpdateToOneWithWhereWithoutSavesInput, ConsultationUpdateWithoutSavesInput>, ConsultationUncheckedUpdateWithoutSavesInput>
+  }
+
+  export type AwardUpdateOneWithoutSavesNestedInput = {
+    create?: XOR<AwardCreateWithoutSavesInput, AwardUncheckedCreateWithoutSavesInput>
+    connectOrCreate?: AwardCreateOrConnectWithoutSavesInput
+    upsert?: AwardUpsertWithoutSavesInput
+    disconnect?: AwardWhereInput | boolean
+    delete?: AwardWhereInput | boolean
+    connect?: AwardWhereUniqueInput
+    update?: XOR<XOR<AwardUpdateToOneWithWhereWithoutSavesInput, AwardUpdateWithoutSavesInput>, AwardUncheckedUpdateWithoutSavesInput>
+  }
+
+  export type ContractUpdateOneWithoutSavesNestedInput = {
+    create?: XOR<ContractCreateWithoutSavesInput, ContractUncheckedCreateWithoutSavesInput>
+    connectOrCreate?: ContractCreateOrConnectWithoutSavesInput
+    upsert?: ContractUpsertWithoutSavesInput
+    disconnect?: ContractWhereInput | boolean
+    delete?: ContractWhereInput | boolean
+    connect?: ContractWhereUniqueInput
+    update?: XOR<XOR<ContractUpdateToOneWithWhereWithoutSavesInput, ContractUpdateWithoutSavesInput>, ContractUncheckedUpdateWithoutSavesInput>
   }
 
   export type CommentCreatementionsInput = {
@@ -95359,6 +97267,23 @@ export namespace Prisma {
     _max?: NestedEnumBidDecisionNullableFilter<$PrismaModel>
   }
 
+  export type NestedEnumSavedItemTypeFilter<$PrismaModel = never> = {
+    equals?: $Enums.SavedItemType | EnumSavedItemTypeFieldRefInput<$PrismaModel>
+    in?: $Enums.SavedItemType[] | ListEnumSavedItemTypeFieldRefInput<$PrismaModel>
+    notIn?: $Enums.SavedItemType[] | ListEnumSavedItemTypeFieldRefInput<$PrismaModel>
+    not?: NestedEnumSavedItemTypeFilter<$PrismaModel> | $Enums.SavedItemType
+  }
+
+  export type NestedEnumSavedItemTypeWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.SavedItemType | EnumSavedItemTypeFieldRefInput<$PrismaModel>
+    in?: $Enums.SavedItemType[] | ListEnumSavedItemTypeFieldRefInput<$PrismaModel>
+    notIn?: $Enums.SavedItemType[] | ListEnumSavedItemTypeFieldRefInput<$PrismaModel>
+    not?: NestedEnumSavedItemTypeWithAggregatesFilter<$PrismaModel> | $Enums.SavedItemType
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumSavedItemTypeFilter<$PrismaModel>
+    _max?: NestedEnumSavedItemTypeFilter<$PrismaModel>
+  }
+
   export type NestedEnumCommentKindFilter<$PrismaModel = never> = {
     equals?: $Enums.CommentKind | EnumCommentKindFieldRefInput<$PrismaModel>
     in?: $Enums.CommentKind[] | ListEnumCommentKindFieldRefInput<$PrismaModel>
@@ -95682,7 +97607,6 @@ export namespace Prisma {
   export type OpportunityTrackingCreateWithoutAssigneeInput = {
     id?: string
     workflow_status?: $Enums.WorkflowStatus
-    is_saved?: boolean
     bid_decision?: $Enums.BidDecision | null
     decided_by_id?: string | null
     decided_at?: Date | string | null
@@ -95690,17 +97614,14 @@ export namespace Prisma {
     created_at?: Date | string
     updated_at?: Date | string
     organization: OrganizationCreateNestedOneWithoutTrackingsInput
-    opportunity?: OpportunityCreateNestedOneWithoutTrackingsInput
-    consultation?: ConsultationCreateNestedOneWithoutTrackingsInput
+    opportunity: OpportunityCreateNestedOneWithoutTrackingsInput
   }
 
   export type OpportunityTrackingUncheckedCreateWithoutAssigneeInput = {
     id?: string
     organization_id: string
-    opportunity_id?: string | null
-    consultation_id?: string | null
+    opportunity_id: string
     workflow_status?: $Enums.WorkflowStatus
-    is_saved?: boolean
     bid_decision?: $Enums.BidDecision | null
     decided_by_id?: string | null
     decided_at?: Date | string | null
@@ -96397,10 +98318,8 @@ export namespace Prisma {
     NOT?: OpportunityTrackingScalarWhereInput | OpportunityTrackingScalarWhereInput[]
     id?: StringFilter<"OpportunityTracking"> | string
     organization_id?: StringFilter<"OpportunityTracking"> | string
-    opportunity_id?: StringNullableFilter<"OpportunityTracking"> | string | null
-    consultation_id?: StringNullableFilter<"OpportunityTracking"> | string | null
+    opportunity_id?: StringFilter<"OpportunityTracking"> | string
     workflow_status?: EnumWorkflowStatusFilter<"OpportunityTracking"> | $Enums.WorkflowStatus
-    is_saved?: BoolFilter<"OpportunityTracking"> | boolean
     assignee_id?: StringNullableFilter<"OpportunityTracking"> | string | null
     bid_decision?: EnumBidDecisionNullableFilter<"OpportunityTracking"> | $Enums.BidDecision | null
     decided_by_id?: StringNullableFilter<"OpportunityTracking"> | string | null
@@ -96987,6 +98906,7 @@ export namespace Prisma {
     saved_searches?: SavedSearchCreateNestedManyWithoutOrganizationInput
     matches?: OpportunityMatchCreateNestedManyWithoutOrganizationInput
     trackings?: OpportunityTrackingCreateNestedManyWithoutOrganizationInput
+    saved_items?: SavedItemCreateNestedManyWithoutOrganizationInput
     comments?: CommentCreateNestedManyWithoutOrganizationInput
     tasks?: TaskCreateNestedManyWithoutOrganizationInput
     bid_analyses?: BidAnalysisCreateNestedManyWithoutOrganizationInput
@@ -97032,6 +98952,7 @@ export namespace Prisma {
     saved_searches?: SavedSearchUncheckedCreateNestedManyWithoutOrganizationInput
     matches?: OpportunityMatchUncheckedCreateNestedManyWithoutOrganizationInput
     trackings?: OpportunityTrackingUncheckedCreateNestedManyWithoutOrganizationInput
+    saved_items?: SavedItemUncheckedCreateNestedManyWithoutOrganizationInput
     comments?: CommentUncheckedCreateNestedManyWithoutOrganizationInput
     tasks?: TaskUncheckedCreateNestedManyWithoutOrganizationInput
     bid_analyses?: BidAnalysisUncheckedCreateNestedManyWithoutOrganizationInput
@@ -97130,6 +99051,7 @@ export namespace Prisma {
     saved_searches?: SavedSearchUpdateManyWithoutOrganizationNestedInput
     matches?: OpportunityMatchUpdateManyWithoutOrganizationNestedInput
     trackings?: OpportunityTrackingUpdateManyWithoutOrganizationNestedInput
+    saved_items?: SavedItemUpdateManyWithoutOrganizationNestedInput
     comments?: CommentUpdateManyWithoutOrganizationNestedInput
     tasks?: TaskUpdateManyWithoutOrganizationNestedInput
     bid_analyses?: BidAnalysisUpdateManyWithoutOrganizationNestedInput
@@ -97175,6 +99097,7 @@ export namespace Prisma {
     saved_searches?: SavedSearchUncheckedUpdateManyWithoutOrganizationNestedInput
     matches?: OpportunityMatchUncheckedUpdateManyWithoutOrganizationNestedInput
     trackings?: OpportunityTrackingUncheckedUpdateManyWithoutOrganizationNestedInput
+    saved_items?: SavedItemUncheckedUpdateManyWithoutOrganizationNestedInput
     comments?: CommentUncheckedUpdateManyWithoutOrganizationNestedInput
     tasks?: TaskUncheckedUpdateManyWithoutOrganizationNestedInput
     bid_analyses?: BidAnalysisUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -97445,24 +99368,20 @@ export namespace Prisma {
   export type OpportunityTrackingCreateWithoutOrganizationInput = {
     id?: string
     workflow_status?: $Enums.WorkflowStatus
-    is_saved?: boolean
     bid_decision?: $Enums.BidDecision | null
     decided_by_id?: string | null
     decided_at?: Date | string | null
     decision_note?: string | null
     created_at?: Date | string
     updated_at?: Date | string
-    opportunity?: OpportunityCreateNestedOneWithoutTrackingsInput
-    consultation?: ConsultationCreateNestedOneWithoutTrackingsInput
+    opportunity: OpportunityCreateNestedOneWithoutTrackingsInput
     assignee?: UserCreateNestedOneWithoutAssigned_trackingsInput
   }
 
   export type OpportunityTrackingUncheckedCreateWithoutOrganizationInput = {
     id?: string
-    opportunity_id?: string | null
-    consultation_id?: string | null
+    opportunity_id: string
     workflow_status?: $Enums.WorkflowStatus
-    is_saved?: boolean
     assignee_id?: string | null
     bid_decision?: $Enums.BidDecision | null
     decided_by_id?: string | null
@@ -97479,6 +99398,38 @@ export namespace Prisma {
 
   export type OpportunityTrackingCreateManyOrganizationInputEnvelope = {
     data: OpportunityTrackingCreateManyOrganizationInput | OpportunityTrackingCreateManyOrganizationInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type SavedItemCreateWithoutOrganizationInput = {
+    id?: string
+    item_type: $Enums.SavedItemType
+    saved_by_id?: string | null
+    created_at?: Date | string
+    opportunity?: OpportunityCreateNestedOneWithoutSavesInput
+    consultation?: ConsultationCreateNestedOneWithoutSavesInput
+    award?: AwardCreateNestedOneWithoutSavesInput
+    contract?: ContractCreateNestedOneWithoutSavesInput
+  }
+
+  export type SavedItemUncheckedCreateWithoutOrganizationInput = {
+    id?: string
+    item_type: $Enums.SavedItemType
+    opportunity_id?: string | null
+    consultation_id?: string | null
+    award_id?: string | null
+    contract_id?: string | null
+    saved_by_id?: string | null
+    created_at?: Date | string
+  }
+
+  export type SavedItemCreateOrConnectWithoutOrganizationInput = {
+    where: SavedItemWhereUniqueInput
+    create: XOR<SavedItemCreateWithoutOrganizationInput, SavedItemUncheckedCreateWithoutOrganizationInput>
+  }
+
+  export type SavedItemCreateManyOrganizationInputEnvelope = {
+    data: SavedItemCreateManyOrganizationInput | SavedItemCreateManyOrganizationInput[]
     skipDuplicates?: boolean
   }
 
@@ -98116,6 +100067,37 @@ export namespace Prisma {
     data: XOR<OpportunityTrackingUpdateManyMutationInput, OpportunityTrackingUncheckedUpdateManyWithoutOrganizationInput>
   }
 
+  export type SavedItemUpsertWithWhereUniqueWithoutOrganizationInput = {
+    where: SavedItemWhereUniqueInput
+    update: XOR<SavedItemUpdateWithoutOrganizationInput, SavedItemUncheckedUpdateWithoutOrganizationInput>
+    create: XOR<SavedItemCreateWithoutOrganizationInput, SavedItemUncheckedCreateWithoutOrganizationInput>
+  }
+
+  export type SavedItemUpdateWithWhereUniqueWithoutOrganizationInput = {
+    where: SavedItemWhereUniqueInput
+    data: XOR<SavedItemUpdateWithoutOrganizationInput, SavedItemUncheckedUpdateWithoutOrganizationInput>
+  }
+
+  export type SavedItemUpdateManyWithWhereWithoutOrganizationInput = {
+    where: SavedItemScalarWhereInput
+    data: XOR<SavedItemUpdateManyMutationInput, SavedItemUncheckedUpdateManyWithoutOrganizationInput>
+  }
+
+  export type SavedItemScalarWhereInput = {
+    AND?: SavedItemScalarWhereInput | SavedItemScalarWhereInput[]
+    OR?: SavedItemScalarWhereInput[]
+    NOT?: SavedItemScalarWhereInput | SavedItemScalarWhereInput[]
+    id?: StringFilter<"SavedItem"> | string
+    organization_id?: StringFilter<"SavedItem"> | string
+    item_type?: EnumSavedItemTypeFilter<"SavedItem"> | $Enums.SavedItemType
+    opportunity_id?: StringNullableFilter<"SavedItem"> | string | null
+    consultation_id?: StringNullableFilter<"SavedItem"> | string | null
+    award_id?: StringNullableFilter<"SavedItem"> | string | null
+    contract_id?: StringNullableFilter<"SavedItem"> | string | null
+    saved_by_id?: StringNullableFilter<"SavedItem"> | string | null
+    created_at?: DateTimeFilter<"SavedItem"> | Date | string
+  }
+
   export type CommentUpsertWithWhereUniqueWithoutOrganizationInput = {
     where: CommentWhereUniqueInput
     update: XOR<CommentUpdateWithoutOrganizationInput, CommentUncheckedUpdateWithoutOrganizationInput>
@@ -98463,6 +100445,7 @@ export namespace Prisma {
     saved_searches?: SavedSearchCreateNestedManyWithoutOrganizationInput
     matches?: OpportunityMatchCreateNestedManyWithoutOrganizationInput
     trackings?: OpportunityTrackingCreateNestedManyWithoutOrganizationInput
+    saved_items?: SavedItemCreateNestedManyWithoutOrganizationInput
     comments?: CommentCreateNestedManyWithoutOrganizationInput
     tasks?: TaskCreateNestedManyWithoutOrganizationInput
     bid_analyses?: BidAnalysisCreateNestedManyWithoutOrganizationInput
@@ -98508,6 +100491,7 @@ export namespace Prisma {
     saved_searches?: SavedSearchUncheckedCreateNestedManyWithoutOrganizationInput
     matches?: OpportunityMatchUncheckedCreateNestedManyWithoutOrganizationInput
     trackings?: OpportunityTrackingUncheckedCreateNestedManyWithoutOrganizationInput
+    saved_items?: SavedItemUncheckedCreateNestedManyWithoutOrganizationInput
     comments?: CommentUncheckedCreateNestedManyWithoutOrganizationInput
     tasks?: TaskUncheckedCreateNestedManyWithoutOrganizationInput
     bid_analyses?: BidAnalysisUncheckedCreateNestedManyWithoutOrganizationInput
@@ -98642,6 +100626,7 @@ export namespace Prisma {
     saved_searches?: SavedSearchUpdateManyWithoutOrganizationNestedInput
     matches?: OpportunityMatchUpdateManyWithoutOrganizationNestedInput
     trackings?: OpportunityTrackingUpdateManyWithoutOrganizationNestedInput
+    saved_items?: SavedItemUpdateManyWithoutOrganizationNestedInput
     comments?: CommentUpdateManyWithoutOrganizationNestedInput
     tasks?: TaskUpdateManyWithoutOrganizationNestedInput
     bid_analyses?: BidAnalysisUpdateManyWithoutOrganizationNestedInput
@@ -98687,6 +100672,7 @@ export namespace Prisma {
     saved_searches?: SavedSearchUncheckedUpdateManyWithoutOrganizationNestedInput
     matches?: OpportunityMatchUncheckedUpdateManyWithoutOrganizationNestedInput
     trackings?: OpportunityTrackingUncheckedUpdateManyWithoutOrganizationNestedInput
+    saved_items?: SavedItemUncheckedUpdateManyWithoutOrganizationNestedInput
     comments?: CommentUncheckedUpdateManyWithoutOrganizationNestedInput
     tasks?: TaskUncheckedUpdateManyWithoutOrganizationNestedInput
     bid_analyses?: BidAnalysisUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -98732,6 +100718,7 @@ export namespace Prisma {
     saved_searches?: SavedSearchCreateNestedManyWithoutOrganizationInput
     matches?: OpportunityMatchCreateNestedManyWithoutOrganizationInput
     trackings?: OpportunityTrackingCreateNestedManyWithoutOrganizationInput
+    saved_items?: SavedItemCreateNestedManyWithoutOrganizationInput
     comments?: CommentCreateNestedManyWithoutOrganizationInput
     tasks?: TaskCreateNestedManyWithoutOrganizationInput
     bid_analyses?: BidAnalysisCreateNestedManyWithoutOrganizationInput
@@ -98777,6 +100764,7 @@ export namespace Prisma {
     saved_searches?: SavedSearchUncheckedCreateNestedManyWithoutOrganizationInput
     matches?: OpportunityMatchUncheckedCreateNestedManyWithoutOrganizationInput
     trackings?: OpportunityTrackingUncheckedCreateNestedManyWithoutOrganizationInput
+    saved_items?: SavedItemUncheckedCreateNestedManyWithoutOrganizationInput
     comments?: CommentUncheckedCreateNestedManyWithoutOrganizationInput
     tasks?: TaskUncheckedCreateNestedManyWithoutOrganizationInput
     bid_analyses?: BidAnalysisUncheckedCreateNestedManyWithoutOrganizationInput
@@ -98905,6 +100893,7 @@ export namespace Prisma {
     saved_searches?: SavedSearchUpdateManyWithoutOrganizationNestedInput
     matches?: OpportunityMatchUpdateManyWithoutOrganizationNestedInput
     trackings?: OpportunityTrackingUpdateManyWithoutOrganizationNestedInput
+    saved_items?: SavedItemUpdateManyWithoutOrganizationNestedInput
     comments?: CommentUpdateManyWithoutOrganizationNestedInput
     tasks?: TaskUpdateManyWithoutOrganizationNestedInput
     bid_analyses?: BidAnalysisUpdateManyWithoutOrganizationNestedInput
@@ -98950,6 +100939,7 @@ export namespace Prisma {
     saved_searches?: SavedSearchUncheckedUpdateManyWithoutOrganizationNestedInput
     matches?: OpportunityMatchUncheckedUpdateManyWithoutOrganizationNestedInput
     trackings?: OpportunityTrackingUncheckedUpdateManyWithoutOrganizationNestedInput
+    saved_items?: SavedItemUncheckedUpdateManyWithoutOrganizationNestedInput
     comments?: CommentUncheckedUpdateManyWithoutOrganizationNestedInput
     tasks?: TaskUncheckedUpdateManyWithoutOrganizationNestedInput
     bid_analyses?: BidAnalysisUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -100213,6 +102203,7 @@ export namespace Prisma {
     contracts?: ContractCreateNestedManyWithoutOpportunityInput
     matches?: OpportunityMatchCreateNestedManyWithoutOpportunityInput
     trackings?: OpportunityTrackingCreateNestedManyWithoutOpportunityInput
+    saves?: SavedItemCreateNestedManyWithoutOpportunityInput
     analyses?: OpportunityAnalysisCreateNestedManyWithoutOpportunityInput
     bid_analyses?: BidAnalysisCreateNestedManyWithoutOpportunityInput
     price_analyses?: PriceAnalysisCreateNestedManyWithoutOpportunityInput
@@ -100276,6 +102267,7 @@ export namespace Prisma {
     contracts?: ContractUncheckedCreateNestedManyWithoutOpportunityInput
     matches?: OpportunityMatchUncheckedCreateNestedManyWithoutOpportunityInput
     trackings?: OpportunityTrackingUncheckedCreateNestedManyWithoutOpportunityInput
+    saves?: SavedItemUncheckedCreateNestedManyWithoutOpportunityInput
     analyses?: OpportunityAnalysisUncheckedCreateNestedManyWithoutOpportunityInput
     bid_analyses?: BidAnalysisUncheckedCreateNestedManyWithoutOpportunityInput
     price_analyses?: PriceAnalysisUncheckedCreateNestedManyWithoutOpportunityInput
@@ -100320,7 +102312,7 @@ export namespace Prisma {
     documents?: ProcurementDocumentCreateNestedManyWithoutConsultationInput
     comments?: ConsultationCommentCreateNestedManyWithoutConsultationInput
     comment_summaries?: ConsultationCommentSummaryCreateNestedManyWithoutConsultationInput
-    trackings?: OpportunityTrackingCreateNestedManyWithoutConsultationInput
+    saves?: SavedItemCreateNestedManyWithoutConsultationInput
   }
 
   export type ConsultationUncheckedCreateWithoutSource_recordsInput = {
@@ -100353,7 +102345,7 @@ export namespace Prisma {
     documents?: ProcurementDocumentUncheckedCreateNestedManyWithoutConsultationInput
     comments?: ConsultationCommentUncheckedCreateNestedManyWithoutConsultationInput
     comment_summaries?: ConsultationCommentSummaryUncheckedCreateNestedManyWithoutConsultationInput
-    trackings?: OpportunityTrackingUncheckedCreateNestedManyWithoutConsultationInput
+    saves?: SavedItemUncheckedCreateNestedManyWithoutConsultationInput
   }
 
   export type ConsultationCreateOrConnectWithoutSource_recordsInput = {
@@ -100388,6 +102380,7 @@ export namespace Prisma {
     authority?: AuthorityCreateNestedOneWithoutAwardsInput
     opportunity?: OpportunityCreateNestedOneWithoutAwardsInput
     suppliers?: AwardSupplierCreateNestedManyWithoutAwardInput
+    saves?: SavedItemCreateNestedManyWithoutAwardInput
   }
 
   export type AwardUncheckedCreateWithoutSource_recordsInput = {
@@ -100417,6 +102410,7 @@ export namespace Prisma {
     created_at?: Date | string
     updated_at?: Date | string
     suppliers?: AwardSupplierUncheckedCreateNestedManyWithoutAwardInput
+    saves?: SavedItemUncheckedCreateNestedManyWithoutAwardInput
   }
 
   export type AwardCreateOrConnectWithoutSource_recordsInput = {
@@ -100456,6 +102450,7 @@ export namespace Prisma {
     opportunity?: OpportunityCreateNestedOneWithoutContractsInput
     suppliers?: ContractSupplierCreateNestedManyWithoutContractInput
     payments?: PaymentCreateNestedManyWithoutContractInput
+    saves?: SavedItemCreateNestedManyWithoutContractInput
   }
 
   export type ContractUncheckedCreateWithoutSource_recordsInput = {
@@ -100490,6 +102485,7 @@ export namespace Prisma {
     updated_at?: Date | string
     suppliers?: ContractSupplierUncheckedCreateNestedManyWithoutContractInput
     payments?: PaymentUncheckedCreateNestedManyWithoutContractInput
+    saves?: SavedItemUncheckedCreateNestedManyWithoutContractInput
   }
 
   export type ContractCreateOrConnectWithoutSource_recordsInput = {
@@ -100682,6 +102678,7 @@ export namespace Prisma {
     contracts?: ContractUpdateManyWithoutOpportunityNestedInput
     matches?: OpportunityMatchUpdateManyWithoutOpportunityNestedInput
     trackings?: OpportunityTrackingUpdateManyWithoutOpportunityNestedInput
+    saves?: SavedItemUpdateManyWithoutOpportunityNestedInput
     analyses?: OpportunityAnalysisUpdateManyWithoutOpportunityNestedInput
     bid_analyses?: BidAnalysisUpdateManyWithoutOpportunityNestedInput
     price_analyses?: PriceAnalysisUpdateManyWithoutOpportunityNestedInput
@@ -100745,6 +102742,7 @@ export namespace Prisma {
     contracts?: ContractUncheckedUpdateManyWithoutOpportunityNestedInput
     matches?: OpportunityMatchUncheckedUpdateManyWithoutOpportunityNestedInput
     trackings?: OpportunityTrackingUncheckedUpdateManyWithoutOpportunityNestedInput
+    saves?: SavedItemUncheckedUpdateManyWithoutOpportunityNestedInput
     analyses?: OpportunityAnalysisUncheckedUpdateManyWithoutOpportunityNestedInput
     bid_analyses?: BidAnalysisUncheckedUpdateManyWithoutOpportunityNestedInput
     price_analyses?: PriceAnalysisUncheckedUpdateManyWithoutOpportunityNestedInput
@@ -100795,7 +102793,7 @@ export namespace Prisma {
     documents?: ProcurementDocumentUpdateManyWithoutConsultationNestedInput
     comments?: ConsultationCommentUpdateManyWithoutConsultationNestedInput
     comment_summaries?: ConsultationCommentSummaryUpdateManyWithoutConsultationNestedInput
-    trackings?: OpportunityTrackingUpdateManyWithoutConsultationNestedInput
+    saves?: SavedItemUpdateManyWithoutConsultationNestedInput
   }
 
   export type ConsultationUncheckedUpdateWithoutSource_recordsInput = {
@@ -100828,7 +102826,7 @@ export namespace Prisma {
     documents?: ProcurementDocumentUncheckedUpdateManyWithoutConsultationNestedInput
     comments?: ConsultationCommentUncheckedUpdateManyWithoutConsultationNestedInput
     comment_summaries?: ConsultationCommentSummaryUncheckedUpdateManyWithoutConsultationNestedInput
-    trackings?: OpportunityTrackingUncheckedUpdateManyWithoutConsultationNestedInput
+    saves?: SavedItemUncheckedUpdateManyWithoutConsultationNestedInput
   }
 
   export type AwardUpsertWithoutSource_recordsInput = {
@@ -100869,6 +102867,7 @@ export namespace Prisma {
     authority?: AuthorityUpdateOneWithoutAwardsNestedInput
     opportunity?: OpportunityUpdateOneWithoutAwardsNestedInput
     suppliers?: AwardSupplierUpdateManyWithoutAwardNestedInput
+    saves?: SavedItemUpdateManyWithoutAwardNestedInput
   }
 
   export type AwardUncheckedUpdateWithoutSource_recordsInput = {
@@ -100898,6 +102897,7 @@ export namespace Prisma {
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
     suppliers?: AwardSupplierUncheckedUpdateManyWithoutAwardNestedInput
+    saves?: SavedItemUncheckedUpdateManyWithoutAwardNestedInput
   }
 
   export type ContractUpsertWithoutSource_recordsInput = {
@@ -100943,6 +102943,7 @@ export namespace Prisma {
     opportunity?: OpportunityUpdateOneWithoutContractsNestedInput
     suppliers?: ContractSupplierUpdateManyWithoutContractNestedInput
     payments?: PaymentUpdateManyWithoutContractNestedInput
+    saves?: SavedItemUpdateManyWithoutContractNestedInput
   }
 
   export type ContractUncheckedUpdateWithoutSource_recordsInput = {
@@ -100977,6 +102978,7 @@ export namespace Prisma {
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
     suppliers?: ContractSupplierUncheckedUpdateManyWithoutContractNestedInput
     payments?: PaymentUncheckedUpdateManyWithoutContractNestedInput
+    saves?: SavedItemUncheckedUpdateManyWithoutContractNestedInput
   }
 
   export type PaymentUpsertWithoutSource_recordsInput = {
@@ -101214,6 +103216,7 @@ export namespace Prisma {
     contracts?: ContractCreateNestedManyWithoutOpportunityInput
     matches?: OpportunityMatchCreateNestedManyWithoutOpportunityInput
     trackings?: OpportunityTrackingCreateNestedManyWithoutOpportunityInput
+    saves?: SavedItemCreateNestedManyWithoutOpportunityInput
     analyses?: OpportunityAnalysisCreateNestedManyWithoutOpportunityInput
     bid_analyses?: BidAnalysisCreateNestedManyWithoutOpportunityInput
     price_analyses?: PriceAnalysisCreateNestedManyWithoutOpportunityInput
@@ -101277,6 +103280,7 @@ export namespace Prisma {
     contracts?: ContractUncheckedCreateNestedManyWithoutOpportunityInput
     matches?: OpportunityMatchUncheckedCreateNestedManyWithoutOpportunityInput
     trackings?: OpportunityTrackingUncheckedCreateNestedManyWithoutOpportunityInput
+    saves?: SavedItemUncheckedCreateNestedManyWithoutOpportunityInput
     analyses?: OpportunityAnalysisUncheckedCreateNestedManyWithoutOpportunityInput
     bid_analyses?: BidAnalysisUncheckedCreateNestedManyWithoutOpportunityInput
     price_analyses?: PriceAnalysisUncheckedCreateNestedManyWithoutOpportunityInput
@@ -101326,7 +103330,7 @@ export namespace Prisma {
     documents?: ProcurementDocumentCreateNestedManyWithoutConsultationInput
     comments?: ConsultationCommentCreateNestedManyWithoutConsultationInput
     comment_summaries?: ConsultationCommentSummaryCreateNestedManyWithoutConsultationInput
-    trackings?: OpportunityTrackingCreateNestedManyWithoutConsultationInput
+    saves?: SavedItemCreateNestedManyWithoutConsultationInput
   }
 
   export type ConsultationUncheckedCreateWithoutAuthorityInput = {
@@ -101359,7 +103363,7 @@ export namespace Prisma {
     documents?: ProcurementDocumentUncheckedCreateNestedManyWithoutConsultationInput
     comments?: ConsultationCommentUncheckedCreateNestedManyWithoutConsultationInput
     comment_summaries?: ConsultationCommentSummaryUncheckedCreateNestedManyWithoutConsultationInput
-    trackings?: OpportunityTrackingUncheckedCreateNestedManyWithoutConsultationInput
+    saves?: SavedItemUncheckedCreateNestedManyWithoutConsultationInput
   }
 
   export type ConsultationCreateOrConnectWithoutAuthorityInput = {
@@ -101399,6 +103403,7 @@ export namespace Prisma {
     opportunity?: OpportunityCreateNestedOneWithoutAwardsInput
     suppliers?: AwardSupplierCreateNestedManyWithoutAwardInput
     source_records?: SourceRecordCreateNestedManyWithoutAwardInput
+    saves?: SavedItemCreateNestedManyWithoutAwardInput
   }
 
   export type AwardUncheckedCreateWithoutAuthorityInput = {
@@ -101428,6 +103433,7 @@ export namespace Prisma {
     updated_at?: Date | string
     suppliers?: AwardSupplierUncheckedCreateNestedManyWithoutAwardInput
     source_records?: SourceRecordUncheckedCreateNestedManyWithoutAwardInput
+    saves?: SavedItemUncheckedCreateNestedManyWithoutAwardInput
   }
 
   export type AwardCreateOrConnectWithoutAuthorityInput = {
@@ -101472,6 +103478,7 @@ export namespace Prisma {
     suppliers?: ContractSupplierCreateNestedManyWithoutContractInput
     payments?: PaymentCreateNestedManyWithoutContractInput
     source_records?: SourceRecordCreateNestedManyWithoutContractInput
+    saves?: SavedItemCreateNestedManyWithoutContractInput
   }
 
   export type ContractUncheckedCreateWithoutAuthorityInput = {
@@ -101506,6 +103513,7 @@ export namespace Prisma {
     suppliers?: ContractSupplierUncheckedCreateNestedManyWithoutContractInput
     payments?: PaymentUncheckedCreateNestedManyWithoutContractInput
     source_records?: SourceRecordUncheckedCreateNestedManyWithoutContractInput
+    saves?: SavedItemUncheckedCreateNestedManyWithoutContractInput
   }
 
   export type ContractCreateOrConnectWithoutAuthorityInput = {
@@ -102167,7 +104175,7 @@ export namespace Prisma {
     documents?: ProcurementDocumentCreateNestedManyWithoutConsultationInput
     comments?: ConsultationCommentCreateNestedManyWithoutConsultationInput
     comment_summaries?: ConsultationCommentSummaryCreateNestedManyWithoutConsultationInput
-    trackings?: OpportunityTrackingCreateNestedManyWithoutConsultationInput
+    saves?: SavedItemCreateNestedManyWithoutConsultationInput
   }
 
   export type ConsultationUncheckedCreateWithoutOpportunityInput = {
@@ -102200,7 +104208,7 @@ export namespace Prisma {
     documents?: ProcurementDocumentUncheckedCreateNestedManyWithoutConsultationInput
     comments?: ConsultationCommentUncheckedCreateNestedManyWithoutConsultationInput
     comment_summaries?: ConsultationCommentSummaryUncheckedCreateNestedManyWithoutConsultationInput
-    trackings?: OpportunityTrackingUncheckedCreateNestedManyWithoutConsultationInput
+    saves?: SavedItemUncheckedCreateNestedManyWithoutConsultationInput
   }
 
   export type ConsultationCreateOrConnectWithoutOpportunityInput = {
@@ -102240,6 +104248,7 @@ export namespace Prisma {
     authority?: AuthorityCreateNestedOneWithoutAwardsInput
     suppliers?: AwardSupplierCreateNestedManyWithoutAwardInput
     source_records?: SourceRecordCreateNestedManyWithoutAwardInput
+    saves?: SavedItemCreateNestedManyWithoutAwardInput
   }
 
   export type AwardUncheckedCreateWithoutOpportunityInput = {
@@ -102269,6 +104278,7 @@ export namespace Prisma {
     updated_at?: Date | string
     suppliers?: AwardSupplierUncheckedCreateNestedManyWithoutAwardInput
     source_records?: SourceRecordUncheckedCreateNestedManyWithoutAwardInput
+    saves?: SavedItemUncheckedCreateNestedManyWithoutAwardInput
   }
 
   export type AwardCreateOrConnectWithoutOpportunityInput = {
@@ -102313,6 +104323,7 @@ export namespace Prisma {
     suppliers?: ContractSupplierCreateNestedManyWithoutContractInput
     payments?: PaymentCreateNestedManyWithoutContractInput
     source_records?: SourceRecordCreateNestedManyWithoutContractInput
+    saves?: SavedItemCreateNestedManyWithoutContractInput
   }
 
   export type ContractUncheckedCreateWithoutOpportunityInput = {
@@ -102347,6 +104358,7 @@ export namespace Prisma {
     suppliers?: ContractSupplierUncheckedCreateNestedManyWithoutContractInput
     payments?: PaymentUncheckedCreateNestedManyWithoutContractInput
     source_records?: SourceRecordUncheckedCreateNestedManyWithoutContractInput
+    saves?: SavedItemUncheckedCreateNestedManyWithoutContractInput
   }
 
   export type ContractCreateOrConnectWithoutOpportunityInput = {
@@ -102414,7 +104426,6 @@ export namespace Prisma {
   export type OpportunityTrackingCreateWithoutOpportunityInput = {
     id?: string
     workflow_status?: $Enums.WorkflowStatus
-    is_saved?: boolean
     bid_decision?: $Enums.BidDecision | null
     decided_by_id?: string | null
     decided_at?: Date | string | null
@@ -102422,16 +104433,13 @@ export namespace Prisma {
     created_at?: Date | string
     updated_at?: Date | string
     organization: OrganizationCreateNestedOneWithoutTrackingsInput
-    consultation?: ConsultationCreateNestedOneWithoutTrackingsInput
     assignee?: UserCreateNestedOneWithoutAssigned_trackingsInput
   }
 
   export type OpportunityTrackingUncheckedCreateWithoutOpportunityInput = {
     id?: string
     organization_id: string
-    consultation_id?: string | null
     workflow_status?: $Enums.WorkflowStatus
-    is_saved?: boolean
     assignee_id?: string | null
     bid_decision?: $Enums.BidDecision | null
     decided_by_id?: string | null
@@ -102448,6 +104456,38 @@ export namespace Prisma {
 
   export type OpportunityTrackingCreateManyOpportunityInputEnvelope = {
     data: OpportunityTrackingCreateManyOpportunityInput | OpportunityTrackingCreateManyOpportunityInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type SavedItemCreateWithoutOpportunityInput = {
+    id?: string
+    item_type: $Enums.SavedItemType
+    saved_by_id?: string | null
+    created_at?: Date | string
+    organization: OrganizationCreateNestedOneWithoutSaved_itemsInput
+    consultation?: ConsultationCreateNestedOneWithoutSavesInput
+    award?: AwardCreateNestedOneWithoutSavesInput
+    contract?: ContractCreateNestedOneWithoutSavesInput
+  }
+
+  export type SavedItemUncheckedCreateWithoutOpportunityInput = {
+    id?: string
+    organization_id: string
+    item_type: $Enums.SavedItemType
+    consultation_id?: string | null
+    award_id?: string | null
+    contract_id?: string | null
+    saved_by_id?: string | null
+    created_at?: Date | string
+  }
+
+  export type SavedItemCreateOrConnectWithoutOpportunityInput = {
+    where: SavedItemWhereUniqueInput
+    create: XOR<SavedItemCreateWithoutOpportunityInput, SavedItemUncheckedCreateWithoutOpportunityInput>
+  }
+
+  export type SavedItemCreateManyOpportunityInputEnvelope = {
+    data: SavedItemCreateManyOpportunityInput | SavedItemCreateManyOpportunityInput[]
     skipDuplicates?: boolean
   }
 
@@ -102950,6 +104990,22 @@ export namespace Prisma {
     data: XOR<OpportunityTrackingUpdateManyMutationInput, OpportunityTrackingUncheckedUpdateManyWithoutOpportunityInput>
   }
 
+  export type SavedItemUpsertWithWhereUniqueWithoutOpportunityInput = {
+    where: SavedItemWhereUniqueInput
+    update: XOR<SavedItemUpdateWithoutOpportunityInput, SavedItemUncheckedUpdateWithoutOpportunityInput>
+    create: XOR<SavedItemCreateWithoutOpportunityInput, SavedItemUncheckedCreateWithoutOpportunityInput>
+  }
+
+  export type SavedItemUpdateWithWhereUniqueWithoutOpportunityInput = {
+    where: SavedItemWhereUniqueInput
+    data: XOR<SavedItemUpdateWithoutOpportunityInput, SavedItemUncheckedUpdateWithoutOpportunityInput>
+  }
+
+  export type SavedItemUpdateManyWithWhereWithoutOpportunityInput = {
+    where: SavedItemScalarWhereInput
+    data: XOR<SavedItemUpdateManyMutationInput, SavedItemUncheckedUpdateManyWithoutOpportunityInput>
+  }
+
   export type OpportunityAnalysisUpsertWithWhereUniqueWithoutOpportunityInput = {
     where: OpportunityAnalysisWhereUniqueInput
     update: XOR<OpportunityAnalysisUpdateWithoutOpportunityInput, OpportunityAnalysisUncheckedUpdateWithoutOpportunityInput>
@@ -103178,6 +105234,7 @@ export namespace Prisma {
     contracts?: ContractCreateNestedManyWithoutOpportunityInput
     matches?: OpportunityMatchCreateNestedManyWithoutOpportunityInput
     trackings?: OpportunityTrackingCreateNestedManyWithoutOpportunityInput
+    saves?: SavedItemCreateNestedManyWithoutOpportunityInput
     analyses?: OpportunityAnalysisCreateNestedManyWithoutOpportunityInput
     bid_analyses?: BidAnalysisCreateNestedManyWithoutOpportunityInput
     price_analyses?: PriceAnalysisCreateNestedManyWithoutOpportunityInput
@@ -103241,6 +105298,7 @@ export namespace Prisma {
     contracts?: ContractUncheckedCreateNestedManyWithoutOpportunityInput
     matches?: OpportunityMatchUncheckedCreateNestedManyWithoutOpportunityInput
     trackings?: OpportunityTrackingUncheckedCreateNestedManyWithoutOpportunityInput
+    saves?: SavedItemUncheckedCreateNestedManyWithoutOpportunityInput
     analyses?: OpportunityAnalysisUncheckedCreateNestedManyWithoutOpportunityInput
     bid_analyses?: BidAnalysisUncheckedCreateNestedManyWithoutOpportunityInput
     price_analyses?: PriceAnalysisUncheckedCreateNestedManyWithoutOpportunityInput
@@ -103417,43 +105475,35 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
-  export type OpportunityTrackingCreateWithoutConsultationInput = {
+  export type SavedItemCreateWithoutConsultationInput = {
     id?: string
-    workflow_status?: $Enums.WorkflowStatus
-    is_saved?: boolean
-    bid_decision?: $Enums.BidDecision | null
-    decided_by_id?: string | null
-    decided_at?: Date | string | null
-    decision_note?: string | null
+    item_type: $Enums.SavedItemType
+    saved_by_id?: string | null
     created_at?: Date | string
-    updated_at?: Date | string
-    organization: OrganizationCreateNestedOneWithoutTrackingsInput
-    opportunity?: OpportunityCreateNestedOneWithoutTrackingsInput
-    assignee?: UserCreateNestedOneWithoutAssigned_trackingsInput
+    organization: OrganizationCreateNestedOneWithoutSaved_itemsInput
+    opportunity?: OpportunityCreateNestedOneWithoutSavesInput
+    award?: AwardCreateNestedOneWithoutSavesInput
+    contract?: ContractCreateNestedOneWithoutSavesInput
   }
 
-  export type OpportunityTrackingUncheckedCreateWithoutConsultationInput = {
+  export type SavedItemUncheckedCreateWithoutConsultationInput = {
     id?: string
     organization_id: string
+    item_type: $Enums.SavedItemType
     opportunity_id?: string | null
-    workflow_status?: $Enums.WorkflowStatus
-    is_saved?: boolean
-    assignee_id?: string | null
-    bid_decision?: $Enums.BidDecision | null
-    decided_by_id?: string | null
-    decided_at?: Date | string | null
-    decision_note?: string | null
+    award_id?: string | null
+    contract_id?: string | null
+    saved_by_id?: string | null
     created_at?: Date | string
-    updated_at?: Date | string
   }
 
-  export type OpportunityTrackingCreateOrConnectWithoutConsultationInput = {
-    where: OpportunityTrackingWhereUniqueInput
-    create: XOR<OpportunityTrackingCreateWithoutConsultationInput, OpportunityTrackingUncheckedCreateWithoutConsultationInput>
+  export type SavedItemCreateOrConnectWithoutConsultationInput = {
+    where: SavedItemWhereUniqueInput
+    create: XOR<SavedItemCreateWithoutConsultationInput, SavedItemUncheckedCreateWithoutConsultationInput>
   }
 
-  export type OpportunityTrackingCreateManyConsultationInputEnvelope = {
-    data: OpportunityTrackingCreateManyConsultationInput | OpportunityTrackingCreateManyConsultationInput[]
+  export type SavedItemCreateManyConsultationInputEnvelope = {
+    data: SavedItemCreateManyConsultationInput | SavedItemCreateManyConsultationInput[]
     skipDuplicates?: boolean
   }
 
@@ -103575,6 +105625,7 @@ export namespace Prisma {
     contracts?: ContractUpdateManyWithoutOpportunityNestedInput
     matches?: OpportunityMatchUpdateManyWithoutOpportunityNestedInput
     trackings?: OpportunityTrackingUpdateManyWithoutOpportunityNestedInput
+    saves?: SavedItemUpdateManyWithoutOpportunityNestedInput
     analyses?: OpportunityAnalysisUpdateManyWithoutOpportunityNestedInput
     bid_analyses?: BidAnalysisUpdateManyWithoutOpportunityNestedInput
     price_analyses?: PriceAnalysisUpdateManyWithoutOpportunityNestedInput
@@ -103638,6 +105689,7 @@ export namespace Prisma {
     contracts?: ContractUncheckedUpdateManyWithoutOpportunityNestedInput
     matches?: OpportunityMatchUncheckedUpdateManyWithoutOpportunityNestedInput
     trackings?: OpportunityTrackingUncheckedUpdateManyWithoutOpportunityNestedInput
+    saves?: SavedItemUncheckedUpdateManyWithoutOpportunityNestedInput
     analyses?: OpportunityAnalysisUncheckedUpdateManyWithoutOpportunityNestedInput
     bid_analyses?: BidAnalysisUncheckedUpdateManyWithoutOpportunityNestedInput
     price_analyses?: PriceAnalysisUncheckedUpdateManyWithoutOpportunityNestedInput
@@ -103741,20 +105793,20 @@ export namespace Prisma {
     updated_at?: DateTimeFilter<"ConsultationCommentSummary"> | Date | string
   }
 
-  export type OpportunityTrackingUpsertWithWhereUniqueWithoutConsultationInput = {
-    where: OpportunityTrackingWhereUniqueInput
-    update: XOR<OpportunityTrackingUpdateWithoutConsultationInput, OpportunityTrackingUncheckedUpdateWithoutConsultationInput>
-    create: XOR<OpportunityTrackingCreateWithoutConsultationInput, OpportunityTrackingUncheckedCreateWithoutConsultationInput>
+  export type SavedItemUpsertWithWhereUniqueWithoutConsultationInput = {
+    where: SavedItemWhereUniqueInput
+    update: XOR<SavedItemUpdateWithoutConsultationInput, SavedItemUncheckedUpdateWithoutConsultationInput>
+    create: XOR<SavedItemCreateWithoutConsultationInput, SavedItemUncheckedCreateWithoutConsultationInput>
   }
 
-  export type OpportunityTrackingUpdateWithWhereUniqueWithoutConsultationInput = {
-    where: OpportunityTrackingWhereUniqueInput
-    data: XOR<OpportunityTrackingUpdateWithoutConsultationInput, OpportunityTrackingUncheckedUpdateWithoutConsultationInput>
+  export type SavedItemUpdateWithWhereUniqueWithoutConsultationInput = {
+    where: SavedItemWhereUniqueInput
+    data: XOR<SavedItemUpdateWithoutConsultationInput, SavedItemUncheckedUpdateWithoutConsultationInput>
   }
 
-  export type OpportunityTrackingUpdateManyWithWhereWithoutConsultationInput = {
-    where: OpportunityTrackingScalarWhereInput
-    data: XOR<OpportunityTrackingUpdateManyMutationInput, OpportunityTrackingUncheckedUpdateManyWithoutConsultationInput>
+  export type SavedItemUpdateManyWithWhereWithoutConsultationInput = {
+    where: SavedItemScalarWhereInput
+    data: XOR<SavedItemUpdateManyMutationInput, SavedItemUncheckedUpdateManyWithoutConsultationInput>
   }
 
   export type ConsultationCreateWithoutCommentsInput = {
@@ -103787,7 +105839,7 @@ export namespace Prisma {
     source_records?: SourceRecordCreateNestedManyWithoutConsultationInput
     documents?: ProcurementDocumentCreateNestedManyWithoutConsultationInput
     comment_summaries?: ConsultationCommentSummaryCreateNestedManyWithoutConsultationInput
-    trackings?: OpportunityTrackingCreateNestedManyWithoutConsultationInput
+    saves?: SavedItemCreateNestedManyWithoutConsultationInput
   }
 
   export type ConsultationUncheckedCreateWithoutCommentsInput = {
@@ -103820,7 +105872,7 @@ export namespace Prisma {
     source_records?: SourceRecordUncheckedCreateNestedManyWithoutConsultationInput
     documents?: ProcurementDocumentUncheckedCreateNestedManyWithoutConsultationInput
     comment_summaries?: ConsultationCommentSummaryUncheckedCreateNestedManyWithoutConsultationInput
-    trackings?: OpportunityTrackingUncheckedCreateNestedManyWithoutConsultationInput
+    saves?: SavedItemUncheckedCreateNestedManyWithoutConsultationInput
   }
 
   export type ConsultationCreateOrConnectWithoutCommentsInput = {
@@ -103869,7 +105921,7 @@ export namespace Prisma {
     source_records?: SourceRecordUpdateManyWithoutConsultationNestedInput
     documents?: ProcurementDocumentUpdateManyWithoutConsultationNestedInput
     comment_summaries?: ConsultationCommentSummaryUpdateManyWithoutConsultationNestedInput
-    trackings?: OpportunityTrackingUpdateManyWithoutConsultationNestedInput
+    saves?: SavedItemUpdateManyWithoutConsultationNestedInput
   }
 
   export type ConsultationUncheckedUpdateWithoutCommentsInput = {
@@ -103902,7 +105954,7 @@ export namespace Prisma {
     source_records?: SourceRecordUncheckedUpdateManyWithoutConsultationNestedInput
     documents?: ProcurementDocumentUncheckedUpdateManyWithoutConsultationNestedInput
     comment_summaries?: ConsultationCommentSummaryUncheckedUpdateManyWithoutConsultationNestedInput
-    trackings?: OpportunityTrackingUncheckedUpdateManyWithoutConsultationNestedInput
+    saves?: SavedItemUncheckedUpdateManyWithoutConsultationNestedInput
   }
 
   export type ConsultationCreateWithoutComment_summariesInput = {
@@ -103935,7 +105987,7 @@ export namespace Prisma {
     source_records?: SourceRecordCreateNestedManyWithoutConsultationInput
     documents?: ProcurementDocumentCreateNestedManyWithoutConsultationInput
     comments?: ConsultationCommentCreateNestedManyWithoutConsultationInput
-    trackings?: OpportunityTrackingCreateNestedManyWithoutConsultationInput
+    saves?: SavedItemCreateNestedManyWithoutConsultationInput
   }
 
   export type ConsultationUncheckedCreateWithoutComment_summariesInput = {
@@ -103968,7 +106020,7 @@ export namespace Prisma {
     source_records?: SourceRecordUncheckedCreateNestedManyWithoutConsultationInput
     documents?: ProcurementDocumentUncheckedCreateNestedManyWithoutConsultationInput
     comments?: ConsultationCommentUncheckedCreateNestedManyWithoutConsultationInput
-    trackings?: OpportunityTrackingUncheckedCreateNestedManyWithoutConsultationInput
+    saves?: SavedItemUncheckedCreateNestedManyWithoutConsultationInput
   }
 
   export type ConsultationCreateOrConnectWithoutComment_summariesInput = {
@@ -104017,7 +106069,7 @@ export namespace Prisma {
     source_records?: SourceRecordUpdateManyWithoutConsultationNestedInput
     documents?: ProcurementDocumentUpdateManyWithoutConsultationNestedInput
     comments?: ConsultationCommentUpdateManyWithoutConsultationNestedInput
-    trackings?: OpportunityTrackingUpdateManyWithoutConsultationNestedInput
+    saves?: SavedItemUpdateManyWithoutConsultationNestedInput
   }
 
   export type ConsultationUncheckedUpdateWithoutComment_summariesInput = {
@@ -104050,7 +106102,7 @@ export namespace Prisma {
     source_records?: SourceRecordUncheckedUpdateManyWithoutConsultationNestedInput
     documents?: ProcurementDocumentUncheckedUpdateManyWithoutConsultationNestedInput
     comments?: ConsultationCommentUncheckedUpdateManyWithoutConsultationNestedInput
-    trackings?: OpportunityTrackingUncheckedUpdateManyWithoutConsultationNestedInput
+    saves?: SavedItemUncheckedUpdateManyWithoutConsultationNestedInput
   }
 
   export type AuthorityCreateWithoutAwardsInput = {
@@ -104154,6 +106206,7 @@ export namespace Prisma {
     contracts?: ContractCreateNestedManyWithoutOpportunityInput
     matches?: OpportunityMatchCreateNestedManyWithoutOpportunityInput
     trackings?: OpportunityTrackingCreateNestedManyWithoutOpportunityInput
+    saves?: SavedItemCreateNestedManyWithoutOpportunityInput
     analyses?: OpportunityAnalysisCreateNestedManyWithoutOpportunityInput
     bid_analyses?: BidAnalysisCreateNestedManyWithoutOpportunityInput
     price_analyses?: PriceAnalysisCreateNestedManyWithoutOpportunityInput
@@ -104217,6 +106270,7 @@ export namespace Prisma {
     contracts?: ContractUncheckedCreateNestedManyWithoutOpportunityInput
     matches?: OpportunityMatchUncheckedCreateNestedManyWithoutOpportunityInput
     trackings?: OpportunityTrackingUncheckedCreateNestedManyWithoutOpportunityInput
+    saves?: SavedItemUncheckedCreateNestedManyWithoutOpportunityInput
     analyses?: OpportunityAnalysisUncheckedCreateNestedManyWithoutOpportunityInput
     bid_analyses?: BidAnalysisUncheckedCreateNestedManyWithoutOpportunityInput
     price_analyses?: PriceAnalysisUncheckedCreateNestedManyWithoutOpportunityInput
@@ -104290,6 +106344,38 @@ export namespace Prisma {
 
   export type SourceRecordCreateManyAwardInputEnvelope = {
     data: SourceRecordCreateManyAwardInput | SourceRecordCreateManyAwardInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type SavedItemCreateWithoutAwardInput = {
+    id?: string
+    item_type: $Enums.SavedItemType
+    saved_by_id?: string | null
+    created_at?: Date | string
+    organization: OrganizationCreateNestedOneWithoutSaved_itemsInput
+    opportunity?: OpportunityCreateNestedOneWithoutSavesInput
+    consultation?: ConsultationCreateNestedOneWithoutSavesInput
+    contract?: ContractCreateNestedOneWithoutSavesInput
+  }
+
+  export type SavedItemUncheckedCreateWithoutAwardInput = {
+    id?: string
+    organization_id: string
+    item_type: $Enums.SavedItemType
+    opportunity_id?: string | null
+    consultation_id?: string | null
+    contract_id?: string | null
+    saved_by_id?: string | null
+    created_at?: Date | string
+  }
+
+  export type SavedItemCreateOrConnectWithoutAwardInput = {
+    where: SavedItemWhereUniqueInput
+    create: XOR<SavedItemCreateWithoutAwardInput, SavedItemUncheckedCreateWithoutAwardInput>
+  }
+
+  export type SavedItemCreateManyAwardInputEnvelope = {
+    data: SavedItemCreateManyAwardInput | SavedItemCreateManyAwardInput[]
     skipDuplicates?: boolean
   }
 
@@ -104411,6 +106497,7 @@ export namespace Prisma {
     contracts?: ContractUpdateManyWithoutOpportunityNestedInput
     matches?: OpportunityMatchUpdateManyWithoutOpportunityNestedInput
     trackings?: OpportunityTrackingUpdateManyWithoutOpportunityNestedInput
+    saves?: SavedItemUpdateManyWithoutOpportunityNestedInput
     analyses?: OpportunityAnalysisUpdateManyWithoutOpportunityNestedInput
     bid_analyses?: BidAnalysisUpdateManyWithoutOpportunityNestedInput
     price_analyses?: PriceAnalysisUpdateManyWithoutOpportunityNestedInput
@@ -104474,6 +106561,7 @@ export namespace Prisma {
     contracts?: ContractUncheckedUpdateManyWithoutOpportunityNestedInput
     matches?: OpportunityMatchUncheckedUpdateManyWithoutOpportunityNestedInput
     trackings?: OpportunityTrackingUncheckedUpdateManyWithoutOpportunityNestedInput
+    saves?: SavedItemUncheckedUpdateManyWithoutOpportunityNestedInput
     analyses?: OpportunityAnalysisUncheckedUpdateManyWithoutOpportunityNestedInput
     bid_analyses?: BidAnalysisUncheckedUpdateManyWithoutOpportunityNestedInput
     price_analyses?: PriceAnalysisUncheckedUpdateManyWithoutOpportunityNestedInput
@@ -104515,6 +106603,22 @@ export namespace Prisma {
     data: XOR<SourceRecordUpdateManyMutationInput, SourceRecordUncheckedUpdateManyWithoutAwardInput>
   }
 
+  export type SavedItemUpsertWithWhereUniqueWithoutAwardInput = {
+    where: SavedItemWhereUniqueInput
+    update: XOR<SavedItemUpdateWithoutAwardInput, SavedItemUncheckedUpdateWithoutAwardInput>
+    create: XOR<SavedItemCreateWithoutAwardInput, SavedItemUncheckedCreateWithoutAwardInput>
+  }
+
+  export type SavedItemUpdateWithWhereUniqueWithoutAwardInput = {
+    where: SavedItemWhereUniqueInput
+    data: XOR<SavedItemUpdateWithoutAwardInput, SavedItemUncheckedUpdateWithoutAwardInput>
+  }
+
+  export type SavedItemUpdateManyWithWhereWithoutAwardInput = {
+    where: SavedItemScalarWhereInput
+    data: XOR<SavedItemUpdateManyMutationInput, SavedItemUncheckedUpdateManyWithoutAwardInput>
+  }
+
   export type AwardCreateWithoutSuppliersInput = {
     id?: string
     country_code?: string
@@ -104542,6 +106646,7 @@ export namespace Prisma {
     authority?: AuthorityCreateNestedOneWithoutAwardsInput
     opportunity?: OpportunityCreateNestedOneWithoutAwardsInput
     source_records?: SourceRecordCreateNestedManyWithoutAwardInput
+    saves?: SavedItemCreateNestedManyWithoutAwardInput
   }
 
   export type AwardUncheckedCreateWithoutSuppliersInput = {
@@ -104571,6 +106676,7 @@ export namespace Prisma {
     created_at?: Date | string
     updated_at?: Date | string
     source_records?: SourceRecordUncheckedCreateNestedManyWithoutAwardInput
+    saves?: SavedItemUncheckedCreateNestedManyWithoutAwardInput
   }
 
   export type AwardCreateOrConnectWithoutSuppliersInput = {
@@ -104647,6 +106753,7 @@ export namespace Prisma {
     authority?: AuthorityUpdateOneWithoutAwardsNestedInput
     opportunity?: OpportunityUpdateOneWithoutAwardsNestedInput
     source_records?: SourceRecordUpdateManyWithoutAwardNestedInput
+    saves?: SavedItemUpdateManyWithoutAwardNestedInput
   }
 
   export type AwardUncheckedUpdateWithoutSuppliersInput = {
@@ -104676,6 +106783,7 @@ export namespace Prisma {
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
     source_records?: SourceRecordUncheckedUpdateManyWithoutAwardNestedInput
+    saves?: SavedItemUncheckedUpdateManyWithoutAwardNestedInput
   }
 
   export type SupplierUpsertWithoutAwardsInput = {
@@ -104816,6 +106924,7 @@ export namespace Prisma {
     awards?: AwardCreateNestedManyWithoutOpportunityInput
     matches?: OpportunityMatchCreateNestedManyWithoutOpportunityInput
     trackings?: OpportunityTrackingCreateNestedManyWithoutOpportunityInput
+    saves?: SavedItemCreateNestedManyWithoutOpportunityInput
     analyses?: OpportunityAnalysisCreateNestedManyWithoutOpportunityInput
     bid_analyses?: BidAnalysisCreateNestedManyWithoutOpportunityInput
     price_analyses?: PriceAnalysisCreateNestedManyWithoutOpportunityInput
@@ -104879,6 +106988,7 @@ export namespace Prisma {
     awards?: AwardUncheckedCreateNestedManyWithoutOpportunityInput
     matches?: OpportunityMatchUncheckedCreateNestedManyWithoutOpportunityInput
     trackings?: OpportunityTrackingUncheckedCreateNestedManyWithoutOpportunityInput
+    saves?: SavedItemUncheckedCreateNestedManyWithoutOpportunityInput
     analyses?: OpportunityAnalysisUncheckedCreateNestedManyWithoutOpportunityInput
     bid_analyses?: BidAnalysisUncheckedCreateNestedManyWithoutOpportunityInput
     price_analyses?: PriceAnalysisUncheckedCreateNestedManyWithoutOpportunityInput
@@ -105013,6 +107123,38 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type SavedItemCreateWithoutContractInput = {
+    id?: string
+    item_type: $Enums.SavedItemType
+    saved_by_id?: string | null
+    created_at?: Date | string
+    organization: OrganizationCreateNestedOneWithoutSaved_itemsInput
+    opportunity?: OpportunityCreateNestedOneWithoutSavesInput
+    consultation?: ConsultationCreateNestedOneWithoutSavesInput
+    award?: AwardCreateNestedOneWithoutSavesInput
+  }
+
+  export type SavedItemUncheckedCreateWithoutContractInput = {
+    id?: string
+    organization_id: string
+    item_type: $Enums.SavedItemType
+    opportunity_id?: string | null
+    consultation_id?: string | null
+    award_id?: string | null
+    saved_by_id?: string | null
+    created_at?: Date | string
+  }
+
+  export type SavedItemCreateOrConnectWithoutContractInput = {
+    where: SavedItemWhereUniqueInput
+    create: XOR<SavedItemCreateWithoutContractInput, SavedItemUncheckedCreateWithoutContractInput>
+  }
+
+  export type SavedItemCreateManyContractInputEnvelope = {
+    data: SavedItemCreateManyContractInput | SavedItemCreateManyContractInput[]
+    skipDuplicates?: boolean
+  }
+
   export type AuthorityUpsertWithoutContractsInput = {
     update: XOR<AuthorityUpdateWithoutContractsInput, AuthorityUncheckedUpdateWithoutContractsInput>
     create: XOR<AuthorityCreateWithoutContractsInput, AuthorityUncheckedCreateWithoutContractsInput>
@@ -105131,6 +107273,7 @@ export namespace Prisma {
     awards?: AwardUpdateManyWithoutOpportunityNestedInput
     matches?: OpportunityMatchUpdateManyWithoutOpportunityNestedInput
     trackings?: OpportunityTrackingUpdateManyWithoutOpportunityNestedInput
+    saves?: SavedItemUpdateManyWithoutOpportunityNestedInput
     analyses?: OpportunityAnalysisUpdateManyWithoutOpportunityNestedInput
     bid_analyses?: BidAnalysisUpdateManyWithoutOpportunityNestedInput
     price_analyses?: PriceAnalysisUpdateManyWithoutOpportunityNestedInput
@@ -105194,6 +107337,7 @@ export namespace Prisma {
     awards?: AwardUncheckedUpdateManyWithoutOpportunityNestedInput
     matches?: OpportunityMatchUncheckedUpdateManyWithoutOpportunityNestedInput
     trackings?: OpportunityTrackingUncheckedUpdateManyWithoutOpportunityNestedInput
+    saves?: SavedItemUncheckedUpdateManyWithoutOpportunityNestedInput
     analyses?: OpportunityAnalysisUncheckedUpdateManyWithoutOpportunityNestedInput
     bid_analyses?: BidAnalysisUncheckedUpdateManyWithoutOpportunityNestedInput
     price_analyses?: PriceAnalysisUncheckedUpdateManyWithoutOpportunityNestedInput
@@ -105251,6 +107395,22 @@ export namespace Prisma {
     data: XOR<SourceRecordUpdateManyMutationInput, SourceRecordUncheckedUpdateManyWithoutContractInput>
   }
 
+  export type SavedItemUpsertWithWhereUniqueWithoutContractInput = {
+    where: SavedItemWhereUniqueInput
+    update: XOR<SavedItemUpdateWithoutContractInput, SavedItemUncheckedUpdateWithoutContractInput>
+    create: XOR<SavedItemCreateWithoutContractInput, SavedItemUncheckedCreateWithoutContractInput>
+  }
+
+  export type SavedItemUpdateWithWhereUniqueWithoutContractInput = {
+    where: SavedItemWhereUniqueInput
+    data: XOR<SavedItemUpdateWithoutContractInput, SavedItemUncheckedUpdateWithoutContractInput>
+  }
+
+  export type SavedItemUpdateManyWithWhereWithoutContractInput = {
+    where: SavedItemScalarWhereInput
+    data: XOR<SavedItemUpdateManyMutationInput, SavedItemUncheckedUpdateManyWithoutContractInput>
+  }
+
   export type ContractCreateWithoutSuppliersInput = {
     id?: string
     country_code?: string
@@ -105283,6 +107443,7 @@ export namespace Prisma {
     opportunity?: OpportunityCreateNestedOneWithoutContractsInput
     payments?: PaymentCreateNestedManyWithoutContractInput
     source_records?: SourceRecordCreateNestedManyWithoutContractInput
+    saves?: SavedItemCreateNestedManyWithoutContractInput
   }
 
   export type ContractUncheckedCreateWithoutSuppliersInput = {
@@ -105317,6 +107478,7 @@ export namespace Prisma {
     updated_at?: Date | string
     payments?: PaymentUncheckedCreateNestedManyWithoutContractInput
     source_records?: SourceRecordUncheckedCreateNestedManyWithoutContractInput
+    saves?: SavedItemUncheckedCreateNestedManyWithoutContractInput
   }
 
   export type ContractCreateOrConnectWithoutSuppliersInput = {
@@ -105398,6 +107560,7 @@ export namespace Prisma {
     opportunity?: OpportunityUpdateOneWithoutContractsNestedInput
     payments?: PaymentUpdateManyWithoutContractNestedInput
     source_records?: SourceRecordUpdateManyWithoutContractNestedInput
+    saves?: SavedItemUpdateManyWithoutContractNestedInput
   }
 
   export type ContractUncheckedUpdateWithoutSuppliersInput = {
@@ -105432,6 +107595,7 @@ export namespace Prisma {
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
     payments?: PaymentUncheckedUpdateManyWithoutContractNestedInput
     source_records?: SourceRecordUncheckedUpdateManyWithoutContractNestedInput
+    saves?: SavedItemUncheckedUpdateManyWithoutContractNestedInput
   }
 
   export type SupplierUpsertWithoutContractsInput = {
@@ -105581,6 +107745,7 @@ export namespace Prisma {
     opportunity?: OpportunityCreateNestedOneWithoutContractsInput
     suppliers?: ContractSupplierCreateNestedManyWithoutContractInput
     source_records?: SourceRecordCreateNestedManyWithoutContractInput
+    saves?: SavedItemCreateNestedManyWithoutContractInput
   }
 
   export type ContractUncheckedCreateWithoutPaymentsInput = {
@@ -105615,6 +107780,7 @@ export namespace Prisma {
     updated_at?: Date | string
     suppliers?: ContractSupplierUncheckedCreateNestedManyWithoutContractInput
     source_records?: SourceRecordUncheckedCreateNestedManyWithoutContractInput
+    saves?: SavedItemUncheckedCreateNestedManyWithoutContractInput
   }
 
   export type ContractCreateOrConnectWithoutPaymentsInput = {
@@ -105799,6 +107965,7 @@ export namespace Prisma {
     opportunity?: OpportunityUpdateOneWithoutContractsNestedInput
     suppliers?: ContractSupplierUpdateManyWithoutContractNestedInput
     source_records?: SourceRecordUpdateManyWithoutContractNestedInput
+    saves?: SavedItemUpdateManyWithoutContractNestedInput
   }
 
   export type ContractUncheckedUpdateWithoutPaymentsInput = {
@@ -105833,6 +108000,7 @@ export namespace Prisma {
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
     suppliers?: ContractSupplierUncheckedUpdateManyWithoutContractNestedInput
     source_records?: SourceRecordUncheckedUpdateManyWithoutContractNestedInput
+    saves?: SavedItemUncheckedUpdateManyWithoutContractNestedInput
   }
 
   export type SourceRecordUpsertWithWhereUniqueWithoutPaymentInput = {
@@ -105905,6 +108073,7 @@ export namespace Prisma {
     contracts?: ContractCreateNestedManyWithoutOpportunityInput
     matches?: OpportunityMatchCreateNestedManyWithoutOpportunityInput
     trackings?: OpportunityTrackingCreateNestedManyWithoutOpportunityInput
+    saves?: SavedItemCreateNestedManyWithoutOpportunityInput
     analyses?: OpportunityAnalysisCreateNestedManyWithoutOpportunityInput
     bid_analyses?: BidAnalysisCreateNestedManyWithoutOpportunityInput
     price_analyses?: PriceAnalysisCreateNestedManyWithoutOpportunityInput
@@ -105968,6 +108137,7 @@ export namespace Prisma {
     contracts?: ContractUncheckedCreateNestedManyWithoutOpportunityInput
     matches?: OpportunityMatchUncheckedCreateNestedManyWithoutOpportunityInput
     trackings?: OpportunityTrackingUncheckedCreateNestedManyWithoutOpportunityInput
+    saves?: SavedItemUncheckedCreateNestedManyWithoutOpportunityInput
     analyses?: OpportunityAnalysisUncheckedCreateNestedManyWithoutOpportunityInput
     bid_analyses?: BidAnalysisUncheckedCreateNestedManyWithoutOpportunityInput
     price_analyses?: PriceAnalysisUncheckedCreateNestedManyWithoutOpportunityInput
@@ -106012,7 +108182,7 @@ export namespace Prisma {
     source_records?: SourceRecordCreateNestedManyWithoutConsultationInput
     comments?: ConsultationCommentCreateNestedManyWithoutConsultationInput
     comment_summaries?: ConsultationCommentSummaryCreateNestedManyWithoutConsultationInput
-    trackings?: OpportunityTrackingCreateNestedManyWithoutConsultationInput
+    saves?: SavedItemCreateNestedManyWithoutConsultationInput
   }
 
   export type ConsultationUncheckedCreateWithoutDocumentsInput = {
@@ -106045,7 +108215,7 @@ export namespace Prisma {
     source_records?: SourceRecordUncheckedCreateNestedManyWithoutConsultationInput
     comments?: ConsultationCommentUncheckedCreateNestedManyWithoutConsultationInput
     comment_summaries?: ConsultationCommentSummaryUncheckedCreateNestedManyWithoutConsultationInput
-    trackings?: OpportunityTrackingUncheckedCreateNestedManyWithoutConsultationInput
+    saves?: SavedItemUncheckedCreateNestedManyWithoutConsultationInput
   }
 
   export type ConsultationCreateOrConnectWithoutDocumentsInput = {
@@ -106180,6 +108350,7 @@ export namespace Prisma {
     contracts?: ContractUpdateManyWithoutOpportunityNestedInput
     matches?: OpportunityMatchUpdateManyWithoutOpportunityNestedInput
     trackings?: OpportunityTrackingUpdateManyWithoutOpportunityNestedInput
+    saves?: SavedItemUpdateManyWithoutOpportunityNestedInput
     analyses?: OpportunityAnalysisUpdateManyWithoutOpportunityNestedInput
     bid_analyses?: BidAnalysisUpdateManyWithoutOpportunityNestedInput
     price_analyses?: PriceAnalysisUpdateManyWithoutOpportunityNestedInput
@@ -106243,6 +108414,7 @@ export namespace Prisma {
     contracts?: ContractUncheckedUpdateManyWithoutOpportunityNestedInput
     matches?: OpportunityMatchUncheckedUpdateManyWithoutOpportunityNestedInput
     trackings?: OpportunityTrackingUncheckedUpdateManyWithoutOpportunityNestedInput
+    saves?: SavedItemUncheckedUpdateManyWithoutOpportunityNestedInput
     analyses?: OpportunityAnalysisUncheckedUpdateManyWithoutOpportunityNestedInput
     bid_analyses?: BidAnalysisUncheckedUpdateManyWithoutOpportunityNestedInput
     price_analyses?: PriceAnalysisUncheckedUpdateManyWithoutOpportunityNestedInput
@@ -106293,7 +108465,7 @@ export namespace Prisma {
     source_records?: SourceRecordUpdateManyWithoutConsultationNestedInput
     comments?: ConsultationCommentUpdateManyWithoutConsultationNestedInput
     comment_summaries?: ConsultationCommentSummaryUpdateManyWithoutConsultationNestedInput
-    trackings?: OpportunityTrackingUpdateManyWithoutConsultationNestedInput
+    saves?: SavedItemUpdateManyWithoutConsultationNestedInput
   }
 
   export type ConsultationUncheckedUpdateWithoutDocumentsInput = {
@@ -106326,7 +108498,7 @@ export namespace Prisma {
     source_records?: SourceRecordUncheckedUpdateManyWithoutConsultationNestedInput
     comments?: ConsultationCommentUncheckedUpdateManyWithoutConsultationNestedInput
     comment_summaries?: ConsultationCommentSummaryUncheckedUpdateManyWithoutConsultationNestedInput
-    trackings?: OpportunityTrackingUncheckedUpdateManyWithoutConsultationNestedInput
+    saves?: SavedItemUncheckedUpdateManyWithoutConsultationNestedInput
   }
 
   export type DocumentChunkUpsertWithWhereUniqueWithoutDocumentInput = {
@@ -106549,6 +108721,7 @@ export namespace Prisma {
     contracts?: ContractCreateNestedManyWithoutOpportunityInput
     matches?: OpportunityMatchCreateNestedManyWithoutOpportunityInput
     trackings?: OpportunityTrackingCreateNestedManyWithoutOpportunityInput
+    saves?: SavedItemCreateNestedManyWithoutOpportunityInput
     bid_analyses?: BidAnalysisCreateNestedManyWithoutOpportunityInput
     price_analyses?: PriceAnalysisCreateNestedManyWithoutOpportunityInput
     proposals?: ProposalCreateNestedManyWithoutOpportunityInput
@@ -106612,6 +108785,7 @@ export namespace Prisma {
     contracts?: ContractUncheckedCreateNestedManyWithoutOpportunityInput
     matches?: OpportunityMatchUncheckedCreateNestedManyWithoutOpportunityInput
     trackings?: OpportunityTrackingUncheckedCreateNestedManyWithoutOpportunityInput
+    saves?: SavedItemUncheckedCreateNestedManyWithoutOpportunityInput
     bid_analyses?: BidAnalysisUncheckedCreateNestedManyWithoutOpportunityInput
     price_analyses?: PriceAnalysisUncheckedCreateNestedManyWithoutOpportunityInput
     proposals?: ProposalUncheckedCreateNestedManyWithoutOpportunityInput
@@ -106691,6 +108865,7 @@ export namespace Prisma {
     contracts?: ContractUpdateManyWithoutOpportunityNestedInput
     matches?: OpportunityMatchUpdateManyWithoutOpportunityNestedInput
     trackings?: OpportunityTrackingUpdateManyWithoutOpportunityNestedInput
+    saves?: SavedItemUpdateManyWithoutOpportunityNestedInput
     bid_analyses?: BidAnalysisUpdateManyWithoutOpportunityNestedInput
     price_analyses?: PriceAnalysisUpdateManyWithoutOpportunityNestedInput
     proposals?: ProposalUpdateManyWithoutOpportunityNestedInput
@@ -106754,6 +108929,7 @@ export namespace Prisma {
     contracts?: ContractUncheckedUpdateManyWithoutOpportunityNestedInput
     matches?: OpportunityMatchUncheckedUpdateManyWithoutOpportunityNestedInput
     trackings?: OpportunityTrackingUncheckedUpdateManyWithoutOpportunityNestedInput
+    saves?: SavedItemUncheckedUpdateManyWithoutOpportunityNestedInput
     bid_analyses?: BidAnalysisUncheckedUpdateManyWithoutOpportunityNestedInput
     price_analyses?: PriceAnalysisUncheckedUpdateManyWithoutOpportunityNestedInput
     proposals?: ProposalUncheckedUpdateManyWithoutOpportunityNestedInput
@@ -106896,6 +109072,7 @@ export namespace Prisma {
     saved_searches?: SavedSearchCreateNestedManyWithoutOrganizationInput
     matches?: OpportunityMatchCreateNestedManyWithoutOrganizationInput
     trackings?: OpportunityTrackingCreateNestedManyWithoutOrganizationInput
+    saved_items?: SavedItemCreateNestedManyWithoutOrganizationInput
     comments?: CommentCreateNestedManyWithoutOrganizationInput
     tasks?: TaskCreateNestedManyWithoutOrganizationInput
     bid_analyses?: BidAnalysisCreateNestedManyWithoutOrganizationInput
@@ -106941,6 +109118,7 @@ export namespace Prisma {
     saved_searches?: SavedSearchUncheckedCreateNestedManyWithoutOrganizationInput
     matches?: OpportunityMatchUncheckedCreateNestedManyWithoutOrganizationInput
     trackings?: OpportunityTrackingUncheckedCreateNestedManyWithoutOrganizationInput
+    saved_items?: SavedItemUncheckedCreateNestedManyWithoutOrganizationInput
     comments?: CommentUncheckedCreateNestedManyWithoutOrganizationInput
     tasks?: TaskUncheckedCreateNestedManyWithoutOrganizationInput
     bid_analyses?: BidAnalysisUncheckedCreateNestedManyWithoutOrganizationInput
@@ -107373,6 +109551,7 @@ export namespace Prisma {
     saved_searches?: SavedSearchUpdateManyWithoutOrganizationNestedInput
     matches?: OpportunityMatchUpdateManyWithoutOrganizationNestedInput
     trackings?: OpportunityTrackingUpdateManyWithoutOrganizationNestedInput
+    saved_items?: SavedItemUpdateManyWithoutOrganizationNestedInput
     comments?: CommentUpdateManyWithoutOrganizationNestedInput
     tasks?: TaskUpdateManyWithoutOrganizationNestedInput
     bid_analyses?: BidAnalysisUpdateManyWithoutOrganizationNestedInput
@@ -107418,6 +109597,7 @@ export namespace Prisma {
     saved_searches?: SavedSearchUncheckedUpdateManyWithoutOrganizationNestedInput
     matches?: OpportunityMatchUncheckedUpdateManyWithoutOrganizationNestedInput
     trackings?: OpportunityTrackingUncheckedUpdateManyWithoutOrganizationNestedInput
+    saved_items?: SavedItemUncheckedUpdateManyWithoutOrganizationNestedInput
     comments?: CommentUncheckedUpdateManyWithoutOrganizationNestedInput
     tasks?: TaskUncheckedUpdateManyWithoutOrganizationNestedInput
     bid_analyses?: BidAnalysisUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -107763,6 +109943,7 @@ export namespace Prisma {
     projects?: ProjectCreateNestedManyWithoutOrganizationInput
     matches?: OpportunityMatchCreateNestedManyWithoutOrganizationInput
     trackings?: OpportunityTrackingCreateNestedManyWithoutOrganizationInput
+    saved_items?: SavedItemCreateNestedManyWithoutOrganizationInput
     comments?: CommentCreateNestedManyWithoutOrganizationInput
     tasks?: TaskCreateNestedManyWithoutOrganizationInput
     bid_analyses?: BidAnalysisCreateNestedManyWithoutOrganizationInput
@@ -107808,6 +109989,7 @@ export namespace Prisma {
     projects?: ProjectUncheckedCreateNestedManyWithoutOrganizationInput
     matches?: OpportunityMatchUncheckedCreateNestedManyWithoutOrganizationInput
     trackings?: OpportunityTrackingUncheckedCreateNestedManyWithoutOrganizationInput
+    saved_items?: SavedItemUncheckedCreateNestedManyWithoutOrganizationInput
     comments?: CommentUncheckedCreateNestedManyWithoutOrganizationInput
     tasks?: TaskUncheckedCreateNestedManyWithoutOrganizationInput
     bid_analyses?: BidAnalysisUncheckedCreateNestedManyWithoutOrganizationInput
@@ -107983,6 +110165,7 @@ export namespace Prisma {
     projects?: ProjectUpdateManyWithoutOrganizationNestedInput
     matches?: OpportunityMatchUpdateManyWithoutOrganizationNestedInput
     trackings?: OpportunityTrackingUpdateManyWithoutOrganizationNestedInput
+    saved_items?: SavedItemUpdateManyWithoutOrganizationNestedInput
     comments?: CommentUpdateManyWithoutOrganizationNestedInput
     tasks?: TaskUpdateManyWithoutOrganizationNestedInput
     bid_analyses?: BidAnalysisUpdateManyWithoutOrganizationNestedInput
@@ -108028,6 +110211,7 @@ export namespace Prisma {
     projects?: ProjectUncheckedUpdateManyWithoutOrganizationNestedInput
     matches?: OpportunityMatchUncheckedUpdateManyWithoutOrganizationNestedInput
     trackings?: OpportunityTrackingUncheckedUpdateManyWithoutOrganizationNestedInput
+    saved_items?: SavedItemUncheckedUpdateManyWithoutOrganizationNestedInput
     comments?: CommentUncheckedUpdateManyWithoutOrganizationNestedInput
     tasks?: TaskUncheckedUpdateManyWithoutOrganizationNestedInput
     bid_analyses?: BidAnalysisUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -108199,6 +110383,7 @@ export namespace Prisma {
     projects?: ProjectCreateNestedManyWithoutOrganizationInput
     saved_searches?: SavedSearchCreateNestedManyWithoutOrganizationInput
     trackings?: OpportunityTrackingCreateNestedManyWithoutOrganizationInput
+    saved_items?: SavedItemCreateNestedManyWithoutOrganizationInput
     comments?: CommentCreateNestedManyWithoutOrganizationInput
     tasks?: TaskCreateNestedManyWithoutOrganizationInput
     bid_analyses?: BidAnalysisCreateNestedManyWithoutOrganizationInput
@@ -108244,6 +110429,7 @@ export namespace Prisma {
     projects?: ProjectUncheckedCreateNestedManyWithoutOrganizationInput
     saved_searches?: SavedSearchUncheckedCreateNestedManyWithoutOrganizationInput
     trackings?: OpportunityTrackingUncheckedCreateNestedManyWithoutOrganizationInput
+    saved_items?: SavedItemUncheckedCreateNestedManyWithoutOrganizationInput
     comments?: CommentUncheckedCreateNestedManyWithoutOrganizationInput
     tasks?: TaskUncheckedCreateNestedManyWithoutOrganizationInput
     bid_analyses?: BidAnalysisUncheckedCreateNestedManyWithoutOrganizationInput
@@ -108365,6 +110551,7 @@ export namespace Prisma {
     awards?: AwardCreateNestedManyWithoutOpportunityInput
     contracts?: ContractCreateNestedManyWithoutOpportunityInput
     trackings?: OpportunityTrackingCreateNestedManyWithoutOpportunityInput
+    saves?: SavedItemCreateNestedManyWithoutOpportunityInput
     analyses?: OpportunityAnalysisCreateNestedManyWithoutOpportunityInput
     bid_analyses?: BidAnalysisCreateNestedManyWithoutOpportunityInput
     price_analyses?: PriceAnalysisCreateNestedManyWithoutOpportunityInput
@@ -108428,6 +110615,7 @@ export namespace Prisma {
     awards?: AwardUncheckedCreateNestedManyWithoutOpportunityInput
     contracts?: ContractUncheckedCreateNestedManyWithoutOpportunityInput
     trackings?: OpportunityTrackingUncheckedCreateNestedManyWithoutOpportunityInput
+    saves?: SavedItemUncheckedCreateNestedManyWithoutOpportunityInput
     analyses?: OpportunityAnalysisUncheckedCreateNestedManyWithoutOpportunityInput
     bid_analyses?: BidAnalysisUncheckedCreateNestedManyWithoutOpportunityInput
     price_analyses?: PriceAnalysisUncheckedCreateNestedManyWithoutOpportunityInput
@@ -108483,6 +110671,7 @@ export namespace Prisma {
     projects?: ProjectUpdateManyWithoutOrganizationNestedInput
     saved_searches?: SavedSearchUpdateManyWithoutOrganizationNestedInput
     trackings?: OpportunityTrackingUpdateManyWithoutOrganizationNestedInput
+    saved_items?: SavedItemUpdateManyWithoutOrganizationNestedInput
     comments?: CommentUpdateManyWithoutOrganizationNestedInput
     tasks?: TaskUpdateManyWithoutOrganizationNestedInput
     bid_analyses?: BidAnalysisUpdateManyWithoutOrganizationNestedInput
@@ -108528,6 +110717,7 @@ export namespace Prisma {
     projects?: ProjectUncheckedUpdateManyWithoutOrganizationNestedInput
     saved_searches?: SavedSearchUncheckedUpdateManyWithoutOrganizationNestedInput
     trackings?: OpportunityTrackingUncheckedUpdateManyWithoutOrganizationNestedInput
+    saved_items?: SavedItemUncheckedUpdateManyWithoutOrganizationNestedInput
     comments?: CommentUncheckedUpdateManyWithoutOrganizationNestedInput
     tasks?: TaskUncheckedUpdateManyWithoutOrganizationNestedInput
     bid_analyses?: BidAnalysisUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -108661,6 +110851,7 @@ export namespace Prisma {
     awards?: AwardUpdateManyWithoutOpportunityNestedInput
     contracts?: ContractUpdateManyWithoutOpportunityNestedInput
     trackings?: OpportunityTrackingUpdateManyWithoutOpportunityNestedInput
+    saves?: SavedItemUpdateManyWithoutOpportunityNestedInput
     analyses?: OpportunityAnalysisUpdateManyWithoutOpportunityNestedInput
     bid_analyses?: BidAnalysisUpdateManyWithoutOpportunityNestedInput
     price_analyses?: PriceAnalysisUpdateManyWithoutOpportunityNestedInput
@@ -108724,6 +110915,7 @@ export namespace Prisma {
     awards?: AwardUncheckedUpdateManyWithoutOpportunityNestedInput
     contracts?: ContractUncheckedUpdateManyWithoutOpportunityNestedInput
     trackings?: OpportunityTrackingUncheckedUpdateManyWithoutOpportunityNestedInput
+    saves?: SavedItemUncheckedUpdateManyWithoutOpportunityNestedInput
     analyses?: OpportunityAnalysisUncheckedUpdateManyWithoutOpportunityNestedInput
     bid_analyses?: BidAnalysisUncheckedUpdateManyWithoutOpportunityNestedInput
     price_analyses?: PriceAnalysisUncheckedUpdateManyWithoutOpportunityNestedInput
@@ -108763,6 +110955,7 @@ export namespace Prisma {
     projects?: ProjectCreateNestedManyWithoutOrganizationInput
     saved_searches?: SavedSearchCreateNestedManyWithoutOrganizationInput
     matches?: OpportunityMatchCreateNestedManyWithoutOrganizationInput
+    saved_items?: SavedItemCreateNestedManyWithoutOrganizationInput
     comments?: CommentCreateNestedManyWithoutOrganizationInput
     tasks?: TaskCreateNestedManyWithoutOrganizationInput
     bid_analyses?: BidAnalysisCreateNestedManyWithoutOrganizationInput
@@ -108808,6 +111001,7 @@ export namespace Prisma {
     projects?: ProjectUncheckedCreateNestedManyWithoutOrganizationInput
     saved_searches?: SavedSearchUncheckedCreateNestedManyWithoutOrganizationInput
     matches?: OpportunityMatchUncheckedCreateNestedManyWithoutOrganizationInput
+    saved_items?: SavedItemUncheckedCreateNestedManyWithoutOrganizationInput
     comments?: CommentUncheckedCreateNestedManyWithoutOrganizationInput
     tasks?: TaskUncheckedCreateNestedManyWithoutOrganizationInput
     bid_analyses?: BidAnalysisUncheckedCreateNestedManyWithoutOrganizationInput
@@ -108882,6 +111076,7 @@ export namespace Prisma {
     awards?: AwardCreateNestedManyWithoutOpportunityInput
     contracts?: ContractCreateNestedManyWithoutOpportunityInput
     matches?: OpportunityMatchCreateNestedManyWithoutOpportunityInput
+    saves?: SavedItemCreateNestedManyWithoutOpportunityInput
     analyses?: OpportunityAnalysisCreateNestedManyWithoutOpportunityInput
     bid_analyses?: BidAnalysisCreateNestedManyWithoutOpportunityInput
     price_analyses?: PriceAnalysisCreateNestedManyWithoutOpportunityInput
@@ -108945,6 +111140,7 @@ export namespace Prisma {
     awards?: AwardUncheckedCreateNestedManyWithoutOpportunityInput
     contracts?: ContractUncheckedCreateNestedManyWithoutOpportunityInput
     matches?: OpportunityMatchUncheckedCreateNestedManyWithoutOpportunityInput
+    saves?: SavedItemUncheckedCreateNestedManyWithoutOpportunityInput
     analyses?: OpportunityAnalysisUncheckedCreateNestedManyWithoutOpportunityInput
     bid_analyses?: BidAnalysisUncheckedCreateNestedManyWithoutOpportunityInput
     price_analyses?: PriceAnalysisUncheckedCreateNestedManyWithoutOpportunityInput
@@ -108957,77 +111153,6 @@ export namespace Prisma {
   export type OpportunityCreateOrConnectWithoutTrackingsInput = {
     where: OpportunityWhereUniqueInput
     create: XOR<OpportunityCreateWithoutTrackingsInput, OpportunityUncheckedCreateWithoutTrackingsInput>
-  }
-
-  export type ConsultationCreateWithoutTrackingsInput = {
-    id?: string
-    country_code?: string
-    source_code: string
-    source_record_id: string
-    reference_number?: string | null
-    title: string
-    normalized_title: string
-    description?: string | null
-    status?: $Enums.ConsultationStatus
-    authority_name?: string | null
-    published_at?: Date | string | null
-    comment_deadline?: Date | string | null
-    cpv_codes?: ConsultationCreatecpv_codesInput | string[]
-    estimated_value?: number | null
-    consultation_type?: string | null
-    official_url?: string | null
-    retrieved_at?: Date | string
-    source_updated_at?: Date | string | null
-    content_hash: string
-    comments_synced_at?: Date | string | null
-    comment_count?: number
-    summary_lock_until?: Date | string | null
-    created_at?: Date | string
-    updated_at?: Date | string
-    authority?: AuthorityCreateNestedOneWithoutConsultationsInput
-    opportunity?: OpportunityCreateNestedOneWithoutConsultationsInput
-    source_records?: SourceRecordCreateNestedManyWithoutConsultationInput
-    documents?: ProcurementDocumentCreateNestedManyWithoutConsultationInput
-    comments?: ConsultationCommentCreateNestedManyWithoutConsultationInput
-    comment_summaries?: ConsultationCommentSummaryCreateNestedManyWithoutConsultationInput
-  }
-
-  export type ConsultationUncheckedCreateWithoutTrackingsInput = {
-    id?: string
-    country_code?: string
-    source_code: string
-    source_record_id: string
-    reference_number?: string | null
-    title: string
-    normalized_title: string
-    description?: string | null
-    status?: $Enums.ConsultationStatus
-    authority_id?: string | null
-    authority_name?: string | null
-    published_at?: Date | string | null
-    comment_deadline?: Date | string | null
-    cpv_codes?: ConsultationCreatecpv_codesInput | string[]
-    estimated_value?: number | null
-    consultation_type?: string | null
-    official_url?: string | null
-    opportunity_id?: string | null
-    retrieved_at?: Date | string
-    source_updated_at?: Date | string | null
-    content_hash: string
-    comments_synced_at?: Date | string | null
-    comment_count?: number
-    summary_lock_until?: Date | string | null
-    created_at?: Date | string
-    updated_at?: Date | string
-    source_records?: SourceRecordUncheckedCreateNestedManyWithoutConsultationInput
-    documents?: ProcurementDocumentUncheckedCreateNestedManyWithoutConsultationInput
-    comments?: ConsultationCommentUncheckedCreateNestedManyWithoutConsultationInput
-    comment_summaries?: ConsultationCommentSummaryUncheckedCreateNestedManyWithoutConsultationInput
-  }
-
-  export type ConsultationCreateOrConnectWithoutTrackingsInput = {
-    where: ConsultationWhereUniqueInput
-    create: XOR<ConsultationCreateWithoutTrackingsInput, ConsultationUncheckedCreateWithoutTrackingsInput>
   }
 
   export type UserCreateWithoutAssigned_trackingsInput = {
@@ -109138,6 +111263,7 @@ export namespace Prisma {
     projects?: ProjectUpdateManyWithoutOrganizationNestedInput
     saved_searches?: SavedSearchUpdateManyWithoutOrganizationNestedInput
     matches?: OpportunityMatchUpdateManyWithoutOrganizationNestedInput
+    saved_items?: SavedItemUpdateManyWithoutOrganizationNestedInput
     comments?: CommentUpdateManyWithoutOrganizationNestedInput
     tasks?: TaskUpdateManyWithoutOrganizationNestedInput
     bid_analyses?: BidAnalysisUpdateManyWithoutOrganizationNestedInput
@@ -109183,6 +111309,7 @@ export namespace Prisma {
     projects?: ProjectUncheckedUpdateManyWithoutOrganizationNestedInput
     saved_searches?: SavedSearchUncheckedUpdateManyWithoutOrganizationNestedInput
     matches?: OpportunityMatchUncheckedUpdateManyWithoutOrganizationNestedInput
+    saved_items?: SavedItemUncheckedUpdateManyWithoutOrganizationNestedInput
     comments?: CommentUncheckedUpdateManyWithoutOrganizationNestedInput
     tasks?: TaskUncheckedUpdateManyWithoutOrganizationNestedInput
     bid_analyses?: BidAnalysisUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -109263,6 +111390,7 @@ export namespace Prisma {
     awards?: AwardUpdateManyWithoutOpportunityNestedInput
     contracts?: ContractUpdateManyWithoutOpportunityNestedInput
     matches?: OpportunityMatchUpdateManyWithoutOpportunityNestedInput
+    saves?: SavedItemUpdateManyWithoutOpportunityNestedInput
     analyses?: OpportunityAnalysisUpdateManyWithoutOpportunityNestedInput
     bid_analyses?: BidAnalysisUpdateManyWithoutOpportunityNestedInput
     price_analyses?: PriceAnalysisUpdateManyWithoutOpportunityNestedInput
@@ -109326,6 +111454,7 @@ export namespace Prisma {
     awards?: AwardUncheckedUpdateManyWithoutOpportunityNestedInput
     contracts?: ContractUncheckedUpdateManyWithoutOpportunityNestedInput
     matches?: OpportunityMatchUncheckedUpdateManyWithoutOpportunityNestedInput
+    saves?: SavedItemUncheckedUpdateManyWithoutOpportunityNestedInput
     analyses?: OpportunityAnalysisUncheckedUpdateManyWithoutOpportunityNestedInput
     bid_analyses?: BidAnalysisUncheckedUpdateManyWithoutOpportunityNestedInput
     price_analyses?: PriceAnalysisUncheckedUpdateManyWithoutOpportunityNestedInput
@@ -109333,83 +111462,6 @@ export namespace Prisma {
     comments?: CommentUncheckedUpdateManyWithoutOpportunityNestedInput
     tasks?: TaskUncheckedUpdateManyWithoutOpportunityNestedInput
     notifications?: NotificationUncheckedUpdateManyWithoutOpportunityNestedInput
-  }
-
-  export type ConsultationUpsertWithoutTrackingsInput = {
-    update: XOR<ConsultationUpdateWithoutTrackingsInput, ConsultationUncheckedUpdateWithoutTrackingsInput>
-    create: XOR<ConsultationCreateWithoutTrackingsInput, ConsultationUncheckedCreateWithoutTrackingsInput>
-    where?: ConsultationWhereInput
-  }
-
-  export type ConsultationUpdateToOneWithWhereWithoutTrackingsInput = {
-    where?: ConsultationWhereInput
-    data: XOR<ConsultationUpdateWithoutTrackingsInput, ConsultationUncheckedUpdateWithoutTrackingsInput>
-  }
-
-  export type ConsultationUpdateWithoutTrackingsInput = {
-    id?: StringFieldUpdateOperationsInput | string
-    country_code?: StringFieldUpdateOperationsInput | string
-    source_code?: StringFieldUpdateOperationsInput | string
-    source_record_id?: StringFieldUpdateOperationsInput | string
-    reference_number?: NullableStringFieldUpdateOperationsInput | string | null
-    title?: StringFieldUpdateOperationsInput | string
-    normalized_title?: StringFieldUpdateOperationsInput | string
-    description?: NullableStringFieldUpdateOperationsInput | string | null
-    status?: EnumConsultationStatusFieldUpdateOperationsInput | $Enums.ConsultationStatus
-    authority_name?: NullableStringFieldUpdateOperationsInput | string | null
-    published_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    comment_deadline?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    cpv_codes?: ConsultationUpdatecpv_codesInput | string[]
-    estimated_value?: NullableFloatFieldUpdateOperationsInput | number | null
-    consultation_type?: NullableStringFieldUpdateOperationsInput | string | null
-    official_url?: NullableStringFieldUpdateOperationsInput | string | null
-    retrieved_at?: DateTimeFieldUpdateOperationsInput | Date | string
-    source_updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    content_hash?: StringFieldUpdateOperationsInput | string
-    comments_synced_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    comment_count?: IntFieldUpdateOperationsInput | number
-    summary_lock_until?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
-    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
-    authority?: AuthorityUpdateOneWithoutConsultationsNestedInput
-    opportunity?: OpportunityUpdateOneWithoutConsultationsNestedInput
-    source_records?: SourceRecordUpdateManyWithoutConsultationNestedInput
-    documents?: ProcurementDocumentUpdateManyWithoutConsultationNestedInput
-    comments?: ConsultationCommentUpdateManyWithoutConsultationNestedInput
-    comment_summaries?: ConsultationCommentSummaryUpdateManyWithoutConsultationNestedInput
-  }
-
-  export type ConsultationUncheckedUpdateWithoutTrackingsInput = {
-    id?: StringFieldUpdateOperationsInput | string
-    country_code?: StringFieldUpdateOperationsInput | string
-    source_code?: StringFieldUpdateOperationsInput | string
-    source_record_id?: StringFieldUpdateOperationsInput | string
-    reference_number?: NullableStringFieldUpdateOperationsInput | string | null
-    title?: StringFieldUpdateOperationsInput | string
-    normalized_title?: StringFieldUpdateOperationsInput | string
-    description?: NullableStringFieldUpdateOperationsInput | string | null
-    status?: EnumConsultationStatusFieldUpdateOperationsInput | $Enums.ConsultationStatus
-    authority_id?: NullableStringFieldUpdateOperationsInput | string | null
-    authority_name?: NullableStringFieldUpdateOperationsInput | string | null
-    published_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    comment_deadline?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    cpv_codes?: ConsultationUpdatecpv_codesInput | string[]
-    estimated_value?: NullableFloatFieldUpdateOperationsInput | number | null
-    consultation_type?: NullableStringFieldUpdateOperationsInput | string | null
-    official_url?: NullableStringFieldUpdateOperationsInput | string | null
-    opportunity_id?: NullableStringFieldUpdateOperationsInput | string | null
-    retrieved_at?: DateTimeFieldUpdateOperationsInput | Date | string
-    source_updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    content_hash?: StringFieldUpdateOperationsInput | string
-    comments_synced_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    comment_count?: IntFieldUpdateOperationsInput | number
-    summary_lock_until?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
-    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
-    source_records?: SourceRecordUncheckedUpdateManyWithoutConsultationNestedInput
-    documents?: ProcurementDocumentUncheckedUpdateManyWithoutConsultationNestedInput
-    comments?: ConsultationCommentUncheckedUpdateManyWithoutConsultationNestedInput
-    comment_summaries?: ConsultationCommentSummaryUncheckedUpdateManyWithoutConsultationNestedInput
   }
 
   export type UserUpsertWithoutAssigned_trackingsInput = {
@@ -109485,6 +111537,918 @@ export namespace Prisma {
     price_analyses?: PriceAnalysisUncheckedUpdateManyWithoutCreated_byNestedInput
   }
 
+  export type OrganizationCreateWithoutSaved_itemsInput = {
+    id?: string
+    name: string
+    slug: string
+    description?: string | null
+    country_code?: string
+    vat_number?: string | null
+    website?: string | null
+    industries?: OrganizationCreateindustriesInput | string[]
+    services?: OrganizationCreateservicesInput | string[]
+    products?: OrganizationCreateproductsInput | string[]
+    geographic_coverage?: OrganizationCreategeographic_coverageInput | string[]
+    cpv_codes?: OrganizationCreatecpv_codesInput | string[]
+    keywords?: OrganizationCreatekeywordsInput | string[]
+    capabilities?: OrganizationCreatecapabilitiesInput | string[]
+    certifications?: OrganizationCreatecertificationsInput | string[]
+    previous_projects?: JsonNullValueInput | InputJsonValue
+    employees_count?: number | null
+    team_description?: string | null
+    annual_turnover?: number | null
+    relevant_experience?: string | null
+    ai_monthly_budget?: number | null
+    ai_monthly_call_limit?: number | null
+    created_at?: Date | string
+    updated_at?: Date | string
+    memberships?: MembershipCreateNestedManyWithoutOrganizationInput
+    invitations?: InvitationCreateNestedManyWithoutOrganizationInput
+    projects?: ProjectCreateNestedManyWithoutOrganizationInput
+    saved_searches?: SavedSearchCreateNestedManyWithoutOrganizationInput
+    matches?: OpportunityMatchCreateNestedManyWithoutOrganizationInput
+    trackings?: OpportunityTrackingCreateNestedManyWithoutOrganizationInput
+    comments?: CommentCreateNestedManyWithoutOrganizationInput
+    tasks?: TaskCreateNestedManyWithoutOrganizationInput
+    bid_analyses?: BidAnalysisCreateNestedManyWithoutOrganizationInput
+    price_analyses?: PriceAnalysisCreateNestedManyWithoutOrganizationInput
+    proposals?: ProposalCreateNestedManyWithoutOrganizationInput
+    notifications?: NotificationCreateNestedManyWithoutOrganizationInput
+    notification_rules?: NotificationRuleCreateNestedManyWithoutOrganizationInput
+    conversations?: AiConversationCreateNestedManyWithoutOrganizationInput
+    audit_logs?: AuditLogCreateNestedManyWithoutOrganizationInput
+    ai_usage?: AiUsageLogCreateNestedManyWithoutOrganizationInput
+    uploads?: DocumentCreateNestedManyWithoutOrganizationInput
+    search_logs?: SearchLogCreateNestedManyWithoutOrganizationInput
+    mcp_trusted_issuer?: McpTrustedIssuerCreateNestedOneWithoutOrganizationInput
+  }
+
+  export type OrganizationUncheckedCreateWithoutSaved_itemsInput = {
+    id?: string
+    name: string
+    slug: string
+    description?: string | null
+    country_code?: string
+    vat_number?: string | null
+    website?: string | null
+    industries?: OrganizationCreateindustriesInput | string[]
+    services?: OrganizationCreateservicesInput | string[]
+    products?: OrganizationCreateproductsInput | string[]
+    geographic_coverage?: OrganizationCreategeographic_coverageInput | string[]
+    cpv_codes?: OrganizationCreatecpv_codesInput | string[]
+    keywords?: OrganizationCreatekeywordsInput | string[]
+    capabilities?: OrganizationCreatecapabilitiesInput | string[]
+    certifications?: OrganizationCreatecertificationsInput | string[]
+    previous_projects?: JsonNullValueInput | InputJsonValue
+    employees_count?: number | null
+    team_description?: string | null
+    annual_turnover?: number | null
+    relevant_experience?: string | null
+    ai_monthly_budget?: number | null
+    ai_monthly_call_limit?: number | null
+    created_at?: Date | string
+    updated_at?: Date | string
+    memberships?: MembershipUncheckedCreateNestedManyWithoutOrganizationInput
+    invitations?: InvitationUncheckedCreateNestedManyWithoutOrganizationInput
+    projects?: ProjectUncheckedCreateNestedManyWithoutOrganizationInput
+    saved_searches?: SavedSearchUncheckedCreateNestedManyWithoutOrganizationInput
+    matches?: OpportunityMatchUncheckedCreateNestedManyWithoutOrganizationInput
+    trackings?: OpportunityTrackingUncheckedCreateNestedManyWithoutOrganizationInput
+    comments?: CommentUncheckedCreateNestedManyWithoutOrganizationInput
+    tasks?: TaskUncheckedCreateNestedManyWithoutOrganizationInput
+    bid_analyses?: BidAnalysisUncheckedCreateNestedManyWithoutOrganizationInput
+    price_analyses?: PriceAnalysisUncheckedCreateNestedManyWithoutOrganizationInput
+    proposals?: ProposalUncheckedCreateNestedManyWithoutOrganizationInput
+    notifications?: NotificationUncheckedCreateNestedManyWithoutOrganizationInput
+    notification_rules?: NotificationRuleUncheckedCreateNestedManyWithoutOrganizationInput
+    conversations?: AiConversationUncheckedCreateNestedManyWithoutOrganizationInput
+    audit_logs?: AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
+    ai_usage?: AiUsageLogUncheckedCreateNestedManyWithoutOrganizationInput
+    uploads?: DocumentUncheckedCreateNestedManyWithoutOrganizationInput
+    search_logs?: SearchLogUncheckedCreateNestedManyWithoutOrganizationInput
+    mcp_trusted_issuer?: McpTrustedIssuerUncheckedCreateNestedOneWithoutOrganizationInput
+  }
+
+  export type OrganizationCreateOrConnectWithoutSaved_itemsInput = {
+    where: OrganizationWhereUniqueInput
+    create: XOR<OrganizationCreateWithoutSaved_itemsInput, OrganizationUncheckedCreateWithoutSaved_itemsInput>
+  }
+
+  export type OpportunityCreateWithoutSavesInput = {
+    id?: string
+    country_code?: string
+    title: string
+    normalized_title: string
+    description?: string | null
+    status?: $Enums.ProcurementStatus
+    stage?: $Enums.ProcurementStage
+    procedure_type?: $Enums.ProcedureType
+    procedure_type_raw?: string | null
+    contract_type?: $Enums.ContractType
+    contract_type_raw?: string | null
+    notice_type?: string | null
+    legal_context?: string | null
+    award_criteria?: string | null
+    reference_number?: string | null
+    procedure_number?: string | null
+    platform?: string | null
+    estimated_value?: number | null
+    estimated_value_with_vat?: number | null
+    currency?: string
+    award_value?: number | null
+    published_at?: Date | string | null
+    submission_deadline?: Date | string | null
+    award_date?: Date | string | null
+    contract_date?: Date | string | null
+    cancelled_at?: Date | string | null
+    nuts_code?: string | null
+    region_code?: string | null
+    city?: string | null
+    cpv_codes?: OpportunityCreatecpv_codesInput | string[]
+    main_cpv?: string | null
+    duration_value?: number | null
+    duration_unit?: string | null
+    requires_espd?: boolean | null
+    official_url?: string | null
+    primary_source_code: string
+    source_record_id: string
+    retrieved_at?: Date | string
+    source_updated_at?: Date | string | null
+    content_hash: string
+    data_version?: number
+    related_references?: OpportunityCreaterelated_referencesInput | string[]
+    embedding?: OpportunityCreateembeddingInput | number[]
+    embedding_hash?: string | null
+    created_at?: Date | string
+    updated_at?: Date | string
+    authority?: AuthorityCreateNestedOneWithoutOpportunitiesInput
+    source_records?: SourceRecordCreateNestedManyWithoutOpportunityInput
+    documents?: ProcurementDocumentCreateNestedManyWithoutOpportunityInput
+    consultations?: ConsultationCreateNestedManyWithoutOpportunityInput
+    awards?: AwardCreateNestedManyWithoutOpportunityInput
+    contracts?: ContractCreateNestedManyWithoutOpportunityInput
+    matches?: OpportunityMatchCreateNestedManyWithoutOpportunityInput
+    trackings?: OpportunityTrackingCreateNestedManyWithoutOpportunityInput
+    analyses?: OpportunityAnalysisCreateNestedManyWithoutOpportunityInput
+    bid_analyses?: BidAnalysisCreateNestedManyWithoutOpportunityInput
+    price_analyses?: PriceAnalysisCreateNestedManyWithoutOpportunityInput
+    proposals?: ProposalCreateNestedManyWithoutOpportunityInput
+    comments?: CommentCreateNestedManyWithoutOpportunityInput
+    tasks?: TaskCreateNestedManyWithoutOpportunityInput
+    notifications?: NotificationCreateNestedManyWithoutOpportunityInput
+  }
+
+  export type OpportunityUncheckedCreateWithoutSavesInput = {
+    id?: string
+    country_code?: string
+    title: string
+    normalized_title: string
+    description?: string | null
+    status?: $Enums.ProcurementStatus
+    stage?: $Enums.ProcurementStage
+    procedure_type?: $Enums.ProcedureType
+    procedure_type_raw?: string | null
+    contract_type?: $Enums.ContractType
+    contract_type_raw?: string | null
+    notice_type?: string | null
+    legal_context?: string | null
+    award_criteria?: string | null
+    authority_id?: string | null
+    reference_number?: string | null
+    procedure_number?: string | null
+    platform?: string | null
+    estimated_value?: number | null
+    estimated_value_with_vat?: number | null
+    currency?: string
+    award_value?: number | null
+    published_at?: Date | string | null
+    submission_deadline?: Date | string | null
+    award_date?: Date | string | null
+    contract_date?: Date | string | null
+    cancelled_at?: Date | string | null
+    nuts_code?: string | null
+    region_code?: string | null
+    city?: string | null
+    cpv_codes?: OpportunityCreatecpv_codesInput | string[]
+    main_cpv?: string | null
+    duration_value?: number | null
+    duration_unit?: string | null
+    requires_espd?: boolean | null
+    official_url?: string | null
+    primary_source_code: string
+    source_record_id: string
+    retrieved_at?: Date | string
+    source_updated_at?: Date | string | null
+    content_hash: string
+    data_version?: number
+    related_references?: OpportunityCreaterelated_referencesInput | string[]
+    embedding?: OpportunityCreateembeddingInput | number[]
+    embedding_hash?: string | null
+    created_at?: Date | string
+    updated_at?: Date | string
+    source_records?: SourceRecordUncheckedCreateNestedManyWithoutOpportunityInput
+    documents?: ProcurementDocumentUncheckedCreateNestedManyWithoutOpportunityInput
+    consultations?: ConsultationUncheckedCreateNestedManyWithoutOpportunityInput
+    awards?: AwardUncheckedCreateNestedManyWithoutOpportunityInput
+    contracts?: ContractUncheckedCreateNestedManyWithoutOpportunityInput
+    matches?: OpportunityMatchUncheckedCreateNestedManyWithoutOpportunityInput
+    trackings?: OpportunityTrackingUncheckedCreateNestedManyWithoutOpportunityInput
+    analyses?: OpportunityAnalysisUncheckedCreateNestedManyWithoutOpportunityInput
+    bid_analyses?: BidAnalysisUncheckedCreateNestedManyWithoutOpportunityInput
+    price_analyses?: PriceAnalysisUncheckedCreateNestedManyWithoutOpportunityInput
+    proposals?: ProposalUncheckedCreateNestedManyWithoutOpportunityInput
+    comments?: CommentUncheckedCreateNestedManyWithoutOpportunityInput
+    tasks?: TaskUncheckedCreateNestedManyWithoutOpportunityInput
+    notifications?: NotificationUncheckedCreateNestedManyWithoutOpportunityInput
+  }
+
+  export type OpportunityCreateOrConnectWithoutSavesInput = {
+    where: OpportunityWhereUniqueInput
+    create: XOR<OpportunityCreateWithoutSavesInput, OpportunityUncheckedCreateWithoutSavesInput>
+  }
+
+  export type ConsultationCreateWithoutSavesInput = {
+    id?: string
+    country_code?: string
+    source_code: string
+    source_record_id: string
+    reference_number?: string | null
+    title: string
+    normalized_title: string
+    description?: string | null
+    status?: $Enums.ConsultationStatus
+    authority_name?: string | null
+    published_at?: Date | string | null
+    comment_deadline?: Date | string | null
+    cpv_codes?: ConsultationCreatecpv_codesInput | string[]
+    estimated_value?: number | null
+    consultation_type?: string | null
+    official_url?: string | null
+    retrieved_at?: Date | string
+    source_updated_at?: Date | string | null
+    content_hash: string
+    comments_synced_at?: Date | string | null
+    comment_count?: number
+    summary_lock_until?: Date | string | null
+    created_at?: Date | string
+    updated_at?: Date | string
+    authority?: AuthorityCreateNestedOneWithoutConsultationsInput
+    opportunity?: OpportunityCreateNestedOneWithoutConsultationsInput
+    source_records?: SourceRecordCreateNestedManyWithoutConsultationInput
+    documents?: ProcurementDocumentCreateNestedManyWithoutConsultationInput
+    comments?: ConsultationCommentCreateNestedManyWithoutConsultationInput
+    comment_summaries?: ConsultationCommentSummaryCreateNestedManyWithoutConsultationInput
+  }
+
+  export type ConsultationUncheckedCreateWithoutSavesInput = {
+    id?: string
+    country_code?: string
+    source_code: string
+    source_record_id: string
+    reference_number?: string | null
+    title: string
+    normalized_title: string
+    description?: string | null
+    status?: $Enums.ConsultationStatus
+    authority_id?: string | null
+    authority_name?: string | null
+    published_at?: Date | string | null
+    comment_deadline?: Date | string | null
+    cpv_codes?: ConsultationCreatecpv_codesInput | string[]
+    estimated_value?: number | null
+    consultation_type?: string | null
+    official_url?: string | null
+    opportunity_id?: string | null
+    retrieved_at?: Date | string
+    source_updated_at?: Date | string | null
+    content_hash: string
+    comments_synced_at?: Date | string | null
+    comment_count?: number
+    summary_lock_until?: Date | string | null
+    created_at?: Date | string
+    updated_at?: Date | string
+    source_records?: SourceRecordUncheckedCreateNestedManyWithoutConsultationInput
+    documents?: ProcurementDocumentUncheckedCreateNestedManyWithoutConsultationInput
+    comments?: ConsultationCommentUncheckedCreateNestedManyWithoutConsultationInput
+    comment_summaries?: ConsultationCommentSummaryUncheckedCreateNestedManyWithoutConsultationInput
+  }
+
+  export type ConsultationCreateOrConnectWithoutSavesInput = {
+    where: ConsultationWhereUniqueInput
+    create: XOR<ConsultationCreateWithoutSavesInput, ConsultationUncheckedCreateWithoutSavesInput>
+  }
+
+  export type AwardCreateWithoutSavesInput = {
+    id?: string
+    country_code?: string
+    source_code: string
+    reference_number: string
+    title: string
+    normalized_title: string
+    procedure_type?: $Enums.ProcedureType
+    contract_type?: $Enums.ContractType
+    award_value?: number | null
+    award_value_with_vat?: number | null
+    budget?: number | null
+    award_date?: Date | string | null
+    cpv_codes?: AwardCreatecpv_codesInput | string[]
+    nuts_code?: string | null
+    region_code?: string | null
+    cancelled?: boolean
+    official_url?: string | null
+    document_url?: string | null
+    related_references?: AwardCreaterelated_referencesInput | string[]
+    retrieved_at?: Date | string
+    content_hash: string
+    created_at?: Date | string
+    updated_at?: Date | string
+    authority?: AuthorityCreateNestedOneWithoutAwardsInput
+    opportunity?: OpportunityCreateNestedOneWithoutAwardsInput
+    suppliers?: AwardSupplierCreateNestedManyWithoutAwardInput
+    source_records?: SourceRecordCreateNestedManyWithoutAwardInput
+  }
+
+  export type AwardUncheckedCreateWithoutSavesInput = {
+    id?: string
+    country_code?: string
+    source_code: string
+    reference_number: string
+    title: string
+    normalized_title: string
+    authority_id?: string | null
+    opportunity_id?: string | null
+    procedure_type?: $Enums.ProcedureType
+    contract_type?: $Enums.ContractType
+    award_value?: number | null
+    award_value_with_vat?: number | null
+    budget?: number | null
+    award_date?: Date | string | null
+    cpv_codes?: AwardCreatecpv_codesInput | string[]
+    nuts_code?: string | null
+    region_code?: string | null
+    cancelled?: boolean
+    official_url?: string | null
+    document_url?: string | null
+    related_references?: AwardCreaterelated_referencesInput | string[]
+    retrieved_at?: Date | string
+    content_hash: string
+    created_at?: Date | string
+    updated_at?: Date | string
+    suppliers?: AwardSupplierUncheckedCreateNestedManyWithoutAwardInput
+    source_records?: SourceRecordUncheckedCreateNestedManyWithoutAwardInput
+  }
+
+  export type AwardCreateOrConnectWithoutSavesInput = {
+    where: AwardWhereUniqueInput
+    create: XOR<AwardCreateWithoutSavesInput, AwardUncheckedCreateWithoutSavesInput>
+  }
+
+  export type ContractCreateWithoutSavesInput = {
+    id?: string
+    country_code?: string
+    source_code: string
+    reference_number: string
+    title: string
+    normalized_title: string
+    procedure_type?: $Enums.ProcedureType
+    contract_type?: $Enums.ContractType
+    contract_number?: string | null
+    contract_value?: number | null
+    contract_value_with_vat?: number | null
+    estimated_value?: number | null
+    signed_date?: Date | string | null
+    start_date?: Date | string | null
+    end_date?: Date | string | null
+    bids_submitted?: number | null
+    cpv_codes?: ContractCreatecpv_codesInput | string[]
+    nuts_code?: string | null
+    region_code?: string | null
+    cancelled?: boolean
+    notice_reference?: string | null
+    official_url?: string | null
+    related_references?: ContractCreaterelated_referencesInput | string[]
+    retrieved_at?: Date | string
+    content_hash: string
+    created_at?: Date | string
+    updated_at?: Date | string
+    authority?: AuthorityCreateNestedOneWithoutContractsInput
+    opportunity?: OpportunityCreateNestedOneWithoutContractsInput
+    suppliers?: ContractSupplierCreateNestedManyWithoutContractInput
+    payments?: PaymentCreateNestedManyWithoutContractInput
+    source_records?: SourceRecordCreateNestedManyWithoutContractInput
+  }
+
+  export type ContractUncheckedCreateWithoutSavesInput = {
+    id?: string
+    country_code?: string
+    source_code: string
+    reference_number: string
+    title: string
+    normalized_title: string
+    authority_id?: string | null
+    opportunity_id?: string | null
+    procedure_type?: $Enums.ProcedureType
+    contract_type?: $Enums.ContractType
+    contract_number?: string | null
+    contract_value?: number | null
+    contract_value_with_vat?: number | null
+    estimated_value?: number | null
+    signed_date?: Date | string | null
+    start_date?: Date | string | null
+    end_date?: Date | string | null
+    bids_submitted?: number | null
+    cpv_codes?: ContractCreatecpv_codesInput | string[]
+    nuts_code?: string | null
+    region_code?: string | null
+    cancelled?: boolean
+    notice_reference?: string | null
+    official_url?: string | null
+    related_references?: ContractCreaterelated_referencesInput | string[]
+    retrieved_at?: Date | string
+    content_hash: string
+    created_at?: Date | string
+    updated_at?: Date | string
+    suppliers?: ContractSupplierUncheckedCreateNestedManyWithoutContractInput
+    payments?: PaymentUncheckedCreateNestedManyWithoutContractInput
+    source_records?: SourceRecordUncheckedCreateNestedManyWithoutContractInput
+  }
+
+  export type ContractCreateOrConnectWithoutSavesInput = {
+    where: ContractWhereUniqueInput
+    create: XOR<ContractCreateWithoutSavesInput, ContractUncheckedCreateWithoutSavesInput>
+  }
+
+  export type OrganizationUpsertWithoutSaved_itemsInput = {
+    update: XOR<OrganizationUpdateWithoutSaved_itemsInput, OrganizationUncheckedUpdateWithoutSaved_itemsInput>
+    create: XOR<OrganizationCreateWithoutSaved_itemsInput, OrganizationUncheckedCreateWithoutSaved_itemsInput>
+    where?: OrganizationWhereInput
+  }
+
+  export type OrganizationUpdateToOneWithWhereWithoutSaved_itemsInput = {
+    where?: OrganizationWhereInput
+    data: XOR<OrganizationUpdateWithoutSaved_itemsInput, OrganizationUncheckedUpdateWithoutSaved_itemsInput>
+  }
+
+  export type OrganizationUpdateWithoutSaved_itemsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    slug?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    country_code?: StringFieldUpdateOperationsInput | string
+    vat_number?: NullableStringFieldUpdateOperationsInput | string | null
+    website?: NullableStringFieldUpdateOperationsInput | string | null
+    industries?: OrganizationUpdateindustriesInput | string[]
+    services?: OrganizationUpdateservicesInput | string[]
+    products?: OrganizationUpdateproductsInput | string[]
+    geographic_coverage?: OrganizationUpdategeographic_coverageInput | string[]
+    cpv_codes?: OrganizationUpdatecpv_codesInput | string[]
+    keywords?: OrganizationUpdatekeywordsInput | string[]
+    capabilities?: OrganizationUpdatecapabilitiesInput | string[]
+    certifications?: OrganizationUpdatecertificationsInput | string[]
+    previous_projects?: JsonNullValueInput | InputJsonValue
+    employees_count?: NullableIntFieldUpdateOperationsInput | number | null
+    team_description?: NullableStringFieldUpdateOperationsInput | string | null
+    annual_turnover?: NullableFloatFieldUpdateOperationsInput | number | null
+    relevant_experience?: NullableStringFieldUpdateOperationsInput | string | null
+    ai_monthly_budget?: NullableFloatFieldUpdateOperationsInput | number | null
+    ai_monthly_call_limit?: NullableIntFieldUpdateOperationsInput | number | null
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    memberships?: MembershipUpdateManyWithoutOrganizationNestedInput
+    invitations?: InvitationUpdateManyWithoutOrganizationNestedInput
+    projects?: ProjectUpdateManyWithoutOrganizationNestedInput
+    saved_searches?: SavedSearchUpdateManyWithoutOrganizationNestedInput
+    matches?: OpportunityMatchUpdateManyWithoutOrganizationNestedInput
+    trackings?: OpportunityTrackingUpdateManyWithoutOrganizationNestedInput
+    comments?: CommentUpdateManyWithoutOrganizationNestedInput
+    tasks?: TaskUpdateManyWithoutOrganizationNestedInput
+    bid_analyses?: BidAnalysisUpdateManyWithoutOrganizationNestedInput
+    price_analyses?: PriceAnalysisUpdateManyWithoutOrganizationNestedInput
+    proposals?: ProposalUpdateManyWithoutOrganizationNestedInput
+    notifications?: NotificationUpdateManyWithoutOrganizationNestedInput
+    notification_rules?: NotificationRuleUpdateManyWithoutOrganizationNestedInput
+    conversations?: AiConversationUpdateManyWithoutOrganizationNestedInput
+    audit_logs?: AuditLogUpdateManyWithoutOrganizationNestedInput
+    ai_usage?: AiUsageLogUpdateManyWithoutOrganizationNestedInput
+    uploads?: DocumentUpdateManyWithoutOrganizationNestedInput
+    search_logs?: SearchLogUpdateManyWithoutOrganizationNestedInput
+    mcp_trusted_issuer?: McpTrustedIssuerUpdateOneWithoutOrganizationNestedInput
+  }
+
+  export type OrganizationUncheckedUpdateWithoutSaved_itemsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    slug?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    country_code?: StringFieldUpdateOperationsInput | string
+    vat_number?: NullableStringFieldUpdateOperationsInput | string | null
+    website?: NullableStringFieldUpdateOperationsInput | string | null
+    industries?: OrganizationUpdateindustriesInput | string[]
+    services?: OrganizationUpdateservicesInput | string[]
+    products?: OrganizationUpdateproductsInput | string[]
+    geographic_coverage?: OrganizationUpdategeographic_coverageInput | string[]
+    cpv_codes?: OrganizationUpdatecpv_codesInput | string[]
+    keywords?: OrganizationUpdatekeywordsInput | string[]
+    capabilities?: OrganizationUpdatecapabilitiesInput | string[]
+    certifications?: OrganizationUpdatecertificationsInput | string[]
+    previous_projects?: JsonNullValueInput | InputJsonValue
+    employees_count?: NullableIntFieldUpdateOperationsInput | number | null
+    team_description?: NullableStringFieldUpdateOperationsInput | string | null
+    annual_turnover?: NullableFloatFieldUpdateOperationsInput | number | null
+    relevant_experience?: NullableStringFieldUpdateOperationsInput | string | null
+    ai_monthly_budget?: NullableFloatFieldUpdateOperationsInput | number | null
+    ai_monthly_call_limit?: NullableIntFieldUpdateOperationsInput | number | null
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    memberships?: MembershipUncheckedUpdateManyWithoutOrganizationNestedInput
+    invitations?: InvitationUncheckedUpdateManyWithoutOrganizationNestedInput
+    projects?: ProjectUncheckedUpdateManyWithoutOrganizationNestedInput
+    saved_searches?: SavedSearchUncheckedUpdateManyWithoutOrganizationNestedInput
+    matches?: OpportunityMatchUncheckedUpdateManyWithoutOrganizationNestedInput
+    trackings?: OpportunityTrackingUncheckedUpdateManyWithoutOrganizationNestedInput
+    comments?: CommentUncheckedUpdateManyWithoutOrganizationNestedInput
+    tasks?: TaskUncheckedUpdateManyWithoutOrganizationNestedInput
+    bid_analyses?: BidAnalysisUncheckedUpdateManyWithoutOrganizationNestedInput
+    price_analyses?: PriceAnalysisUncheckedUpdateManyWithoutOrganizationNestedInput
+    proposals?: ProposalUncheckedUpdateManyWithoutOrganizationNestedInput
+    notifications?: NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
+    notification_rules?: NotificationRuleUncheckedUpdateManyWithoutOrganizationNestedInput
+    conversations?: AiConversationUncheckedUpdateManyWithoutOrganizationNestedInput
+    audit_logs?: AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
+    ai_usage?: AiUsageLogUncheckedUpdateManyWithoutOrganizationNestedInput
+    uploads?: DocumentUncheckedUpdateManyWithoutOrganizationNestedInput
+    search_logs?: SearchLogUncheckedUpdateManyWithoutOrganizationNestedInput
+    mcp_trusted_issuer?: McpTrustedIssuerUncheckedUpdateOneWithoutOrganizationNestedInput
+  }
+
+  export type OpportunityUpsertWithoutSavesInput = {
+    update: XOR<OpportunityUpdateWithoutSavesInput, OpportunityUncheckedUpdateWithoutSavesInput>
+    create: XOR<OpportunityCreateWithoutSavesInput, OpportunityUncheckedCreateWithoutSavesInput>
+    where?: OpportunityWhereInput
+  }
+
+  export type OpportunityUpdateToOneWithWhereWithoutSavesInput = {
+    where?: OpportunityWhereInput
+    data: XOR<OpportunityUpdateWithoutSavesInput, OpportunityUncheckedUpdateWithoutSavesInput>
+  }
+
+  export type OpportunityUpdateWithoutSavesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    country_code?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    normalized_title?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: EnumProcurementStatusFieldUpdateOperationsInput | $Enums.ProcurementStatus
+    stage?: EnumProcurementStageFieldUpdateOperationsInput | $Enums.ProcurementStage
+    procedure_type?: EnumProcedureTypeFieldUpdateOperationsInput | $Enums.ProcedureType
+    procedure_type_raw?: NullableStringFieldUpdateOperationsInput | string | null
+    contract_type?: EnumContractTypeFieldUpdateOperationsInput | $Enums.ContractType
+    contract_type_raw?: NullableStringFieldUpdateOperationsInput | string | null
+    notice_type?: NullableStringFieldUpdateOperationsInput | string | null
+    legal_context?: NullableStringFieldUpdateOperationsInput | string | null
+    award_criteria?: NullableStringFieldUpdateOperationsInput | string | null
+    reference_number?: NullableStringFieldUpdateOperationsInput | string | null
+    procedure_number?: NullableStringFieldUpdateOperationsInput | string | null
+    platform?: NullableStringFieldUpdateOperationsInput | string | null
+    estimated_value?: NullableFloatFieldUpdateOperationsInput | number | null
+    estimated_value_with_vat?: NullableFloatFieldUpdateOperationsInput | number | null
+    currency?: StringFieldUpdateOperationsInput | string
+    award_value?: NullableFloatFieldUpdateOperationsInput | number | null
+    published_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    submission_deadline?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    award_date?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    contract_date?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    cancelled_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    nuts_code?: NullableStringFieldUpdateOperationsInput | string | null
+    region_code?: NullableStringFieldUpdateOperationsInput | string | null
+    city?: NullableStringFieldUpdateOperationsInput | string | null
+    cpv_codes?: OpportunityUpdatecpv_codesInput | string[]
+    main_cpv?: NullableStringFieldUpdateOperationsInput | string | null
+    duration_value?: NullableIntFieldUpdateOperationsInput | number | null
+    duration_unit?: NullableStringFieldUpdateOperationsInput | string | null
+    requires_espd?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    official_url?: NullableStringFieldUpdateOperationsInput | string | null
+    primary_source_code?: StringFieldUpdateOperationsInput | string
+    source_record_id?: StringFieldUpdateOperationsInput | string
+    retrieved_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    source_updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    content_hash?: StringFieldUpdateOperationsInput | string
+    data_version?: IntFieldUpdateOperationsInput | number
+    related_references?: OpportunityUpdaterelated_referencesInput | string[]
+    embedding?: OpportunityUpdateembeddingInput | number[]
+    embedding_hash?: NullableStringFieldUpdateOperationsInput | string | null
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    authority?: AuthorityUpdateOneWithoutOpportunitiesNestedInput
+    source_records?: SourceRecordUpdateManyWithoutOpportunityNestedInput
+    documents?: ProcurementDocumentUpdateManyWithoutOpportunityNestedInput
+    consultations?: ConsultationUpdateManyWithoutOpportunityNestedInput
+    awards?: AwardUpdateManyWithoutOpportunityNestedInput
+    contracts?: ContractUpdateManyWithoutOpportunityNestedInput
+    matches?: OpportunityMatchUpdateManyWithoutOpportunityNestedInput
+    trackings?: OpportunityTrackingUpdateManyWithoutOpportunityNestedInput
+    analyses?: OpportunityAnalysisUpdateManyWithoutOpportunityNestedInput
+    bid_analyses?: BidAnalysisUpdateManyWithoutOpportunityNestedInput
+    price_analyses?: PriceAnalysisUpdateManyWithoutOpportunityNestedInput
+    proposals?: ProposalUpdateManyWithoutOpportunityNestedInput
+    comments?: CommentUpdateManyWithoutOpportunityNestedInput
+    tasks?: TaskUpdateManyWithoutOpportunityNestedInput
+    notifications?: NotificationUpdateManyWithoutOpportunityNestedInput
+  }
+
+  export type OpportunityUncheckedUpdateWithoutSavesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    country_code?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    normalized_title?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: EnumProcurementStatusFieldUpdateOperationsInput | $Enums.ProcurementStatus
+    stage?: EnumProcurementStageFieldUpdateOperationsInput | $Enums.ProcurementStage
+    procedure_type?: EnumProcedureTypeFieldUpdateOperationsInput | $Enums.ProcedureType
+    procedure_type_raw?: NullableStringFieldUpdateOperationsInput | string | null
+    contract_type?: EnumContractTypeFieldUpdateOperationsInput | $Enums.ContractType
+    contract_type_raw?: NullableStringFieldUpdateOperationsInput | string | null
+    notice_type?: NullableStringFieldUpdateOperationsInput | string | null
+    legal_context?: NullableStringFieldUpdateOperationsInput | string | null
+    award_criteria?: NullableStringFieldUpdateOperationsInput | string | null
+    authority_id?: NullableStringFieldUpdateOperationsInput | string | null
+    reference_number?: NullableStringFieldUpdateOperationsInput | string | null
+    procedure_number?: NullableStringFieldUpdateOperationsInput | string | null
+    platform?: NullableStringFieldUpdateOperationsInput | string | null
+    estimated_value?: NullableFloatFieldUpdateOperationsInput | number | null
+    estimated_value_with_vat?: NullableFloatFieldUpdateOperationsInput | number | null
+    currency?: StringFieldUpdateOperationsInput | string
+    award_value?: NullableFloatFieldUpdateOperationsInput | number | null
+    published_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    submission_deadline?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    award_date?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    contract_date?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    cancelled_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    nuts_code?: NullableStringFieldUpdateOperationsInput | string | null
+    region_code?: NullableStringFieldUpdateOperationsInput | string | null
+    city?: NullableStringFieldUpdateOperationsInput | string | null
+    cpv_codes?: OpportunityUpdatecpv_codesInput | string[]
+    main_cpv?: NullableStringFieldUpdateOperationsInput | string | null
+    duration_value?: NullableIntFieldUpdateOperationsInput | number | null
+    duration_unit?: NullableStringFieldUpdateOperationsInput | string | null
+    requires_espd?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    official_url?: NullableStringFieldUpdateOperationsInput | string | null
+    primary_source_code?: StringFieldUpdateOperationsInput | string
+    source_record_id?: StringFieldUpdateOperationsInput | string
+    retrieved_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    source_updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    content_hash?: StringFieldUpdateOperationsInput | string
+    data_version?: IntFieldUpdateOperationsInput | number
+    related_references?: OpportunityUpdaterelated_referencesInput | string[]
+    embedding?: OpportunityUpdateembeddingInput | number[]
+    embedding_hash?: NullableStringFieldUpdateOperationsInput | string | null
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    source_records?: SourceRecordUncheckedUpdateManyWithoutOpportunityNestedInput
+    documents?: ProcurementDocumentUncheckedUpdateManyWithoutOpportunityNestedInput
+    consultations?: ConsultationUncheckedUpdateManyWithoutOpportunityNestedInput
+    awards?: AwardUncheckedUpdateManyWithoutOpportunityNestedInput
+    contracts?: ContractUncheckedUpdateManyWithoutOpportunityNestedInput
+    matches?: OpportunityMatchUncheckedUpdateManyWithoutOpportunityNestedInput
+    trackings?: OpportunityTrackingUncheckedUpdateManyWithoutOpportunityNestedInput
+    analyses?: OpportunityAnalysisUncheckedUpdateManyWithoutOpportunityNestedInput
+    bid_analyses?: BidAnalysisUncheckedUpdateManyWithoutOpportunityNestedInput
+    price_analyses?: PriceAnalysisUncheckedUpdateManyWithoutOpportunityNestedInput
+    proposals?: ProposalUncheckedUpdateManyWithoutOpportunityNestedInput
+    comments?: CommentUncheckedUpdateManyWithoutOpportunityNestedInput
+    tasks?: TaskUncheckedUpdateManyWithoutOpportunityNestedInput
+    notifications?: NotificationUncheckedUpdateManyWithoutOpportunityNestedInput
+  }
+
+  export type ConsultationUpsertWithoutSavesInput = {
+    update: XOR<ConsultationUpdateWithoutSavesInput, ConsultationUncheckedUpdateWithoutSavesInput>
+    create: XOR<ConsultationCreateWithoutSavesInput, ConsultationUncheckedCreateWithoutSavesInput>
+    where?: ConsultationWhereInput
+  }
+
+  export type ConsultationUpdateToOneWithWhereWithoutSavesInput = {
+    where?: ConsultationWhereInput
+    data: XOR<ConsultationUpdateWithoutSavesInput, ConsultationUncheckedUpdateWithoutSavesInput>
+  }
+
+  export type ConsultationUpdateWithoutSavesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    country_code?: StringFieldUpdateOperationsInput | string
+    source_code?: StringFieldUpdateOperationsInput | string
+    source_record_id?: StringFieldUpdateOperationsInput | string
+    reference_number?: NullableStringFieldUpdateOperationsInput | string | null
+    title?: StringFieldUpdateOperationsInput | string
+    normalized_title?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: EnumConsultationStatusFieldUpdateOperationsInput | $Enums.ConsultationStatus
+    authority_name?: NullableStringFieldUpdateOperationsInput | string | null
+    published_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    comment_deadline?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    cpv_codes?: ConsultationUpdatecpv_codesInput | string[]
+    estimated_value?: NullableFloatFieldUpdateOperationsInput | number | null
+    consultation_type?: NullableStringFieldUpdateOperationsInput | string | null
+    official_url?: NullableStringFieldUpdateOperationsInput | string | null
+    retrieved_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    source_updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    content_hash?: StringFieldUpdateOperationsInput | string
+    comments_synced_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    comment_count?: IntFieldUpdateOperationsInput | number
+    summary_lock_until?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    authority?: AuthorityUpdateOneWithoutConsultationsNestedInput
+    opportunity?: OpportunityUpdateOneWithoutConsultationsNestedInput
+    source_records?: SourceRecordUpdateManyWithoutConsultationNestedInput
+    documents?: ProcurementDocumentUpdateManyWithoutConsultationNestedInput
+    comments?: ConsultationCommentUpdateManyWithoutConsultationNestedInput
+    comment_summaries?: ConsultationCommentSummaryUpdateManyWithoutConsultationNestedInput
+  }
+
+  export type ConsultationUncheckedUpdateWithoutSavesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    country_code?: StringFieldUpdateOperationsInput | string
+    source_code?: StringFieldUpdateOperationsInput | string
+    source_record_id?: StringFieldUpdateOperationsInput | string
+    reference_number?: NullableStringFieldUpdateOperationsInput | string | null
+    title?: StringFieldUpdateOperationsInput | string
+    normalized_title?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: EnumConsultationStatusFieldUpdateOperationsInput | $Enums.ConsultationStatus
+    authority_id?: NullableStringFieldUpdateOperationsInput | string | null
+    authority_name?: NullableStringFieldUpdateOperationsInput | string | null
+    published_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    comment_deadline?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    cpv_codes?: ConsultationUpdatecpv_codesInput | string[]
+    estimated_value?: NullableFloatFieldUpdateOperationsInput | number | null
+    consultation_type?: NullableStringFieldUpdateOperationsInput | string | null
+    official_url?: NullableStringFieldUpdateOperationsInput | string | null
+    opportunity_id?: NullableStringFieldUpdateOperationsInput | string | null
+    retrieved_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    source_updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    content_hash?: StringFieldUpdateOperationsInput | string
+    comments_synced_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    comment_count?: IntFieldUpdateOperationsInput | number
+    summary_lock_until?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    source_records?: SourceRecordUncheckedUpdateManyWithoutConsultationNestedInput
+    documents?: ProcurementDocumentUncheckedUpdateManyWithoutConsultationNestedInput
+    comments?: ConsultationCommentUncheckedUpdateManyWithoutConsultationNestedInput
+    comment_summaries?: ConsultationCommentSummaryUncheckedUpdateManyWithoutConsultationNestedInput
+  }
+
+  export type AwardUpsertWithoutSavesInput = {
+    update: XOR<AwardUpdateWithoutSavesInput, AwardUncheckedUpdateWithoutSavesInput>
+    create: XOR<AwardCreateWithoutSavesInput, AwardUncheckedCreateWithoutSavesInput>
+    where?: AwardWhereInput
+  }
+
+  export type AwardUpdateToOneWithWhereWithoutSavesInput = {
+    where?: AwardWhereInput
+    data: XOR<AwardUpdateWithoutSavesInput, AwardUncheckedUpdateWithoutSavesInput>
+  }
+
+  export type AwardUpdateWithoutSavesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    country_code?: StringFieldUpdateOperationsInput | string
+    source_code?: StringFieldUpdateOperationsInput | string
+    reference_number?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    normalized_title?: StringFieldUpdateOperationsInput | string
+    procedure_type?: EnumProcedureTypeFieldUpdateOperationsInput | $Enums.ProcedureType
+    contract_type?: EnumContractTypeFieldUpdateOperationsInput | $Enums.ContractType
+    award_value?: NullableFloatFieldUpdateOperationsInput | number | null
+    award_value_with_vat?: NullableFloatFieldUpdateOperationsInput | number | null
+    budget?: NullableFloatFieldUpdateOperationsInput | number | null
+    award_date?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    cpv_codes?: AwardUpdatecpv_codesInput | string[]
+    nuts_code?: NullableStringFieldUpdateOperationsInput | string | null
+    region_code?: NullableStringFieldUpdateOperationsInput | string | null
+    cancelled?: BoolFieldUpdateOperationsInput | boolean
+    official_url?: NullableStringFieldUpdateOperationsInput | string | null
+    document_url?: NullableStringFieldUpdateOperationsInput | string | null
+    related_references?: AwardUpdaterelated_referencesInput | string[]
+    retrieved_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    content_hash?: StringFieldUpdateOperationsInput | string
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    authority?: AuthorityUpdateOneWithoutAwardsNestedInput
+    opportunity?: OpportunityUpdateOneWithoutAwardsNestedInput
+    suppliers?: AwardSupplierUpdateManyWithoutAwardNestedInput
+    source_records?: SourceRecordUpdateManyWithoutAwardNestedInput
+  }
+
+  export type AwardUncheckedUpdateWithoutSavesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    country_code?: StringFieldUpdateOperationsInput | string
+    source_code?: StringFieldUpdateOperationsInput | string
+    reference_number?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    normalized_title?: StringFieldUpdateOperationsInput | string
+    authority_id?: NullableStringFieldUpdateOperationsInput | string | null
+    opportunity_id?: NullableStringFieldUpdateOperationsInput | string | null
+    procedure_type?: EnumProcedureTypeFieldUpdateOperationsInput | $Enums.ProcedureType
+    contract_type?: EnumContractTypeFieldUpdateOperationsInput | $Enums.ContractType
+    award_value?: NullableFloatFieldUpdateOperationsInput | number | null
+    award_value_with_vat?: NullableFloatFieldUpdateOperationsInput | number | null
+    budget?: NullableFloatFieldUpdateOperationsInput | number | null
+    award_date?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    cpv_codes?: AwardUpdatecpv_codesInput | string[]
+    nuts_code?: NullableStringFieldUpdateOperationsInput | string | null
+    region_code?: NullableStringFieldUpdateOperationsInput | string | null
+    cancelled?: BoolFieldUpdateOperationsInput | boolean
+    official_url?: NullableStringFieldUpdateOperationsInput | string | null
+    document_url?: NullableStringFieldUpdateOperationsInput | string | null
+    related_references?: AwardUpdaterelated_referencesInput | string[]
+    retrieved_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    content_hash?: StringFieldUpdateOperationsInput | string
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    suppliers?: AwardSupplierUncheckedUpdateManyWithoutAwardNestedInput
+    source_records?: SourceRecordUncheckedUpdateManyWithoutAwardNestedInput
+  }
+
+  export type ContractUpsertWithoutSavesInput = {
+    update: XOR<ContractUpdateWithoutSavesInput, ContractUncheckedUpdateWithoutSavesInput>
+    create: XOR<ContractCreateWithoutSavesInput, ContractUncheckedCreateWithoutSavesInput>
+    where?: ContractWhereInput
+  }
+
+  export type ContractUpdateToOneWithWhereWithoutSavesInput = {
+    where?: ContractWhereInput
+    data: XOR<ContractUpdateWithoutSavesInput, ContractUncheckedUpdateWithoutSavesInput>
+  }
+
+  export type ContractUpdateWithoutSavesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    country_code?: StringFieldUpdateOperationsInput | string
+    source_code?: StringFieldUpdateOperationsInput | string
+    reference_number?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    normalized_title?: StringFieldUpdateOperationsInput | string
+    procedure_type?: EnumProcedureTypeFieldUpdateOperationsInput | $Enums.ProcedureType
+    contract_type?: EnumContractTypeFieldUpdateOperationsInput | $Enums.ContractType
+    contract_number?: NullableStringFieldUpdateOperationsInput | string | null
+    contract_value?: NullableFloatFieldUpdateOperationsInput | number | null
+    contract_value_with_vat?: NullableFloatFieldUpdateOperationsInput | number | null
+    estimated_value?: NullableFloatFieldUpdateOperationsInput | number | null
+    signed_date?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    start_date?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    end_date?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    bids_submitted?: NullableIntFieldUpdateOperationsInput | number | null
+    cpv_codes?: ContractUpdatecpv_codesInput | string[]
+    nuts_code?: NullableStringFieldUpdateOperationsInput | string | null
+    region_code?: NullableStringFieldUpdateOperationsInput | string | null
+    cancelled?: BoolFieldUpdateOperationsInput | boolean
+    notice_reference?: NullableStringFieldUpdateOperationsInput | string | null
+    official_url?: NullableStringFieldUpdateOperationsInput | string | null
+    related_references?: ContractUpdaterelated_referencesInput | string[]
+    retrieved_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    content_hash?: StringFieldUpdateOperationsInput | string
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    authority?: AuthorityUpdateOneWithoutContractsNestedInput
+    opportunity?: OpportunityUpdateOneWithoutContractsNestedInput
+    suppliers?: ContractSupplierUpdateManyWithoutContractNestedInput
+    payments?: PaymentUpdateManyWithoutContractNestedInput
+    source_records?: SourceRecordUpdateManyWithoutContractNestedInput
+  }
+
+  export type ContractUncheckedUpdateWithoutSavesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    country_code?: StringFieldUpdateOperationsInput | string
+    source_code?: StringFieldUpdateOperationsInput | string
+    reference_number?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    normalized_title?: StringFieldUpdateOperationsInput | string
+    authority_id?: NullableStringFieldUpdateOperationsInput | string | null
+    opportunity_id?: NullableStringFieldUpdateOperationsInput | string | null
+    procedure_type?: EnumProcedureTypeFieldUpdateOperationsInput | $Enums.ProcedureType
+    contract_type?: EnumContractTypeFieldUpdateOperationsInput | $Enums.ContractType
+    contract_number?: NullableStringFieldUpdateOperationsInput | string | null
+    contract_value?: NullableFloatFieldUpdateOperationsInput | number | null
+    contract_value_with_vat?: NullableFloatFieldUpdateOperationsInput | number | null
+    estimated_value?: NullableFloatFieldUpdateOperationsInput | number | null
+    signed_date?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    start_date?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    end_date?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    bids_submitted?: NullableIntFieldUpdateOperationsInput | number | null
+    cpv_codes?: ContractUpdatecpv_codesInput | string[]
+    nuts_code?: NullableStringFieldUpdateOperationsInput | string | null
+    region_code?: NullableStringFieldUpdateOperationsInput | string | null
+    cancelled?: BoolFieldUpdateOperationsInput | boolean
+    notice_reference?: NullableStringFieldUpdateOperationsInput | string | null
+    official_url?: NullableStringFieldUpdateOperationsInput | string | null
+    related_references?: ContractUpdaterelated_referencesInput | string[]
+    retrieved_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    content_hash?: StringFieldUpdateOperationsInput | string
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    suppliers?: ContractSupplierUncheckedUpdateManyWithoutContractNestedInput
+    payments?: PaymentUncheckedUpdateManyWithoutContractNestedInput
+    source_records?: SourceRecordUncheckedUpdateManyWithoutContractNestedInput
+  }
+
   export type OrganizationCreateWithoutCommentsInput = {
     id?: string
     name: string
@@ -109516,6 +112480,7 @@ export namespace Prisma {
     saved_searches?: SavedSearchCreateNestedManyWithoutOrganizationInput
     matches?: OpportunityMatchCreateNestedManyWithoutOrganizationInput
     trackings?: OpportunityTrackingCreateNestedManyWithoutOrganizationInput
+    saved_items?: SavedItemCreateNestedManyWithoutOrganizationInput
     tasks?: TaskCreateNestedManyWithoutOrganizationInput
     bid_analyses?: BidAnalysisCreateNestedManyWithoutOrganizationInput
     price_analyses?: PriceAnalysisCreateNestedManyWithoutOrganizationInput
@@ -109561,6 +112526,7 @@ export namespace Prisma {
     saved_searches?: SavedSearchUncheckedCreateNestedManyWithoutOrganizationInput
     matches?: OpportunityMatchUncheckedCreateNestedManyWithoutOrganizationInput
     trackings?: OpportunityTrackingUncheckedCreateNestedManyWithoutOrganizationInput
+    saved_items?: SavedItemUncheckedCreateNestedManyWithoutOrganizationInput
     tasks?: TaskUncheckedCreateNestedManyWithoutOrganizationInput
     bid_analyses?: BidAnalysisUncheckedCreateNestedManyWithoutOrganizationInput
     price_analyses?: PriceAnalysisUncheckedCreateNestedManyWithoutOrganizationInput
@@ -109635,6 +112601,7 @@ export namespace Prisma {
     contracts?: ContractCreateNestedManyWithoutOpportunityInput
     matches?: OpportunityMatchCreateNestedManyWithoutOpportunityInput
     trackings?: OpportunityTrackingCreateNestedManyWithoutOpportunityInput
+    saves?: SavedItemCreateNestedManyWithoutOpportunityInput
     analyses?: OpportunityAnalysisCreateNestedManyWithoutOpportunityInput
     bid_analyses?: BidAnalysisCreateNestedManyWithoutOpportunityInput
     price_analyses?: PriceAnalysisCreateNestedManyWithoutOpportunityInput
@@ -109698,6 +112665,7 @@ export namespace Prisma {
     contracts?: ContractUncheckedCreateNestedManyWithoutOpportunityInput
     matches?: OpportunityMatchUncheckedCreateNestedManyWithoutOpportunityInput
     trackings?: OpportunityTrackingUncheckedCreateNestedManyWithoutOpportunityInput
+    saves?: SavedItemUncheckedCreateNestedManyWithoutOpportunityInput
     analyses?: OpportunityAnalysisUncheckedCreateNestedManyWithoutOpportunityInput
     bid_analyses?: BidAnalysisUncheckedCreateNestedManyWithoutOpportunityInput
     price_analyses?: PriceAnalysisUncheckedCreateNestedManyWithoutOpportunityInput
@@ -109820,6 +112788,7 @@ export namespace Prisma {
     saved_searches?: SavedSearchUpdateManyWithoutOrganizationNestedInput
     matches?: OpportunityMatchUpdateManyWithoutOrganizationNestedInput
     trackings?: OpportunityTrackingUpdateManyWithoutOrganizationNestedInput
+    saved_items?: SavedItemUpdateManyWithoutOrganizationNestedInput
     tasks?: TaskUpdateManyWithoutOrganizationNestedInput
     bid_analyses?: BidAnalysisUpdateManyWithoutOrganizationNestedInput
     price_analyses?: PriceAnalysisUpdateManyWithoutOrganizationNestedInput
@@ -109865,6 +112834,7 @@ export namespace Prisma {
     saved_searches?: SavedSearchUncheckedUpdateManyWithoutOrganizationNestedInput
     matches?: OpportunityMatchUncheckedUpdateManyWithoutOrganizationNestedInput
     trackings?: OpportunityTrackingUncheckedUpdateManyWithoutOrganizationNestedInput
+    saved_items?: SavedItemUncheckedUpdateManyWithoutOrganizationNestedInput
     tasks?: TaskUncheckedUpdateManyWithoutOrganizationNestedInput
     bid_analyses?: BidAnalysisUncheckedUpdateManyWithoutOrganizationNestedInput
     price_analyses?: PriceAnalysisUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -109945,6 +112915,7 @@ export namespace Prisma {
     contracts?: ContractUpdateManyWithoutOpportunityNestedInput
     matches?: OpportunityMatchUpdateManyWithoutOpportunityNestedInput
     trackings?: OpportunityTrackingUpdateManyWithoutOpportunityNestedInput
+    saves?: SavedItemUpdateManyWithoutOpportunityNestedInput
     analyses?: OpportunityAnalysisUpdateManyWithoutOpportunityNestedInput
     bid_analyses?: BidAnalysisUpdateManyWithoutOpportunityNestedInput
     price_analyses?: PriceAnalysisUpdateManyWithoutOpportunityNestedInput
@@ -110008,6 +112979,7 @@ export namespace Prisma {
     contracts?: ContractUncheckedUpdateManyWithoutOpportunityNestedInput
     matches?: OpportunityMatchUncheckedUpdateManyWithoutOpportunityNestedInput
     trackings?: OpportunityTrackingUncheckedUpdateManyWithoutOpportunityNestedInput
+    saves?: SavedItemUncheckedUpdateManyWithoutOpportunityNestedInput
     analyses?: OpportunityAnalysisUncheckedUpdateManyWithoutOpportunityNestedInput
     bid_analyses?: BidAnalysisUncheckedUpdateManyWithoutOpportunityNestedInput
     price_analyses?: PriceAnalysisUncheckedUpdateManyWithoutOpportunityNestedInput
@@ -110120,6 +113092,7 @@ export namespace Prisma {
     saved_searches?: SavedSearchCreateNestedManyWithoutOrganizationInput
     matches?: OpportunityMatchCreateNestedManyWithoutOrganizationInput
     trackings?: OpportunityTrackingCreateNestedManyWithoutOrganizationInput
+    saved_items?: SavedItemCreateNestedManyWithoutOrganizationInput
     comments?: CommentCreateNestedManyWithoutOrganizationInput
     bid_analyses?: BidAnalysisCreateNestedManyWithoutOrganizationInput
     price_analyses?: PriceAnalysisCreateNestedManyWithoutOrganizationInput
@@ -110165,6 +113138,7 @@ export namespace Prisma {
     saved_searches?: SavedSearchUncheckedCreateNestedManyWithoutOrganizationInput
     matches?: OpportunityMatchUncheckedCreateNestedManyWithoutOrganizationInput
     trackings?: OpportunityTrackingUncheckedCreateNestedManyWithoutOrganizationInput
+    saved_items?: SavedItemUncheckedCreateNestedManyWithoutOrganizationInput
     comments?: CommentUncheckedCreateNestedManyWithoutOrganizationInput
     bid_analyses?: BidAnalysisUncheckedCreateNestedManyWithoutOrganizationInput
     price_analyses?: PriceAnalysisUncheckedCreateNestedManyWithoutOrganizationInput
@@ -110239,6 +113213,7 @@ export namespace Prisma {
     contracts?: ContractCreateNestedManyWithoutOpportunityInput
     matches?: OpportunityMatchCreateNestedManyWithoutOpportunityInput
     trackings?: OpportunityTrackingCreateNestedManyWithoutOpportunityInput
+    saves?: SavedItemCreateNestedManyWithoutOpportunityInput
     analyses?: OpportunityAnalysisCreateNestedManyWithoutOpportunityInput
     bid_analyses?: BidAnalysisCreateNestedManyWithoutOpportunityInput
     price_analyses?: PriceAnalysisCreateNestedManyWithoutOpportunityInput
@@ -110302,6 +113277,7 @@ export namespace Prisma {
     contracts?: ContractUncheckedCreateNestedManyWithoutOpportunityInput
     matches?: OpportunityMatchUncheckedCreateNestedManyWithoutOpportunityInput
     trackings?: OpportunityTrackingUncheckedCreateNestedManyWithoutOpportunityInput
+    saves?: SavedItemUncheckedCreateNestedManyWithoutOpportunityInput
     analyses?: OpportunityAnalysisUncheckedCreateNestedManyWithoutOpportunityInput
     bid_analyses?: BidAnalysisUncheckedCreateNestedManyWithoutOpportunityInput
     price_analyses?: PriceAnalysisUncheckedCreateNestedManyWithoutOpportunityInput
@@ -110491,6 +113467,7 @@ export namespace Prisma {
     saved_searches?: SavedSearchUpdateManyWithoutOrganizationNestedInput
     matches?: OpportunityMatchUpdateManyWithoutOrganizationNestedInput
     trackings?: OpportunityTrackingUpdateManyWithoutOrganizationNestedInput
+    saved_items?: SavedItemUpdateManyWithoutOrganizationNestedInput
     comments?: CommentUpdateManyWithoutOrganizationNestedInput
     bid_analyses?: BidAnalysisUpdateManyWithoutOrganizationNestedInput
     price_analyses?: PriceAnalysisUpdateManyWithoutOrganizationNestedInput
@@ -110536,6 +113513,7 @@ export namespace Prisma {
     saved_searches?: SavedSearchUncheckedUpdateManyWithoutOrganizationNestedInput
     matches?: OpportunityMatchUncheckedUpdateManyWithoutOrganizationNestedInput
     trackings?: OpportunityTrackingUncheckedUpdateManyWithoutOrganizationNestedInput
+    saved_items?: SavedItemUncheckedUpdateManyWithoutOrganizationNestedInput
     comments?: CommentUncheckedUpdateManyWithoutOrganizationNestedInput
     bid_analyses?: BidAnalysisUncheckedUpdateManyWithoutOrganizationNestedInput
     price_analyses?: PriceAnalysisUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -110616,6 +113594,7 @@ export namespace Prisma {
     contracts?: ContractUpdateManyWithoutOpportunityNestedInput
     matches?: OpportunityMatchUpdateManyWithoutOpportunityNestedInput
     trackings?: OpportunityTrackingUpdateManyWithoutOpportunityNestedInput
+    saves?: SavedItemUpdateManyWithoutOpportunityNestedInput
     analyses?: OpportunityAnalysisUpdateManyWithoutOpportunityNestedInput
     bid_analyses?: BidAnalysisUpdateManyWithoutOpportunityNestedInput
     price_analyses?: PriceAnalysisUpdateManyWithoutOpportunityNestedInput
@@ -110679,6 +113658,7 @@ export namespace Prisma {
     contracts?: ContractUncheckedUpdateManyWithoutOpportunityNestedInput
     matches?: OpportunityMatchUncheckedUpdateManyWithoutOpportunityNestedInput
     trackings?: OpportunityTrackingUncheckedUpdateManyWithoutOpportunityNestedInput
+    saves?: SavedItemUncheckedUpdateManyWithoutOpportunityNestedInput
     analyses?: OpportunityAnalysisUncheckedUpdateManyWithoutOpportunityNestedInput
     bid_analyses?: BidAnalysisUncheckedUpdateManyWithoutOpportunityNestedInput
     price_analyses?: PriceAnalysisUncheckedUpdateManyWithoutOpportunityNestedInput
@@ -110864,6 +113844,7 @@ export namespace Prisma {
     saved_searches?: SavedSearchCreateNestedManyWithoutOrganizationInput
     matches?: OpportunityMatchCreateNestedManyWithoutOrganizationInput
     trackings?: OpportunityTrackingCreateNestedManyWithoutOrganizationInput
+    saved_items?: SavedItemCreateNestedManyWithoutOrganizationInput
     comments?: CommentCreateNestedManyWithoutOrganizationInput
     tasks?: TaskCreateNestedManyWithoutOrganizationInput
     price_analyses?: PriceAnalysisCreateNestedManyWithoutOrganizationInput
@@ -110909,6 +113890,7 @@ export namespace Prisma {
     saved_searches?: SavedSearchUncheckedCreateNestedManyWithoutOrganizationInput
     matches?: OpportunityMatchUncheckedCreateNestedManyWithoutOrganizationInput
     trackings?: OpportunityTrackingUncheckedCreateNestedManyWithoutOrganizationInput
+    saved_items?: SavedItemUncheckedCreateNestedManyWithoutOrganizationInput
     comments?: CommentUncheckedCreateNestedManyWithoutOrganizationInput
     tasks?: TaskUncheckedCreateNestedManyWithoutOrganizationInput
     price_analyses?: PriceAnalysisUncheckedCreateNestedManyWithoutOrganizationInput
@@ -110983,6 +113965,7 @@ export namespace Prisma {
     contracts?: ContractCreateNestedManyWithoutOpportunityInput
     matches?: OpportunityMatchCreateNestedManyWithoutOpportunityInput
     trackings?: OpportunityTrackingCreateNestedManyWithoutOpportunityInput
+    saves?: SavedItemCreateNestedManyWithoutOpportunityInput
     analyses?: OpportunityAnalysisCreateNestedManyWithoutOpportunityInput
     price_analyses?: PriceAnalysisCreateNestedManyWithoutOpportunityInput
     proposals?: ProposalCreateNestedManyWithoutOpportunityInput
@@ -111046,6 +114029,7 @@ export namespace Prisma {
     contracts?: ContractUncheckedCreateNestedManyWithoutOpportunityInput
     matches?: OpportunityMatchUncheckedCreateNestedManyWithoutOpportunityInput
     trackings?: OpportunityTrackingUncheckedCreateNestedManyWithoutOpportunityInput
+    saves?: SavedItemUncheckedCreateNestedManyWithoutOpportunityInput
     analyses?: OpportunityAnalysisUncheckedCreateNestedManyWithoutOpportunityInput
     price_analyses?: PriceAnalysisUncheckedCreateNestedManyWithoutOpportunityInput
     proposals?: ProposalUncheckedCreateNestedManyWithoutOpportunityInput
@@ -111215,6 +114199,7 @@ export namespace Prisma {
     saved_searches?: SavedSearchUpdateManyWithoutOrganizationNestedInput
     matches?: OpportunityMatchUpdateManyWithoutOrganizationNestedInput
     trackings?: OpportunityTrackingUpdateManyWithoutOrganizationNestedInput
+    saved_items?: SavedItemUpdateManyWithoutOrganizationNestedInput
     comments?: CommentUpdateManyWithoutOrganizationNestedInput
     tasks?: TaskUpdateManyWithoutOrganizationNestedInput
     price_analyses?: PriceAnalysisUpdateManyWithoutOrganizationNestedInput
@@ -111260,6 +114245,7 @@ export namespace Prisma {
     saved_searches?: SavedSearchUncheckedUpdateManyWithoutOrganizationNestedInput
     matches?: OpportunityMatchUncheckedUpdateManyWithoutOrganizationNestedInput
     trackings?: OpportunityTrackingUncheckedUpdateManyWithoutOrganizationNestedInput
+    saved_items?: SavedItemUncheckedUpdateManyWithoutOrganizationNestedInput
     comments?: CommentUncheckedUpdateManyWithoutOrganizationNestedInput
     tasks?: TaskUncheckedUpdateManyWithoutOrganizationNestedInput
     price_analyses?: PriceAnalysisUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -111340,6 +114326,7 @@ export namespace Prisma {
     contracts?: ContractUpdateManyWithoutOpportunityNestedInput
     matches?: OpportunityMatchUpdateManyWithoutOpportunityNestedInput
     trackings?: OpportunityTrackingUpdateManyWithoutOpportunityNestedInput
+    saves?: SavedItemUpdateManyWithoutOpportunityNestedInput
     analyses?: OpportunityAnalysisUpdateManyWithoutOpportunityNestedInput
     price_analyses?: PriceAnalysisUpdateManyWithoutOpportunityNestedInput
     proposals?: ProposalUpdateManyWithoutOpportunityNestedInput
@@ -111403,6 +114390,7 @@ export namespace Prisma {
     contracts?: ContractUncheckedUpdateManyWithoutOpportunityNestedInput
     matches?: OpportunityMatchUncheckedUpdateManyWithoutOpportunityNestedInput
     trackings?: OpportunityTrackingUncheckedUpdateManyWithoutOpportunityNestedInput
+    saves?: SavedItemUncheckedUpdateManyWithoutOpportunityNestedInput
     analyses?: OpportunityAnalysisUncheckedUpdateManyWithoutOpportunityNestedInput
     price_analyses?: PriceAnalysisUncheckedUpdateManyWithoutOpportunityNestedInput
     proposals?: ProposalUncheckedUpdateManyWithoutOpportunityNestedInput
@@ -111568,6 +114556,7 @@ export namespace Prisma {
     saved_searches?: SavedSearchCreateNestedManyWithoutOrganizationInput
     matches?: OpportunityMatchCreateNestedManyWithoutOrganizationInput
     trackings?: OpportunityTrackingCreateNestedManyWithoutOrganizationInput
+    saved_items?: SavedItemCreateNestedManyWithoutOrganizationInput
     comments?: CommentCreateNestedManyWithoutOrganizationInput
     tasks?: TaskCreateNestedManyWithoutOrganizationInput
     bid_analyses?: BidAnalysisCreateNestedManyWithoutOrganizationInput
@@ -111613,6 +114602,7 @@ export namespace Prisma {
     saved_searches?: SavedSearchUncheckedCreateNestedManyWithoutOrganizationInput
     matches?: OpportunityMatchUncheckedCreateNestedManyWithoutOrganizationInput
     trackings?: OpportunityTrackingUncheckedCreateNestedManyWithoutOrganizationInput
+    saved_items?: SavedItemUncheckedCreateNestedManyWithoutOrganizationInput
     comments?: CommentUncheckedCreateNestedManyWithoutOrganizationInput
     tasks?: TaskUncheckedCreateNestedManyWithoutOrganizationInput
     bid_analyses?: BidAnalysisUncheckedCreateNestedManyWithoutOrganizationInput
@@ -111687,6 +114677,7 @@ export namespace Prisma {
     contracts?: ContractCreateNestedManyWithoutOpportunityInput
     matches?: OpportunityMatchCreateNestedManyWithoutOpportunityInput
     trackings?: OpportunityTrackingCreateNestedManyWithoutOpportunityInput
+    saves?: SavedItemCreateNestedManyWithoutOpportunityInput
     analyses?: OpportunityAnalysisCreateNestedManyWithoutOpportunityInput
     bid_analyses?: BidAnalysisCreateNestedManyWithoutOpportunityInput
     proposals?: ProposalCreateNestedManyWithoutOpportunityInput
@@ -111750,6 +114741,7 @@ export namespace Prisma {
     contracts?: ContractUncheckedCreateNestedManyWithoutOpportunityInput
     matches?: OpportunityMatchUncheckedCreateNestedManyWithoutOpportunityInput
     trackings?: OpportunityTrackingUncheckedCreateNestedManyWithoutOpportunityInput
+    saves?: SavedItemUncheckedCreateNestedManyWithoutOpportunityInput
     analyses?: OpportunityAnalysisUncheckedCreateNestedManyWithoutOpportunityInput
     bid_analyses?: BidAnalysisUncheckedCreateNestedManyWithoutOpportunityInput
     proposals?: ProposalUncheckedCreateNestedManyWithoutOpportunityInput
@@ -111872,6 +114864,7 @@ export namespace Prisma {
     saved_searches?: SavedSearchUpdateManyWithoutOrganizationNestedInput
     matches?: OpportunityMatchUpdateManyWithoutOrganizationNestedInput
     trackings?: OpportunityTrackingUpdateManyWithoutOrganizationNestedInput
+    saved_items?: SavedItemUpdateManyWithoutOrganizationNestedInput
     comments?: CommentUpdateManyWithoutOrganizationNestedInput
     tasks?: TaskUpdateManyWithoutOrganizationNestedInput
     bid_analyses?: BidAnalysisUpdateManyWithoutOrganizationNestedInput
@@ -111917,6 +114910,7 @@ export namespace Prisma {
     saved_searches?: SavedSearchUncheckedUpdateManyWithoutOrganizationNestedInput
     matches?: OpportunityMatchUncheckedUpdateManyWithoutOrganizationNestedInput
     trackings?: OpportunityTrackingUncheckedUpdateManyWithoutOrganizationNestedInput
+    saved_items?: SavedItemUncheckedUpdateManyWithoutOrganizationNestedInput
     comments?: CommentUncheckedUpdateManyWithoutOrganizationNestedInput
     tasks?: TaskUncheckedUpdateManyWithoutOrganizationNestedInput
     bid_analyses?: BidAnalysisUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -111997,6 +114991,7 @@ export namespace Prisma {
     contracts?: ContractUpdateManyWithoutOpportunityNestedInput
     matches?: OpportunityMatchUpdateManyWithoutOpportunityNestedInput
     trackings?: OpportunityTrackingUpdateManyWithoutOpportunityNestedInput
+    saves?: SavedItemUpdateManyWithoutOpportunityNestedInput
     analyses?: OpportunityAnalysisUpdateManyWithoutOpportunityNestedInput
     bid_analyses?: BidAnalysisUpdateManyWithoutOpportunityNestedInput
     proposals?: ProposalUpdateManyWithoutOpportunityNestedInput
@@ -112060,6 +115055,7 @@ export namespace Prisma {
     contracts?: ContractUncheckedUpdateManyWithoutOpportunityNestedInput
     matches?: OpportunityMatchUncheckedUpdateManyWithoutOpportunityNestedInput
     trackings?: OpportunityTrackingUncheckedUpdateManyWithoutOpportunityNestedInput
+    saves?: SavedItemUncheckedUpdateManyWithoutOpportunityNestedInput
     analyses?: OpportunityAnalysisUncheckedUpdateManyWithoutOpportunityNestedInput
     bid_analyses?: BidAnalysisUncheckedUpdateManyWithoutOpportunityNestedInput
     proposals?: ProposalUncheckedUpdateManyWithoutOpportunityNestedInput
@@ -112172,6 +115168,7 @@ export namespace Prisma {
     saved_searches?: SavedSearchCreateNestedManyWithoutOrganizationInput
     matches?: OpportunityMatchCreateNestedManyWithoutOrganizationInput
     trackings?: OpportunityTrackingCreateNestedManyWithoutOrganizationInput
+    saved_items?: SavedItemCreateNestedManyWithoutOrganizationInput
     comments?: CommentCreateNestedManyWithoutOrganizationInput
     tasks?: TaskCreateNestedManyWithoutOrganizationInput
     bid_analyses?: BidAnalysisCreateNestedManyWithoutOrganizationInput
@@ -112217,6 +115214,7 @@ export namespace Prisma {
     saved_searches?: SavedSearchUncheckedCreateNestedManyWithoutOrganizationInput
     matches?: OpportunityMatchUncheckedCreateNestedManyWithoutOrganizationInput
     trackings?: OpportunityTrackingUncheckedCreateNestedManyWithoutOrganizationInput
+    saved_items?: SavedItemUncheckedCreateNestedManyWithoutOrganizationInput
     comments?: CommentUncheckedCreateNestedManyWithoutOrganizationInput
     tasks?: TaskUncheckedCreateNestedManyWithoutOrganizationInput
     bid_analyses?: BidAnalysisUncheckedCreateNestedManyWithoutOrganizationInput
@@ -112291,6 +115289,7 @@ export namespace Prisma {
     contracts?: ContractCreateNestedManyWithoutOpportunityInput
     matches?: OpportunityMatchCreateNestedManyWithoutOpportunityInput
     trackings?: OpportunityTrackingCreateNestedManyWithoutOpportunityInput
+    saves?: SavedItemCreateNestedManyWithoutOpportunityInput
     analyses?: OpportunityAnalysisCreateNestedManyWithoutOpportunityInput
     bid_analyses?: BidAnalysisCreateNestedManyWithoutOpportunityInput
     price_analyses?: PriceAnalysisCreateNestedManyWithoutOpportunityInput
@@ -112354,6 +115353,7 @@ export namespace Prisma {
     contracts?: ContractUncheckedCreateNestedManyWithoutOpportunityInput
     matches?: OpportunityMatchUncheckedCreateNestedManyWithoutOpportunityInput
     trackings?: OpportunityTrackingUncheckedCreateNestedManyWithoutOpportunityInput
+    saves?: SavedItemUncheckedCreateNestedManyWithoutOpportunityInput
     analyses?: OpportunityAnalysisUncheckedCreateNestedManyWithoutOpportunityInput
     bid_analyses?: BidAnalysisUncheckedCreateNestedManyWithoutOpportunityInput
     price_analyses?: PriceAnalysisUncheckedCreateNestedManyWithoutOpportunityInput
@@ -112589,6 +115589,7 @@ export namespace Prisma {
     saved_searches?: SavedSearchUpdateManyWithoutOrganizationNestedInput
     matches?: OpportunityMatchUpdateManyWithoutOrganizationNestedInput
     trackings?: OpportunityTrackingUpdateManyWithoutOrganizationNestedInput
+    saved_items?: SavedItemUpdateManyWithoutOrganizationNestedInput
     comments?: CommentUpdateManyWithoutOrganizationNestedInput
     tasks?: TaskUpdateManyWithoutOrganizationNestedInput
     bid_analyses?: BidAnalysisUpdateManyWithoutOrganizationNestedInput
@@ -112634,6 +115635,7 @@ export namespace Prisma {
     saved_searches?: SavedSearchUncheckedUpdateManyWithoutOrganizationNestedInput
     matches?: OpportunityMatchUncheckedUpdateManyWithoutOrganizationNestedInput
     trackings?: OpportunityTrackingUncheckedUpdateManyWithoutOrganizationNestedInput
+    saved_items?: SavedItemUncheckedUpdateManyWithoutOrganizationNestedInput
     comments?: CommentUncheckedUpdateManyWithoutOrganizationNestedInput
     tasks?: TaskUncheckedUpdateManyWithoutOrganizationNestedInput
     bid_analyses?: BidAnalysisUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -112714,6 +115716,7 @@ export namespace Prisma {
     contracts?: ContractUpdateManyWithoutOpportunityNestedInput
     matches?: OpportunityMatchUpdateManyWithoutOpportunityNestedInput
     trackings?: OpportunityTrackingUpdateManyWithoutOpportunityNestedInput
+    saves?: SavedItemUpdateManyWithoutOpportunityNestedInput
     analyses?: OpportunityAnalysisUpdateManyWithoutOpportunityNestedInput
     bid_analyses?: BidAnalysisUpdateManyWithoutOpportunityNestedInput
     price_analyses?: PriceAnalysisUpdateManyWithoutOpportunityNestedInput
@@ -112777,6 +115780,7 @@ export namespace Prisma {
     contracts?: ContractUncheckedUpdateManyWithoutOpportunityNestedInput
     matches?: OpportunityMatchUncheckedUpdateManyWithoutOpportunityNestedInput
     trackings?: OpportunityTrackingUncheckedUpdateManyWithoutOpportunityNestedInput
+    saves?: SavedItemUncheckedUpdateManyWithoutOpportunityNestedInput
     analyses?: OpportunityAnalysisUncheckedUpdateManyWithoutOpportunityNestedInput
     bid_analyses?: BidAnalysisUncheckedUpdateManyWithoutOpportunityNestedInput
     price_analyses?: PriceAnalysisUncheckedUpdateManyWithoutOpportunityNestedInput
@@ -113194,6 +116198,7 @@ export namespace Prisma {
     saved_searches?: SavedSearchCreateNestedManyWithoutOrganizationInput
     matches?: OpportunityMatchCreateNestedManyWithoutOrganizationInput
     trackings?: OpportunityTrackingCreateNestedManyWithoutOrganizationInput
+    saved_items?: SavedItemCreateNestedManyWithoutOrganizationInput
     comments?: CommentCreateNestedManyWithoutOrganizationInput
     tasks?: TaskCreateNestedManyWithoutOrganizationInput
     bid_analyses?: BidAnalysisCreateNestedManyWithoutOrganizationInput
@@ -113239,6 +116244,7 @@ export namespace Prisma {
     saved_searches?: SavedSearchUncheckedCreateNestedManyWithoutOrganizationInput
     matches?: OpportunityMatchUncheckedCreateNestedManyWithoutOrganizationInput
     trackings?: OpportunityTrackingUncheckedCreateNestedManyWithoutOrganizationInput
+    saved_items?: SavedItemUncheckedCreateNestedManyWithoutOrganizationInput
     comments?: CommentUncheckedCreateNestedManyWithoutOrganizationInput
     tasks?: TaskUncheckedCreateNestedManyWithoutOrganizationInput
     bid_analyses?: BidAnalysisUncheckedCreateNestedManyWithoutOrganizationInput
@@ -113427,6 +116433,7 @@ export namespace Prisma {
     contracts?: ContractCreateNestedManyWithoutOpportunityInput
     matches?: OpportunityMatchCreateNestedManyWithoutOpportunityInput
     trackings?: OpportunityTrackingCreateNestedManyWithoutOpportunityInput
+    saves?: SavedItemCreateNestedManyWithoutOpportunityInput
     analyses?: OpportunityAnalysisCreateNestedManyWithoutOpportunityInput
     bid_analyses?: BidAnalysisCreateNestedManyWithoutOpportunityInput
     price_analyses?: PriceAnalysisCreateNestedManyWithoutOpportunityInput
@@ -113490,6 +116497,7 @@ export namespace Prisma {
     contracts?: ContractUncheckedCreateNestedManyWithoutOpportunityInput
     matches?: OpportunityMatchUncheckedCreateNestedManyWithoutOpportunityInput
     trackings?: OpportunityTrackingUncheckedCreateNestedManyWithoutOpportunityInput
+    saves?: SavedItemUncheckedCreateNestedManyWithoutOpportunityInput
     analyses?: OpportunityAnalysisUncheckedCreateNestedManyWithoutOpportunityInput
     bid_analyses?: BidAnalysisUncheckedCreateNestedManyWithoutOpportunityInput
     price_analyses?: PriceAnalysisUncheckedCreateNestedManyWithoutOpportunityInput
@@ -113545,6 +116553,7 @@ export namespace Prisma {
     saved_searches?: SavedSearchUpdateManyWithoutOrganizationNestedInput
     matches?: OpportunityMatchUpdateManyWithoutOrganizationNestedInput
     trackings?: OpportunityTrackingUpdateManyWithoutOrganizationNestedInput
+    saved_items?: SavedItemUpdateManyWithoutOrganizationNestedInput
     comments?: CommentUpdateManyWithoutOrganizationNestedInput
     tasks?: TaskUpdateManyWithoutOrganizationNestedInput
     bid_analyses?: BidAnalysisUpdateManyWithoutOrganizationNestedInput
@@ -113590,6 +116599,7 @@ export namespace Prisma {
     saved_searches?: SavedSearchUncheckedUpdateManyWithoutOrganizationNestedInput
     matches?: OpportunityMatchUncheckedUpdateManyWithoutOrganizationNestedInput
     trackings?: OpportunityTrackingUncheckedUpdateManyWithoutOrganizationNestedInput
+    saved_items?: SavedItemUncheckedUpdateManyWithoutOrganizationNestedInput
     comments?: CommentUncheckedUpdateManyWithoutOrganizationNestedInput
     tasks?: TaskUncheckedUpdateManyWithoutOrganizationNestedInput
     bid_analyses?: BidAnalysisUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -113796,6 +116806,7 @@ export namespace Prisma {
     contracts?: ContractUpdateManyWithoutOpportunityNestedInput
     matches?: OpportunityMatchUpdateManyWithoutOpportunityNestedInput
     trackings?: OpportunityTrackingUpdateManyWithoutOpportunityNestedInput
+    saves?: SavedItemUpdateManyWithoutOpportunityNestedInput
     analyses?: OpportunityAnalysisUpdateManyWithoutOpportunityNestedInput
     bid_analyses?: BidAnalysisUpdateManyWithoutOpportunityNestedInput
     price_analyses?: PriceAnalysisUpdateManyWithoutOpportunityNestedInput
@@ -113859,6 +116870,7 @@ export namespace Prisma {
     contracts?: ContractUncheckedUpdateManyWithoutOpportunityNestedInput
     matches?: OpportunityMatchUncheckedUpdateManyWithoutOpportunityNestedInput
     trackings?: OpportunityTrackingUncheckedUpdateManyWithoutOpportunityNestedInput
+    saves?: SavedItemUncheckedUpdateManyWithoutOpportunityNestedInput
     analyses?: OpportunityAnalysisUncheckedUpdateManyWithoutOpportunityNestedInput
     bid_analyses?: BidAnalysisUncheckedUpdateManyWithoutOpportunityNestedInput
     price_analyses?: PriceAnalysisUncheckedUpdateManyWithoutOpportunityNestedInput
@@ -113898,6 +116910,7 @@ export namespace Prisma {
     saved_searches?: SavedSearchCreateNestedManyWithoutOrganizationInput
     matches?: OpportunityMatchCreateNestedManyWithoutOrganizationInput
     trackings?: OpportunityTrackingCreateNestedManyWithoutOrganizationInput
+    saved_items?: SavedItemCreateNestedManyWithoutOrganizationInput
     comments?: CommentCreateNestedManyWithoutOrganizationInput
     tasks?: TaskCreateNestedManyWithoutOrganizationInput
     bid_analyses?: BidAnalysisCreateNestedManyWithoutOrganizationInput
@@ -113943,6 +116956,7 @@ export namespace Prisma {
     saved_searches?: SavedSearchUncheckedCreateNestedManyWithoutOrganizationInput
     matches?: OpportunityMatchUncheckedCreateNestedManyWithoutOrganizationInput
     trackings?: OpportunityTrackingUncheckedCreateNestedManyWithoutOrganizationInput
+    saved_items?: SavedItemUncheckedCreateNestedManyWithoutOrganizationInput
     comments?: CommentUncheckedCreateNestedManyWithoutOrganizationInput
     tasks?: TaskUncheckedCreateNestedManyWithoutOrganizationInput
     bid_analyses?: BidAnalysisUncheckedCreateNestedManyWithoutOrganizationInput
@@ -114118,6 +117132,7 @@ export namespace Prisma {
     saved_searches?: SavedSearchUpdateManyWithoutOrganizationNestedInput
     matches?: OpportunityMatchUpdateManyWithoutOrganizationNestedInput
     trackings?: OpportunityTrackingUpdateManyWithoutOrganizationNestedInput
+    saved_items?: SavedItemUpdateManyWithoutOrganizationNestedInput
     comments?: CommentUpdateManyWithoutOrganizationNestedInput
     tasks?: TaskUpdateManyWithoutOrganizationNestedInput
     bid_analyses?: BidAnalysisUpdateManyWithoutOrganizationNestedInput
@@ -114163,6 +117178,7 @@ export namespace Prisma {
     saved_searches?: SavedSearchUncheckedUpdateManyWithoutOrganizationNestedInput
     matches?: OpportunityMatchUncheckedUpdateManyWithoutOrganizationNestedInput
     trackings?: OpportunityTrackingUncheckedUpdateManyWithoutOrganizationNestedInput
+    saved_items?: SavedItemUncheckedUpdateManyWithoutOrganizationNestedInput
     comments?: CommentUncheckedUpdateManyWithoutOrganizationNestedInput
     tasks?: TaskUncheckedUpdateManyWithoutOrganizationNestedInput
     bid_analyses?: BidAnalysisUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -114334,6 +117350,7 @@ export namespace Prisma {
     saved_searches?: SavedSearchCreateNestedManyWithoutOrganizationInput
     matches?: OpportunityMatchCreateNestedManyWithoutOrganizationInput
     trackings?: OpportunityTrackingCreateNestedManyWithoutOrganizationInput
+    saved_items?: SavedItemCreateNestedManyWithoutOrganizationInput
     comments?: CommentCreateNestedManyWithoutOrganizationInput
     tasks?: TaskCreateNestedManyWithoutOrganizationInput
     bid_analyses?: BidAnalysisCreateNestedManyWithoutOrganizationInput
@@ -114379,6 +117396,7 @@ export namespace Prisma {
     saved_searches?: SavedSearchUncheckedCreateNestedManyWithoutOrganizationInput
     matches?: OpportunityMatchUncheckedCreateNestedManyWithoutOrganizationInput
     trackings?: OpportunityTrackingUncheckedCreateNestedManyWithoutOrganizationInput
+    saved_items?: SavedItemUncheckedCreateNestedManyWithoutOrganizationInput
     comments?: CommentUncheckedCreateNestedManyWithoutOrganizationInput
     tasks?: TaskUncheckedCreateNestedManyWithoutOrganizationInput
     bid_analyses?: BidAnalysisUncheckedCreateNestedManyWithoutOrganizationInput
@@ -114537,6 +117555,7 @@ export namespace Prisma {
     saved_searches?: SavedSearchUpdateManyWithoutOrganizationNestedInput
     matches?: OpportunityMatchUpdateManyWithoutOrganizationNestedInput
     trackings?: OpportunityTrackingUpdateManyWithoutOrganizationNestedInput
+    saved_items?: SavedItemUpdateManyWithoutOrganizationNestedInput
     comments?: CommentUpdateManyWithoutOrganizationNestedInput
     tasks?: TaskUpdateManyWithoutOrganizationNestedInput
     bid_analyses?: BidAnalysisUpdateManyWithoutOrganizationNestedInput
@@ -114582,6 +117601,7 @@ export namespace Prisma {
     saved_searches?: SavedSearchUncheckedUpdateManyWithoutOrganizationNestedInput
     matches?: OpportunityMatchUncheckedUpdateManyWithoutOrganizationNestedInput
     trackings?: OpportunityTrackingUncheckedUpdateManyWithoutOrganizationNestedInput
+    saved_items?: SavedItemUncheckedUpdateManyWithoutOrganizationNestedInput
     comments?: CommentUncheckedUpdateManyWithoutOrganizationNestedInput
     tasks?: TaskUncheckedUpdateManyWithoutOrganizationNestedInput
     bid_analyses?: BidAnalysisUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -114786,6 +117806,7 @@ export namespace Prisma {
     saved_searches?: SavedSearchCreateNestedManyWithoutOrganizationInput
     matches?: OpportunityMatchCreateNestedManyWithoutOrganizationInput
     trackings?: OpportunityTrackingCreateNestedManyWithoutOrganizationInput
+    saved_items?: SavedItemCreateNestedManyWithoutOrganizationInput
     comments?: CommentCreateNestedManyWithoutOrganizationInput
     tasks?: TaskCreateNestedManyWithoutOrganizationInput
     bid_analyses?: BidAnalysisCreateNestedManyWithoutOrganizationInput
@@ -114831,6 +117852,7 @@ export namespace Prisma {
     saved_searches?: SavedSearchUncheckedCreateNestedManyWithoutOrganizationInput
     matches?: OpportunityMatchUncheckedCreateNestedManyWithoutOrganizationInput
     trackings?: OpportunityTrackingUncheckedCreateNestedManyWithoutOrganizationInput
+    saved_items?: SavedItemUncheckedCreateNestedManyWithoutOrganizationInput
     comments?: CommentUncheckedCreateNestedManyWithoutOrganizationInput
     tasks?: TaskUncheckedCreateNestedManyWithoutOrganizationInput
     bid_analyses?: BidAnalysisUncheckedCreateNestedManyWithoutOrganizationInput
@@ -114959,6 +117981,7 @@ export namespace Prisma {
     saved_searches?: SavedSearchUpdateManyWithoutOrganizationNestedInput
     matches?: OpportunityMatchUpdateManyWithoutOrganizationNestedInput
     trackings?: OpportunityTrackingUpdateManyWithoutOrganizationNestedInput
+    saved_items?: SavedItemUpdateManyWithoutOrganizationNestedInput
     comments?: CommentUpdateManyWithoutOrganizationNestedInput
     tasks?: TaskUpdateManyWithoutOrganizationNestedInput
     bid_analyses?: BidAnalysisUpdateManyWithoutOrganizationNestedInput
@@ -115004,6 +118027,7 @@ export namespace Prisma {
     saved_searches?: SavedSearchUncheckedUpdateManyWithoutOrganizationNestedInput
     matches?: OpportunityMatchUncheckedUpdateManyWithoutOrganizationNestedInput
     trackings?: OpportunityTrackingUncheckedUpdateManyWithoutOrganizationNestedInput
+    saved_items?: SavedItemUncheckedUpdateManyWithoutOrganizationNestedInput
     comments?: CommentUncheckedUpdateManyWithoutOrganizationNestedInput
     tasks?: TaskUncheckedUpdateManyWithoutOrganizationNestedInput
     bid_analyses?: BidAnalysisUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -115122,6 +118146,7 @@ export namespace Prisma {
     saved_searches?: SavedSearchCreateNestedManyWithoutOrganizationInput
     matches?: OpportunityMatchCreateNestedManyWithoutOrganizationInput
     trackings?: OpportunityTrackingCreateNestedManyWithoutOrganizationInput
+    saved_items?: SavedItemCreateNestedManyWithoutOrganizationInput
     comments?: CommentCreateNestedManyWithoutOrganizationInput
     tasks?: TaskCreateNestedManyWithoutOrganizationInput
     bid_analyses?: BidAnalysisCreateNestedManyWithoutOrganizationInput
@@ -115167,6 +118192,7 @@ export namespace Prisma {
     saved_searches?: SavedSearchUncheckedCreateNestedManyWithoutOrganizationInput
     matches?: OpportunityMatchUncheckedCreateNestedManyWithoutOrganizationInput
     trackings?: OpportunityTrackingUncheckedCreateNestedManyWithoutOrganizationInput
+    saved_items?: SavedItemUncheckedCreateNestedManyWithoutOrganizationInput
     comments?: CommentUncheckedCreateNestedManyWithoutOrganizationInput
     tasks?: TaskUncheckedCreateNestedManyWithoutOrganizationInput
     bid_analyses?: BidAnalysisUncheckedCreateNestedManyWithoutOrganizationInput
@@ -115228,6 +118254,7 @@ export namespace Prisma {
     saved_searches?: SavedSearchUpdateManyWithoutOrganizationNestedInput
     matches?: OpportunityMatchUpdateManyWithoutOrganizationNestedInput
     trackings?: OpportunityTrackingUpdateManyWithoutOrganizationNestedInput
+    saved_items?: SavedItemUpdateManyWithoutOrganizationNestedInput
     comments?: CommentUpdateManyWithoutOrganizationNestedInput
     tasks?: TaskUpdateManyWithoutOrganizationNestedInput
     bid_analyses?: BidAnalysisUpdateManyWithoutOrganizationNestedInput
@@ -115273,6 +118300,7 @@ export namespace Prisma {
     saved_searches?: SavedSearchUncheckedUpdateManyWithoutOrganizationNestedInput
     matches?: OpportunityMatchUncheckedUpdateManyWithoutOrganizationNestedInput
     trackings?: OpportunityTrackingUncheckedUpdateManyWithoutOrganizationNestedInput
+    saved_items?: SavedItemUncheckedUpdateManyWithoutOrganizationNestedInput
     comments?: CommentUncheckedUpdateManyWithoutOrganizationNestedInput
     tasks?: TaskUncheckedUpdateManyWithoutOrganizationNestedInput
     bid_analyses?: BidAnalysisUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -115318,6 +118346,7 @@ export namespace Prisma {
     saved_searches?: SavedSearchCreateNestedManyWithoutOrganizationInput
     matches?: OpportunityMatchCreateNestedManyWithoutOrganizationInput
     trackings?: OpportunityTrackingCreateNestedManyWithoutOrganizationInput
+    saved_items?: SavedItemCreateNestedManyWithoutOrganizationInput
     comments?: CommentCreateNestedManyWithoutOrganizationInput
     tasks?: TaskCreateNestedManyWithoutOrganizationInput
     bid_analyses?: BidAnalysisCreateNestedManyWithoutOrganizationInput
@@ -115363,6 +118392,7 @@ export namespace Prisma {
     saved_searches?: SavedSearchUncheckedCreateNestedManyWithoutOrganizationInput
     matches?: OpportunityMatchUncheckedCreateNestedManyWithoutOrganizationInput
     trackings?: OpportunityTrackingUncheckedCreateNestedManyWithoutOrganizationInput
+    saved_items?: SavedItemUncheckedCreateNestedManyWithoutOrganizationInput
     comments?: CommentUncheckedCreateNestedManyWithoutOrganizationInput
     tasks?: TaskUncheckedCreateNestedManyWithoutOrganizationInput
     bid_analyses?: BidAnalysisUncheckedCreateNestedManyWithoutOrganizationInput
@@ -115491,6 +118521,7 @@ export namespace Prisma {
     saved_searches?: SavedSearchUpdateManyWithoutOrganizationNestedInput
     matches?: OpportunityMatchUpdateManyWithoutOrganizationNestedInput
     trackings?: OpportunityTrackingUpdateManyWithoutOrganizationNestedInput
+    saved_items?: SavedItemUpdateManyWithoutOrganizationNestedInput
     comments?: CommentUpdateManyWithoutOrganizationNestedInput
     tasks?: TaskUpdateManyWithoutOrganizationNestedInput
     bid_analyses?: BidAnalysisUpdateManyWithoutOrganizationNestedInput
@@ -115536,6 +118567,7 @@ export namespace Prisma {
     saved_searches?: SavedSearchUncheckedUpdateManyWithoutOrganizationNestedInput
     matches?: OpportunityMatchUncheckedUpdateManyWithoutOrganizationNestedInput
     trackings?: OpportunityTrackingUncheckedUpdateManyWithoutOrganizationNestedInput
+    saved_items?: SavedItemUncheckedUpdateManyWithoutOrganizationNestedInput
     comments?: CommentUncheckedUpdateManyWithoutOrganizationNestedInput
     tasks?: TaskUncheckedUpdateManyWithoutOrganizationNestedInput
     bid_analyses?: BidAnalysisUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -116213,6 +119245,7 @@ export namespace Prisma {
     saved_searches?: SavedSearchCreateNestedManyWithoutOrganizationInput
     matches?: OpportunityMatchCreateNestedManyWithoutOrganizationInput
     trackings?: OpportunityTrackingCreateNestedManyWithoutOrganizationInput
+    saved_items?: SavedItemCreateNestedManyWithoutOrganizationInput
     comments?: CommentCreateNestedManyWithoutOrganizationInput
     tasks?: TaskCreateNestedManyWithoutOrganizationInput
     bid_analyses?: BidAnalysisCreateNestedManyWithoutOrganizationInput
@@ -116258,6 +119291,7 @@ export namespace Prisma {
     saved_searches?: SavedSearchUncheckedCreateNestedManyWithoutOrganizationInput
     matches?: OpportunityMatchUncheckedCreateNestedManyWithoutOrganizationInput
     trackings?: OpportunityTrackingUncheckedCreateNestedManyWithoutOrganizationInput
+    saved_items?: SavedItemUncheckedCreateNestedManyWithoutOrganizationInput
     comments?: CommentUncheckedCreateNestedManyWithoutOrganizationInput
     tasks?: TaskUncheckedCreateNestedManyWithoutOrganizationInput
     bid_analyses?: BidAnalysisUncheckedCreateNestedManyWithoutOrganizationInput
@@ -116319,6 +119353,7 @@ export namespace Prisma {
     saved_searches?: SavedSearchUpdateManyWithoutOrganizationNestedInput
     matches?: OpportunityMatchUpdateManyWithoutOrganizationNestedInput
     trackings?: OpportunityTrackingUpdateManyWithoutOrganizationNestedInput
+    saved_items?: SavedItemUpdateManyWithoutOrganizationNestedInput
     comments?: CommentUpdateManyWithoutOrganizationNestedInput
     tasks?: TaskUpdateManyWithoutOrganizationNestedInput
     bid_analyses?: BidAnalysisUpdateManyWithoutOrganizationNestedInput
@@ -116364,6 +119399,7 @@ export namespace Prisma {
     saved_searches?: SavedSearchUncheckedUpdateManyWithoutOrganizationNestedInput
     matches?: OpportunityMatchUncheckedUpdateManyWithoutOrganizationNestedInput
     trackings?: OpportunityTrackingUncheckedUpdateManyWithoutOrganizationNestedInput
+    saved_items?: SavedItemUncheckedUpdateManyWithoutOrganizationNestedInput
     comments?: CommentUncheckedUpdateManyWithoutOrganizationNestedInput
     tasks?: TaskUncheckedUpdateManyWithoutOrganizationNestedInput
     bid_analyses?: BidAnalysisUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -116441,10 +119477,8 @@ export namespace Prisma {
   export type OpportunityTrackingCreateManyAssigneeInput = {
     id?: string
     organization_id: string
-    opportunity_id?: string | null
-    consultation_id?: string | null
+    opportunity_id: string
     workflow_status?: $Enums.WorkflowStatus
-    is_saved?: boolean
     bid_decision?: $Enums.BidDecision | null
     decided_by_id?: string | null
     decided_at?: Date | string | null
@@ -116835,7 +119869,6 @@ export namespace Prisma {
   export type OpportunityTrackingUpdateWithoutAssigneeInput = {
     id?: StringFieldUpdateOperationsInput | string
     workflow_status?: EnumWorkflowStatusFieldUpdateOperationsInput | $Enums.WorkflowStatus
-    is_saved?: BoolFieldUpdateOperationsInput | boolean
     bid_decision?: NullableEnumBidDecisionFieldUpdateOperationsInput | $Enums.BidDecision | null
     decided_by_id?: NullableStringFieldUpdateOperationsInput | string | null
     decided_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -116843,17 +119876,14 @@ export namespace Prisma {
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
     organization?: OrganizationUpdateOneRequiredWithoutTrackingsNestedInput
-    opportunity?: OpportunityUpdateOneWithoutTrackingsNestedInput
-    consultation?: ConsultationUpdateOneWithoutTrackingsNestedInput
+    opportunity?: OpportunityUpdateOneRequiredWithoutTrackingsNestedInput
   }
 
   export type OpportunityTrackingUncheckedUpdateWithoutAssigneeInput = {
     id?: StringFieldUpdateOperationsInput | string
     organization_id?: StringFieldUpdateOperationsInput | string
-    opportunity_id?: NullableStringFieldUpdateOperationsInput | string | null
-    consultation_id?: NullableStringFieldUpdateOperationsInput | string | null
+    opportunity_id?: StringFieldUpdateOperationsInput | string
     workflow_status?: EnumWorkflowStatusFieldUpdateOperationsInput | $Enums.WorkflowStatus
-    is_saved?: BoolFieldUpdateOperationsInput | boolean
     bid_decision?: NullableEnumBidDecisionFieldUpdateOperationsInput | $Enums.BidDecision | null
     decided_by_id?: NullableStringFieldUpdateOperationsInput | string | null
     decided_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -116865,10 +119895,8 @@ export namespace Prisma {
   export type OpportunityTrackingUncheckedUpdateManyWithoutAssigneeInput = {
     id?: StringFieldUpdateOperationsInput | string
     organization_id?: StringFieldUpdateOperationsInput | string
-    opportunity_id?: NullableStringFieldUpdateOperationsInput | string | null
-    consultation_id?: NullableStringFieldUpdateOperationsInput | string | null
+    opportunity_id?: StringFieldUpdateOperationsInput | string
     workflow_status?: EnumWorkflowStatusFieldUpdateOperationsInput | $Enums.WorkflowStatus
-    is_saved?: BoolFieldUpdateOperationsInput | boolean
     bid_decision?: NullableEnumBidDecisionFieldUpdateOperationsInput | $Enums.BidDecision | null
     decided_by_id?: NullableStringFieldUpdateOperationsInput | string | null
     decided_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -117513,10 +120541,8 @@ export namespace Prisma {
 
   export type OpportunityTrackingCreateManyOrganizationInput = {
     id?: string
-    opportunity_id?: string | null
-    consultation_id?: string | null
+    opportunity_id: string
     workflow_status?: $Enums.WorkflowStatus
-    is_saved?: boolean
     assignee_id?: string | null
     bid_decision?: $Enums.BidDecision | null
     decided_by_id?: string | null
@@ -117524,6 +120550,17 @@ export namespace Prisma {
     decision_note?: string | null
     created_at?: Date | string
     updated_at?: Date | string
+  }
+
+  export type SavedItemCreateManyOrganizationInput = {
+    id?: string
+    item_type: $Enums.SavedItemType
+    opportunity_id?: string | null
+    consultation_id?: string | null
+    award_id?: string | null
+    contract_id?: string | null
+    saved_by_id?: string | null
+    created_at?: Date | string
   }
 
   export type CommentCreateManyOrganizationInput = {
@@ -117945,24 +120982,20 @@ export namespace Prisma {
   export type OpportunityTrackingUpdateWithoutOrganizationInput = {
     id?: StringFieldUpdateOperationsInput | string
     workflow_status?: EnumWorkflowStatusFieldUpdateOperationsInput | $Enums.WorkflowStatus
-    is_saved?: BoolFieldUpdateOperationsInput | boolean
     bid_decision?: NullableEnumBidDecisionFieldUpdateOperationsInput | $Enums.BidDecision | null
     decided_by_id?: NullableStringFieldUpdateOperationsInput | string | null
     decided_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     decision_note?: NullableStringFieldUpdateOperationsInput | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
-    opportunity?: OpportunityUpdateOneWithoutTrackingsNestedInput
-    consultation?: ConsultationUpdateOneWithoutTrackingsNestedInput
+    opportunity?: OpportunityUpdateOneRequiredWithoutTrackingsNestedInput
     assignee?: UserUpdateOneWithoutAssigned_trackingsNestedInput
   }
 
   export type OpportunityTrackingUncheckedUpdateWithoutOrganizationInput = {
     id?: StringFieldUpdateOperationsInput | string
-    opportunity_id?: NullableStringFieldUpdateOperationsInput | string | null
-    consultation_id?: NullableStringFieldUpdateOperationsInput | string | null
+    opportunity_id?: StringFieldUpdateOperationsInput | string
     workflow_status?: EnumWorkflowStatusFieldUpdateOperationsInput | $Enums.WorkflowStatus
-    is_saved?: BoolFieldUpdateOperationsInput | boolean
     assignee_id?: NullableStringFieldUpdateOperationsInput | string | null
     bid_decision?: NullableEnumBidDecisionFieldUpdateOperationsInput | $Enums.BidDecision | null
     decided_by_id?: NullableStringFieldUpdateOperationsInput | string | null
@@ -117974,10 +121007,8 @@ export namespace Prisma {
 
   export type OpportunityTrackingUncheckedUpdateManyWithoutOrganizationInput = {
     id?: StringFieldUpdateOperationsInput | string
-    opportunity_id?: NullableStringFieldUpdateOperationsInput | string | null
-    consultation_id?: NullableStringFieldUpdateOperationsInput | string | null
+    opportunity_id?: StringFieldUpdateOperationsInput | string
     workflow_status?: EnumWorkflowStatusFieldUpdateOperationsInput | $Enums.WorkflowStatus
-    is_saved?: BoolFieldUpdateOperationsInput | boolean
     assignee_id?: NullableStringFieldUpdateOperationsInput | string | null
     bid_decision?: NullableEnumBidDecisionFieldUpdateOperationsInput | $Enums.BidDecision | null
     decided_by_id?: NullableStringFieldUpdateOperationsInput | string | null
@@ -117985,6 +121016,39 @@ export namespace Prisma {
     decision_note?: NullableStringFieldUpdateOperationsInput | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SavedItemUpdateWithoutOrganizationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    item_type?: EnumSavedItemTypeFieldUpdateOperationsInput | $Enums.SavedItemType
+    saved_by_id?: NullableStringFieldUpdateOperationsInput | string | null
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    opportunity?: OpportunityUpdateOneWithoutSavesNestedInput
+    consultation?: ConsultationUpdateOneWithoutSavesNestedInput
+    award?: AwardUpdateOneWithoutSavesNestedInput
+    contract?: ContractUpdateOneWithoutSavesNestedInput
+  }
+
+  export type SavedItemUncheckedUpdateWithoutOrganizationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    item_type?: EnumSavedItemTypeFieldUpdateOperationsInput | $Enums.SavedItemType
+    opportunity_id?: NullableStringFieldUpdateOperationsInput | string | null
+    consultation_id?: NullableStringFieldUpdateOperationsInput | string | null
+    award_id?: NullableStringFieldUpdateOperationsInput | string | null
+    contract_id?: NullableStringFieldUpdateOperationsInput | string | null
+    saved_by_id?: NullableStringFieldUpdateOperationsInput | string | null
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SavedItemUncheckedUpdateManyWithoutOrganizationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    item_type?: EnumSavedItemTypeFieldUpdateOperationsInput | $Enums.SavedItemType
+    opportunity_id?: NullableStringFieldUpdateOperationsInput | string | null
+    consultation_id?: NullableStringFieldUpdateOperationsInput | string | null
+    award_id?: NullableStringFieldUpdateOperationsInput | string | null
+    contract_id?: NullableStringFieldUpdateOperationsInput | string | null
+    saved_by_id?: NullableStringFieldUpdateOperationsInput | string | null
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type CommentUpdateWithoutOrganizationInput = {
@@ -119284,6 +122348,7 @@ export namespace Prisma {
     contracts?: ContractUpdateManyWithoutOpportunityNestedInput
     matches?: OpportunityMatchUpdateManyWithoutOpportunityNestedInput
     trackings?: OpportunityTrackingUpdateManyWithoutOpportunityNestedInput
+    saves?: SavedItemUpdateManyWithoutOpportunityNestedInput
     analyses?: OpportunityAnalysisUpdateManyWithoutOpportunityNestedInput
     bid_analyses?: BidAnalysisUpdateManyWithoutOpportunityNestedInput
     price_analyses?: PriceAnalysisUpdateManyWithoutOpportunityNestedInput
@@ -119347,6 +122412,7 @@ export namespace Prisma {
     contracts?: ContractUncheckedUpdateManyWithoutOpportunityNestedInput
     matches?: OpportunityMatchUncheckedUpdateManyWithoutOpportunityNestedInput
     trackings?: OpportunityTrackingUncheckedUpdateManyWithoutOpportunityNestedInput
+    saves?: SavedItemUncheckedUpdateManyWithoutOpportunityNestedInput
     analyses?: OpportunityAnalysisUncheckedUpdateManyWithoutOpportunityNestedInput
     bid_analyses?: BidAnalysisUncheckedUpdateManyWithoutOpportunityNestedInput
     price_analyses?: PriceAnalysisUncheckedUpdateManyWithoutOpportunityNestedInput
@@ -119435,7 +122501,7 @@ export namespace Prisma {
     documents?: ProcurementDocumentUpdateManyWithoutConsultationNestedInput
     comments?: ConsultationCommentUpdateManyWithoutConsultationNestedInput
     comment_summaries?: ConsultationCommentSummaryUpdateManyWithoutConsultationNestedInput
-    trackings?: OpportunityTrackingUpdateManyWithoutConsultationNestedInput
+    saves?: SavedItemUpdateManyWithoutConsultationNestedInput
   }
 
   export type ConsultationUncheckedUpdateWithoutAuthorityInput = {
@@ -119468,7 +122534,7 @@ export namespace Prisma {
     documents?: ProcurementDocumentUncheckedUpdateManyWithoutConsultationNestedInput
     comments?: ConsultationCommentUncheckedUpdateManyWithoutConsultationNestedInput
     comment_summaries?: ConsultationCommentSummaryUncheckedUpdateManyWithoutConsultationNestedInput
-    trackings?: OpportunityTrackingUncheckedUpdateManyWithoutConsultationNestedInput
+    saves?: SavedItemUncheckedUpdateManyWithoutConsultationNestedInput
   }
 
   export type ConsultationUncheckedUpdateManyWithoutAuthorityInput = {
@@ -119526,6 +122592,7 @@ export namespace Prisma {
     opportunity?: OpportunityUpdateOneWithoutAwardsNestedInput
     suppliers?: AwardSupplierUpdateManyWithoutAwardNestedInput
     source_records?: SourceRecordUpdateManyWithoutAwardNestedInput
+    saves?: SavedItemUpdateManyWithoutAwardNestedInput
   }
 
   export type AwardUncheckedUpdateWithoutAuthorityInput = {
@@ -119555,6 +122622,7 @@ export namespace Prisma {
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
     suppliers?: AwardSupplierUncheckedUpdateManyWithoutAwardNestedInput
     source_records?: SourceRecordUncheckedUpdateManyWithoutAwardNestedInput
+    saves?: SavedItemUncheckedUpdateManyWithoutAwardNestedInput
   }
 
   export type AwardUncheckedUpdateManyWithoutAuthorityInput = {
@@ -119616,6 +122684,7 @@ export namespace Prisma {
     suppliers?: ContractSupplierUpdateManyWithoutContractNestedInput
     payments?: PaymentUpdateManyWithoutContractNestedInput
     source_records?: SourceRecordUpdateManyWithoutContractNestedInput
+    saves?: SavedItemUpdateManyWithoutContractNestedInput
   }
 
   export type ContractUncheckedUpdateWithoutAuthorityInput = {
@@ -119650,6 +122719,7 @@ export namespace Prisma {
     suppliers?: ContractSupplierUncheckedUpdateManyWithoutContractNestedInput
     payments?: PaymentUncheckedUpdateManyWithoutContractNestedInput
     source_records?: SourceRecordUncheckedUpdateManyWithoutContractNestedInput
+    saves?: SavedItemUncheckedUpdateManyWithoutContractNestedInput
   }
 
   export type ContractUncheckedUpdateManyWithoutAuthorityInput = {
@@ -120027,9 +123097,7 @@ export namespace Prisma {
   export type OpportunityTrackingCreateManyOpportunityInput = {
     id?: string
     organization_id: string
-    consultation_id?: string | null
     workflow_status?: $Enums.WorkflowStatus
-    is_saved?: boolean
     assignee_id?: string | null
     bid_decision?: $Enums.BidDecision | null
     decided_by_id?: string | null
@@ -120037,6 +123105,17 @@ export namespace Prisma {
     decision_note?: string | null
     created_at?: Date | string
     updated_at?: Date | string
+  }
+
+  export type SavedItemCreateManyOpportunityInput = {
+    id?: string
+    organization_id: string
+    item_type: $Enums.SavedItemType
+    consultation_id?: string | null
+    award_id?: string | null
+    contract_id?: string | null
+    saved_by_id?: string | null
+    created_at?: Date | string
   }
 
   export type OpportunityAnalysisCreateManyOpportunityInput = {
@@ -120302,7 +123381,7 @@ export namespace Prisma {
     documents?: ProcurementDocumentUpdateManyWithoutConsultationNestedInput
     comments?: ConsultationCommentUpdateManyWithoutConsultationNestedInput
     comment_summaries?: ConsultationCommentSummaryUpdateManyWithoutConsultationNestedInput
-    trackings?: OpportunityTrackingUpdateManyWithoutConsultationNestedInput
+    saves?: SavedItemUpdateManyWithoutConsultationNestedInput
   }
 
   export type ConsultationUncheckedUpdateWithoutOpportunityInput = {
@@ -120335,7 +123414,7 @@ export namespace Prisma {
     documents?: ProcurementDocumentUncheckedUpdateManyWithoutConsultationNestedInput
     comments?: ConsultationCommentUncheckedUpdateManyWithoutConsultationNestedInput
     comment_summaries?: ConsultationCommentSummaryUncheckedUpdateManyWithoutConsultationNestedInput
-    trackings?: OpportunityTrackingUncheckedUpdateManyWithoutConsultationNestedInput
+    saves?: SavedItemUncheckedUpdateManyWithoutConsultationNestedInput
   }
 
   export type ConsultationUncheckedUpdateManyWithoutOpportunityInput = {
@@ -120393,6 +123472,7 @@ export namespace Prisma {
     authority?: AuthorityUpdateOneWithoutAwardsNestedInput
     suppliers?: AwardSupplierUpdateManyWithoutAwardNestedInput
     source_records?: SourceRecordUpdateManyWithoutAwardNestedInput
+    saves?: SavedItemUpdateManyWithoutAwardNestedInput
   }
 
   export type AwardUncheckedUpdateWithoutOpportunityInput = {
@@ -120422,6 +123502,7 @@ export namespace Prisma {
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
     suppliers?: AwardSupplierUncheckedUpdateManyWithoutAwardNestedInput
     source_records?: SourceRecordUncheckedUpdateManyWithoutAwardNestedInput
+    saves?: SavedItemUncheckedUpdateManyWithoutAwardNestedInput
   }
 
   export type AwardUncheckedUpdateManyWithoutOpportunityInput = {
@@ -120483,6 +123564,7 @@ export namespace Prisma {
     suppliers?: ContractSupplierUpdateManyWithoutContractNestedInput
     payments?: PaymentUpdateManyWithoutContractNestedInput
     source_records?: SourceRecordUpdateManyWithoutContractNestedInput
+    saves?: SavedItemUpdateManyWithoutContractNestedInput
   }
 
   export type ContractUncheckedUpdateWithoutOpportunityInput = {
@@ -120517,6 +123599,7 @@ export namespace Prisma {
     suppliers?: ContractSupplierUncheckedUpdateManyWithoutContractNestedInput
     payments?: PaymentUncheckedUpdateManyWithoutContractNestedInput
     source_records?: SourceRecordUncheckedUpdateManyWithoutContractNestedInput
+    saves?: SavedItemUncheckedUpdateManyWithoutContractNestedInput
   }
 
   export type ContractUncheckedUpdateManyWithoutOpportunityInput = {
@@ -120616,7 +123699,6 @@ export namespace Prisma {
   export type OpportunityTrackingUpdateWithoutOpportunityInput = {
     id?: StringFieldUpdateOperationsInput | string
     workflow_status?: EnumWorkflowStatusFieldUpdateOperationsInput | $Enums.WorkflowStatus
-    is_saved?: BoolFieldUpdateOperationsInput | boolean
     bid_decision?: NullableEnumBidDecisionFieldUpdateOperationsInput | $Enums.BidDecision | null
     decided_by_id?: NullableStringFieldUpdateOperationsInput | string | null
     decided_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -120624,16 +123706,13 @@ export namespace Prisma {
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
     organization?: OrganizationUpdateOneRequiredWithoutTrackingsNestedInput
-    consultation?: ConsultationUpdateOneWithoutTrackingsNestedInput
     assignee?: UserUpdateOneWithoutAssigned_trackingsNestedInput
   }
 
   export type OpportunityTrackingUncheckedUpdateWithoutOpportunityInput = {
     id?: StringFieldUpdateOperationsInput | string
     organization_id?: StringFieldUpdateOperationsInput | string
-    consultation_id?: NullableStringFieldUpdateOperationsInput | string | null
     workflow_status?: EnumWorkflowStatusFieldUpdateOperationsInput | $Enums.WorkflowStatus
-    is_saved?: BoolFieldUpdateOperationsInput | boolean
     assignee_id?: NullableStringFieldUpdateOperationsInput | string | null
     bid_decision?: NullableEnumBidDecisionFieldUpdateOperationsInput | $Enums.BidDecision | null
     decided_by_id?: NullableStringFieldUpdateOperationsInput | string | null
@@ -120646,9 +123725,7 @@ export namespace Prisma {
   export type OpportunityTrackingUncheckedUpdateManyWithoutOpportunityInput = {
     id?: StringFieldUpdateOperationsInput | string
     organization_id?: StringFieldUpdateOperationsInput | string
-    consultation_id?: NullableStringFieldUpdateOperationsInput | string | null
     workflow_status?: EnumWorkflowStatusFieldUpdateOperationsInput | $Enums.WorkflowStatus
-    is_saved?: BoolFieldUpdateOperationsInput | boolean
     assignee_id?: NullableStringFieldUpdateOperationsInput | string | null
     bid_decision?: NullableEnumBidDecisionFieldUpdateOperationsInput | $Enums.BidDecision | null
     decided_by_id?: NullableStringFieldUpdateOperationsInput | string | null
@@ -120656,6 +123733,39 @@ export namespace Prisma {
     decision_note?: NullableStringFieldUpdateOperationsInput | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SavedItemUpdateWithoutOpportunityInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    item_type?: EnumSavedItemTypeFieldUpdateOperationsInput | $Enums.SavedItemType
+    saved_by_id?: NullableStringFieldUpdateOperationsInput | string | null
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    organization?: OrganizationUpdateOneRequiredWithoutSaved_itemsNestedInput
+    consultation?: ConsultationUpdateOneWithoutSavesNestedInput
+    award?: AwardUpdateOneWithoutSavesNestedInput
+    contract?: ContractUpdateOneWithoutSavesNestedInput
+  }
+
+  export type SavedItemUncheckedUpdateWithoutOpportunityInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    organization_id?: StringFieldUpdateOperationsInput | string
+    item_type?: EnumSavedItemTypeFieldUpdateOperationsInput | $Enums.SavedItemType
+    consultation_id?: NullableStringFieldUpdateOperationsInput | string | null
+    award_id?: NullableStringFieldUpdateOperationsInput | string | null
+    contract_id?: NullableStringFieldUpdateOperationsInput | string | null
+    saved_by_id?: NullableStringFieldUpdateOperationsInput | string | null
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SavedItemUncheckedUpdateManyWithoutOpportunityInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    organization_id?: StringFieldUpdateOperationsInput | string
+    item_type?: EnumSavedItemTypeFieldUpdateOperationsInput | $Enums.SavedItemType
+    consultation_id?: NullableStringFieldUpdateOperationsInput | string | null
+    award_id?: NullableStringFieldUpdateOperationsInput | string | null
+    contract_id?: NullableStringFieldUpdateOperationsInput | string | null
+    saved_by_id?: NullableStringFieldUpdateOperationsInput | string | null
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type OpportunityAnalysisUpdateWithoutOpportunityInput = {
@@ -121075,19 +124185,15 @@ export namespace Prisma {
     updated_at?: Date | string
   }
 
-  export type OpportunityTrackingCreateManyConsultationInput = {
+  export type SavedItemCreateManyConsultationInput = {
     id?: string
     organization_id: string
+    item_type: $Enums.SavedItemType
     opportunity_id?: string | null
-    workflow_status?: $Enums.WorkflowStatus
-    is_saved?: boolean
-    assignee_id?: string | null
-    bid_decision?: $Enums.BidDecision | null
-    decided_by_id?: string | null
-    decided_at?: Date | string | null
-    decision_note?: string | null
+    award_id?: string | null
+    contract_id?: string | null
+    saved_by_id?: string | null
     created_at?: Date | string
-    updated_at?: Date | string
   }
 
   export type SourceRecordUpdateWithoutConsultationInput = {
@@ -121271,49 +124377,37 @@ export namespace Prisma {
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
-  export type OpportunityTrackingUpdateWithoutConsultationInput = {
+  export type SavedItemUpdateWithoutConsultationInput = {
     id?: StringFieldUpdateOperationsInput | string
-    workflow_status?: EnumWorkflowStatusFieldUpdateOperationsInput | $Enums.WorkflowStatus
-    is_saved?: BoolFieldUpdateOperationsInput | boolean
-    bid_decision?: NullableEnumBidDecisionFieldUpdateOperationsInput | $Enums.BidDecision | null
-    decided_by_id?: NullableStringFieldUpdateOperationsInput | string | null
-    decided_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    decision_note?: NullableStringFieldUpdateOperationsInput | string | null
+    item_type?: EnumSavedItemTypeFieldUpdateOperationsInput | $Enums.SavedItemType
+    saved_by_id?: NullableStringFieldUpdateOperationsInput | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
-    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
-    organization?: OrganizationUpdateOneRequiredWithoutTrackingsNestedInput
-    opportunity?: OpportunityUpdateOneWithoutTrackingsNestedInput
-    assignee?: UserUpdateOneWithoutAssigned_trackingsNestedInput
+    organization?: OrganizationUpdateOneRequiredWithoutSaved_itemsNestedInput
+    opportunity?: OpportunityUpdateOneWithoutSavesNestedInput
+    award?: AwardUpdateOneWithoutSavesNestedInput
+    contract?: ContractUpdateOneWithoutSavesNestedInput
   }
 
-  export type OpportunityTrackingUncheckedUpdateWithoutConsultationInput = {
+  export type SavedItemUncheckedUpdateWithoutConsultationInput = {
     id?: StringFieldUpdateOperationsInput | string
     organization_id?: StringFieldUpdateOperationsInput | string
+    item_type?: EnumSavedItemTypeFieldUpdateOperationsInput | $Enums.SavedItemType
     opportunity_id?: NullableStringFieldUpdateOperationsInput | string | null
-    workflow_status?: EnumWorkflowStatusFieldUpdateOperationsInput | $Enums.WorkflowStatus
-    is_saved?: BoolFieldUpdateOperationsInput | boolean
-    assignee_id?: NullableStringFieldUpdateOperationsInput | string | null
-    bid_decision?: NullableEnumBidDecisionFieldUpdateOperationsInput | $Enums.BidDecision | null
-    decided_by_id?: NullableStringFieldUpdateOperationsInput | string | null
-    decided_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    decision_note?: NullableStringFieldUpdateOperationsInput | string | null
+    award_id?: NullableStringFieldUpdateOperationsInput | string | null
+    contract_id?: NullableStringFieldUpdateOperationsInput | string | null
+    saved_by_id?: NullableStringFieldUpdateOperationsInput | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
-    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
-  export type OpportunityTrackingUncheckedUpdateManyWithoutConsultationInput = {
+  export type SavedItemUncheckedUpdateManyWithoutConsultationInput = {
     id?: StringFieldUpdateOperationsInput | string
     organization_id?: StringFieldUpdateOperationsInput | string
+    item_type?: EnumSavedItemTypeFieldUpdateOperationsInput | $Enums.SavedItemType
     opportunity_id?: NullableStringFieldUpdateOperationsInput | string | null
-    workflow_status?: EnumWorkflowStatusFieldUpdateOperationsInput | $Enums.WorkflowStatus
-    is_saved?: BoolFieldUpdateOperationsInput | boolean
-    assignee_id?: NullableStringFieldUpdateOperationsInput | string | null
-    bid_decision?: NullableEnumBidDecisionFieldUpdateOperationsInput | $Enums.BidDecision | null
-    decided_by_id?: NullableStringFieldUpdateOperationsInput | string | null
-    decided_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    decision_note?: NullableStringFieldUpdateOperationsInput | string | null
+    award_id?: NullableStringFieldUpdateOperationsInput | string | null
+    contract_id?: NullableStringFieldUpdateOperationsInput | string | null
+    saved_by_id?: NullableStringFieldUpdateOperationsInput | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
-    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type AwardSupplierCreateManyAwardInput = {
@@ -121335,6 +124429,17 @@ export namespace Prisma {
     consultation_id?: string | null
     contract_id?: string | null
     payment_id?: string | null
+  }
+
+  export type SavedItemCreateManyAwardInput = {
+    id?: string
+    organization_id: string
+    item_type: $Enums.SavedItemType
+    opportunity_id?: string | null
+    consultation_id?: string | null
+    contract_id?: string | null
+    saved_by_id?: string | null
+    created_at?: Date | string
   }
 
   export type AwardSupplierUpdateWithoutAwardInput = {
@@ -121400,6 +124505,39 @@ export namespace Prisma {
     payment_id?: NullableStringFieldUpdateOperationsInput | string | null
   }
 
+  export type SavedItemUpdateWithoutAwardInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    item_type?: EnumSavedItemTypeFieldUpdateOperationsInput | $Enums.SavedItemType
+    saved_by_id?: NullableStringFieldUpdateOperationsInput | string | null
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    organization?: OrganizationUpdateOneRequiredWithoutSaved_itemsNestedInput
+    opportunity?: OpportunityUpdateOneWithoutSavesNestedInput
+    consultation?: ConsultationUpdateOneWithoutSavesNestedInput
+    contract?: ContractUpdateOneWithoutSavesNestedInput
+  }
+
+  export type SavedItemUncheckedUpdateWithoutAwardInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    organization_id?: StringFieldUpdateOperationsInput | string
+    item_type?: EnumSavedItemTypeFieldUpdateOperationsInput | $Enums.SavedItemType
+    opportunity_id?: NullableStringFieldUpdateOperationsInput | string | null
+    consultation_id?: NullableStringFieldUpdateOperationsInput | string | null
+    contract_id?: NullableStringFieldUpdateOperationsInput | string | null
+    saved_by_id?: NullableStringFieldUpdateOperationsInput | string | null
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SavedItemUncheckedUpdateManyWithoutAwardInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    organization_id?: StringFieldUpdateOperationsInput | string
+    item_type?: EnumSavedItemTypeFieldUpdateOperationsInput | $Enums.SavedItemType
+    opportunity_id?: NullableStringFieldUpdateOperationsInput | string | null
+    consultation_id?: NullableStringFieldUpdateOperationsInput | string | null
+    contract_id?: NullableStringFieldUpdateOperationsInput | string | null
+    saved_by_id?: NullableStringFieldUpdateOperationsInput | string | null
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type ContractSupplierCreateManyContractInput = {
     supplier_id: string
   }
@@ -121442,6 +124580,17 @@ export namespace Prisma {
     consultation_id?: string | null
     award_id?: string | null
     payment_id?: string | null
+  }
+
+  export type SavedItemCreateManyContractInput = {
+    id?: string
+    organization_id: string
+    item_type: $Enums.SavedItemType
+    opportunity_id?: string | null
+    consultation_id?: string | null
+    award_id?: string | null
+    saved_by_id?: string | null
+    created_at?: Date | string
   }
 
   export type ContractSupplierUpdateWithoutContractInput = {
@@ -121576,6 +124725,39 @@ export namespace Prisma {
     consultation_id?: NullableStringFieldUpdateOperationsInput | string | null
     award_id?: NullableStringFieldUpdateOperationsInput | string | null
     payment_id?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
+  export type SavedItemUpdateWithoutContractInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    item_type?: EnumSavedItemTypeFieldUpdateOperationsInput | $Enums.SavedItemType
+    saved_by_id?: NullableStringFieldUpdateOperationsInput | string | null
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    organization?: OrganizationUpdateOneRequiredWithoutSaved_itemsNestedInput
+    opportunity?: OpportunityUpdateOneWithoutSavesNestedInput
+    consultation?: ConsultationUpdateOneWithoutSavesNestedInput
+    award?: AwardUpdateOneWithoutSavesNestedInput
+  }
+
+  export type SavedItemUncheckedUpdateWithoutContractInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    organization_id?: StringFieldUpdateOperationsInput | string
+    item_type?: EnumSavedItemTypeFieldUpdateOperationsInput | $Enums.SavedItemType
+    opportunity_id?: NullableStringFieldUpdateOperationsInput | string | null
+    consultation_id?: NullableStringFieldUpdateOperationsInput | string | null
+    award_id?: NullableStringFieldUpdateOperationsInput | string | null
+    saved_by_id?: NullableStringFieldUpdateOperationsInput | string | null
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SavedItemUncheckedUpdateManyWithoutContractInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    organization_id?: StringFieldUpdateOperationsInput | string
+    item_type?: EnumSavedItemTypeFieldUpdateOperationsInput | $Enums.SavedItemType
+    opportunity_id?: NullableStringFieldUpdateOperationsInput | string | null
+    consultation_id?: NullableStringFieldUpdateOperationsInput | string | null
+    award_id?: NullableStringFieldUpdateOperationsInput | string | null
+    saved_by_id?: NullableStringFieldUpdateOperationsInput | string | null
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type SourceRecordCreateManyPaymentInput = {

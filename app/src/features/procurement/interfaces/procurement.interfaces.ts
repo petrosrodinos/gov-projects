@@ -98,6 +98,8 @@ export interface ProjectRef {
 /** Opportunity list projection (see api opportunity.selects.ts). */
 export interface OpportunityListItem {
   id: string;
+  /** Whether the organization saved this opportunity. */
+  is_saved: boolean;
   title: string;
   status: ProcurementStatus;
   stage: ProcurementStage;
@@ -118,7 +120,7 @@ export interface OpportunityListItem {
   official_url: string | null;
   retrieved_at: string;
   authority: AuthorityRef | null;
-  tracking: { workflow_status: WorkflowStatus; is_saved: boolean; bid_decision: BidDecision | null; assignee: UserRef | null } | null;
+  tracking: { workflow_status: WorkflowStatus; bid_decision: BidDecision | null; assignee: UserRef | null } | null;
   match: { id: string; score: number; risk_level: RiskLevel | null; generated_by_ai: boolean; project: ProjectRef } | null;
 }
 

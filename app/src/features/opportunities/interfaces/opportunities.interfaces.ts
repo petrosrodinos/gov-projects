@@ -128,7 +128,6 @@ export interface OpportunityTracking {
   organization_id: string;
   opportunity_id: string;
   workflow_status: WorkflowStatus;
-  is_saved: boolean;
   assignee_id: string | null;
   assignee: UserRef | null;
   bid_decision: BidDecision | null;
@@ -314,6 +313,8 @@ export interface CpvDescription {
 /** GET /opportunities/:id */
 export interface OpportunityDetail {
   id: string;
+  /** Whether the organization saved this opportunity. */
+  is_saved: boolean;
   title: string;
   description: string | null;
   status: ProcurementStatus;
@@ -499,7 +500,6 @@ export interface CreateCommentDto {
 export interface UpdateTrackingDto {
   workflow_status?: WorkflowStatus;
   assignee_id?: string | null;
-  is_saved?: boolean;
 }
 
 export interface BidDecisionDto {

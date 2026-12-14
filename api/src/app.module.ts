@@ -27,6 +27,7 @@ import { MarketModule } from './modules/market/market.module';
 import { CollaborationModule } from './modules/collaboration/collaboration.module';
 import { ProposalsModule } from './modules/proposals/proposals.module';
 import { NotificationsModule } from './modules/notifications/notifications.module';
+import { SavedItemsModule } from './modules/saved-items/saved-items.module';
 import { SavedSearchesModule } from './modules/saved-searches/saved-searches.module';
 import { SearchModule } from './modules/search/search.module';
 import { AssistantModule } from './modules/assistant/assistant.module';
@@ -72,6 +73,7 @@ import { McpModule } from './modules/mcp/mcp.module';
         CollaborationModule,
         ProposalsModule,
         NotificationsModule,
+        SavedItemsModule,
         SavedSearchesModule,
         SearchModule,
         AssistantModule,

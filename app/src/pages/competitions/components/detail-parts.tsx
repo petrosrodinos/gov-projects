@@ -39,7 +39,7 @@ export const FieldGrid: FC<{ children: ReactNode; cols?: 2 | 3 }> = ({ children,
 
 export const DateValue: FC<{ value: string | null | undefined }> = ({ value }) => (value ? <span className="tabular-nums">{formatDate(value)}</span> : <DataUnavailable />);
 
-export const DetailHeader: FC<{ status: ProcurementStatus; title: string; reference?: string | null; overline: string; backLabel?: string }> = ({ status, title, reference, overline, backLabel = "Back to competitions" }) => (
+export const DetailHeader: FC<{ status: ProcurementStatus; title: string; reference?: string | null; overline: string; backLabel?: string; actions?: ReactNode }> = ({ status, title, reference, overline, backLabel = "Back to competitions", actions }) => (
   <div className="space-y-3">
     <Link to={Routes.competitions.root} className="inline-flex items-center gap-1 text-[13px] text-muted-foreground hover:text-foreground">
       <ArrowLeft className="size-4" /> {backLabel}
@@ -49,7 +49,10 @@ export const DetailHeader: FC<{ status: ProcurementStatus; title: string; refere
       <span className="text-overline text-muted-foreground">{overline}</span>
       {reference && <span className="font-code text-[12px] text-muted-foreground">{reference}</span>}
     </div>
-    <h1 className="text-page-title break-words text-foreground">{title}</h1>
+    <div className="flex flex-wrap items-start justify-between gap-3">
+      <h1 className="text-page-title min-w-0 flex-1 break-words text-foreground">{title}</h1>
+      {actions}
+    </div>
   </div>
 );
 

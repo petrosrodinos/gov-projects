@@ -1,4 +1,5 @@
 import { Prisma } from 'generated/prisma';
+import { savedSelect, withIsSaved } from '@/modules/saved-items/utils/saved-items.utils';
 
 /** Compact list projection with per-organization workspace state (tracking + best match). */
 export const opportunityListSelect = (organizationId: string) =>
@@ -26,9 +27,10 @@ export const opportunityListSelect = (organizationId: string) =>
         authority: { select: { id: true, name: true, authority_type: true } },
         trackings: {
             where: { organization_id: organizationId },
-            select: { workflow_status: true, is_saved: true, bid_decision: true, assignee: { select: { id: true, full_name: true, email: true } } },
+            select: { workflow_status: true, bid_decision: true, assignee: { select: { id: true, full_name: true, email: true } } },
             take: 1,
         },
+        ...savedSelect(organizationId),
         matches: {
             where: { organization_id: organizationId },
             orderBy: { score: 'desc' },
@@ -41,7 +43,7 @@ export type OpportunityListRow = Prisma.OpportunityGetPayload<{ select: ReturnTy
 
 /** Flattens tracking/match arrays into single objects for API consumers. */
 export const toOpportunityListItem = (row: OpportunityListRow) => {
-    const { trackings, matches, ...rest } = row;
+    const { trackings, matches, ...rest } = withIsSaved(row);
     return { ...rest, tracking: trackings[0] ?? null, match: matches[0] ?? null };
 };
 

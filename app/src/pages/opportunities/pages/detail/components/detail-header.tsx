@@ -5,9 +5,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { ProvenanceLine } from "@/components/ui/provenance-line";
 import { Button } from "@/components/ui/button";
-import { SaveButton } from "@/components/ui/save-button";
-import { useUpdateOpportunityTracking } from "@/features/opportunities/hooks/use-opportunities";
-import { useCanEdit } from "@/pages/opportunities/hooks/use-can-edit";
+import { SaveItemButton } from "@/features/saved-items/components/save-item-button";
 import { Routes } from "@/routes/routes";
 import { getDropdownOptionLabel } from "@/lib/dropdown-option-label.utils";
 import { ProcurementStageFormOptions, SourceCodeOptions } from "@/config/constants/dropdowns/procurement/procurement-type-form.options";
@@ -17,9 +15,6 @@ import { officialHref } from "@/lib/official-link.utils";
 
 /** Status badge · title · authority link · provenance line per source record + official link. */
 export const DetailHeader: FC<{ opportunity: OpportunityDetail }> = ({ opportunity: o }) => {
-  const canEdit = useCanEdit();
-  const tracking = useUpdateOpportunityTracking();
-  const saved = !!o.tracking?.is_saved;
   const location = [o.city ?? o.authority?.city, getRegionLabel(o.region_code)].filter(Boolean).join(", ");
   const records = o.source_records.length
     ? o.source_records
@@ -60,7 +55,7 @@ export const DetailHeader: FC<{ opportunity: OpportunityDetail }> = ({ opportuni
         }
         actions={
           <div className="flex items-center gap-2">
-            <SaveButton variant="icon" itemLabel="opportunity" saved={saved} disabled={!canEdit} loading={tracking.isPending && tracking.variables?.is_saved !== undefined} onToggle={() => tracking.mutate({ id: o.id, is_saved: !saved })} />
+            <SaveItemButton variant="icon" type="opportunity" id={o.id} saved={o.is_saved} />
             {o.official_url && (
               <Button asChild variant="outline">
                 <a href={officialHref(o.official_url)} target="_blank" rel="noopener noreferrer">

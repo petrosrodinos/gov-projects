@@ -17,8 +17,6 @@ const detail = (e: ActivityEntry): string | null => {
       return `${getDropdownOptionLabel(WorkflowStatusFormOptions, m.from as string)} → ${getDropdownOptionLabel(WorkflowStatusFormOptions, m.to as string)}`;
     case "opportunity.bid_decision":
       return `${getDropdownOptionLabel(BidDecisionFormOptions, m.decision as string)}${m.note ? ` — ${m.note}` : ""}`;
-    case "opportunity.saved":
-      return m.saved ? "Saved" : "Removed from saved";
     case "opportunity.assigned":
       return m.to ? "Assigned to a team member" : "Unassigned";
     case "ai.bid_analysis":

@@ -339,6 +339,7 @@ model Organization {
   saved_searches     SavedSearch[]
   matches            OpportunityMatch[]
   trackings          OpportunityTracking[]
+  saved_items        SavedItem[]
   comments           Comment[]
   tasks              Task[]
   bid_analyses       BidAnalysis[]
@@ -683,6 +684,7 @@ model Opportunity {
   contracts      Contract[]
   matches        OpportunityMatch[]
   trackings      OpportunityTracking[]
+  saves          SavedItem[]
   analyses       OpportunityAnalysis[]
   bid_analyses   BidAnalysis[]
   price_analyses PriceAnalysis[]
@@ -742,7 +744,7 @@ model Consultation {
   documents         ProcurementDocument[]
   comments          ConsultationComment[]
   comment_summaries ConsultationCommentSummary[]
-  trackings         OpportunityTracking[]
+  saves             SavedItem[]
 
   @@unique([source_code, source_record_id])
   @@index([status, comment_deadline])
@@ -824,6 +826,7 @@ model Award {
   opportunity    Opportunity?    @relation(fields: [opportunity_id], references: [id], onDelete: SetNull)
   suppliers      AwardSupplier[]
   source_records SourceRecord[]
+  saves          SavedItem[]
 
   @@unique([source_code, reference_number])
   @@index([award_date])
@@ -883,6 +886,7 @@ model Contract {
   suppliers      ContractSupplier[]
   payments       Payment[]
   source_records SourceRecord[]
+  saves          SavedItem[]
 
   @@unique([source_code, reference_number])
   @@index([signed_date])
@@ -1143,16 +1147,13 @@ model OpportunityMatch {
   @@map("opportunity_matches")
 }
 
-// Per-organization workspace state for an opportunity (save, assign, workflow).
-/// An organization's own state for a procurement item: saved / assigned / workflow. One row targets EITHER an
-/// opportunity OR a consultation (enforced by a CHECK constraint in the migration), so saving works the same for both.
+/// An organization's own workflow state for an opportunity: assigned / workflow status / bid decision. "Saved" is NOT
+/// stored here: every saved opportunity, consultation, award and contract lives in `SavedItem`.
 model OpportunityTracking {
   id              String         @id @default(uuid())
   organization_id String
-  opportunity_id  String?
-  consultation_id String?
+  opportunity_id  String
   workflow_status WorkflowStatus @default(NEW)
-  is_saved        Boolean        @default(false)
   assignee_id     String?
   bid_decision    BidDecision?
   decided_by_id   String?
@@ -1161,17 +1162,53 @@ model OpportunityTracking {
   created_at      DateTime       @default(now())
   updated_at      DateTime       @updatedAt
 
+  organization Organization @relation(fields: [organization_id], references: [id], onDelete: Cascade)
+  opportunity  Opportunity  @relation(fields: [opportunity_id], references: [id], onDelete: Cascade)
+  assignee     User?        @relation("TrackingAssignee", fields: [assignee_id], references: [id], onDelete: SetNull)
+
+  @@unique([organization_id, opportunity_id])
+  @@index([organization_id, workflow_status])
+  @@index([assignee_id])
+  @@map("opportunity_trackings")
+}
+
+enum SavedItemType {
+  OPPORTUNITY
+  CONSULTATION
+  AWARD
+  CONTRACT
+}
+
+/// The single "saved" table: one row = one organization saved one opportunity, consultation, award or contract.
+/// A row exists only while the item is saved (unsaving deletes it). Exactly one target column is set and it matches
+/// `item_type` (CHECK constraint in the migration, since Prisma does not model CHECK constraints).
+model SavedItem {
+  id              String        @id @default(uuid())
+  organization_id String
+  item_type       SavedItemType
+  opportunity_id  String?
+  consultation_id String?
+  award_id        String?
+  contract_id     String?
+  saved_by_id     String?
+  created_at      DateTime      @default(now())
+
   organization Organization  @relation(fields: [organization_id], references: [id], onDelete: Cascade)
   opportunity  Opportunity?  @relation(fields: [opportunity_id], references: [id], onDelete: Cascade)
   consultation Consultation? @relation(fields: [consultation_id], references: [id], onDelete: Cascade)
-  assignee     User?         @relation("TrackingAssignee", fields: [assignee_id], references: [id], onDelete: SetNull)
+  award        Award?        @relation(fields: [award_id], references: [id], onDelete: Cascade)
+  contract     Contract?     @relation(fields: [contract_id], references: [id], onDelete: Cascade)
 
   @@unique([organization_id, opportunity_id])
   @@unique([organization_id, consultation_id])
-  @@index([organization_id, workflow_status])
-  @@index([assignee_id])
+  @@unique([organization_id, award_id])
+  @@unique([organization_id, contract_id])
+  @@index([organization_id, item_type, created_at])
+  @@index([opportunity_id])
   @@index([consultation_id])
-  @@map("opportunity_trackings")
+  @@index([award_id])
+  @@index([contract_id])
+  @@map("saved_items")
 }
 
 model Comment {

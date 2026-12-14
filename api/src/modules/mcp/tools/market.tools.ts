@@ -86,15 +86,6 @@ export const marketTools: McpToolDefinition[] = [
         readOnly: true,
     },
     {
-        name: 'update_consultation_tracking',
-        title: 'Save / unsave consultation',
-        description: 'Save (true) or remove from saved (false) a consultation. Requires MEMBER role.',
-        method: 'PATCH',
-        path: 'consultations/:id/tracking',
-        scope: 'org',
-        input: { id: uuid('Consultation id'), is_saved: z.boolean() },
-    },
-    {
         name: 'list_consultation_comments',
         title: 'List consultation public comments',
         description: 'Public comments submitted on a consultation (copied from the official portal, newest first).',

@@ -10,6 +10,7 @@ import { Routes } from "@/routes/routes";
 import { ProcurementStatuses } from "@/features/procurement/interfaces/procurement.interfaces";
 import type { AwardListItem, ContractListItem, PaymentListItem } from "@/features/historical/interfaces/historical.interfaces";
 import { AuthorityLink, OfficialLink, RecordTitle, SupplierLinks } from "./record-cells";
+import { SaveItemButton } from "@/features/saved-items/components/save-item-button";
 
 const DateCell: FC<{ value: string | null }> = ({ value }) => (value ? <span className="whitespace-nowrap tabular-nums">{formatDate(value)}</span> : <DataUnavailable />);
 
@@ -35,6 +36,9 @@ export const ContractsTable: FC<{ rows: ContractListItem[]; cpvLabels?: Record<s
         <Head>Procedure</Head>
         <Head>CPV</Head>
         <Head>Source</Head>
+        <Head>
+          <span className="sr-only">Save</span>
+        </Head>
       </TableRow>
     </TableHeader>
     <TableBody>
@@ -65,6 +69,9 @@ export const ContractsTable: FC<{ rows: ContractListItem[]; cpvLabels?: Record<s
           <TableCell>
             <OfficialLink url={c.official_url} iconOnly />
           </TableCell>
+          <TableCell>
+            <SaveItemButton type="contract" id={c.id} saved={c.is_saved} />
+          </TableCell>
         </TableRow>
       ))}
     </TableBody>
@@ -85,6 +92,9 @@ export const AwardsTable: FC<{ rows: AwardListItem[]; cpvLabels?: Record<string,
         <Head>Procedure</Head>
         <Head>CPV</Head>
         <Head>Source</Head>
+        <Head>
+          <span className="sr-only">Save</span>
+        </Head>
       </TableRow>
     </TableHeader>
     <TableBody>
@@ -117,6 +127,9 @@ export const AwardsTable: FC<{ rows: AwardListItem[]; cpvLabels?: Record<string,
           </TableCell>
           <TableCell>
             <OfficialLink url={a.official_url ?? a.document_url} iconOnly />
+          </TableCell>
+          <TableCell>
+            <SaveItemButton type="award" id={a.id} saved={a.is_saved} />
           </TableCell>
         </TableRow>
       ))}

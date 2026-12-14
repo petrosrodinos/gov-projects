@@ -1,7 +1,6 @@
 import { useMemo, useState, type FC } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { AlertTriangle, Bell, BellOff, Bookmark, Globe, Lock, MoreHorizontal, Pencil, Play, RefreshCw, Trash2 } from "lucide-react";
-import { PageContainer, PageHeader } from "@/components/ui/page-header";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { FilterChip } from "@/components/ui/filter-chip";
@@ -19,12 +18,13 @@ import { hasOrgRole } from "@/features/organizations/interfaces/organizations.in
 import { SavedSearchScopeFormOptions, ScheduleFrequencyFormOptions, SearchVisibilityFormOptions } from "@/config/constants/dropdowns/notifications/notification-form.options";
 import { useDeleteSavedSearch, useGetSavedSearches, useRunSavedSearch } from "@/features/saved-searches/hooks/use-saved-searches";
 import type { SavedSearch } from "@/features/saved-searches/interfaces/saved-searches.interfaces";
-import { SavedSearchFormDialog } from "./components/saved-search-form-dialog";
-import { savedSearchUrl, summarizeSavedQuery } from "./utils/saved-search-query";
+import { SavedSearchFormDialog } from "@/pages/saved-searches/components/saved-search-form-dialog";
+import { savedSearchUrl, summarizeSavedQuery } from "@/pages/saved-searches/utils/saved-search-query";
 
 type Filter = "all" | "mine" | "shared";
 
-const SavedSearchesPage: FC = () => {
+/** The "Searches" tab of the Saved page: reusable searches the team can run, schedule and be notified about. */
+export const SavedSearchesTab: FC = () => {
   const navigate = useNavigate();
   const { data, isPending, isError, error, refetch } = useGetSavedSearches();
   const run = useRunSavedSearch();
@@ -112,18 +112,15 @@ const SavedSearchesPage: FC = () => {
   };
 
   return (
-    <PageContainer>
-      <PageHeader
-        title="Saved searches"
-        description="Reusable searches you and your team can run any time, on a schedule, with notifications for new results."
-        actions={
-          <Button asChild variant="outline">
-            <Link to={Routes.opportunities.root}>
-              <Bookmark /> Create from opportunity search
-            </Link>
-          </Button>
-        }
-      />
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="max-w-2xl text-[13px] text-muted-foreground">Reusable searches you and your team can run any time, on a schedule, with notifications for new results.</p>
+        <Button asChild variant="outline">
+          <Link to={Routes.opportunities.root}>
+            <Bookmark /> Create from opportunity search
+          </Link>
+        </Button>
+      </div>
 
       <Tabs value={filter} onValueChange={(v) => setFilter(v as Filter)}>
         <TabsList>
@@ -234,8 +231,6 @@ const SavedSearchesPage: FC = () => {
         isLoading={remove.isPending}
         onConfirm={() => deleting && remove.mutate(deleting.id, { onSuccess: () => setDeleting(null) })}
       />
-    </PageContainer>
+    </div>
   );
 };
-
-export default SavedSearchesPage;

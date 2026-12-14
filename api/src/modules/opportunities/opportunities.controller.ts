@@ -46,7 +46,7 @@ export class OpportunitiesController {
 
     @Patch(':id/tracking')
     @OrgRoles(OrgRole.MEMBER)
-    @ApiOperation({ summary: 'Save, assign or move through the internal workflow' })
+    @ApiOperation({ summary: 'Assign or move through the internal workflow' })
     updateTracking(@CurrentOrg() org: OrgContext, @CurrentUser('id') userId: string, @Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateTrackingDto) {
         return this.opportunities.updateTracking(org, userId, id, dto);
     }

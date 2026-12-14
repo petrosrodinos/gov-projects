@@ -3,6 +3,7 @@ import { Prisma, ProcurementStage, ProcurementStatus } from 'generated/prisma';
 import { PrismaService } from '@/core/databases/prisma/prisma.service';
 import { RedisService } from '@/core/databases/redis/redis.service';
 import { paginate, skipTake } from '@/shared/utils/pagination/pagination.utils';
+import { savedByOrganization, savedSelect, withIsSaved } from '@/modules/saved-items/utils/saved-items.utils';
 import { stableHash } from '@/shared/utils/text/hash.utils';
 import { mean, median, percentile, round } from '@/shared/utils/text/stats.utils';
 import type { HistoricalQueryType, HistoricalStatsQueryType } from '../dto/market-query.schema';
@@ -52,6 +53,7 @@ export class HistoricalService {
             ...((q.date_from || q.date_to) && { signed_date: { ...(q.date_from && { gte: q.date_from }), ...(q.date_to && { lte: q.date_to }) } }),
             ...(q.procedure_type?.length && { procedure_type: { in: q.procedure_type } }),
             ...(q.contract_type?.length && { contract_type: { in: q.contract_type } }),
+            ...(q.saved && savedByOrganization(orgId)),
         });
     }
 
@@ -63,6 +65,7 @@ export class HistoricalService {
             ...((q.date_from || q.date_to) && { award_date: { ...(q.date_from && { gte: q.date_from }), ...(q.date_to && { lte: q.date_to }) } }),
             ...(q.procedure_type?.length && { procedure_type: { in: q.procedure_type } }),
             ...(q.contract_type?.length && { contract_type: { in: q.contract_type } }),
+            ...(q.saved && savedByOrganization(orgId)),
         });
     }
 
@@ -74,11 +77,11 @@ export class HistoricalService {
                 where,
                 orderBy: [orderBy, { id: 'asc' }],
                 ...skipTake(q.page, q.limit),
-                select: { id: true, reference_number: true, title: true, contract_value: true, contract_value_with_vat: true, estimated_value: true, signed_date: true, start_date: true, end_date: true, bids_submitted: true, procedure_type: true, contract_type: true, cpv_codes: true, region_code: true, official_url: true, opportunity_id: true, retrieved_at: true, source_code: true, authority: { select: { id: true, name: true } }, ...SUPPLIER_SELECT },
+                select: { id: true, reference_number: true, title: true, contract_value: true, contract_value_with_vat: true, estimated_value: true, signed_date: true, start_date: true, end_date: true, bids_submitted: true, procedure_type: true, contract_type: true, cpv_codes: true, region_code: true, official_url: true, opportunity_id: true, retrieved_at: true, source_code: true, authority: { select: { id: true, name: true } }, ...SUPPLIER_SELECT, ...savedSelect(orgId) },
             }),
             this.prisma.contract.count({ where }),
         ]);
-        return paginate(items.map(({ suppliers, ...c }) => ({ ...c, suppliers: suppliers.map((s) => s.supplier) })), total, q.page, q.limit);
+        return paginate(items.map((c) => ({ ...withIsSaved(c), suppliers: c.suppliers.map((s) => s.supplier) })), total, q.page, q.limit);
     }
 
     async awards(orgId: string, q: HistoricalQueryType) {
@@ -89,11 +92,11 @@ export class HistoricalService {
                 where,
                 orderBy: [orderBy, { id: 'asc' }],
                 ...skipTake(q.page, q.limit),
-                select: { id: true, reference_number: true, title: true, award_value: true, award_value_with_vat: true, budget: true, award_date: true, procedure_type: true, contract_type: true, cpv_codes: true, region_code: true, official_url: true, document_url: true, opportunity_id: true, retrieved_at: true, source_code: true, authority: { select: { id: true, name: true } }, ...SUPPLIER_SELECT },
+                select: { id: true, reference_number: true, title: true, award_value: true, award_value_with_vat: true, budget: true, award_date: true, procedure_type: true, contract_type: true, cpv_codes: true, region_code: true, official_url: true, document_url: true, opportunity_id: true, retrieved_at: true, source_code: true, authority: { select: { id: true, name: true } }, ...SUPPLIER_SELECT, ...savedSelect(orgId) },
             }),
             this.prisma.award.count({ where }),
         ]);
-        return paginate(items.map(({ suppliers, ...a }) => ({ ...a, suppliers: suppliers.map((s) => s.supplier) })), total, q.page, q.limit);
+        return paginate(items.map((a) => ({ ...withIsSaved(a), suppliers: a.suppliers.map((s) => s.supplier) })), total, q.page, q.limit);
     }
 
     async payments(orgId: string, q: HistoricalQueryType) {
@@ -121,22 +124,22 @@ export class HistoricalService {
         return paginate(items, total, q.page, q.limit);
     }
 
-    async contract(id: string) {
+    async contract(id: string, orgId: string) {
         const contract = await this.prisma.contract.findUnique({
             where: { id },
-            include: { authority: true, ...SUPPLIER_SELECT, payments: { select: { id: true, reference_number: true, amount: true, payment_date: true, official_url: true } }, opportunity: { select: { id: true, title: true, status: true } }, source_records: { select: { source_record_id: true, source_url: true, retrieved_at: true, dataset: true, source: { select: { code: true, name: true } } } } },
+            include: { authority: true, ...SUPPLIER_SELECT, payments: { select: { id: true, reference_number: true, amount: true, payment_date: true, official_url: true } }, opportunity: { select: { id: true, title: true, status: true } }, source_records: { select: { source_record_id: true, source_url: true, retrieved_at: true, dataset: true, source: { select: { code: true, name: true } } } }, ...savedSelect(orgId) },
         });
         if (!contract) throw new NotFoundException('Contract not found');
-        return { ...contract, suppliers: contract.suppliers.map((s) => s.supplier) };
+        return { ...withIsSaved(contract), suppliers: contract.suppliers.map((s) => s.supplier) };
     }
 
-    async award(id: string) {
+    async award(id: string, orgId: string) {
         const award = await this.prisma.award.findUnique({
             where: { id },
-            include: { authority: true, ...SUPPLIER_SELECT, opportunity: { select: { id: true, title: true, status: true } }, source_records: { select: { source_record_id: true, source_url: true, retrieved_at: true, dataset: true, source: { select: { code: true, name: true } } } } },
+            include: { authority: true, ...SUPPLIER_SELECT, opportunity: { select: { id: true, title: true, status: true } }, source_records: { select: { source_record_id: true, source_url: true, retrieved_at: true, dataset: true, source: { select: { code: true, name: true } } } }, ...savedSelect(orgId) },
         });
         if (!award) throw new NotFoundException('Award not found');
-        return { ...award, suppliers: award.suppliers.map((s) => s.supplier) };
+        return { ...withIsSaved(award), suppliers: award.suppliers.map((s) => s.supplier) };
     }
 
     /** Aggregates for the current historical query (count, average, median, quartiles, winners, timeline, award rate). */

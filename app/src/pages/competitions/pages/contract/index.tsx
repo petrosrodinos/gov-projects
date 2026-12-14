@@ -17,6 +17,7 @@ import { environments } from "@/config/environments";
 import { Routes } from "@/routes/routes";
 import { useGetHistoricalContract } from "@/features/historical/hooks/use-historical";
 import { ProcurementStatuses } from "@/features/procurement/interfaces/procurement.interfaces";
+import { SaveItemButton } from "@/features/saved-items/components/save-item-button";
 import { AuthorityCard, CpvDescriptionList, DateValue, DetailCard, DetailHeader, Field, FieldGrid, LinkedOpportunityCard, OfficialDocumentsCard, ProvenanceBlock, SuppliersCard } from "@/pages/competitions/components/detail-parts";
 import { officialHref } from "@/lib/official-link.utils";
 
@@ -55,7 +56,7 @@ const ContractDetailPage: FC = () => {
 
   return (
     <PageContainer>
-      <DetailHeader status={c.cancelled ? ProcurementStatuses.CANCELLED : ProcurementStatuses.CONTRACTED} title={c.title} reference={c.reference_number} overline="Contract" />
+      <DetailHeader status={c.cancelled ? ProcurementStatuses.CANCELLED : ProcurementStatuses.CONTRACTED} title={c.title} reference={c.reference_number} overline="Contract" actions={<SaveItemButton type="contract" id={c.id} saved={c.is_saved} variant="icon" />} />
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
         <div className="order-2 min-w-0 space-y-6 lg:order-1">

@@ -15,6 +15,7 @@ import { environments } from "@/config/environments";
 import { Routes } from "@/routes/routes";
 import { useGetHistoricalAward } from "@/features/historical/hooks/use-historical";
 import { ProcurementStatuses } from "@/features/procurement/interfaces/procurement.interfaces";
+import { SaveItemButton } from "@/features/saved-items/components/save-item-button";
 import { AuthorityCard, CpvDescriptionList, DateValue, DetailCard, DetailHeader, Field, FieldGrid, LinkedOpportunityCard, OfficialDocumentsCard, ProvenanceBlock, SuppliersCard } from "@/pages/competitions/components/detail-parts";
 
 const AwardDetailPage: FC = () => {
@@ -51,7 +52,7 @@ const AwardDetailPage: FC = () => {
 
   return (
     <PageContainer>
-      <DetailHeader status={a.cancelled ? ProcurementStatuses.CANCELLED : ProcurementStatuses.AWARDED} title={a.title} reference={a.reference_number} overline="Award decision" />
+      <DetailHeader status={a.cancelled ? ProcurementStatuses.CANCELLED : ProcurementStatuses.AWARDED} title={a.title} reference={a.reference_number} overline="Award decision" actions={<SaveItemButton type="award" id={a.id} saved={a.is_saved} variant="icon" />} />
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
         <div className="order-2 min-w-0 space-y-6 lg:order-1">

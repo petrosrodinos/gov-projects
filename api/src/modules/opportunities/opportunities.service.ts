@@ -9,6 +9,7 @@ import { AuditActions, AuditService } from '@/modules/audit/audit.service';
 import { NotificationsService } from '@/modules/notifications/notifications.service';
 import { OrganizationsService } from '@/modules/organizations/services/organizations.service';
 import { ComparablesService } from '@/modules/intelligence/comparables.service';
+import { savedByOrganization, savedSelect, withIsSaved } from '@/modules/saved-items/utils/saved-items.utils';
 import { opportunityListSelect, toOpportunityListItem } from './utils/opportunity.selects';
 import type { OpportunityQueryType } from './dto/opportunity-query.schema';
 import { BidDecisionDto, UpdateTrackingDto } from './dto/update-tracking.dto';
@@ -54,13 +55,18 @@ export class OpportunitiesService {
         if (query.project_id || query.min_score !== undefined) {
             and.push({ matches: { some: { organization_id: orgId, ...(query.project_id && { project_id: query.project_id }), ...(query.min_score !== undefined && { score: { gte: query.min_score } }), status: { not: 'DISMISSED' } } } });
         }
-        const trackingWhere: Prisma.OpportunityTrackingWhereInput = {
-            organization_id: orgId,
-            ...(query.saved && { is_saved: true }),
-            ...(query.assigned_to_me && { assignee_id: userId }),
-            ...(query.workflow_status?.length && { workflow_status: { in: query.workflow_status } }),
-        };
-        if (query.saved || query.assigned_to_me || query.workflow_status?.length) and.push({ trackings: { some: trackingWhere } });
+        if (query.saved) and.push(savedByOrganization(orgId));
+        if (query.assigned_to_me || query.workflow_status?.length) {
+            and.push({
+                trackings: {
+                    some: {
+                        organization_id: orgId,
+                        ...(query.assigned_to_me && { assignee_id: userId }),
+                        ...(query.workflow_status?.length && { workflow_status: { in: query.workflow_status } }),
+                    },
+                },
+            });
+        }
         if (query.filter) {
             const tree = this.filters.toOpportunityWhere(this.filters.parse(query.filter));
             if (Object.keys(tree).length) and.push(tree);
@@ -111,6 +117,7 @@ export class OpportunitiesService {
                 awards: { select: { id: true, reference_number: true, award_value: true, award_date: true, official_url: true, suppliers: { select: { supplier: { select: { id: true, name: true } } } } } },
                 contracts: { select: { id: true, reference_number: true, contract_value: true, signed_date: true, end_date: true, bids_submitted: true, official_url: true, suppliers: { select: { supplier: { select: { id: true, name: true } } } } } },
                 trackings: { where: { organization_id: orgId }, include: { assignee: { select: { id: true, full_name: true, email: true } } } },
+                ...savedSelect(orgId),
                 matches: { where: { organization_id: orgId }, orderBy: { score: 'desc' }, include: { project: { select: { id: true, name: true, color: true } } } },
                 analyses: { orderBy: { generated_at: 'desc' } },
                 bid_analyses: { where: { organization_id: orgId }, orderBy: { generated_at: 'desc' }, take: 1, include: { created_by: { select: { id: true, full_name: true, email: true } } } },
@@ -130,7 +137,7 @@ export class OpportunitiesService {
             return ofKind.find((a) => a.source_data_version === opportunity.content_hash) ?? ofKind[0] ?? null;
         };
         const byLanguage = (kind: string) => ({ el: this.withStaleness(latest(kind, Language.el), opportunity.content_hash), en: this.withStaleness(latest(kind, Language.en), opportunity.content_hash) });
-        const { trackings, analyses, bid_analyses, price_analyses, embedding, ...rest } = opportunity;
+        const { trackings, analyses, bid_analyses, price_analyses, embedding, ...rest } = withIsSaved(opportunity);
 
         return {
             ...rest,
@@ -174,7 +181,6 @@ export class OpportunitiesService {
         const data = {
             ...(dto.workflow_status && { workflow_status: dto.workflow_status }),
             ...(dto.assignee_id !== undefined && { assignee_id: dto.assignee_id }),
-            ...(dto.is_saved !== undefined && { is_saved: dto.is_saved }),
         };
         const tracking = await this.prisma.opportunityTracking.upsert({
             where: { organization_id_opportunity_id: { organization_id: org.id, opportunity_id: opportunityId } },
@@ -191,9 +197,6 @@ export class OpportunitiesService {
             if (dto.assignee_id && dto.assignee_id !== userId) {
                 await this.notifications.notifyUser({ organizationId: org.id, userId: dto.assignee_id, type: NotificationType.ASSIGNMENT, title: 'An opportunity was assigned to you', body: tracking.opportunity.title, opportunityId, email: true });
             }
-        }
-        if (dto.is_saved !== undefined && dto.is_saved !== before?.is_saved) {
-            this.audit.log({ action: AuditActions.OPPORTUNITY_SAVED, organizationId: org.id, userId, entityType: 'opportunity', entityId: opportunityId, metadata: { saved: dto.is_saved } });
         }
         const { opportunity, ...rest } = tracking;
         return rest;

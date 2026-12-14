@@ -25,7 +25,7 @@ import { useGetConsultations } from "@/features/consultations/hooks/use-consulta
 import { useGetProjects } from "@/features/projects/hooks/use-projects";
 import { useCpvLabels } from "@/features/reference/hooks/use-reference";
 import type { ConsultationListItem, ConsultationQuery } from "@/features/consultations/interfaces/consultations.interfaces";
-import { ConsultationSaveButton } from "./components/consultation-save-button";
+import { SaveItemButton } from "@/features/saved-items/components/save-item-button";
 import { officialHref } from "@/lib/official-link.utils";
 
 const DEFAULT_STATUS = "OPEN";
@@ -47,7 +47,7 @@ const ConsultationCard: FC<{ c: ConsultationListItem; labels?: Record<string, st
       <Money value={c.estimated_value} className="text-sm font-semibold" />
       <CpvTagList codes={c.cpv_codes} labels={labels} />
     </div>
-    <ConsultationSaveButton id={c.id} saved={!!c.tracking?.is_saved} className="-ml-2" />
+    <SaveItemButton type="consultation" id={c.id} saved={c.is_saved} className="-ml-2" />
   </article>
 );
 
@@ -230,7 +230,7 @@ const ConsultationsPage: FC = () => {
                       </TableCell>
                       <TableCell className="align-top">
                         <div className="flex items-center gap-1">
-                          <ConsultationSaveButton id={c.id} saved={!!c.tracking?.is_saved} />
+                          <SaveItemButton type="consultation" id={c.id} saved={c.is_saved} />
                           {c.official_url && (
                             <a href={officialHref(c.official_url)} target="_blank" rel="noopener noreferrer" className="inline-flex p-1.5 text-primary" aria-label={`Open ${c.title} on the official portal`}>
                               <ExternalLink className="size-4" />

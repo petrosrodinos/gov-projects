@@ -3,6 +3,7 @@ import { InjectQueue } from '@nestjs/bullmq';
 import { Queue } from 'bullmq';
 import { NotificationChannel, NotificationType, Prisma, ProcurementStage, ProcurementStatus, ProjectStatus } from 'generated/prisma';
 import { PrismaService } from '@/core/databases/prisma/prisma.service';
+import { savedByOrganization } from '@/modules/saved-items/utils/saved-items.utils';
 import { RedisService } from '@/core/databases/redis/redis.service';
 import { NotificationJobNames, Queues } from '@/core/queues/queues.constants';
 import { PlatformMailerService } from '@/modules/internal/mailer/platform-mailer.service';
@@ -116,10 +117,13 @@ export class NotificationsService {
     async dispatchStatusChanges(changes: { id: string; from: string; to: string }[]) {
         if (!changes.length) return;
         const ids = changes.map((c) => c.id);
-        const [trackings, matches] = await Promise.all([
-            this.prisma.opportunityTracking.findMany({ where: { opportunity_id: { in: ids }, OR: [{ is_saved: true }, { assignee_id: { not: null } }] }, select: { organization_id: true, opportunity_id: true, assignee_id: true } }),
+        const [assigned, saved, matches] = await Promise.all([
+            this.prisma.opportunityTracking.findMany({ where: { opportunity_id: { in: ids }, assignee_id: { not: null } }, select: { organization_id: true, opportunity_id: true, assignee_id: true } }),
+            this.prisma.savedItem.findMany({ where: { opportunity_id: { in: ids } }, select: { organization_id: true, opportunity_id: true } }),
             this.prisma.opportunityMatch.findMany({ where: { opportunity_id: { in: ids }, score: { gte: 50 } }, select: { organization_id: true, project_id: true, opportunity_id: true } }),
         ]);
+        // Organizations following an opportunity: it is saved, or assigned to someone.
+        const trackings: { organization_id: string; opportunity_id: string; assignee_id: string | null }[] = [...assigned, ...saved.map((s) => ({ organization_id: s.organization_id, opportunity_id: s.opportunity_id!, assignee_id: null }))];
         if (!trackings.length && !matches.length) return;
 
         const opps = await this.prisma.opportunity.findMany({ where: { id: { in: ids } }, select: { id: true, title: true } });
@@ -198,7 +202,8 @@ export class NotificationsService {
                     submission_deadline: { gte: new Date(), lte: until },
                     OR: [
                         { matches: { some: { organization_id: rule.organization_id, ...(rule.project_id && { project_id: rule.project_id }), score: { gte: rule.min_score ?? 50 } } } },
-                        { trackings: { some: { organization_id: rule.organization_id, OR: [{ is_saved: true }, { assignee_id: rule.user_id }] } } },
+                        savedByOrganization(rule.organization_id),
+                        { trackings: { some: { organization_id: rule.organization_id, assignee_id: rule.user_id } } },
                     ],
                 },
                 select: { id: true, title: true, submission_deadline: true, estimated_value: true },

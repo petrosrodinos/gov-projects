@@ -115,7 +115,7 @@ export const useUpdateOpportunityTracking = () => {
       invalidateOpportunity(qc);
       qc.invalidateQueries({ queryKey: ["opportunity-activity"] });
       qc.invalidateQueries({ queryKey: ["dashboard"] });
-      const title = vars.is_saved !== undefined ? (vars.is_saved ? "Opportunity saved" : "Removed from saved") : vars.assignee_id !== undefined ? (vars.assignee_id ? "Assignee updated" : "Unassigned") : "Workflow status updated";
+      const title = vars.assignee_id !== undefined ? (vars.assignee_id ? "Assignee updated" : "Unassigned") : "Workflow status updated";
       toast({ title, duration: 1800 });
     },
     onError: (error: Error) => toast({ title: "Could not update opportunity", description: error.message, variant: "error" }),

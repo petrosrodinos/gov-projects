@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import { ConsultationStatus, MatchStatus, ProcurementStatus, ProjectStatus, WorkflowStatus } from 'generated/prisma';
+import { ConsultationStatus, MatchStatus, ProcurementStatus, ProjectStatus, SavedItemType, WorkflowStatus } from 'generated/prisma';
+import { savedByOrganization } from '@/modules/saved-items/utils/saved-items.utils';
 import { PrismaService } from '@/core/databases/prisma/prisma.service';
 import { RedisService } from '@/core/databases/redis/redis.service';
 import { round } from '@/shared/utils/text/stats.utils';
@@ -25,7 +26,7 @@ export class DashboardService {
         const now = new Date();
         const matchScope = { organization_id: orgId, status: { not: MatchStatus.DISMISSED }, ...(projectId && { project_id: projectId }) };
         const relevant = { matches: { some: matchScope } };
-        const tracked = { trackings: { some: { organization_id: orgId, OR: [{ is_saved: true }, { assignee_id: { not: null } }] } } };
+        const tracked = { OR: [savedByOrganization(orgId), { trackings: { some: { organization_id: orgId, assignee_id: { not: null } } } }] };
         const select = opportunityListSelect(orgId);
 
         const [newOpps, topMatches, deadlines, recentAwards, kpiNew, kpiHigh, kpiDeadlines, kpiActiveBids, kpiSaved, activeValue, consultations, projects, myTasks] = await Promise.all([
@@ -52,7 +53,7 @@ export class DashboardService {
             this.prisma.opportunity.count({ where: { status: ProcurementStatus.ACTIVE, submission_deadline: { gt: now }, matches: { some: { ...matchScope, score: { gte: 80 } } } } }),
             this.prisma.opportunity.count({ where: { status: ProcurementStatus.ACTIVE, submission_deadline: { gte: now, lte: new Date(now.getTime() + 14 * DAY_MS) }, OR: [relevant, tracked] } }),
             this.prisma.opportunityTracking.count({ where: { organization_id: orgId, workflow_status: { in: [WorkflowStatus.BID, WorkflowStatus.PROPOSAL, WorkflowStatus.SUBMITTED] } } }),
-            this.prisma.opportunityTracking.count({ where: { organization_id: orgId, is_saved: true, opportunity_id: { not: null } } }),
+            this.prisma.savedItem.count({ where: { organization_id: orgId, item_type: SavedItemType.OPPORTUNITY } }),
             this.prisma.opportunity.aggregate({ where: { status: ProcurementStatus.ACTIVE, submission_deadline: { gt: now }, ...relevant }, _sum: { estimated_value: true }, _count: true }),
             this.relevantConsultations(orgId),
             this.prisma.project.findMany({ where: { organization_id: orgId, status: ProjectStatus.ACTIVE }, select: { id: true, name: true, color: true }, orderBy: { created_at: 'asc' } }),

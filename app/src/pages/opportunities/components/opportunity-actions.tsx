@@ -2,7 +2,8 @@ import type { FC } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Bookmark, BookmarkCheck, Check, Eye, FileText, MoreHorizontal, Sparkles, UserPlus, UserX } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { SaveButton } from "@/components/ui/save-button";
+import { SaveItemButton } from "@/features/saved-items/components/save-item-button";
+import { useSetSavedItem } from "@/features/saved-items/hooks/use-saved-items";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { useGetMembers } from "@/features/organizations/hooks/use-organizations";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
@@ -23,8 +24,8 @@ export const OpportunityActions: FC<{ item: OpportunityListItem; layout?: "card"
   const { data: members, isPending: membersPending } = useGetMembers();
   const assignee = item.tracking?.assignee;
   const biddable = isBiddable(item);
-  const saved = !!item.tracking?.is_saved;
-  const savingFlag = tracking.isPending && tracking.variables?.is_saved !== undefined;
+  const saved = item.is_saved;
+  const savedItem = useSetSavedItem();
   const assigning = tracking.isPending && tracking.variables?.assignee_id !== undefined;
 
   const runBid = () => {
@@ -61,8 +62,8 @@ export const OpportunityActions: FC<{ item: OpportunityListItem; layout?: "card"
     return (
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button type="button" variant="ghost" size="icon" className="size-8" loading={savingFlag || assigning} aria-label={`Actions for ${item.title}`}>
-            {!(savingFlag || assigning) && <MoreHorizontal />}
+          <Button type="button" variant="ghost" size="icon" className="size-8" loading={savedItem.isPending || assigning} aria-label={`Actions for ${item.title}`}>
+            {!(savedItem.isPending || assigning) && <MoreHorizontal />}
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-52">
@@ -71,7 +72,7 @@ export const OpportunityActions: FC<{ item: OpportunityListItem; layout?: "card"
               <Eye className="size-4" /> View
             </Link>
           </DropdownMenuItem>
-          <DropdownMenuItem disabled={!canEdit} onSelect={() => tracking.mutate({ id: item.id, is_saved: !saved })}>
+          <DropdownMenuItem disabled={!canEdit} onSelect={() => savedItem.mutate({ type: "opportunity", id: item.id, saved: !saved })}>
             {saved ? <BookmarkCheck className="size-4 text-primary" /> : <Bookmark className="size-4" />}
             {saved ? "Remove from saved" : "Save"}
           </DropdownMenuItem>
@@ -110,7 +111,7 @@ export const OpportunityActions: FC<{ item: OpportunityListItem; layout?: "card"
           <Eye /> View
         </Link>
       </Button>
-      <SaveButton itemLabel="opportunity" saved={saved} disabled={!canEdit} loading={savingFlag} onToggle={() => tracking.mutate({ id: item.id, is_saved: !saved })} />
+      <SaveItemButton type="opportunity" id={item.id} saved={saved} />
       <AssigneePicker value={item.tracking?.assignee} disabled={!canEdit} loading={assigning} onChange={(userId) => tracking.mutate({ id: item.id, assignee_id: userId })} />
       {biddable && (
         <div className="ml-auto flex items-center gap-1.5">

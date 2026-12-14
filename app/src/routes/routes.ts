@@ -26,7 +26,11 @@ export const Routes = {
   suppliers: { detail: (id: string) => `/suppliers/${id}` },
   authorities: { detail: (id: string) => `/authorities/${id}` },
   assistant: "/assistant",
-  savedSearches: "/saved-searches",
+  saved: "/saved",
+  /** The Searches tab of the Saved page. */
+  savedSearches: "/saved?tab=searches",
+  /** Former standalone page; redirects to the Searches tab. */
+  legacySavedSearches: "/saved-searches",
   proposals: { root: "/proposals", detail: (id: string) => `/proposals/${id}` },
   tasks: "/tasks",
   notifications: "/notifications",

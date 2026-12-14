@@ -35,7 +35,6 @@ import { AnalyticsService } from './services/analytics.service';
 import { CompetitorsService } from './services/competitors.service';
 import { ConsultationsService } from './services/consultations.service';
 import { ConsultationCommentsService } from './services/consultation-comments.service';
-import { UpdateConsultationTrackingDto } from './dto/update-consultation-tracking.dto';
 import type { OrgContext } from '@/shared/interfaces/org-context.interface';
 import { ReferenceService } from './services/reference.service';
 import { NetworkService } from './services/network.service';
@@ -66,13 +65,6 @@ export class MarketController {
         return this.consultations.findOne(id, orgId);
     }
 
-    @Patch('consultations/:id/tracking')
-    @OrgRoles(OrgRole.MEMBER)
-    @ApiOperation({ summary: 'Save or unsave a consultation (same tracking as opportunities)' })
-    updateConsultationTracking(@CurrentOrg() org: OrgContext, @CurrentUser('id') userId: string, @Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateConsultationTrackingDto) {
-        return this.consultations.setSaved(org, userId, id, dto.is_saved);
-    }
-
     @Get('consultations/:id/comments')
     @ApiOperation({ summary: 'Public comments submitted on a consultation (copied from the official portal, newest first)' })
     listConsultationComments(@Param('id', ParseUUIDPipe) id: string, @Query(new ZodValidationPipe(PaginationQuerySchema)) q: PaginationQueryType) {
@@ -101,8 +93,8 @@ export class MarketController {
     }
 
     @Get('historical/contracts/:id')
-    contract(@Param('id', ParseUUIDPipe) id: string) {
-        return this.historical.contract(id);
+    contract(@CurrentOrg('id') orgId: string, @Param('id', ParseUUIDPipe) id: string) {
+        return this.historical.contract(id, orgId);
     }
 
     @Get('historical/awards')
@@ -111,8 +103,8 @@ export class MarketController {
     }
 
     @Get('historical/awards/:id')
-    award(@Param('id', ParseUUIDPipe) id: string) {
-        return this.historical.award(id);
+    award(@CurrentOrg('id') orgId: string, @Param('id', ParseUUIDPipe) id: string) {
+        return this.historical.award(id, orgId);
     }
 
     @Get('historical/payments')
