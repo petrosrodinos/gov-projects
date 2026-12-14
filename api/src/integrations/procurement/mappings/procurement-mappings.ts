@@ -20,6 +20,29 @@ export const mapProcedureType = (raw: string | null | undefined): ProcedureType 
     return PROCEDURE_RULES.find(([pattern]) => pattern.test(value))?.[1] ?? ProcedureType.OTHER;
 };
 
+/**
+ * Negotiated procedure without prior publication (ν.4412/2016 art. 32): the authority invites
+ * specific suppliers, so nobody else can submit an offer even while it is ACTIVE.
+ * Raw-label fragments, as stored in `procedure_type_raw`, used both here and in DB filters.
+ */
+export const INVITATION_ONLY_RAW_FRAGMENTS = ['χωρίς προηγούμενη', 'χωρις προηγουμενη', 'without prior publication'];
+
+export const isInvitationOnly = (procedureType: ProcedureType | string | null | undefined, raw: string | null | undefined): boolean => {
+    if (procedureType !== ProcedureType.NEGOTIATED || !raw) return false;
+    return /χωρισ προηγουμενη|without prior publication/.test(normalizeText(raw));
+};
+
+/**
+ * Extracts the ΕΣΗΔΗΣ system number (Α/Α συστήματος) from notice/document text,
+ * for tenders whose KIMDIS record carries no `systemicNumbers`.
+ */
+export const extractEsidisSystemNumber = (text: string | null | undefined): string | null => {
+    const value = normalizeText(text);
+    if (!value) return null;
+    const match = value.match(/(?:α α (?:ε ?σ ?η ?δ ?η ?σ|συστηματοσ)|συστημικ\S* αριθμ\S*|αριθμ\S* συστηματοσ)(?: \S+){0,5}? (\d{5,7})\b/);
+    return match?.[1] ?? null;
+};
+
 const CONTRACT_RULES: [RegExp, ContractType][] = [
     [/μικτ|mixed/, ContractType.MIXED],
     [/προμηθει|suppl/, ContractType.SUPPLIES],

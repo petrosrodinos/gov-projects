@@ -2,6 +2,7 @@ import type { FC } from "react";
 import { Link } from "react-router-dom";
 import { Building2, MapPin } from "lucide-react";
 import { StatusBadge } from "@/components/ui/status-badge";
+import { InvitationOnlyBadge } from "@/components/ui/invitation-only-badge";
 import { DeadlineIndicator } from "@/components/ui/deadline-indicator";
 import { Money } from "@/components/ui/data-unavailable";
 import { CpvTagList } from "@/components/ui/cpv-tag";
@@ -34,6 +35,7 @@ export const OpportunityCard: FC<{ item: OpportunityListItem; cpvLabels?: Record
     <article className="flex min-w-0 flex-col gap-3 rounded-lg border border-border bg-card p-4 transition-shadow hover:shadow-lift">
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
         <StatusBadge status={item.status} />
+        {item.invitation_only && <InvitationOnlyBadge />}
         <span className="text-caption text-muted-foreground">{getDropdownOptionLabel(SourceCodeOptions, item.primary_source_code)}</span>
         <span className="text-muted-foreground" aria-hidden>
           ·

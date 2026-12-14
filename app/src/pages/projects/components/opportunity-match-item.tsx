@@ -4,6 +4,7 @@ import { Building2, Eye, EyeOff, MapPin, RotateCcw, Sparkles } from "lucide-reac
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/ui/status-badge";
+import { InvitationOnlyBadge } from "@/components/ui/invitation-only-badge";
 import { ScorePill } from "@/components/ui/score-pill";
 import { DeadlineIndicator } from "@/components/ui/deadline-indicator";
 import { Money } from "@/components/ui/data-unavailable";
@@ -45,6 +46,7 @@ export const OpportunityCompactItem: FC<{ match: ProjectMatch }> = ({ match }) =
         </p>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <StatusBadge status={o.status} />
+          {o.invitation_only && <InvitationOnlyBadge />}
           <DeadlineIndicator deadline={o.submission_deadline} closed={isClosed(o)} compact />
         </div>
       </div>
@@ -77,6 +79,7 @@ export const OpportunityMatchItem: FC<OpportunityMatchItemProps> = ({ match, can
         <div className="min-w-0 flex-1 space-y-2">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
             <StatusBadge status={o.status} />
+            {o.invitation_only && <InvitationOnlyBadge />}
             <DeadlineIndicator deadline={o.submission_deadline} closed={isClosed(o)} />
             {match.status !== "SEEN" && <span className={cn("text-[11px] font-semibold uppercase", match.status === "NEW" ? "text-primary" : "text-muted-foreground")}>{getDropdownOptionLabel(MatchStatusFormOptions, match.status)}</span>}
           </div>

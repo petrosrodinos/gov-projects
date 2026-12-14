@@ -5,6 +5,7 @@ import { DocumentTextStatus, Language, Prisma } from 'generated/prisma';
 import { PrismaService } from '@/core/databases/prisma/prisma.service';
 import { DocumentJobNames, Queues } from '@/core/queues/queues.constants';
 import { SourceHttpClient } from '@/integrations/procurement/http/source-http.client';
+import { extractEsidisSystemNumber } from '@/integrations/procurement/mappings/procurement-mappings';
 import { ProcurementAiService, AiCallContext } from '@/modules/ai/procurement-ai.service';
 import { PromptVersions } from '@/modules/ai/prompts/prompts';
 import { sha256 } from '@/shared/utils/text/hash.utils';
@@ -185,6 +186,7 @@ export class DocumentsService {
                     },
                 }),
             ]);
+            if (chunks.length && doc.opportunity_id) await this.backfillSystemNumber(doc.opportunity_id, pages);
             return chunks.length ? DocumentTextStatus.EXTRACTED : DocumentTextStatus.FAILED;
         } catch (error) {
             this.logger.warn(`Extraction failed for ${documentId}: ${error.message}`);
@@ -289,6 +291,17 @@ export class DocumentsService {
         }
         const result = await this.ai.answerDocumentQuestion(`Question: ${question}\n\nExcerpts:\n${this.formatChunks(chunks)}`, { ...ctx, language });
         return { ...result.output, language, generated_by_ai: true, model: result.model, generated_at: result.generatedAt, documents: Array.from(new Set(chunks.map((c) => c.document_id))) };
+    }
+
+    /**
+     * KIMDIS omits `systemicNumbers` on some notices; the tender documents usually state the
+     * ΕΣΗΔΗΣ Α/Α, which suppliers need to find the tender after logging in to ΕΣΗΔΗΣ.
+     */
+    private async backfillSystemNumber(opportunityId: string, pages: string[]) {
+        const systemNumber = pages.map((p) => extractEsidisSystemNumber(p)).find(Boolean);
+        if (!systemNumber) return;
+        const updated = await this.prisma.opportunity.updateMany({ where: { id: opportunityId, procedure_number: null }, data: { procedure_number: systemNumber } });
+        if (updated.count) this.logger.log(`ΕΣΗΔΗΣ system number ${systemNumber} found in documents of opportunity ${opportunityId}`);
     }
 
     private async get(id: string) {

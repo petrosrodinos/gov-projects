@@ -11,6 +11,7 @@ import { NUTS_REGIONS } from '@/shared/config/geography/nuts-regions';
 import { MatchingService } from '@/modules/matching/matching.service';
 import { NotificationRulesService } from '@/modules/notifications/notification-rules.service';
 import { opportunityListSelect, toOpportunityListItem } from '@/modules/opportunities/utils/opportunity.selects';
+import { openCompetitionWhere } from '@/modules/opportunities/utils/opportunity-access.utils';
 import { CreateProjectDto, ProjectFilterInputDto } from './dto/create-project.dto';
 import { UpdateProjectDto, UpdateProjectFilterDto } from './dto/update-project.dto';
 import type { ProjectMatchesQueryType, ProjectQueryType } from './dto/project-query.schema';
@@ -245,7 +246,7 @@ export class ProjectsService {
             project_id: projectId,
             ...(query.min_score !== undefined && { score: { gte: query.min_score } }),
             ...(query.status ? { status: query.status } : { status: { not: MatchStatus.DISMISSED } }),
-            ...(query.active_only && { opportunity: { status: { in: [ProcurementStatus.ACTIVE, ProcurementStatus.UPCOMING] } } }),
+            ...(query.active_only && { opportunity: { status: { in: [ProcurementStatus.ACTIVE, ProcurementStatus.UPCOMING] }, ...openCompetitionWhere } }),
         };
         const orderBy: Prisma.OpportunityMatchOrderByWithRelationInput =
             query.order_by === 'deadline'
@@ -287,7 +288,7 @@ export class ProjectsService {
         const [total, fresh, active, high] = await Promise.all([
             this.prisma.opportunityMatch.groupBy({ by: ['project_id'], where: { project_id: { in: projectIds }, status: { not: MatchStatus.DISMISSED } }, _count: true }),
             this.prisma.opportunityMatch.groupBy({ by: ['project_id'], where: { project_id: { in: projectIds }, status: MatchStatus.NEW }, _count: true }),
-            this.prisma.opportunityMatch.groupBy({ by: ['project_id'], where: { project_id: { in: projectIds }, status: { not: MatchStatus.DISMISSED }, opportunity: { status: ProcurementStatus.ACTIVE } }, _count: true }),
+            this.prisma.opportunityMatch.groupBy({ by: ['project_id'], where: { project_id: { in: projectIds }, status: { not: MatchStatus.DISMISSED }, opportunity: { status: ProcurementStatus.ACTIVE, ...openCompetitionWhere } }, _count: true }),
             this.prisma.opportunityMatch.groupBy({ by: ['project_id'], where: { project_id: { in: projectIds }, status: { not: MatchStatus.DISMISSED }, score: { gte: 80 } }, _count: true }),
         ]);
         for (const id of projectIds) {

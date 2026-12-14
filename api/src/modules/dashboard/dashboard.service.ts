@@ -5,6 +5,7 @@ import { PrismaService } from '@/core/databases/prisma/prisma.service';
 import { RedisService } from '@/core/databases/redis/redis.service';
 import { round } from '@/shared/utils/text/stats.utils';
 import { opportunityListSelect, toOpportunityListItem } from '@/modules/opportunities/utils/opportunity.selects';
+import { openCompetitionWhere } from '@/modules/opportunities/utils/opportunity-access.utils';
 import { AnalyticsService } from '@/modules/market/services/analytics.service';
 import { AnalyticsQuerySchema } from '@/modules/market/dto/market-query.schema';
 
@@ -50,11 +51,11 @@ export class DashboardService {
                 select,
             }),
             this.prisma.opportunity.count({ where: { ...relevant, published_at: { gte: new Date(now.getTime() - 7 * DAY_MS) } } }),
-            this.prisma.opportunity.count({ where: { status: ProcurementStatus.ACTIVE, submission_deadline: { gt: now }, matches: { some: { ...matchScope, score: { gte: 80 } } } } }),
+            this.prisma.opportunity.count({ where: { status: ProcurementStatus.ACTIVE, submission_deadline: { gt: now }, matches: { some: { ...matchScope, score: { gte: 80 } } }, ...openCompetitionWhere } }),
             this.prisma.opportunity.count({ where: { status: ProcurementStatus.ACTIVE, submission_deadline: { gte: now, lte: new Date(now.getTime() + 14 * DAY_MS) }, OR: [relevant, tracked] } }),
             this.prisma.opportunityTracking.count({ where: { organization_id: orgId, workflow_status: { in: [WorkflowStatus.BID, WorkflowStatus.PROPOSAL, WorkflowStatus.SUBMITTED] } } }),
             this.prisma.savedItem.count({ where: { organization_id: orgId, item_type: SavedItemType.OPPORTUNITY } }),
-            this.prisma.opportunity.aggregate({ where: { status: ProcurementStatus.ACTIVE, submission_deadline: { gt: now }, ...relevant }, _sum: { estimated_value: true }, _count: true }),
+            this.prisma.opportunity.aggregate({ where: { status: ProcurementStatus.ACTIVE, submission_deadline: { gt: now }, ...relevant, ...openCompetitionWhere }, _sum: { estimated_value: true }, _count: true }),
             this.relevantConsultations(orgId),
             this.prisma.project.findMany({ where: { organization_id: orgId, status: ProjectStatus.ACTIVE }, select: { id: true, name: true, color: true }, orderBy: { created_at: 'asc' } }),
             this.prisma.task.findMany({ where: { organization_id: orgId, owner_id: userId, status: { in: ['TODO', 'IN_PROGRESS'] } }, orderBy: { due_date: { sort: 'asc', nulls: 'last' } }, take: 5, include: { opportunity: { select: { id: true, title: true } } } }),
@@ -63,7 +64,7 @@ export class DashboardService {
         const projectCounts = await Promise.all(
             projects.map(async (p) => ({
                 ...p,
-                active: await this.prisma.opportunityMatch.count({ where: { project_id: p.id, status: { not: MatchStatus.DISMISSED }, opportunity: { status: ProcurementStatus.ACTIVE } } }),
+                active: await this.prisma.opportunityMatch.count({ where: { project_id: p.id, status: { not: MatchStatus.DISMISSED }, opportunity: { status: ProcurementStatus.ACTIVE, ...openCompetitionWhere } } }),
                 new: await this.prisma.opportunityMatch.count({ where: { project_id: p.id, status: MatchStatus.NEW } }),
             })),
         );

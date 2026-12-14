@@ -311,6 +311,14 @@ export interface CpvDescription {
 }
 
 /** GET /opportunities/:id */
+export interface EsidisSubmission {
+  system: "ESIDIS_SERVICES" | "ESIDIS_WORKS";
+  /** ΕΣΗΔΗΣ Α/Α to search for after logging in. */
+  system_number: string | null;
+  submission_url: string;
+  public_url: string | null;
+}
+
 export interface OpportunityDetail {
   id: string;
   /** Whether the organization saved this opportunity. */
@@ -366,6 +374,10 @@ export interface OpportunityDetail {
   bid_analysis: BidAnalysis | null;
   price_analysis: PriceAnalysis | null;
   is_biddable: boolean;
+  /** Negotiated without prior publication: active, but only invited suppliers can bid. */
+  invitation_only: boolean;
+  /** Where suppliers submit on ΕΣΗΔΗΣ; null when the tender is not run on ΕΣΗΔΗΣ (or the platform is unknown). */
+  esidis: EsidisSubmission | null;
   _count: { comments: number; tasks: number };
 }
 

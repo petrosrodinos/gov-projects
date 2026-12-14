@@ -204,7 +204,8 @@ export class PersistenceService {
             award_criteria: record.awardCriteria,
             authority_id: authorityId,
             reference_number: record.referenceNumber,
-            procedure_number: record.procedureNumber,
+            // undefined keeps a system number found earlier in the tender documents
+            procedure_number: record.procedureNumber ?? undefined,
             platform: record.platform,
             estimated_value: record.estimatedValue,
             estimated_value_with_vat: record.estimatedValueWithVat,

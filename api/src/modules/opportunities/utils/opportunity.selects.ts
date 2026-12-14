@@ -1,5 +1,6 @@
 import { Prisma } from 'generated/prisma';
 import { savedSelect, withIsSaved } from '@/modules/saved-items/utils/saved-items.utils';
+import { accessFlags } from './opportunity-access.utils';
 
 /** Compact list projection with per-organization workspace state (tracking + best match). */
 export const opportunityListSelect = (organizationId: string) =>
@@ -9,6 +10,7 @@ export const opportunityListSelect = (organizationId: string) =>
         status: true,
         stage: true,
         procedure_type: true,
+        procedure_type_raw: true,
         contract_type: true,
         estimated_value: true,
         estimated_value_with_vat: true,
@@ -44,7 +46,7 @@ export type OpportunityListRow = Prisma.OpportunityGetPayload<{ select: ReturnTy
 /** Flattens tracking/match arrays into single objects for API consumers. */
 export const toOpportunityListItem = (row: OpportunityListRow) => {
     const { trackings, matches, ...rest } = withIsSaved(row);
-    return { ...rest, tracking: trackings[0] ?? null, match: matches[0] ?? null };
+    return { ...rest, ...accessFlags(rest), tracking: trackings[0] ?? null, match: matches[0] ?? null };
 };
 
 export type OpportunityListItem = ReturnType<typeof toOpportunityListItem>;

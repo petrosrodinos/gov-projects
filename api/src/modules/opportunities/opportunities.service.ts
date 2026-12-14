@@ -11,6 +11,7 @@ import { OrganizationsService } from '@/modules/organizations/services/organizat
 import { ComparablesService } from '@/modules/intelligence/comparables.service';
 import { savedByOrganization, savedSelect, withIsSaved } from '@/modules/saved-items/utils/saved-items.utils';
 import { opportunityListSelect, toOpportunityListItem } from './utils/opportunity.selects';
+import { accessFlags, esidisSubmission, openCompetitionWhere } from './utils/opportunity-access.utils';
 import type { OpportunityQueryType } from './dto/opportunity-query.schema';
 import { BidDecisionDto, UpdateTrackingDto } from './dto/update-tracking.dto';
 
@@ -51,7 +52,7 @@ export class OpportunitiesService {
         }
         if (query.deadline_from || query.deadline_to) and.push({ submission_deadline: { ...(query.deadline_from && { gte: query.deadline_from }), ...(query.deadline_to && { lte: query.deadline_to }) } });
         if (query.published_from || query.published_to) and.push({ published_at: { ...(query.published_from && { gte: query.published_from }), ...(query.published_to && { lte: query.published_to }) } });
-        if (query.biddable) and.push({ status: ProcurementStatus.ACTIVE, submission_deadline: { gt: new Date() } });
+        if (query.biddable) and.push({ status: ProcurementStatus.ACTIVE, submission_deadline: { gt: new Date() } }, openCompetitionWhere);
         if (query.project_id || query.min_score !== undefined) {
             and.push({ matches: { some: { organization_id: orgId, ...(query.project_id && { project_id: query.project_id }), ...(query.min_score !== undefined && { score: { gte: query.min_score } }), status: { not: 'DISMISSED' } } } });
         }
@@ -150,6 +151,8 @@ export class OpportunitiesService {
             bid_analysis: bid_analyses[0] ?? null,
             price_analysis: price_analyses[0] ?? null,
             is_biddable: opportunity.status === ProcurementStatus.ACTIVE && !!opportunity.submission_deadline && opportunity.submission_deadline > new Date(),
+            ...accessFlags(opportunity),
+            esidis: esidisSubmission(opportunity),
         };
     }
 

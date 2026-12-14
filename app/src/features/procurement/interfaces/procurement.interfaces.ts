@@ -104,6 +104,8 @@ export interface OpportunityListItem {
   status: ProcurementStatus;
   stage: ProcurementStage;
   procedure_type: ProcedureType;
+  /** Negotiated without prior publication: active, but only invited suppliers can bid. */
+  invitation_only: boolean;
   contract_type: ContractType;
   estimated_value: number | null;
   estimated_value_with_vat: number | null;

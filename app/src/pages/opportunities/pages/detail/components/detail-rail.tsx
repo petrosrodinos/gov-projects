@@ -3,6 +3,8 @@ import { useNavigate } from "react-router-dom";
 import { Calculator, FileText, MessageSquareText, Sparkles } from "lucide-react";
 import { SectionCard, Field, FieldList } from "@/components/ui/section-card";
 import { StatusBadge } from "@/components/ui/status-badge";
+import { INVITATION_ONLY_HINT, InvitationOnlyBadge } from "@/components/ui/invitation-only-badge";
+import { WhereToSubmit } from "./where-to-submit";
 import { DeadlineIndicator } from "@/components/ui/deadline-indicator";
 import { DataUnavailable, Money } from "@/components/ui/data-unavailable";
 import { DecisionBadge } from "@/components/ui/decision-badge";
@@ -45,8 +47,13 @@ export const DetailRail: FC<{ opportunity: OpportunityDetail; onNavigateTab: (ta
     <div className="space-y-4">
       <SectionCard title="Status & key dates">
         <div className="mb-3 space-y-1">
-          <StatusBadge status={o.status} />
-          <p className="text-caption text-muted-foreground">{o.is_biddable ? "Accepting offers until the submission deadline." : ProcurementStatusDescriptionOptions[o.status]}</p>
+          <div className="flex flex-wrap items-center gap-1.5">
+            <StatusBadge status={o.status} />
+            {o.invitation_only && <InvitationOnlyBadge />}
+          </div>
+          <p className="text-caption text-muted-foreground">
+            {o.is_biddable && o.invitation_only ? INVITATION_ONLY_HINT : o.is_biddable ? "Accepting offers until the submission deadline." : ProcurementStatusDescriptionOptions[o.status]}
+          </p>
         </div>
         <FieldList>
           <Field label="Submission deadline">
@@ -72,6 +79,8 @@ export const DetailRail: FC<{ opportunity: OpportunityDetail; onNavigateTab: (ta
           )}
         </FieldList>
       </SectionCard>
+
+      {o.is_biddable && <WhereToSubmit opportunity={o} />}
 
       <SectionCard title="Value">
         <FieldList>
