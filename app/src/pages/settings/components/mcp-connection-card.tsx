@@ -25,7 +25,9 @@ const CopyField: FC<{ label: string; value: string; multiline?: boolean }> = ({ 
         {multiline ? (
           <code className="block min-w-0 flex-1 rounded-md border border-border bg-muted px-3 py-2 font-mono text-xs break-all">{value}</code>
         ) : (
-          <Input value={value} readOnly className="font-mono text-xs" onFocus={(e) => e.currentTarget.select()} />
+          <div className="min-w-0 flex-1">
+            <Input value={value} readOnly className="font-mono text-xs" onFocus={(e) => e.currentTarget.select()} />
+          </div>
         )}
         <Button type="button" variant="outline" size="icon" onClick={copy} aria-label={`Copy ${label.toLowerCase()}`}>
           {copied ? <Check /> : <Copy />}

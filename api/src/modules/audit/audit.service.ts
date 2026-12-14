@@ -36,6 +36,9 @@ export const AuditActions = {
     AI_LIMITS_UPDATED: 'admin.ai_limits_updated',
     MCP_TOKENS_REVOKED: 'mcp.tokens_revoked',
     MCP_CLIENT_AUTHORIZED: 'mcp.client_authorized',
+    MCP_ENTERPRISE_SIGN_IN: 'mcp.enterprise_sign_in',
+    MCP_TRUSTED_ISSUER_UPDATED: 'mcp.trusted_issuer_updated',
+    MCP_TRUSTED_ISSUER_REMOVED: 'mcp.trusted_issuer_removed',
 } as const;
 
 export interface AuditEntry {

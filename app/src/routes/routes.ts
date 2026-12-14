@@ -30,7 +30,7 @@ export const Routes = {
   proposals: { root: "/proposals", detail: (id: string) => `/proposals/${id}` },
   tasks: "/tasks",
   notifications: "/notifications",
-  organization: { root: "/organization", members: "/organization/members", audit: "/organization/audit", aiUsage: "/organization/ai-usage" },
+  organization: { root: "/organization", members: "/organization/members", audit: "/organization/audit", aiUsage: "/organization/ai-usage", aiAssistants: "/organization/ai-assistants" },
   settings: { root: "/settings", notifications: "/settings/notifications" },
   howItWorks: "/how-it-works",
   preview: (url: string) => `/preview?url=${encodeURIComponent(url)}`,

@@ -27,9 +27,10 @@ export class McpOrganizationContextService {
         private readonly redis: RedisService,
     ) {}
 
-    async memberships(userId: string): Promise<McpOrganization[]> {
+    /** The user's organizations; only the permitted one for connections limited to one organization. */
+    async memberships(userId: string, restrictedOrganizationId?: string): Promise<McpOrganization[]> {
         const rows = await this.prisma.membership.findMany({
-            where: { user_id: userId },
+            where: { user_id: userId, ...(restrictedOrganizationId ? { organization_id: restrictedOrganizationId } : {}) },
             orderBy: { created_at: 'asc' },
             select: { role: true, organization: { select: { id: true, name: true, slug: true } } },
         });
@@ -37,7 +38,7 @@ export class McpOrganizationContextService {
     }
 
     async active(auth: McpAuthContext): Promise<{ organization: McpOrganization | null; source: ActiveOrganizationSource | null; organizations: McpOrganization[] }> {
-        const organizations = await this.memberships(auth.userId);
+        const organizations = await this.memberships(auth.userId, auth.restrictedOrganizationId);
         const selectedId = await this.redis.get<string>(this.key(auth));
         const selected = organizations.find((o) => o.id === selectedId);
         if (selected) return { organization: selected, source: 'selected', organizations };
@@ -54,7 +55,7 @@ export class McpOrganizationContextService {
 
     /** Selects the active organization by id, slug or (partial, case-insensitive) name. */
     async select(auth: McpAuthContext, reference: string): Promise<{ organization: McpOrganization } | { error: string; organizations: McpOrganization[] }> {
-        const organizations = await this.memberships(auth.userId);
+        const organizations = await this.memberships(auth.userId, auth.restrictedOrganizationId);
         const ref = reference.trim().toLowerCase();
         const exact = organizations.filter((o) => o.id.toLowerCase() === ref || o.slug.toLowerCase() === ref || o.name.toLowerCase() === ref);
         const matches = exact.length ? exact : organizations.filter((o) => o.name.toLowerCase().includes(ref) || o.slug.toLowerCase().includes(ref));

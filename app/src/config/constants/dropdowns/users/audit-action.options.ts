@@ -22,6 +22,9 @@ export const AuditActionOptions: { id: string; label: string }[] = [
   { id: "proposal.created", label: "Proposal created" },
   { id: "proposal.version_saved", label: "Proposal version saved" },
   { id: "proposal.status_changed", label: "Proposal status changed" },
+  { id: "mcp.enterprise_sign_in", label: "AI assistant signed in via identity provider" },
+  { id: "mcp.trusted_issuer_updated", label: "AI assistant identity provider set" },
+  { id: "mcp.trusted_issuer_removed", label: "AI assistant identity provider removed" },
   { id: "admin.sync_triggered", label: "Source sync triggered" },
   { id: "admin.source_updated", label: "Source updated" },
 ];
@@ -36,6 +39,7 @@ export const AuditActionFilterOptions: { id: string; label: string }[] = [
   { id: "ai.", label: "AI analyses" },
   { id: "pricing.", label: "Pricing" },
   { id: "proposal.", label: "Proposals" },
+  { id: "mcp.", label: "AI assistants" },
 ];
 
 export const AuditEntityTypeOptions: { id: string; label: string }[] = [
@@ -50,6 +54,8 @@ export const AuditEntityTypeOptions: { id: string; label: string }[] = [
   { id: "bid_analysis", label: "Bid analysis" },
   { id: "user", label: "User" },
   { id: "source", label: "Source" },
+  { id: "mcp_client", label: "AI assistant" },
+  { id: "mcp_trusted_issuer", label: "AI assistant identity provider" },
 ];
 
 export const getAuditActionLabel = (action: string) => AuditActionOptions.find((o) => o.id === action)?.label ?? action;

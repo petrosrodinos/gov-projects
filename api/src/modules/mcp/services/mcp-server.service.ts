@@ -2,7 +2,6 @@ import { Injectable, Logger } from '@nestjs/common';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 import { z } from 'zod';
-import { AuthRole } from 'generated/prisma';
 import type { McpApiResult, McpAuthContext, McpToolDefinition } from '../interfaces/mcp.interface';
 import { MCP_MAX_BINARY_BYTES, MCP_MAX_RESPONSE_CHARS, MCP_SERVER_NAME, MCP_SERVER_VERSION } from '../mcp.constants';
 import { MCP_TOOLS } from '../tools';
@@ -11,6 +10,12 @@ import { McpOrganizationContextService } from './mcp-organization-context.servic
 
 const ORGANIZATION_ID_ARG = 'organization_id';
 
+/**
+ * Account-level tools that reach beyond one organization (listing or joining others, creating
+ * organizations, editing the profile). Hidden from connections limited to one organization.
+ */
+const CROSS_ORGANIZATION_TOOLS = new Set(['list_my_organizations', 'create_organization', 'accept_invitation', 'update_my_profile', 'suggest_organization_offer']);
+
 const SERVER_INSTRUCTIONS = `Procurement intelligence platform: public tenders (opportunities), preliminary consultations, historical contracts/awards/payments, market analytics, and the organization's workspace (monitoring projects, matches, tasks, comments, proposals, notifications).
 
 - Organizations: organization-scoped tools act in the active organization. Use get_active_organization to see it and the user's other organizations, and set_active_organization (name or id) when the user wants to switch; the choice is remembered for this client. To ask about another organization for a single call without switching, pass its organization_id.
@@ -18,8 +23,6 @@ const SERVER_INSTRUCTIONS = `Procurement intelligence platform: public tenders (
 - Use search_cpv, list_regions, find_authorities and find_suppliers to resolve filter values. List tools are paginated (page, limit ≤ 100).
 - Tools marked as consuming AI quota cost money; check get_organization_ai_quota if unsure.
 - Role requirements (VIEWER < MEMBER < ADMIN < OWNER) are enforced by the platform; a 403 means the user's role is insufficient.`;
-
-const ADMIN_ROLES: string[] = [AuthRole.ADMIN, AuthRole.SUPER_ADMIN];
 
 /** Builds a per-request MCP server exposing the platform tools for the authenticated user. */
 @Injectable()
@@ -31,26 +34,29 @@ export class McpServerService {
         private readonly organizations: McpOrganizationContextService,
     ) {}
 
-    /** Tools visible to a user: platform-admin tools are listed only for platform administrators. */
-    toolsFor(role: string): McpToolDefinition[] {
-        const isAdmin = ADMIN_ROLES.includes(role);
-        return MCP_TOOLS.filter((tool) => tool.scope !== 'admin' || isAdmin);
+    /**
+     * Tools of a connection. One authorized through an organization's trusted identity provider
+     * (Enterprise Managed Authorization) is limited to that organization.
+     */
+    toolsFor(auth: Pick<McpAuthContext, 'restrictedOrganizationId'>): McpToolDefinition[] {
+        if (!auth.restrictedOrganizationId) return MCP_TOOLS;
+        return MCP_TOOLS.filter((tool) => !CROSS_ORGANIZATION_TOOLS.has(tool.name));
     }
 
     /** Every tool a user sees, including the organization-switching tools, for display in the app. */
-    toolSummaries(role: string) {
+    toolSummaries() {
         const organizationTools = [
             { name: 'get_active_organization', title: 'Get active organization', scope: 'user', read_only: true, destructive: false },
             { name: 'set_active_organization', title: 'Switch organization', scope: 'user', read_only: false, destructive: false },
         ];
-        return [...organizationTools, ...this.toolsFor(role).map((t) => ({ name: t.name, title: t.title, scope: t.scope, read_only: !!t.readOnly, destructive: !!t.destructive }))];
+        return [...organizationTools, ...MCP_TOOLS.map((t) => ({ name: t.name, title: t.title, scope: t.scope, read_only: !!t.readOnly, destructive: !!t.destructive }))];
     }
 
     createServer(auth: McpAuthContext): McpServer {
         const server = new McpServer({ name: MCP_SERVER_NAME, version: MCP_SERVER_VERSION }, { instructions: SERVER_INSTRUCTIONS });
         this.registerOrganizationTools(server, auth);
 
-        for (const tool of this.toolsFor(auth.role)) {
+        for (const tool of this.toolsFor(auth)) {
             const inputSchema = { ...(tool.input ?? {}) };
             if (tool.scope === 'org') {
                 inputSchema[ORGANIZATION_ID_ARG] = z.string().uuid().optional().describe('Organization to act in for this call only; defaults to the active organization (see set_active_organization)');
@@ -113,7 +119,11 @@ export class McpServerService {
             const args = { ...rawArgs };
             let organizationId: string | undefined;
             if (tool.scope === 'org') {
-                organizationId = await this.organizations.resolve(auth, args[ORGANIZATION_ID_ARG] as string | undefined);
+                const explicitId = args[ORGANIZATION_ID_ARG] as string | undefined;
+                if (explicitId && auth.restrictedOrganizationId && explicitId !== auth.restrictedOrganizationId) {
+                    return errorResult('This connection was authorized through your organization\'s identity provider and can only act in that organization.');
+                }
+                organizationId = await this.organizations.resolve(auth, explicitId);
                 delete args[ORGANIZATION_ID_ARG];
                 if (!organizationId) return errorResult('You are not a member of any organization. Create one with create_organization or accept an invitation first.');
             }

@@ -44,6 +44,7 @@ const OrganizationPage = lazy(() => import("@/pages/organization"));
 const OrganizationMembersPage = lazy(() => import("@/pages/organization/pages/members"));
 const OrganizationAuditPage = lazy(() => import("@/pages/organization/pages/audit"));
 const OrganizationAiUsagePage = lazy(() => import("@/pages/organization/pages/ai-usage"));
+const OrganizationAiAssistantsPage = lazy(() => import("@/pages/organization/pages/ai-assistants"));
 const SettingsPage = lazy(() => import("@/pages/settings"));
 const SettingsNotificationsPage = lazy(() => import("@/pages/settings/pages/notifications"));
 const PreviewPage = lazy(() => import("@/pages/preview"));
@@ -162,6 +163,7 @@ export default function AppRoutes() {
         <Route path={Routes.organization.members} element={<OrganizationMembersPage />} />
         <Route path={Routes.organization.audit} element={<OrganizationAuditPage />} />
         <Route path={Routes.organization.aiUsage} element={<OrganizationAiUsagePage />} />
+        <Route path={Routes.organization.aiAssistants} element={<OrganizationAiAssistantsPage />} />
         <Route path={Routes.settings.root} element={<SettingsPage />} />
         <Route path={Routes.settings.notifications} element={<SettingsNotificationsPage />} />
         <Route path={Routes.howItWorks} element={<HowItWorksPage />} />

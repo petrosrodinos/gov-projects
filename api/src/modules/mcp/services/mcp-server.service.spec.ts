@@ -96,13 +96,11 @@ describe('MCP tool catalog', () => {
 });
 
 describe('McpServerService', () => {
-    it('hides platform-admin tools from regular users', async () => {
-        const { client } = await connect({ role: 'USER' });
+    it('exposes no platform-admin tools, even to platform administrators', async () => {
+        const { client } = await connect({ role: 'SUPER_ADMIN' });
         const { tools } = await client.listTools();
         expect(tools.some((t) => t.name.startsWith('admin_'))).toBe(false);
-
-        const admin = await connect({ role: 'ADMIN' });
-        expect((await admin.client.listTools()).tools.some((t) => t.name === 'admin_get_overview')).toBe(true);
+        expect(MCP_TOOLS.some((t) => t.path.startsWith('admin/'))).toBe(false);
     });
 
     it('fills path params, sends the rest as body and defaults to the first organization', async () => {

@@ -1,6 +1,6 @@
 import axiosInstance, { apiErrorMessage } from "@/config/api/axios";
 import { ApiRoutes } from "@/config/api/routes";
-import type { McpInfo, OAuthAuthorizeDetails, OAuthDecisionResponse, RevokeMcpTokensResponse } from "../interfaces/mcp.interfaces";
+import type { McpEnterpriseAuthSettings, McpInfo, OAuthAuthorizeDetails, OAuthDecisionResponse, RevokeMcpTokensResponse } from "../interfaces/mcp.interfaces";
 
 export const getMcpInfo = async (): Promise<McpInfo> => {
   try {
@@ -17,6 +17,33 @@ export const revokeMcpTokens = async (): Promise<RevokeMcpTokensResponse> => {
     return response.data;
   } catch (error) {
     throw new Error(apiErrorMessage(error, "Failed to disconnect AI assistants."));
+  }
+};
+
+export const getMcpEnterpriseAuth = async (): Promise<McpEnterpriseAuthSettings> => {
+  try {
+    const response = await axiosInstance.get(ApiRoutes.mcp.enterpriseAuth);
+    return response.data;
+  } catch (error) {
+    throw new Error(apiErrorMessage(error, "Failed to load the AI assistant sign-in settings."));
+  }
+};
+
+export const setMcpTrustedIssuer = async (issuer: string): Promise<McpEnterpriseAuthSettings> => {
+  try {
+    const response = await axiosInstance.put(ApiRoutes.mcp.enterpriseAuth, { issuer });
+    return response.data;
+  } catch (error) {
+    throw new Error(apiErrorMessage(error, "Could not save the identity provider."));
+  }
+};
+
+export const removeMcpTrustedIssuer = async (): Promise<McpEnterpriseAuthSettings> => {
+  try {
+    const response = await axiosInstance.delete(ApiRoutes.mcp.enterpriseAuth);
+    return response.data;
+  } catch (error) {
+    throw new Error(apiErrorMessage(error, "Could not remove the identity provider."));
   }
 };
 

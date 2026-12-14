@@ -6,7 +6,7 @@ import type { ZodRawShape } from 'zod';
  * - `org`   — runs inside an organization (X-Organization-Id); accepts an optional `organization_id` argument
  * - `admin` — platform administrators only (enforced by the API's PlatformAdminGuard)
  */
-export type McpToolScope = 'user' | 'org' | 'admin';
+export type McpToolScope = 'user' | 'org';
 
 export type HttpMethod = 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE';
 
@@ -44,6 +44,11 @@ export interface McpAuthContext {
     defaultOrganizationId?: string;
     /** Client IP of the MCP caller, forwarded so throttling stays per client. */
     clientIp?: string;
+    /**
+     * Set when the connection was authorized with an identity assertion from an issuer an
+     * organization trusts (Enterprise Managed Authorization): tools may act in this organization only.
+     */
+    restrictedOrganizationId?: string;
 }
 
 export interface McpApiResult {

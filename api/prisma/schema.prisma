@@ -351,6 +351,7 @@ model Organization {
   ai_usage           AiUsageLog[]
   uploads            Document[]
   search_logs        SearchLog[]
+  mcp_trusted_issuer McpTrustedIssuer?
 
   @@map("organizations")
 }
@@ -1573,4 +1574,20 @@ model BackfillDay {
   @@id([run_id, dataset, day])
   @@index([run_id, status])
   @@map("backfill_days")
+}
+
+/// Identity provider an organization trusts for MCP Enterprise Managed Authorization (ID-JAG):
+/// its members can connect AI assistants (e.g. Claude) without signing in separately.
+model McpTrustedIssuer {
+  id              String   @id @default(uuid())
+  organization_id String   @unique
+  /// Exact issuer URL, e.g. https://identity.anthropic.com/issuers/iss_...
+  issuer          String   @unique
+  created_by_id   String?
+  created_at      DateTime @default(now())
+  updated_at      DateTime @updatedAt
+
+  organization Organization @relation(fields: [organization_id], references: [id], onDelete: Cascade)
+
+  @@map("mcp_trusted_issuers")
 }

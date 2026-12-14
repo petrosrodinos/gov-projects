@@ -952,6 +952,15 @@ exports.Prisma.BackfillDayScalarFieldEnum = {
   updated_at: 'updated_at'
 };
 
+exports.Prisma.McpTrustedIssuerScalarFieldEnum = {
+  id: 'id',
+  organization_id: 'organization_id',
+  issuer: 'issuer',
+  created_by_id: 'created_by_id',
+  created_at: 'created_at',
+  updated_at: 'updated_at'
+};
+
 exports.Prisma.SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -1240,7 +1249,8 @@ exports.Prisma.ModelName = {
   AuditLog: 'AuditLog',
   BackfillRun: 'BackfillRun',
   BackfillDataset: 'BackfillDataset',
-  BackfillDay: 'BackfillDay'
+  BackfillDay: 'BackfillDay',
+  McpTrustedIssuer: 'McpTrustedIssuer'
 };
 
 /**

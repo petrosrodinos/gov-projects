@@ -5,7 +5,6 @@ import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/
 import { JwtGuard } from '@/shared/guards/jwt.guard';
 import { CurrentUser } from '@/shared/decorators/current-user.decorator';
 import { ORG_HEADER } from '@/shared/guards/org.guard';
-import type { AuthUser } from '@/shared/interfaces/org-context.interface';
 import { McpAuthGuard, type McpAuthUser } from './guards/mcp-auth.guard';
 import type { McpAuthContext } from './interfaces/mcp.interface';
 import { mcpResourceUrl } from './utils/mcp-oauth.utils';
@@ -40,6 +39,7 @@ export class McpController {
             clientKey: user.client_key,
             defaultOrganizationId: typeof orgHeader === 'string' && UUID_RE.test(orgHeader) ? orgHeader : undefined,
             clientIp: req.ip,
+            restrictedOrganizationId: user.organization_id,
         };
 
         const server = this.servers.createServer(auth);
@@ -74,8 +74,8 @@ export class McpController {
     @UseGuards(JwtGuard)
     @ApiBearerAuth()
     @ApiOperation({ summary: 'MCP endpoint URL and the tools available to the current user' })
-    info(@CurrentUser() user: AuthUser) {
-        const tools = this.servers.toolSummaries(user.role);
+    info() {
+        const tools = this.servers.toolSummaries();
         return {
             mcp_url: mcpResourceUrl(),
             transport: 'streamable-http',

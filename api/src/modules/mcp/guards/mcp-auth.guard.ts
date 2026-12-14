@@ -13,6 +13,8 @@ export interface McpAuthUser {
     id: string;
     role: string;
     client_key: string;
+    /** Enterprise Managed Authorization: the only organization this connection may act in. */
+    organization_id?: string;
 }
 
 /**
@@ -48,7 +50,7 @@ export class McpAuthGuard implements CanActivate {
         }
         if (!user?.is_active) return this.reject(res, true);
 
-        req.user = { id: user.id, role: user.role, client_key: info.clientId };
+        req.user = { id: user.id, role: user.role, client_key: info.clientId, organization_id: info.organizationId };
         return true;
     }
 

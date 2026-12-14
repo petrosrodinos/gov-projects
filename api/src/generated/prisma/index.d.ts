@@ -266,6 +266,12 @@ export type BackfillDataset = $Result.DefaultSelection<Prisma.$BackfillDatasetPa
  * Ledger of processed days; drives resume (skip DONE), retry (FAILED) and the admin failure list.
  */
 export type BackfillDay = $Result.DefaultSelection<Prisma.$BackfillDayPayload>
+/**
+ * Model McpTrustedIssuer
+ * Identity provider an organization trusts for MCP Enterprise Managed Authorization (ID-JAG):
+ * its members can connect AI assistants (e.g. Claude) without signing in separately.
+ */
+export type McpTrustedIssuer = $Result.DefaultSelection<Prisma.$McpTrustedIssuerPayload>
 
 /**
  * Enums
@@ -1290,6 +1296,16 @@ export class PrismaClient<
     * ```
     */
   get backfillDay(): Prisma.BackfillDayDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.mcpTrustedIssuer`: Exposes CRUD operations for the **McpTrustedIssuer** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more McpTrustedIssuers
+    * const mcpTrustedIssuers = await prisma.mcpTrustedIssuer.findMany()
+    * ```
+    */
+  get mcpTrustedIssuer(): Prisma.McpTrustedIssuerDelegate<ExtArgs, ClientOptions>;
 }
 
 export namespace Prisma {
@@ -1786,7 +1802,8 @@ export namespace Prisma {
     AuditLog: 'AuditLog',
     BackfillRun: 'BackfillRun',
     BackfillDataset: 'BackfillDataset',
-    BackfillDay: 'BackfillDay'
+    BackfillDay: 'BackfillDay',
+    McpTrustedIssuer: 'McpTrustedIssuer'
   };
 
   export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -1802,7 +1819,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "user" | "passwordResetToken" | "document" | "organization" | "membership" | "invitation" | "country" | "procurementSystem" | "procurementSource" | "syncCheckpoint" | "syncJob" | "integrationError" | "sourceRecord" | "cpv" | "authority" | "supplier" | "opportunity" | "consultation" | "consultationComment" | "consultationCommentSummary" | "award" | "awardSupplier" | "contract" | "contractSupplier" | "payment" | "procurementDocument" | "documentChunk" | "opportunityAnalysis" | "documentAnalysis" | "project" | "projectFilter" | "savedSearch" | "opportunityMatch" | "opportunityTracking" | "comment" | "task" | "bidAnalysis" | "priceAnalysis" | "proposal" | "proposalVersion" | "notification" | "notificationRule" | "aiConversation" | "aiMessage" | "aiUsageLog" | "searchLog" | "auditLog" | "backfillRun" | "backfillDataset" | "backfillDay"
+      modelProps: "user" | "passwordResetToken" | "document" | "organization" | "membership" | "invitation" | "country" | "procurementSystem" | "procurementSource" | "syncCheckpoint" | "syncJob" | "integrationError" | "sourceRecord" | "cpv" | "authority" | "supplier" | "opportunity" | "consultation" | "consultationComment" | "consultationCommentSummary" | "award" | "awardSupplier" | "contract" | "contractSupplier" | "payment" | "procurementDocument" | "documentChunk" | "opportunityAnalysis" | "documentAnalysis" | "project" | "projectFilter" | "savedSearch" | "opportunityMatch" | "opportunityTracking" | "comment" | "task" | "bidAnalysis" | "priceAnalysis" | "proposal" | "proposalVersion" | "notification" | "notificationRule" | "aiConversation" | "aiMessage" | "aiUsageLog" | "searchLog" | "auditLog" | "backfillRun" | "backfillDataset" | "backfillDay" | "mcpTrustedIssuer"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -5506,6 +5523,80 @@ export namespace Prisma {
           }
         }
       }
+      McpTrustedIssuer: {
+        payload: Prisma.$McpTrustedIssuerPayload<ExtArgs>
+        fields: Prisma.McpTrustedIssuerFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.McpTrustedIssuerFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$McpTrustedIssuerPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.McpTrustedIssuerFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$McpTrustedIssuerPayload>
+          }
+          findFirst: {
+            args: Prisma.McpTrustedIssuerFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$McpTrustedIssuerPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.McpTrustedIssuerFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$McpTrustedIssuerPayload>
+          }
+          findMany: {
+            args: Prisma.McpTrustedIssuerFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$McpTrustedIssuerPayload>[]
+          }
+          create: {
+            args: Prisma.McpTrustedIssuerCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$McpTrustedIssuerPayload>
+          }
+          createMany: {
+            args: Prisma.McpTrustedIssuerCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.McpTrustedIssuerCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$McpTrustedIssuerPayload>[]
+          }
+          delete: {
+            args: Prisma.McpTrustedIssuerDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$McpTrustedIssuerPayload>
+          }
+          update: {
+            args: Prisma.McpTrustedIssuerUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$McpTrustedIssuerPayload>
+          }
+          deleteMany: {
+            args: Prisma.McpTrustedIssuerDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.McpTrustedIssuerUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.McpTrustedIssuerUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$McpTrustedIssuerPayload>[]
+          }
+          upsert: {
+            args: Prisma.McpTrustedIssuerUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$McpTrustedIssuerPayload>
+          }
+          aggregate: {
+            args: Prisma.McpTrustedIssuerAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateMcpTrustedIssuer>
+          }
+          groupBy: {
+            args: Prisma.McpTrustedIssuerGroupByArgs<ExtArgs>
+            result: $Utils.Optional<McpTrustedIssuerGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.McpTrustedIssuerCountArgs<ExtArgs>
+            result: $Utils.Optional<McpTrustedIssuerCountAggregateOutputType> | number
+          }
+        }
+      }
     }
   } & {
     other: {
@@ -5679,6 +5770,7 @@ export namespace Prisma {
     backfillRun?: BackfillRunOmit
     backfillDataset?: BackfillDatasetOmit
     backfillDay?: BackfillDayOmit
+    mcpTrustedIssuer?: McpTrustedIssuerOmit
   }
 
   /* Types for Logging */
@@ -11246,6 +11338,7 @@ export namespace Prisma {
     ai_usage?: boolean | Organization$ai_usageArgs<ExtArgs>
     uploads?: boolean | Organization$uploadsArgs<ExtArgs>
     search_logs?: boolean | Organization$search_logsArgs<ExtArgs>
+    mcp_trusted_issuer?: boolean | Organization$mcp_trusted_issuerArgs<ExtArgs>
     _count?: boolean | OrganizationCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["organization"]>
 
@@ -11350,6 +11443,7 @@ export namespace Prisma {
     ai_usage?: boolean | Organization$ai_usageArgs<ExtArgs>
     uploads?: boolean | Organization$uploadsArgs<ExtArgs>
     search_logs?: boolean | Organization$search_logsArgs<ExtArgs>
+    mcp_trusted_issuer?: boolean | Organization$mcp_trusted_issuerArgs<ExtArgs>
     _count?: boolean | OrganizationCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type OrganizationIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
@@ -11376,6 +11470,7 @@ export namespace Prisma {
       ai_usage: Prisma.$AiUsageLogPayload<ExtArgs>[]
       uploads: Prisma.$DocumentPayload<ExtArgs>[]
       search_logs: Prisma.$SearchLogPayload<ExtArgs>[]
+      mcp_trusted_issuer: Prisma.$McpTrustedIssuerPayload<ExtArgs> | null
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -11820,6 +11915,7 @@ export namespace Prisma {
     ai_usage<T extends Organization$ai_usageArgs<ExtArgs> = {}>(args?: Subset<T, Organization$ai_usageArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AiUsageLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     uploads<T extends Organization$uploadsArgs<ExtArgs> = {}>(args?: Subset<T, Organization$uploadsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$DocumentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     search_logs<T extends Organization$search_logsArgs<ExtArgs> = {}>(args?: Subset<T, Organization$search_logsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SearchLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    mcp_trusted_issuer<T extends Organization$mcp_trusted_issuerArgs<ExtArgs> = {}>(args?: Subset<T, Organization$mcp_trusted_issuerArgs<ExtArgs>>): Prisma__McpTrustedIssuerClient<$Result.GetResult<Prisma.$McpTrustedIssuerPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -12695,6 +12791,25 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: SearchLogScalarFieldEnum | SearchLogScalarFieldEnum[]
+  }
+
+  /**
+   * Organization.mcp_trusted_issuer
+   */
+  export type Organization$mcp_trusted_issuerArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the McpTrustedIssuer
+     */
+    select?: McpTrustedIssuerSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the McpTrustedIssuer
+     */
+    omit?: McpTrustedIssuerOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: McpTrustedIssuerInclude<ExtArgs> | null
+    where?: McpTrustedIssuerWhereInput
   }
 
   /**
@@ -70391,6 +70506,1085 @@ export namespace Prisma {
 
 
   /**
+   * Model McpTrustedIssuer
+   */
+
+  export type AggregateMcpTrustedIssuer = {
+    _count: McpTrustedIssuerCountAggregateOutputType | null
+    _min: McpTrustedIssuerMinAggregateOutputType | null
+    _max: McpTrustedIssuerMaxAggregateOutputType | null
+  }
+
+  export type McpTrustedIssuerMinAggregateOutputType = {
+    id: string | null
+    organization_id: string | null
+    issuer: string | null
+    created_by_id: string | null
+    created_at: Date | null
+    updated_at: Date | null
+  }
+
+  export type McpTrustedIssuerMaxAggregateOutputType = {
+    id: string | null
+    organization_id: string | null
+    issuer: string | null
+    created_by_id: string | null
+    created_at: Date | null
+    updated_at: Date | null
+  }
+
+  export type McpTrustedIssuerCountAggregateOutputType = {
+    id: number
+    organization_id: number
+    issuer: number
+    created_by_id: number
+    created_at: number
+    updated_at: number
+    _all: number
+  }
+
+
+  export type McpTrustedIssuerMinAggregateInputType = {
+    id?: true
+    organization_id?: true
+    issuer?: true
+    created_by_id?: true
+    created_at?: true
+    updated_at?: true
+  }
+
+  export type McpTrustedIssuerMaxAggregateInputType = {
+    id?: true
+    organization_id?: true
+    issuer?: true
+    created_by_id?: true
+    created_at?: true
+    updated_at?: true
+  }
+
+  export type McpTrustedIssuerCountAggregateInputType = {
+    id?: true
+    organization_id?: true
+    issuer?: true
+    created_by_id?: true
+    created_at?: true
+    updated_at?: true
+    _all?: true
+  }
+
+  export type McpTrustedIssuerAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which McpTrustedIssuer to aggregate.
+     */
+    where?: McpTrustedIssuerWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of McpTrustedIssuers to fetch.
+     */
+    orderBy?: McpTrustedIssuerOrderByWithRelationInput | McpTrustedIssuerOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: McpTrustedIssuerWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` McpTrustedIssuers from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` McpTrustedIssuers.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned McpTrustedIssuers
+    **/
+    _count?: true | McpTrustedIssuerCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: McpTrustedIssuerMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: McpTrustedIssuerMaxAggregateInputType
+  }
+
+  export type GetMcpTrustedIssuerAggregateType<T extends McpTrustedIssuerAggregateArgs> = {
+        [P in keyof T & keyof AggregateMcpTrustedIssuer]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateMcpTrustedIssuer[P]>
+      : GetScalarType<T[P], AggregateMcpTrustedIssuer[P]>
+  }
+
+
+
+
+  export type McpTrustedIssuerGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: McpTrustedIssuerWhereInput
+    orderBy?: McpTrustedIssuerOrderByWithAggregationInput | McpTrustedIssuerOrderByWithAggregationInput[]
+    by: McpTrustedIssuerScalarFieldEnum[] | McpTrustedIssuerScalarFieldEnum
+    having?: McpTrustedIssuerScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: McpTrustedIssuerCountAggregateInputType | true
+    _min?: McpTrustedIssuerMinAggregateInputType
+    _max?: McpTrustedIssuerMaxAggregateInputType
+  }
+
+  export type McpTrustedIssuerGroupByOutputType = {
+    id: string
+    organization_id: string
+    issuer: string
+    created_by_id: string | null
+    created_at: Date
+    updated_at: Date
+    _count: McpTrustedIssuerCountAggregateOutputType | null
+    _min: McpTrustedIssuerMinAggregateOutputType | null
+    _max: McpTrustedIssuerMaxAggregateOutputType | null
+  }
+
+  type GetMcpTrustedIssuerGroupByPayload<T extends McpTrustedIssuerGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<McpTrustedIssuerGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof McpTrustedIssuerGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], McpTrustedIssuerGroupByOutputType[P]>
+            : GetScalarType<T[P], McpTrustedIssuerGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type McpTrustedIssuerSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    organization_id?: boolean
+    issuer?: boolean
+    created_by_id?: boolean
+    created_at?: boolean
+    updated_at?: boolean
+    organization?: boolean | OrganizationDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["mcpTrustedIssuer"]>
+
+  export type McpTrustedIssuerSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    organization_id?: boolean
+    issuer?: boolean
+    created_by_id?: boolean
+    created_at?: boolean
+    updated_at?: boolean
+    organization?: boolean | OrganizationDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["mcpTrustedIssuer"]>
+
+  export type McpTrustedIssuerSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    organization_id?: boolean
+    issuer?: boolean
+    created_by_id?: boolean
+    created_at?: boolean
+    updated_at?: boolean
+    organization?: boolean | OrganizationDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["mcpTrustedIssuer"]>
+
+  export type McpTrustedIssuerSelectScalar = {
+    id?: boolean
+    organization_id?: boolean
+    issuer?: boolean
+    created_by_id?: boolean
+    created_at?: boolean
+    updated_at?: boolean
+  }
+
+  export type McpTrustedIssuerOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "organization_id" | "issuer" | "created_by_id" | "created_at" | "updated_at", ExtArgs["result"]["mcpTrustedIssuer"]>
+  export type McpTrustedIssuerInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    organization?: boolean | OrganizationDefaultArgs<ExtArgs>
+  }
+  export type McpTrustedIssuerIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    organization?: boolean | OrganizationDefaultArgs<ExtArgs>
+  }
+  export type McpTrustedIssuerIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    organization?: boolean | OrganizationDefaultArgs<ExtArgs>
+  }
+
+  export type $McpTrustedIssuerPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "McpTrustedIssuer"
+    objects: {
+      organization: Prisma.$OrganizationPayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      organization_id: string
+      /**
+       * Exact issuer URL, e.g. https://identity.anthropic.com/issuers/iss_...
+       */
+      issuer: string
+      created_by_id: string | null
+      created_at: Date
+      updated_at: Date
+    }, ExtArgs["result"]["mcpTrustedIssuer"]>
+    composites: {}
+  }
+
+  type McpTrustedIssuerGetPayload<S extends boolean | null | undefined | McpTrustedIssuerDefaultArgs> = $Result.GetResult<Prisma.$McpTrustedIssuerPayload, S>
+
+  type McpTrustedIssuerCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<McpTrustedIssuerFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: McpTrustedIssuerCountAggregateInputType | true
+    }
+
+  export interface McpTrustedIssuerDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['McpTrustedIssuer'], meta: { name: 'McpTrustedIssuer' } }
+    /**
+     * Find zero or one McpTrustedIssuer that matches the filter.
+     * @param {McpTrustedIssuerFindUniqueArgs} args - Arguments to find a McpTrustedIssuer
+     * @example
+     * // Get one McpTrustedIssuer
+     * const mcpTrustedIssuer = await prisma.mcpTrustedIssuer.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends McpTrustedIssuerFindUniqueArgs>(args: SelectSubset<T, McpTrustedIssuerFindUniqueArgs<ExtArgs>>): Prisma__McpTrustedIssuerClient<$Result.GetResult<Prisma.$McpTrustedIssuerPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one McpTrustedIssuer that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {McpTrustedIssuerFindUniqueOrThrowArgs} args - Arguments to find a McpTrustedIssuer
+     * @example
+     * // Get one McpTrustedIssuer
+     * const mcpTrustedIssuer = await prisma.mcpTrustedIssuer.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends McpTrustedIssuerFindUniqueOrThrowArgs>(args: SelectSubset<T, McpTrustedIssuerFindUniqueOrThrowArgs<ExtArgs>>): Prisma__McpTrustedIssuerClient<$Result.GetResult<Prisma.$McpTrustedIssuerPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first McpTrustedIssuer that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {McpTrustedIssuerFindFirstArgs} args - Arguments to find a McpTrustedIssuer
+     * @example
+     * // Get one McpTrustedIssuer
+     * const mcpTrustedIssuer = await prisma.mcpTrustedIssuer.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends McpTrustedIssuerFindFirstArgs>(args?: SelectSubset<T, McpTrustedIssuerFindFirstArgs<ExtArgs>>): Prisma__McpTrustedIssuerClient<$Result.GetResult<Prisma.$McpTrustedIssuerPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first McpTrustedIssuer that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {McpTrustedIssuerFindFirstOrThrowArgs} args - Arguments to find a McpTrustedIssuer
+     * @example
+     * // Get one McpTrustedIssuer
+     * const mcpTrustedIssuer = await prisma.mcpTrustedIssuer.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends McpTrustedIssuerFindFirstOrThrowArgs>(args?: SelectSubset<T, McpTrustedIssuerFindFirstOrThrowArgs<ExtArgs>>): Prisma__McpTrustedIssuerClient<$Result.GetResult<Prisma.$McpTrustedIssuerPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more McpTrustedIssuers that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {McpTrustedIssuerFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all McpTrustedIssuers
+     * const mcpTrustedIssuers = await prisma.mcpTrustedIssuer.findMany()
+     * 
+     * // Get first 10 McpTrustedIssuers
+     * const mcpTrustedIssuers = await prisma.mcpTrustedIssuer.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const mcpTrustedIssuerWithIdOnly = await prisma.mcpTrustedIssuer.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends McpTrustedIssuerFindManyArgs>(args?: SelectSubset<T, McpTrustedIssuerFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$McpTrustedIssuerPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a McpTrustedIssuer.
+     * @param {McpTrustedIssuerCreateArgs} args - Arguments to create a McpTrustedIssuer.
+     * @example
+     * // Create one McpTrustedIssuer
+     * const McpTrustedIssuer = await prisma.mcpTrustedIssuer.create({
+     *   data: {
+     *     // ... data to create a McpTrustedIssuer
+     *   }
+     * })
+     * 
+     */
+    create<T extends McpTrustedIssuerCreateArgs>(args: SelectSubset<T, McpTrustedIssuerCreateArgs<ExtArgs>>): Prisma__McpTrustedIssuerClient<$Result.GetResult<Prisma.$McpTrustedIssuerPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many McpTrustedIssuers.
+     * @param {McpTrustedIssuerCreateManyArgs} args - Arguments to create many McpTrustedIssuers.
+     * @example
+     * // Create many McpTrustedIssuers
+     * const mcpTrustedIssuer = await prisma.mcpTrustedIssuer.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends McpTrustedIssuerCreateManyArgs>(args?: SelectSubset<T, McpTrustedIssuerCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many McpTrustedIssuers and returns the data saved in the database.
+     * @param {McpTrustedIssuerCreateManyAndReturnArgs} args - Arguments to create many McpTrustedIssuers.
+     * @example
+     * // Create many McpTrustedIssuers
+     * const mcpTrustedIssuer = await prisma.mcpTrustedIssuer.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many McpTrustedIssuers and only return the `id`
+     * const mcpTrustedIssuerWithIdOnly = await prisma.mcpTrustedIssuer.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends McpTrustedIssuerCreateManyAndReturnArgs>(args?: SelectSubset<T, McpTrustedIssuerCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$McpTrustedIssuerPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a McpTrustedIssuer.
+     * @param {McpTrustedIssuerDeleteArgs} args - Arguments to delete one McpTrustedIssuer.
+     * @example
+     * // Delete one McpTrustedIssuer
+     * const McpTrustedIssuer = await prisma.mcpTrustedIssuer.delete({
+     *   where: {
+     *     // ... filter to delete one McpTrustedIssuer
+     *   }
+     * })
+     * 
+     */
+    delete<T extends McpTrustedIssuerDeleteArgs>(args: SelectSubset<T, McpTrustedIssuerDeleteArgs<ExtArgs>>): Prisma__McpTrustedIssuerClient<$Result.GetResult<Prisma.$McpTrustedIssuerPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one McpTrustedIssuer.
+     * @param {McpTrustedIssuerUpdateArgs} args - Arguments to update one McpTrustedIssuer.
+     * @example
+     * // Update one McpTrustedIssuer
+     * const mcpTrustedIssuer = await prisma.mcpTrustedIssuer.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends McpTrustedIssuerUpdateArgs>(args: SelectSubset<T, McpTrustedIssuerUpdateArgs<ExtArgs>>): Prisma__McpTrustedIssuerClient<$Result.GetResult<Prisma.$McpTrustedIssuerPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more McpTrustedIssuers.
+     * @param {McpTrustedIssuerDeleteManyArgs} args - Arguments to filter McpTrustedIssuers to delete.
+     * @example
+     * // Delete a few McpTrustedIssuers
+     * const { count } = await prisma.mcpTrustedIssuer.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends McpTrustedIssuerDeleteManyArgs>(args?: SelectSubset<T, McpTrustedIssuerDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more McpTrustedIssuers.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {McpTrustedIssuerUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many McpTrustedIssuers
+     * const mcpTrustedIssuer = await prisma.mcpTrustedIssuer.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends McpTrustedIssuerUpdateManyArgs>(args: SelectSubset<T, McpTrustedIssuerUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more McpTrustedIssuers and returns the data updated in the database.
+     * @param {McpTrustedIssuerUpdateManyAndReturnArgs} args - Arguments to update many McpTrustedIssuers.
+     * @example
+     * // Update many McpTrustedIssuers
+     * const mcpTrustedIssuer = await prisma.mcpTrustedIssuer.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more McpTrustedIssuers and only return the `id`
+     * const mcpTrustedIssuerWithIdOnly = await prisma.mcpTrustedIssuer.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends McpTrustedIssuerUpdateManyAndReturnArgs>(args: SelectSubset<T, McpTrustedIssuerUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$McpTrustedIssuerPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one McpTrustedIssuer.
+     * @param {McpTrustedIssuerUpsertArgs} args - Arguments to update or create a McpTrustedIssuer.
+     * @example
+     * // Update or create a McpTrustedIssuer
+     * const mcpTrustedIssuer = await prisma.mcpTrustedIssuer.upsert({
+     *   create: {
+     *     // ... data to create a McpTrustedIssuer
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the McpTrustedIssuer we want to update
+     *   }
+     * })
+     */
+    upsert<T extends McpTrustedIssuerUpsertArgs>(args: SelectSubset<T, McpTrustedIssuerUpsertArgs<ExtArgs>>): Prisma__McpTrustedIssuerClient<$Result.GetResult<Prisma.$McpTrustedIssuerPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of McpTrustedIssuers.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {McpTrustedIssuerCountArgs} args - Arguments to filter McpTrustedIssuers to count.
+     * @example
+     * // Count the number of McpTrustedIssuers
+     * const count = await prisma.mcpTrustedIssuer.count({
+     *   where: {
+     *     // ... the filter for the McpTrustedIssuers we want to count
+     *   }
+     * })
+    **/
+    count<T extends McpTrustedIssuerCountArgs>(
+      args?: Subset<T, McpTrustedIssuerCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], McpTrustedIssuerCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a McpTrustedIssuer.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {McpTrustedIssuerAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends McpTrustedIssuerAggregateArgs>(args: Subset<T, McpTrustedIssuerAggregateArgs>): Prisma.PrismaPromise<GetMcpTrustedIssuerAggregateType<T>>
+
+    /**
+     * Group by McpTrustedIssuer.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {McpTrustedIssuerGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends McpTrustedIssuerGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: McpTrustedIssuerGroupByArgs['orderBy'] }
+        : { orderBy?: McpTrustedIssuerGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, McpTrustedIssuerGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetMcpTrustedIssuerGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the McpTrustedIssuer model
+   */
+  readonly fields: McpTrustedIssuerFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for McpTrustedIssuer.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__McpTrustedIssuerClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    organization<T extends OrganizationDefaultArgs<ExtArgs> = {}>(args?: Subset<T, OrganizationDefaultArgs<ExtArgs>>): Prisma__OrganizationClient<$Result.GetResult<Prisma.$OrganizationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the McpTrustedIssuer model
+   */
+  interface McpTrustedIssuerFieldRefs {
+    readonly id: FieldRef<"McpTrustedIssuer", 'String'>
+    readonly organization_id: FieldRef<"McpTrustedIssuer", 'String'>
+    readonly issuer: FieldRef<"McpTrustedIssuer", 'String'>
+    readonly created_by_id: FieldRef<"McpTrustedIssuer", 'String'>
+    readonly created_at: FieldRef<"McpTrustedIssuer", 'DateTime'>
+    readonly updated_at: FieldRef<"McpTrustedIssuer", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * McpTrustedIssuer findUnique
+   */
+  export type McpTrustedIssuerFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the McpTrustedIssuer
+     */
+    select?: McpTrustedIssuerSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the McpTrustedIssuer
+     */
+    omit?: McpTrustedIssuerOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: McpTrustedIssuerInclude<ExtArgs> | null
+    /**
+     * Filter, which McpTrustedIssuer to fetch.
+     */
+    where: McpTrustedIssuerWhereUniqueInput
+  }
+
+  /**
+   * McpTrustedIssuer findUniqueOrThrow
+   */
+  export type McpTrustedIssuerFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the McpTrustedIssuer
+     */
+    select?: McpTrustedIssuerSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the McpTrustedIssuer
+     */
+    omit?: McpTrustedIssuerOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: McpTrustedIssuerInclude<ExtArgs> | null
+    /**
+     * Filter, which McpTrustedIssuer to fetch.
+     */
+    where: McpTrustedIssuerWhereUniqueInput
+  }
+
+  /**
+   * McpTrustedIssuer findFirst
+   */
+  export type McpTrustedIssuerFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the McpTrustedIssuer
+     */
+    select?: McpTrustedIssuerSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the McpTrustedIssuer
+     */
+    omit?: McpTrustedIssuerOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: McpTrustedIssuerInclude<ExtArgs> | null
+    /**
+     * Filter, which McpTrustedIssuer to fetch.
+     */
+    where?: McpTrustedIssuerWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of McpTrustedIssuers to fetch.
+     */
+    orderBy?: McpTrustedIssuerOrderByWithRelationInput | McpTrustedIssuerOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for McpTrustedIssuers.
+     */
+    cursor?: McpTrustedIssuerWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` McpTrustedIssuers from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` McpTrustedIssuers.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of McpTrustedIssuers.
+     */
+    distinct?: McpTrustedIssuerScalarFieldEnum | McpTrustedIssuerScalarFieldEnum[]
+  }
+
+  /**
+   * McpTrustedIssuer findFirstOrThrow
+   */
+  export type McpTrustedIssuerFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the McpTrustedIssuer
+     */
+    select?: McpTrustedIssuerSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the McpTrustedIssuer
+     */
+    omit?: McpTrustedIssuerOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: McpTrustedIssuerInclude<ExtArgs> | null
+    /**
+     * Filter, which McpTrustedIssuer to fetch.
+     */
+    where?: McpTrustedIssuerWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of McpTrustedIssuers to fetch.
+     */
+    orderBy?: McpTrustedIssuerOrderByWithRelationInput | McpTrustedIssuerOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for McpTrustedIssuers.
+     */
+    cursor?: McpTrustedIssuerWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` McpTrustedIssuers from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` McpTrustedIssuers.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of McpTrustedIssuers.
+     */
+    distinct?: McpTrustedIssuerScalarFieldEnum | McpTrustedIssuerScalarFieldEnum[]
+  }
+
+  /**
+   * McpTrustedIssuer findMany
+   */
+  export type McpTrustedIssuerFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the McpTrustedIssuer
+     */
+    select?: McpTrustedIssuerSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the McpTrustedIssuer
+     */
+    omit?: McpTrustedIssuerOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: McpTrustedIssuerInclude<ExtArgs> | null
+    /**
+     * Filter, which McpTrustedIssuers to fetch.
+     */
+    where?: McpTrustedIssuerWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of McpTrustedIssuers to fetch.
+     */
+    orderBy?: McpTrustedIssuerOrderByWithRelationInput | McpTrustedIssuerOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing McpTrustedIssuers.
+     */
+    cursor?: McpTrustedIssuerWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` McpTrustedIssuers from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` McpTrustedIssuers.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of McpTrustedIssuers.
+     */
+    distinct?: McpTrustedIssuerScalarFieldEnum | McpTrustedIssuerScalarFieldEnum[]
+  }
+
+  /**
+   * McpTrustedIssuer create
+   */
+  export type McpTrustedIssuerCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the McpTrustedIssuer
+     */
+    select?: McpTrustedIssuerSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the McpTrustedIssuer
+     */
+    omit?: McpTrustedIssuerOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: McpTrustedIssuerInclude<ExtArgs> | null
+    /**
+     * The data needed to create a McpTrustedIssuer.
+     */
+    data: XOR<McpTrustedIssuerCreateInput, McpTrustedIssuerUncheckedCreateInput>
+  }
+
+  /**
+   * McpTrustedIssuer createMany
+   */
+  export type McpTrustedIssuerCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many McpTrustedIssuers.
+     */
+    data: McpTrustedIssuerCreateManyInput | McpTrustedIssuerCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * McpTrustedIssuer createManyAndReturn
+   */
+  export type McpTrustedIssuerCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the McpTrustedIssuer
+     */
+    select?: McpTrustedIssuerSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the McpTrustedIssuer
+     */
+    omit?: McpTrustedIssuerOmit<ExtArgs> | null
+    /**
+     * The data used to create many McpTrustedIssuers.
+     */
+    data: McpTrustedIssuerCreateManyInput | McpTrustedIssuerCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: McpTrustedIssuerIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * McpTrustedIssuer update
+   */
+  export type McpTrustedIssuerUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the McpTrustedIssuer
+     */
+    select?: McpTrustedIssuerSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the McpTrustedIssuer
+     */
+    omit?: McpTrustedIssuerOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: McpTrustedIssuerInclude<ExtArgs> | null
+    /**
+     * The data needed to update a McpTrustedIssuer.
+     */
+    data: XOR<McpTrustedIssuerUpdateInput, McpTrustedIssuerUncheckedUpdateInput>
+    /**
+     * Choose, which McpTrustedIssuer to update.
+     */
+    where: McpTrustedIssuerWhereUniqueInput
+  }
+
+  /**
+   * McpTrustedIssuer updateMany
+   */
+  export type McpTrustedIssuerUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update McpTrustedIssuers.
+     */
+    data: XOR<McpTrustedIssuerUpdateManyMutationInput, McpTrustedIssuerUncheckedUpdateManyInput>
+    /**
+     * Filter which McpTrustedIssuers to update
+     */
+    where?: McpTrustedIssuerWhereInput
+    /**
+     * Limit how many McpTrustedIssuers to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * McpTrustedIssuer updateManyAndReturn
+   */
+  export type McpTrustedIssuerUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the McpTrustedIssuer
+     */
+    select?: McpTrustedIssuerSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the McpTrustedIssuer
+     */
+    omit?: McpTrustedIssuerOmit<ExtArgs> | null
+    /**
+     * The data used to update McpTrustedIssuers.
+     */
+    data: XOR<McpTrustedIssuerUpdateManyMutationInput, McpTrustedIssuerUncheckedUpdateManyInput>
+    /**
+     * Filter which McpTrustedIssuers to update
+     */
+    where?: McpTrustedIssuerWhereInput
+    /**
+     * Limit how many McpTrustedIssuers to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: McpTrustedIssuerIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * McpTrustedIssuer upsert
+   */
+  export type McpTrustedIssuerUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the McpTrustedIssuer
+     */
+    select?: McpTrustedIssuerSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the McpTrustedIssuer
+     */
+    omit?: McpTrustedIssuerOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: McpTrustedIssuerInclude<ExtArgs> | null
+    /**
+     * The filter to search for the McpTrustedIssuer to update in case it exists.
+     */
+    where: McpTrustedIssuerWhereUniqueInput
+    /**
+     * In case the McpTrustedIssuer found by the `where` argument doesn't exist, create a new McpTrustedIssuer with this data.
+     */
+    create: XOR<McpTrustedIssuerCreateInput, McpTrustedIssuerUncheckedCreateInput>
+    /**
+     * In case the McpTrustedIssuer was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<McpTrustedIssuerUpdateInput, McpTrustedIssuerUncheckedUpdateInput>
+  }
+
+  /**
+   * McpTrustedIssuer delete
+   */
+  export type McpTrustedIssuerDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the McpTrustedIssuer
+     */
+    select?: McpTrustedIssuerSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the McpTrustedIssuer
+     */
+    omit?: McpTrustedIssuerOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: McpTrustedIssuerInclude<ExtArgs> | null
+    /**
+     * Filter which McpTrustedIssuer to delete.
+     */
+    where: McpTrustedIssuerWhereUniqueInput
+  }
+
+  /**
+   * McpTrustedIssuer deleteMany
+   */
+  export type McpTrustedIssuerDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which McpTrustedIssuers to delete
+     */
+    where?: McpTrustedIssuerWhereInput
+    /**
+     * Limit how many McpTrustedIssuers to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * McpTrustedIssuer without action
+   */
+  export type McpTrustedIssuerDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the McpTrustedIssuer
+     */
+    select?: McpTrustedIssuerSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the McpTrustedIssuer
+     */
+    omit?: McpTrustedIssuerOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: McpTrustedIssuerInclude<ExtArgs> | null
+  }
+
+
+  /**
    * Enums
    */
 
@@ -71386,6 +72580,18 @@ export namespace Prisma {
   export type BackfillDayScalarFieldEnum = (typeof BackfillDayScalarFieldEnum)[keyof typeof BackfillDayScalarFieldEnum]
 
 
+  export const McpTrustedIssuerScalarFieldEnum: {
+    id: 'id',
+    organization_id: 'organization_id',
+    issuer: 'issuer',
+    created_by_id: 'created_by_id',
+    created_at: 'created_at',
+    updated_at: 'updated_at'
+  };
+
+  export type McpTrustedIssuerScalarFieldEnum = (typeof McpTrustedIssuerScalarFieldEnum)[keyof typeof McpTrustedIssuerScalarFieldEnum]
+
+
   export const SortOrder: {
     asc: 'asc',
     desc: 'desc'
@@ -72229,6 +73435,7 @@ export namespace Prisma {
     ai_usage?: AiUsageLogListRelationFilter
     uploads?: DocumentListRelationFilter
     search_logs?: SearchLogListRelationFilter
+    mcp_trusted_issuer?: XOR<McpTrustedIssuerNullableScalarRelationFilter, McpTrustedIssuerWhereInput> | null
   }
 
   export type OrganizationOrderByWithRelationInput = {
@@ -72274,6 +73481,7 @@ export namespace Prisma {
     ai_usage?: AiUsageLogOrderByRelationAggregateInput
     uploads?: DocumentOrderByRelationAggregateInput
     search_logs?: SearchLogOrderByRelationAggregateInput
+    mcp_trusted_issuer?: McpTrustedIssuerOrderByWithRelationInput
   }
 
   export type OrganizationWhereUniqueInput = Prisma.AtLeast<{
@@ -72322,6 +73530,7 @@ export namespace Prisma {
     ai_usage?: AiUsageLogListRelationFilter
     uploads?: DocumentListRelationFilter
     search_logs?: SearchLogListRelationFilter
+    mcp_trusted_issuer?: XOR<McpTrustedIssuerNullableScalarRelationFilter, McpTrustedIssuerWhereInput> | null
   }, "id" | "slug">
 
   export type OrganizationOrderByWithAggregationInput = {
@@ -77287,6 +78496,66 @@ export namespace Prisma {
     updated_at?: DateTimeWithAggregatesFilter<"BackfillDay"> | Date | string
   }
 
+  export type McpTrustedIssuerWhereInput = {
+    AND?: McpTrustedIssuerWhereInput | McpTrustedIssuerWhereInput[]
+    OR?: McpTrustedIssuerWhereInput[]
+    NOT?: McpTrustedIssuerWhereInput | McpTrustedIssuerWhereInput[]
+    id?: StringFilter<"McpTrustedIssuer"> | string
+    organization_id?: StringFilter<"McpTrustedIssuer"> | string
+    issuer?: StringFilter<"McpTrustedIssuer"> | string
+    created_by_id?: StringNullableFilter<"McpTrustedIssuer"> | string | null
+    created_at?: DateTimeFilter<"McpTrustedIssuer"> | Date | string
+    updated_at?: DateTimeFilter<"McpTrustedIssuer"> | Date | string
+    organization?: XOR<OrganizationScalarRelationFilter, OrganizationWhereInput>
+  }
+
+  export type McpTrustedIssuerOrderByWithRelationInput = {
+    id?: SortOrder
+    organization_id?: SortOrder
+    issuer?: SortOrder
+    created_by_id?: SortOrderInput | SortOrder
+    created_at?: SortOrder
+    updated_at?: SortOrder
+    organization?: OrganizationOrderByWithRelationInput
+  }
+
+  export type McpTrustedIssuerWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    organization_id?: string
+    issuer?: string
+    AND?: McpTrustedIssuerWhereInput | McpTrustedIssuerWhereInput[]
+    OR?: McpTrustedIssuerWhereInput[]
+    NOT?: McpTrustedIssuerWhereInput | McpTrustedIssuerWhereInput[]
+    created_by_id?: StringNullableFilter<"McpTrustedIssuer"> | string | null
+    created_at?: DateTimeFilter<"McpTrustedIssuer"> | Date | string
+    updated_at?: DateTimeFilter<"McpTrustedIssuer"> | Date | string
+    organization?: XOR<OrganizationScalarRelationFilter, OrganizationWhereInput>
+  }, "id" | "organization_id" | "issuer">
+
+  export type McpTrustedIssuerOrderByWithAggregationInput = {
+    id?: SortOrder
+    organization_id?: SortOrder
+    issuer?: SortOrder
+    created_by_id?: SortOrderInput | SortOrder
+    created_at?: SortOrder
+    updated_at?: SortOrder
+    _count?: McpTrustedIssuerCountOrderByAggregateInput
+    _max?: McpTrustedIssuerMaxOrderByAggregateInput
+    _min?: McpTrustedIssuerMinOrderByAggregateInput
+  }
+
+  export type McpTrustedIssuerScalarWhereWithAggregatesInput = {
+    AND?: McpTrustedIssuerScalarWhereWithAggregatesInput | McpTrustedIssuerScalarWhereWithAggregatesInput[]
+    OR?: McpTrustedIssuerScalarWhereWithAggregatesInput[]
+    NOT?: McpTrustedIssuerScalarWhereWithAggregatesInput | McpTrustedIssuerScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"McpTrustedIssuer"> | string
+    organization_id?: StringWithAggregatesFilter<"McpTrustedIssuer"> | string
+    issuer?: StringWithAggregatesFilter<"McpTrustedIssuer"> | string
+    created_by_id?: StringNullableWithAggregatesFilter<"McpTrustedIssuer"> | string | null
+    created_at?: DateTimeWithAggregatesFilter<"McpTrustedIssuer"> | Date | string
+    updated_at?: DateTimeWithAggregatesFilter<"McpTrustedIssuer"> | Date | string
+  }
+
   export type UserCreateInput = {
     id?: string
     email: string
@@ -77658,6 +78927,7 @@ export namespace Prisma {
     ai_usage?: AiUsageLogCreateNestedManyWithoutOrganizationInput
     uploads?: DocumentCreateNestedManyWithoutOrganizationInput
     search_logs?: SearchLogCreateNestedManyWithoutOrganizationInput
+    mcp_trusted_issuer?: McpTrustedIssuerCreateNestedOneWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateInput = {
@@ -77703,6 +78973,7 @@ export namespace Prisma {
     ai_usage?: AiUsageLogUncheckedCreateNestedManyWithoutOrganizationInput
     uploads?: DocumentUncheckedCreateNestedManyWithoutOrganizationInput
     search_logs?: SearchLogUncheckedCreateNestedManyWithoutOrganizationInput
+    mcp_trusted_issuer?: McpTrustedIssuerUncheckedCreateNestedOneWithoutOrganizationInput
   }
 
   export type OrganizationUpdateInput = {
@@ -77748,6 +79019,7 @@ export namespace Prisma {
     ai_usage?: AiUsageLogUpdateManyWithoutOrganizationNestedInput
     uploads?: DocumentUpdateManyWithoutOrganizationNestedInput
     search_logs?: SearchLogUpdateManyWithoutOrganizationNestedInput
+    mcp_trusted_issuer?: McpTrustedIssuerUpdateOneWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateInput = {
@@ -77793,6 +79065,7 @@ export namespace Prisma {
     ai_usage?: AiUsageLogUncheckedUpdateManyWithoutOrganizationNestedInput
     uploads?: DocumentUncheckedUpdateManyWithoutOrganizationNestedInput
     search_logs?: SearchLogUncheckedUpdateManyWithoutOrganizationNestedInput
+    mcp_trusted_issuer?: McpTrustedIssuerUncheckedUpdateOneWithoutOrganizationNestedInput
   }
 
   export type OrganizationCreateManyInput = {
@@ -83386,6 +84659,68 @@ export namespace Prisma {
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type McpTrustedIssuerCreateInput = {
+    id?: string
+    issuer: string
+    created_by_id?: string | null
+    created_at?: Date | string
+    updated_at?: Date | string
+    organization: OrganizationCreateNestedOneWithoutMcp_trusted_issuerInput
+  }
+
+  export type McpTrustedIssuerUncheckedCreateInput = {
+    id?: string
+    organization_id: string
+    issuer: string
+    created_by_id?: string | null
+    created_at?: Date | string
+    updated_at?: Date | string
+  }
+
+  export type McpTrustedIssuerUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    issuer?: StringFieldUpdateOperationsInput | string
+    created_by_id?: NullableStringFieldUpdateOperationsInput | string | null
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    organization?: OrganizationUpdateOneRequiredWithoutMcp_trusted_issuerNestedInput
+  }
+
+  export type McpTrustedIssuerUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    organization_id?: StringFieldUpdateOperationsInput | string
+    issuer?: StringFieldUpdateOperationsInput | string
+    created_by_id?: NullableStringFieldUpdateOperationsInput | string | null
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type McpTrustedIssuerCreateManyInput = {
+    id?: string
+    organization_id: string
+    issuer: string
+    created_by_id?: string | null
+    created_at?: Date | string
+    updated_at?: Date | string
+  }
+
+  export type McpTrustedIssuerUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    issuer?: StringFieldUpdateOperationsInput | string
+    created_by_id?: NullableStringFieldUpdateOperationsInput | string | null
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type McpTrustedIssuerUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    organization_id?: StringFieldUpdateOperationsInput | string
+    issuer?: StringFieldUpdateOperationsInput | string
+    created_by_id?: NullableStringFieldUpdateOperationsInput | string | null
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type StringFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel>
     in?: string[] | ListStringFieldRefInput<$PrismaModel>
@@ -83971,6 +85306,11 @@ export namespace Prisma {
     every?: SearchLogWhereInput
     some?: SearchLogWhereInput
     none?: SearchLogWhereInput
+  }
+
+  export type McpTrustedIssuerNullableScalarRelationFilter = {
+    is?: McpTrustedIssuerWhereInput | null
+    isNot?: McpTrustedIssuerWhereInput | null
   }
 
   export type OpportunityMatchOrderByRelationAggregateInput = {
@@ -87737,6 +89077,33 @@ export namespace Prisma {
     _max?: NestedEnumBackfillDayStatusFilter<$PrismaModel>
   }
 
+  export type McpTrustedIssuerCountOrderByAggregateInput = {
+    id?: SortOrder
+    organization_id?: SortOrder
+    issuer?: SortOrder
+    created_by_id?: SortOrder
+    created_at?: SortOrder
+    updated_at?: SortOrder
+  }
+
+  export type McpTrustedIssuerMaxOrderByAggregateInput = {
+    id?: SortOrder
+    organization_id?: SortOrder
+    issuer?: SortOrder
+    created_by_id?: SortOrder
+    created_at?: SortOrder
+    updated_at?: SortOrder
+  }
+
+  export type McpTrustedIssuerMinOrderByAggregateInput = {
+    id?: SortOrder
+    organization_id?: SortOrder
+    issuer?: SortOrder
+    created_by_id?: SortOrder
+    created_at?: SortOrder
+    updated_at?: SortOrder
+  }
+
   export type PasswordResetTokenCreateNestedManyWithoutUserInput = {
     create?: XOR<PasswordResetTokenCreateWithoutUserInput, PasswordResetTokenUncheckedCreateWithoutUserInput> | PasswordResetTokenCreateWithoutUserInput[] | PasswordResetTokenUncheckedCreateWithoutUserInput[]
     connectOrCreate?: PasswordResetTokenCreateOrConnectWithoutUserInput | PasswordResetTokenCreateOrConnectWithoutUserInput[]
@@ -88737,6 +90104,12 @@ export namespace Prisma {
     connect?: SearchLogWhereUniqueInput | SearchLogWhereUniqueInput[]
   }
 
+  export type McpTrustedIssuerCreateNestedOneWithoutOrganizationInput = {
+    create?: XOR<McpTrustedIssuerCreateWithoutOrganizationInput, McpTrustedIssuerUncheckedCreateWithoutOrganizationInput>
+    connectOrCreate?: McpTrustedIssuerCreateOrConnectWithoutOrganizationInput
+    connect?: McpTrustedIssuerWhereUniqueInput
+  }
+
   export type MembershipUncheckedCreateNestedManyWithoutOrganizationInput = {
     create?: XOR<MembershipCreateWithoutOrganizationInput, MembershipUncheckedCreateWithoutOrganizationInput> | MembershipCreateWithoutOrganizationInput[] | MembershipUncheckedCreateWithoutOrganizationInput[]
     connectOrCreate?: MembershipCreateOrConnectWithoutOrganizationInput | MembershipCreateOrConnectWithoutOrganizationInput[]
@@ -88861,6 +90234,12 @@ export namespace Prisma {
     connectOrCreate?: SearchLogCreateOrConnectWithoutOrganizationInput | SearchLogCreateOrConnectWithoutOrganizationInput[]
     createMany?: SearchLogCreateManyOrganizationInputEnvelope
     connect?: SearchLogWhereUniqueInput | SearchLogWhereUniqueInput[]
+  }
+
+  export type McpTrustedIssuerUncheckedCreateNestedOneWithoutOrganizationInput = {
+    create?: XOR<McpTrustedIssuerCreateWithoutOrganizationInput, McpTrustedIssuerUncheckedCreateWithoutOrganizationInput>
+    connectOrCreate?: McpTrustedIssuerCreateOrConnectWithoutOrganizationInput
+    connect?: McpTrustedIssuerWhereUniqueInput
   }
 
   export type OrganizationUpdateindustriesInput = {
@@ -89171,6 +90550,16 @@ export namespace Prisma {
     deleteMany?: SearchLogScalarWhereInput | SearchLogScalarWhereInput[]
   }
 
+  export type McpTrustedIssuerUpdateOneWithoutOrganizationNestedInput = {
+    create?: XOR<McpTrustedIssuerCreateWithoutOrganizationInput, McpTrustedIssuerUncheckedCreateWithoutOrganizationInput>
+    connectOrCreate?: McpTrustedIssuerCreateOrConnectWithoutOrganizationInput
+    upsert?: McpTrustedIssuerUpsertWithoutOrganizationInput
+    disconnect?: McpTrustedIssuerWhereInput | boolean
+    delete?: McpTrustedIssuerWhereInput | boolean
+    connect?: McpTrustedIssuerWhereUniqueInput
+    update?: XOR<XOR<McpTrustedIssuerUpdateToOneWithWhereWithoutOrganizationInput, McpTrustedIssuerUpdateWithoutOrganizationInput>, McpTrustedIssuerUncheckedUpdateWithoutOrganizationInput>
+  }
+
   export type MembershipUncheckedUpdateManyWithoutOrganizationNestedInput = {
     create?: XOR<MembershipCreateWithoutOrganizationInput, MembershipUncheckedCreateWithoutOrganizationInput> | MembershipCreateWithoutOrganizationInput[] | MembershipUncheckedCreateWithoutOrganizationInput[]
     connectOrCreate?: MembershipCreateOrConnectWithoutOrganizationInput | MembershipCreateOrConnectWithoutOrganizationInput[]
@@ -89421,6 +90810,16 @@ export namespace Prisma {
     update?: SearchLogUpdateWithWhereUniqueWithoutOrganizationInput | SearchLogUpdateWithWhereUniqueWithoutOrganizationInput[]
     updateMany?: SearchLogUpdateManyWithWhereWithoutOrganizationInput | SearchLogUpdateManyWithWhereWithoutOrganizationInput[]
     deleteMany?: SearchLogScalarWhereInput | SearchLogScalarWhereInput[]
+  }
+
+  export type McpTrustedIssuerUncheckedUpdateOneWithoutOrganizationNestedInput = {
+    create?: XOR<McpTrustedIssuerCreateWithoutOrganizationInput, McpTrustedIssuerUncheckedCreateWithoutOrganizationInput>
+    connectOrCreate?: McpTrustedIssuerCreateOrConnectWithoutOrganizationInput
+    upsert?: McpTrustedIssuerUpsertWithoutOrganizationInput
+    disconnect?: McpTrustedIssuerWhereInput | boolean
+    delete?: McpTrustedIssuerWhereInput | boolean
+    connect?: McpTrustedIssuerWhereUniqueInput
+    update?: XOR<XOR<McpTrustedIssuerUpdateToOneWithWhereWithoutOrganizationInput, McpTrustedIssuerUpdateWithoutOrganizationInput>, McpTrustedIssuerUncheckedUpdateWithoutOrganizationInput>
   }
 
   export type UserCreateNestedOneWithoutMembershipsInput = {
@@ -93314,6 +94713,20 @@ export namespace Prisma {
     update?: XOR<XOR<BackfillRunUpdateToOneWithWhereWithoutDaysInput, BackfillRunUpdateWithoutDaysInput>, BackfillRunUncheckedUpdateWithoutDaysInput>
   }
 
+  export type OrganizationCreateNestedOneWithoutMcp_trusted_issuerInput = {
+    create?: XOR<OrganizationCreateWithoutMcp_trusted_issuerInput, OrganizationUncheckedCreateWithoutMcp_trusted_issuerInput>
+    connectOrCreate?: OrganizationCreateOrConnectWithoutMcp_trusted_issuerInput
+    connect?: OrganizationWhereUniqueInput
+  }
+
+  export type OrganizationUpdateOneRequiredWithoutMcp_trusted_issuerNestedInput = {
+    create?: XOR<OrganizationCreateWithoutMcp_trusted_issuerInput, OrganizationUncheckedCreateWithoutMcp_trusted_issuerInput>
+    connectOrCreate?: OrganizationCreateOrConnectWithoutMcp_trusted_issuerInput
+    upsert?: OrganizationUpsertWithoutMcp_trusted_issuerInput
+    connect?: OrganizationWhereUniqueInput
+    update?: XOR<XOR<OrganizationUpdateToOneWithWhereWithoutMcp_trusted_issuerInput, OrganizationUpdateWithoutMcp_trusted_issuerInput>, OrganizationUncheckedUpdateWithoutMcp_trusted_issuerInput>
+  }
+
   export type NestedStringFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel>
     in?: string[] | ListStringFieldRefInput<$PrismaModel>
@@ -95585,6 +96998,7 @@ export namespace Prisma {
     audit_logs?: AuditLogCreateNestedManyWithoutOrganizationInput
     ai_usage?: AiUsageLogCreateNestedManyWithoutOrganizationInput
     search_logs?: SearchLogCreateNestedManyWithoutOrganizationInput
+    mcp_trusted_issuer?: McpTrustedIssuerCreateNestedOneWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateWithoutUploadsInput = {
@@ -95629,6 +97043,7 @@ export namespace Prisma {
     audit_logs?: AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
     ai_usage?: AiUsageLogUncheckedCreateNestedManyWithoutOrganizationInput
     search_logs?: SearchLogUncheckedCreateNestedManyWithoutOrganizationInput
+    mcp_trusted_issuer?: McpTrustedIssuerUncheckedCreateNestedOneWithoutOrganizationInput
   }
 
   export type OrganizationCreateOrConnectWithoutUploadsInput = {
@@ -95726,6 +97141,7 @@ export namespace Prisma {
     audit_logs?: AuditLogUpdateManyWithoutOrganizationNestedInput
     ai_usage?: AiUsageLogUpdateManyWithoutOrganizationNestedInput
     search_logs?: SearchLogUpdateManyWithoutOrganizationNestedInput
+    mcp_trusted_issuer?: McpTrustedIssuerUpdateOneWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateWithoutUploadsInput = {
@@ -95770,6 +97186,7 @@ export namespace Prisma {
     audit_logs?: AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
     ai_usage?: AiUsageLogUncheckedUpdateManyWithoutOrganizationNestedInput
     search_logs?: SearchLogUncheckedUpdateManyWithoutOrganizationNestedInput
+    mcp_trusted_issuer?: McpTrustedIssuerUncheckedUpdateOneWithoutOrganizationNestedInput
   }
 
   export type ProposalUpsertWithoutAttachmentsInput = {
@@ -96557,6 +97974,27 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type McpTrustedIssuerCreateWithoutOrganizationInput = {
+    id?: string
+    issuer: string
+    created_by_id?: string | null
+    created_at?: Date | string
+    updated_at?: Date | string
+  }
+
+  export type McpTrustedIssuerUncheckedCreateWithoutOrganizationInput = {
+    id?: string
+    issuer: string
+    created_by_id?: string | null
+    created_at?: Date | string
+    updated_at?: Date | string
+  }
+
+  export type McpTrustedIssuerCreateOrConnectWithoutOrganizationInput = {
+    where: McpTrustedIssuerWhereUniqueInput
+    create: XOR<McpTrustedIssuerCreateWithoutOrganizationInput, McpTrustedIssuerUncheckedCreateWithoutOrganizationInput>
+  }
+
   export type MembershipUpsertWithWhereUniqueWithoutOrganizationInput = {
     where: MembershipWhereUniqueInput
     update: XOR<MembershipUpdateWithoutOrganizationInput, MembershipUncheckedUpdateWithoutOrganizationInput>
@@ -96901,6 +98339,33 @@ export namespace Prisma {
     created_at?: DateTimeFilter<"SearchLog"> | Date | string
   }
 
+  export type McpTrustedIssuerUpsertWithoutOrganizationInput = {
+    update: XOR<McpTrustedIssuerUpdateWithoutOrganizationInput, McpTrustedIssuerUncheckedUpdateWithoutOrganizationInput>
+    create: XOR<McpTrustedIssuerCreateWithoutOrganizationInput, McpTrustedIssuerUncheckedCreateWithoutOrganizationInput>
+    where?: McpTrustedIssuerWhereInput
+  }
+
+  export type McpTrustedIssuerUpdateToOneWithWhereWithoutOrganizationInput = {
+    where?: McpTrustedIssuerWhereInput
+    data: XOR<McpTrustedIssuerUpdateWithoutOrganizationInput, McpTrustedIssuerUncheckedUpdateWithoutOrganizationInput>
+  }
+
+  export type McpTrustedIssuerUpdateWithoutOrganizationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    issuer?: StringFieldUpdateOperationsInput | string
+    created_by_id?: NullableStringFieldUpdateOperationsInput | string | null
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type McpTrustedIssuerUncheckedUpdateWithoutOrganizationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    issuer?: StringFieldUpdateOperationsInput | string
+    created_by_id?: NullableStringFieldUpdateOperationsInput | string | null
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type UserCreateWithoutMembershipsInput = {
     id?: string
     email: string
@@ -97010,6 +98475,7 @@ export namespace Prisma {
     ai_usage?: AiUsageLogCreateNestedManyWithoutOrganizationInput
     uploads?: DocumentCreateNestedManyWithoutOrganizationInput
     search_logs?: SearchLogCreateNestedManyWithoutOrganizationInput
+    mcp_trusted_issuer?: McpTrustedIssuerCreateNestedOneWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateWithoutMembershipsInput = {
@@ -97054,6 +98520,7 @@ export namespace Prisma {
     ai_usage?: AiUsageLogUncheckedCreateNestedManyWithoutOrganizationInput
     uploads?: DocumentUncheckedCreateNestedManyWithoutOrganizationInput
     search_logs?: SearchLogUncheckedCreateNestedManyWithoutOrganizationInput
+    mcp_trusted_issuer?: McpTrustedIssuerUncheckedCreateNestedOneWithoutOrganizationInput
   }
 
   export type OrganizationCreateOrConnectWithoutMembershipsInput = {
@@ -97187,6 +98654,7 @@ export namespace Prisma {
     ai_usage?: AiUsageLogUpdateManyWithoutOrganizationNestedInput
     uploads?: DocumentUpdateManyWithoutOrganizationNestedInput
     search_logs?: SearchLogUpdateManyWithoutOrganizationNestedInput
+    mcp_trusted_issuer?: McpTrustedIssuerUpdateOneWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateWithoutMembershipsInput = {
@@ -97231,6 +98699,7 @@ export namespace Prisma {
     ai_usage?: AiUsageLogUncheckedUpdateManyWithoutOrganizationNestedInput
     uploads?: DocumentUncheckedUpdateManyWithoutOrganizationNestedInput
     search_logs?: SearchLogUncheckedUpdateManyWithoutOrganizationNestedInput
+    mcp_trusted_issuer?: McpTrustedIssuerUncheckedUpdateOneWithoutOrganizationNestedInput
   }
 
   export type OrganizationCreateWithoutInvitationsInput = {
@@ -97275,6 +98744,7 @@ export namespace Prisma {
     ai_usage?: AiUsageLogCreateNestedManyWithoutOrganizationInput
     uploads?: DocumentCreateNestedManyWithoutOrganizationInput
     search_logs?: SearchLogCreateNestedManyWithoutOrganizationInput
+    mcp_trusted_issuer?: McpTrustedIssuerCreateNestedOneWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateWithoutInvitationsInput = {
@@ -97319,6 +98789,7 @@ export namespace Prisma {
     ai_usage?: AiUsageLogUncheckedCreateNestedManyWithoutOrganizationInput
     uploads?: DocumentUncheckedCreateNestedManyWithoutOrganizationInput
     search_logs?: SearchLogUncheckedCreateNestedManyWithoutOrganizationInput
+    mcp_trusted_issuer?: McpTrustedIssuerUncheckedCreateNestedOneWithoutOrganizationInput
   }
 
   export type OrganizationCreateOrConnectWithoutInvitationsInput = {
@@ -97446,6 +98917,7 @@ export namespace Prisma {
     ai_usage?: AiUsageLogUpdateManyWithoutOrganizationNestedInput
     uploads?: DocumentUpdateManyWithoutOrganizationNestedInput
     search_logs?: SearchLogUpdateManyWithoutOrganizationNestedInput
+    mcp_trusted_issuer?: McpTrustedIssuerUpdateOneWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateWithoutInvitationsInput = {
@@ -97490,6 +98962,7 @@ export namespace Prisma {
     ai_usage?: AiUsageLogUncheckedUpdateManyWithoutOrganizationNestedInput
     uploads?: DocumentUncheckedUpdateManyWithoutOrganizationNestedInput
     search_logs?: SearchLogUncheckedUpdateManyWithoutOrganizationNestedInput
+    mcp_trusted_issuer?: McpTrustedIssuerUncheckedUpdateOneWithoutOrganizationNestedInput
   }
 
   export type UserUpsertWithoutInvitations_sentInput = {
@@ -105435,6 +106908,7 @@ export namespace Prisma {
     ai_usage?: AiUsageLogCreateNestedManyWithoutOrganizationInput
     uploads?: DocumentCreateNestedManyWithoutOrganizationInput
     search_logs?: SearchLogCreateNestedManyWithoutOrganizationInput
+    mcp_trusted_issuer?: McpTrustedIssuerCreateNestedOneWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateWithoutProjectsInput = {
@@ -105479,6 +106953,7 @@ export namespace Prisma {
     ai_usage?: AiUsageLogUncheckedCreateNestedManyWithoutOrganizationInput
     uploads?: DocumentUncheckedCreateNestedManyWithoutOrganizationInput
     search_logs?: SearchLogUncheckedCreateNestedManyWithoutOrganizationInput
+    mcp_trusted_issuer?: McpTrustedIssuerUncheckedCreateNestedOneWithoutOrganizationInput
   }
 
   export type OrganizationCreateOrConnectWithoutProjectsInput = {
@@ -105910,6 +107385,7 @@ export namespace Prisma {
     ai_usage?: AiUsageLogUpdateManyWithoutOrganizationNestedInput
     uploads?: DocumentUpdateManyWithoutOrganizationNestedInput
     search_logs?: SearchLogUpdateManyWithoutOrganizationNestedInput
+    mcp_trusted_issuer?: McpTrustedIssuerUpdateOneWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateWithoutProjectsInput = {
@@ -105954,6 +107430,7 @@ export namespace Prisma {
     ai_usage?: AiUsageLogUncheckedUpdateManyWithoutOrganizationNestedInput
     uploads?: DocumentUncheckedUpdateManyWithoutOrganizationNestedInput
     search_logs?: SearchLogUncheckedUpdateManyWithoutOrganizationNestedInput
+    mcp_trusted_issuer?: McpTrustedIssuerUncheckedUpdateOneWithoutOrganizationNestedInput
   }
 
   export type UserUpsertWithoutProjects_createdInput = {
@@ -106298,6 +107775,7 @@ export namespace Prisma {
     ai_usage?: AiUsageLogCreateNestedManyWithoutOrganizationInput
     uploads?: DocumentCreateNestedManyWithoutOrganizationInput
     search_logs?: SearchLogCreateNestedManyWithoutOrganizationInput
+    mcp_trusted_issuer?: McpTrustedIssuerCreateNestedOneWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateWithoutSaved_searchesInput = {
@@ -106342,6 +107820,7 @@ export namespace Prisma {
     ai_usage?: AiUsageLogUncheckedCreateNestedManyWithoutOrganizationInput
     uploads?: DocumentUncheckedCreateNestedManyWithoutOrganizationInput
     search_logs?: SearchLogUncheckedCreateNestedManyWithoutOrganizationInput
+    mcp_trusted_issuer?: McpTrustedIssuerUncheckedCreateNestedOneWithoutOrganizationInput
   }
 
   export type OrganizationCreateOrConnectWithoutSaved_searchesInput = {
@@ -106516,6 +107995,7 @@ export namespace Prisma {
     ai_usage?: AiUsageLogUpdateManyWithoutOrganizationNestedInput
     uploads?: DocumentUpdateManyWithoutOrganizationNestedInput
     search_logs?: SearchLogUpdateManyWithoutOrganizationNestedInput
+    mcp_trusted_issuer?: McpTrustedIssuerUpdateOneWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateWithoutSaved_searchesInput = {
@@ -106560,6 +108040,7 @@ export namespace Prisma {
     ai_usage?: AiUsageLogUncheckedUpdateManyWithoutOrganizationNestedInput
     uploads?: DocumentUncheckedUpdateManyWithoutOrganizationNestedInput
     search_logs?: SearchLogUncheckedUpdateManyWithoutOrganizationNestedInput
+    mcp_trusted_issuer?: McpTrustedIssuerUncheckedUpdateOneWithoutOrganizationNestedInput
   }
 
   export type ProjectUpsertWithoutSaved_searchesInput = {
@@ -106730,6 +108211,7 @@ export namespace Prisma {
     ai_usage?: AiUsageLogCreateNestedManyWithoutOrganizationInput
     uploads?: DocumentCreateNestedManyWithoutOrganizationInput
     search_logs?: SearchLogCreateNestedManyWithoutOrganizationInput
+    mcp_trusted_issuer?: McpTrustedIssuerCreateNestedOneWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateWithoutMatchesInput = {
@@ -106774,6 +108256,7 @@ export namespace Prisma {
     ai_usage?: AiUsageLogUncheckedCreateNestedManyWithoutOrganizationInput
     uploads?: DocumentUncheckedCreateNestedManyWithoutOrganizationInput
     search_logs?: SearchLogUncheckedCreateNestedManyWithoutOrganizationInput
+    mcp_trusted_issuer?: McpTrustedIssuerUncheckedCreateNestedOneWithoutOrganizationInput
   }
 
   export type OrganizationCreateOrConnectWithoutMatchesInput = {
@@ -107012,6 +108495,7 @@ export namespace Prisma {
     ai_usage?: AiUsageLogUpdateManyWithoutOrganizationNestedInput
     uploads?: DocumentUpdateManyWithoutOrganizationNestedInput
     search_logs?: SearchLogUpdateManyWithoutOrganizationNestedInput
+    mcp_trusted_issuer?: McpTrustedIssuerUpdateOneWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateWithoutMatchesInput = {
@@ -107056,6 +108540,7 @@ export namespace Prisma {
     ai_usage?: AiUsageLogUncheckedUpdateManyWithoutOrganizationNestedInput
     uploads?: DocumentUncheckedUpdateManyWithoutOrganizationNestedInput
     search_logs?: SearchLogUncheckedUpdateManyWithoutOrganizationNestedInput
+    mcp_trusted_issuer?: McpTrustedIssuerUncheckedUpdateOneWithoutOrganizationNestedInput
   }
 
   export type ProjectUpsertWithoutMatchesInput = {
@@ -107290,6 +108775,7 @@ export namespace Prisma {
     ai_usage?: AiUsageLogCreateNestedManyWithoutOrganizationInput
     uploads?: DocumentCreateNestedManyWithoutOrganizationInput
     search_logs?: SearchLogCreateNestedManyWithoutOrganizationInput
+    mcp_trusted_issuer?: McpTrustedIssuerCreateNestedOneWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateWithoutTrackingsInput = {
@@ -107334,6 +108820,7 @@ export namespace Prisma {
     ai_usage?: AiUsageLogUncheckedCreateNestedManyWithoutOrganizationInput
     uploads?: DocumentUncheckedCreateNestedManyWithoutOrganizationInput
     search_logs?: SearchLogUncheckedCreateNestedManyWithoutOrganizationInput
+    mcp_trusted_issuer?: McpTrustedIssuerUncheckedCreateNestedOneWithoutOrganizationInput
   }
 
   export type OrganizationCreateOrConnectWithoutTrackingsInput = {
@@ -107663,6 +109150,7 @@ export namespace Prisma {
     ai_usage?: AiUsageLogUpdateManyWithoutOrganizationNestedInput
     uploads?: DocumentUpdateManyWithoutOrganizationNestedInput
     search_logs?: SearchLogUpdateManyWithoutOrganizationNestedInput
+    mcp_trusted_issuer?: McpTrustedIssuerUpdateOneWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateWithoutTrackingsInput = {
@@ -107707,6 +109195,7 @@ export namespace Prisma {
     ai_usage?: AiUsageLogUncheckedUpdateManyWithoutOrganizationNestedInput
     uploads?: DocumentUncheckedUpdateManyWithoutOrganizationNestedInput
     search_logs?: SearchLogUncheckedUpdateManyWithoutOrganizationNestedInput
+    mcp_trusted_issuer?: McpTrustedIssuerUncheckedUpdateOneWithoutOrganizationNestedInput
   }
 
   export type OpportunityUpsertWithoutTrackingsInput = {
@@ -108038,6 +109527,7 @@ export namespace Prisma {
     ai_usage?: AiUsageLogCreateNestedManyWithoutOrganizationInput
     uploads?: DocumentCreateNestedManyWithoutOrganizationInput
     search_logs?: SearchLogCreateNestedManyWithoutOrganizationInput
+    mcp_trusted_issuer?: McpTrustedIssuerCreateNestedOneWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateWithoutCommentsInput = {
@@ -108082,6 +109572,7 @@ export namespace Prisma {
     ai_usage?: AiUsageLogUncheckedCreateNestedManyWithoutOrganizationInput
     uploads?: DocumentUncheckedCreateNestedManyWithoutOrganizationInput
     search_logs?: SearchLogUncheckedCreateNestedManyWithoutOrganizationInput
+    mcp_trusted_issuer?: McpTrustedIssuerUncheckedCreateNestedOneWithoutOrganizationInput
   }
 
   export type OrganizationCreateOrConnectWithoutCommentsInput = {
@@ -108340,6 +109831,7 @@ export namespace Prisma {
     ai_usage?: AiUsageLogUpdateManyWithoutOrganizationNestedInput
     uploads?: DocumentUpdateManyWithoutOrganizationNestedInput
     search_logs?: SearchLogUpdateManyWithoutOrganizationNestedInput
+    mcp_trusted_issuer?: McpTrustedIssuerUpdateOneWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateWithoutCommentsInput = {
@@ -108384,6 +109876,7 @@ export namespace Prisma {
     ai_usage?: AiUsageLogUncheckedUpdateManyWithoutOrganizationNestedInput
     uploads?: DocumentUncheckedUpdateManyWithoutOrganizationNestedInput
     search_logs?: SearchLogUncheckedUpdateManyWithoutOrganizationNestedInput
+    mcp_trusted_issuer?: McpTrustedIssuerUncheckedUpdateOneWithoutOrganizationNestedInput
   }
 
   export type OpportunityUpsertWithoutCommentsInput = {
@@ -108638,6 +110131,7 @@ export namespace Prisma {
     ai_usage?: AiUsageLogCreateNestedManyWithoutOrganizationInput
     uploads?: DocumentCreateNestedManyWithoutOrganizationInput
     search_logs?: SearchLogCreateNestedManyWithoutOrganizationInput
+    mcp_trusted_issuer?: McpTrustedIssuerCreateNestedOneWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateWithoutTasksInput = {
@@ -108682,6 +110176,7 @@ export namespace Prisma {
     ai_usage?: AiUsageLogUncheckedCreateNestedManyWithoutOrganizationInput
     uploads?: DocumentUncheckedCreateNestedManyWithoutOrganizationInput
     search_logs?: SearchLogUncheckedCreateNestedManyWithoutOrganizationInput
+    mcp_trusted_issuer?: McpTrustedIssuerUncheckedCreateNestedOneWithoutOrganizationInput
   }
 
   export type OrganizationCreateOrConnectWithoutTasksInput = {
@@ -109007,6 +110502,7 @@ export namespace Prisma {
     ai_usage?: AiUsageLogUpdateManyWithoutOrganizationNestedInput
     uploads?: DocumentUpdateManyWithoutOrganizationNestedInput
     search_logs?: SearchLogUpdateManyWithoutOrganizationNestedInput
+    mcp_trusted_issuer?: McpTrustedIssuerUpdateOneWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateWithoutTasksInput = {
@@ -109051,6 +110547,7 @@ export namespace Prisma {
     ai_usage?: AiUsageLogUncheckedUpdateManyWithoutOrganizationNestedInput
     uploads?: DocumentUncheckedUpdateManyWithoutOrganizationNestedInput
     search_logs?: SearchLogUncheckedUpdateManyWithoutOrganizationNestedInput
+    mcp_trusted_issuer?: McpTrustedIssuerUncheckedUpdateOneWithoutOrganizationNestedInput
   }
 
   export type OpportunityUpsertWithoutTasksInput = {
@@ -109378,6 +110875,7 @@ export namespace Prisma {
     ai_usage?: AiUsageLogCreateNestedManyWithoutOrganizationInput
     uploads?: DocumentCreateNestedManyWithoutOrganizationInput
     search_logs?: SearchLogCreateNestedManyWithoutOrganizationInput
+    mcp_trusted_issuer?: McpTrustedIssuerCreateNestedOneWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateWithoutBid_analysesInput = {
@@ -109422,6 +110920,7 @@ export namespace Prisma {
     ai_usage?: AiUsageLogUncheckedCreateNestedManyWithoutOrganizationInput
     uploads?: DocumentUncheckedCreateNestedManyWithoutOrganizationInput
     search_logs?: SearchLogUncheckedCreateNestedManyWithoutOrganizationInput
+    mcp_trusted_issuer?: McpTrustedIssuerUncheckedCreateNestedOneWithoutOrganizationInput
   }
 
   export type OrganizationCreateOrConnectWithoutBid_analysesInput = {
@@ -109727,6 +111226,7 @@ export namespace Prisma {
     ai_usage?: AiUsageLogUpdateManyWithoutOrganizationNestedInput
     uploads?: DocumentUpdateManyWithoutOrganizationNestedInput
     search_logs?: SearchLogUpdateManyWithoutOrganizationNestedInput
+    mcp_trusted_issuer?: McpTrustedIssuerUpdateOneWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateWithoutBid_analysesInput = {
@@ -109771,6 +111271,7 @@ export namespace Prisma {
     ai_usage?: AiUsageLogUncheckedUpdateManyWithoutOrganizationNestedInput
     uploads?: DocumentUncheckedUpdateManyWithoutOrganizationNestedInput
     search_logs?: SearchLogUncheckedUpdateManyWithoutOrganizationNestedInput
+    mcp_trusted_issuer?: McpTrustedIssuerUncheckedUpdateOneWithoutOrganizationNestedInput
   }
 
   export type OpportunityUpsertWithoutBid_analysesInput = {
@@ -110078,6 +111579,7 @@ export namespace Prisma {
     ai_usage?: AiUsageLogCreateNestedManyWithoutOrganizationInput
     uploads?: DocumentCreateNestedManyWithoutOrganizationInput
     search_logs?: SearchLogCreateNestedManyWithoutOrganizationInput
+    mcp_trusted_issuer?: McpTrustedIssuerCreateNestedOneWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateWithoutPrice_analysesInput = {
@@ -110122,6 +111624,7 @@ export namespace Prisma {
     ai_usage?: AiUsageLogUncheckedCreateNestedManyWithoutOrganizationInput
     uploads?: DocumentUncheckedCreateNestedManyWithoutOrganizationInput
     search_logs?: SearchLogUncheckedCreateNestedManyWithoutOrganizationInput
+    mcp_trusted_issuer?: McpTrustedIssuerUncheckedCreateNestedOneWithoutOrganizationInput
   }
 
   export type OrganizationCreateOrConnectWithoutPrice_analysesInput = {
@@ -110380,6 +111883,7 @@ export namespace Prisma {
     ai_usage?: AiUsageLogUpdateManyWithoutOrganizationNestedInput
     uploads?: DocumentUpdateManyWithoutOrganizationNestedInput
     search_logs?: SearchLogUpdateManyWithoutOrganizationNestedInput
+    mcp_trusted_issuer?: McpTrustedIssuerUpdateOneWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateWithoutPrice_analysesInput = {
@@ -110424,6 +111928,7 @@ export namespace Prisma {
     ai_usage?: AiUsageLogUncheckedUpdateManyWithoutOrganizationNestedInput
     uploads?: DocumentUncheckedUpdateManyWithoutOrganizationNestedInput
     search_logs?: SearchLogUncheckedUpdateManyWithoutOrganizationNestedInput
+    mcp_trusted_issuer?: McpTrustedIssuerUncheckedUpdateOneWithoutOrganizationNestedInput
   }
 
   export type OpportunityUpsertWithoutPrice_analysesInput = {
@@ -110678,6 +112183,7 @@ export namespace Prisma {
     ai_usage?: AiUsageLogCreateNestedManyWithoutOrganizationInput
     uploads?: DocumentCreateNestedManyWithoutOrganizationInput
     search_logs?: SearchLogCreateNestedManyWithoutOrganizationInput
+    mcp_trusted_issuer?: McpTrustedIssuerCreateNestedOneWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateWithoutProposalsInput = {
@@ -110722,6 +112228,7 @@ export namespace Prisma {
     ai_usage?: AiUsageLogUncheckedCreateNestedManyWithoutOrganizationInput
     uploads?: DocumentUncheckedCreateNestedManyWithoutOrganizationInput
     search_logs?: SearchLogUncheckedCreateNestedManyWithoutOrganizationInput
+    mcp_trusted_issuer?: McpTrustedIssuerUncheckedCreateNestedOneWithoutOrganizationInput
   }
 
   export type OrganizationCreateOrConnectWithoutProposalsInput = {
@@ -111093,6 +112600,7 @@ export namespace Prisma {
     ai_usage?: AiUsageLogUpdateManyWithoutOrganizationNestedInput
     uploads?: DocumentUpdateManyWithoutOrganizationNestedInput
     search_logs?: SearchLogUpdateManyWithoutOrganizationNestedInput
+    mcp_trusted_issuer?: McpTrustedIssuerUpdateOneWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateWithoutProposalsInput = {
@@ -111137,6 +112645,7 @@ export namespace Prisma {
     ai_usage?: AiUsageLogUncheckedUpdateManyWithoutOrganizationNestedInput
     uploads?: DocumentUncheckedUpdateManyWithoutOrganizationNestedInput
     search_logs?: SearchLogUncheckedUpdateManyWithoutOrganizationNestedInput
+    mcp_trusted_issuer?: McpTrustedIssuerUncheckedUpdateOneWithoutOrganizationNestedInput
   }
 
   export type OpportunityUpsertWithoutProposalsInput = {
@@ -111696,6 +113205,7 @@ export namespace Prisma {
     ai_usage?: AiUsageLogCreateNestedManyWithoutOrganizationInput
     uploads?: DocumentCreateNestedManyWithoutOrganizationInput
     search_logs?: SearchLogCreateNestedManyWithoutOrganizationInput
+    mcp_trusted_issuer?: McpTrustedIssuerCreateNestedOneWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateWithoutNotificationsInput = {
@@ -111740,6 +113250,7 @@ export namespace Prisma {
     ai_usage?: AiUsageLogUncheckedCreateNestedManyWithoutOrganizationInput
     uploads?: DocumentUncheckedCreateNestedManyWithoutOrganizationInput
     search_logs?: SearchLogUncheckedCreateNestedManyWithoutOrganizationInput
+    mcp_trusted_issuer?: McpTrustedIssuerUncheckedCreateNestedOneWithoutOrganizationInput
   }
 
   export type OrganizationCreateOrConnectWithoutNotificationsInput = {
@@ -112045,6 +113556,7 @@ export namespace Prisma {
     ai_usage?: AiUsageLogUpdateManyWithoutOrganizationNestedInput
     uploads?: DocumentUpdateManyWithoutOrganizationNestedInput
     search_logs?: SearchLogUpdateManyWithoutOrganizationNestedInput
+    mcp_trusted_issuer?: McpTrustedIssuerUpdateOneWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateWithoutNotificationsInput = {
@@ -112089,6 +113601,7 @@ export namespace Prisma {
     ai_usage?: AiUsageLogUncheckedUpdateManyWithoutOrganizationNestedInput
     uploads?: DocumentUncheckedUpdateManyWithoutOrganizationNestedInput
     search_logs?: SearchLogUncheckedUpdateManyWithoutOrganizationNestedInput
+    mcp_trusted_issuer?: McpTrustedIssuerUncheckedUpdateOneWithoutOrganizationNestedInput
   }
 
   export type UserUpsertWithoutNotificationsInput = {
@@ -112396,6 +113909,7 @@ export namespace Prisma {
     ai_usage?: AiUsageLogCreateNestedManyWithoutOrganizationInput
     uploads?: DocumentCreateNestedManyWithoutOrganizationInput
     search_logs?: SearchLogCreateNestedManyWithoutOrganizationInput
+    mcp_trusted_issuer?: McpTrustedIssuerCreateNestedOneWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateWithoutNotification_rulesInput = {
@@ -112440,6 +113954,7 @@ export namespace Prisma {
     ai_usage?: AiUsageLogUncheckedCreateNestedManyWithoutOrganizationInput
     uploads?: DocumentUncheckedCreateNestedManyWithoutOrganizationInput
     search_logs?: SearchLogUncheckedCreateNestedManyWithoutOrganizationInput
+    mcp_trusted_issuer?: McpTrustedIssuerUncheckedCreateNestedOneWithoutOrganizationInput
   }
 
   export type OrganizationCreateOrConnectWithoutNotification_rulesInput = {
@@ -112614,6 +114129,7 @@ export namespace Prisma {
     ai_usage?: AiUsageLogUpdateManyWithoutOrganizationNestedInput
     uploads?: DocumentUpdateManyWithoutOrganizationNestedInput
     search_logs?: SearchLogUpdateManyWithoutOrganizationNestedInput
+    mcp_trusted_issuer?: McpTrustedIssuerUpdateOneWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateWithoutNotification_rulesInput = {
@@ -112658,6 +114174,7 @@ export namespace Prisma {
     ai_usage?: AiUsageLogUncheckedUpdateManyWithoutOrganizationNestedInput
     uploads?: DocumentUncheckedUpdateManyWithoutOrganizationNestedInput
     search_logs?: SearchLogUncheckedUpdateManyWithoutOrganizationNestedInput
+    mcp_trusted_issuer?: McpTrustedIssuerUncheckedUpdateOneWithoutOrganizationNestedInput
   }
 
   export type ProjectUpsertWithoutNotification_rulesInput = {
@@ -112828,6 +114345,7 @@ export namespace Prisma {
     ai_usage?: AiUsageLogCreateNestedManyWithoutOrganizationInput
     uploads?: DocumentCreateNestedManyWithoutOrganizationInput
     search_logs?: SearchLogCreateNestedManyWithoutOrganizationInput
+    mcp_trusted_issuer?: McpTrustedIssuerCreateNestedOneWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateWithoutConversationsInput = {
@@ -112872,6 +114390,7 @@ export namespace Prisma {
     ai_usage?: AiUsageLogUncheckedCreateNestedManyWithoutOrganizationInput
     uploads?: DocumentUncheckedCreateNestedManyWithoutOrganizationInput
     search_logs?: SearchLogUncheckedCreateNestedManyWithoutOrganizationInput
+    mcp_trusted_issuer?: McpTrustedIssuerUncheckedCreateNestedOneWithoutOrganizationInput
   }
 
   export type OrganizationCreateOrConnectWithoutConversationsInput = {
@@ -113029,6 +114548,7 @@ export namespace Prisma {
     ai_usage?: AiUsageLogUpdateManyWithoutOrganizationNestedInput
     uploads?: DocumentUpdateManyWithoutOrganizationNestedInput
     search_logs?: SearchLogUpdateManyWithoutOrganizationNestedInput
+    mcp_trusted_issuer?: McpTrustedIssuerUpdateOneWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateWithoutConversationsInput = {
@@ -113073,6 +114593,7 @@ export namespace Prisma {
     ai_usage?: AiUsageLogUncheckedUpdateManyWithoutOrganizationNestedInput
     uploads?: DocumentUncheckedUpdateManyWithoutOrganizationNestedInput
     search_logs?: SearchLogUncheckedUpdateManyWithoutOrganizationNestedInput
+    mcp_trusted_issuer?: McpTrustedIssuerUncheckedUpdateOneWithoutOrganizationNestedInput
   }
 
   export type UserUpsertWithoutConversationsInput = {
@@ -113276,6 +114797,7 @@ export namespace Prisma {
     audit_logs?: AuditLogCreateNestedManyWithoutOrganizationInput
     uploads?: DocumentCreateNestedManyWithoutOrganizationInput
     search_logs?: SearchLogCreateNestedManyWithoutOrganizationInput
+    mcp_trusted_issuer?: McpTrustedIssuerCreateNestedOneWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateWithoutAi_usageInput = {
@@ -113320,6 +114842,7 @@ export namespace Prisma {
     audit_logs?: AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
     uploads?: DocumentUncheckedCreateNestedManyWithoutOrganizationInput
     search_logs?: SearchLogUncheckedCreateNestedManyWithoutOrganizationInput
+    mcp_trusted_issuer?: McpTrustedIssuerUncheckedCreateNestedOneWithoutOrganizationInput
   }
 
   export type OrganizationCreateOrConnectWithoutAi_usageInput = {
@@ -113447,6 +114970,7 @@ export namespace Prisma {
     audit_logs?: AuditLogUpdateManyWithoutOrganizationNestedInput
     uploads?: DocumentUpdateManyWithoutOrganizationNestedInput
     search_logs?: SearchLogUpdateManyWithoutOrganizationNestedInput
+    mcp_trusted_issuer?: McpTrustedIssuerUpdateOneWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateWithoutAi_usageInput = {
@@ -113491,6 +115015,7 @@ export namespace Prisma {
     audit_logs?: AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
     uploads?: DocumentUncheckedUpdateManyWithoutOrganizationNestedInput
     search_logs?: SearchLogUncheckedUpdateManyWithoutOrganizationNestedInput
+    mcp_trusted_issuer?: McpTrustedIssuerUncheckedUpdateOneWithoutOrganizationNestedInput
   }
 
   export type UserUpsertWithoutAi_usageInput = {
@@ -113608,6 +115133,7 @@ export namespace Prisma {
     audit_logs?: AuditLogCreateNestedManyWithoutOrganizationInput
     ai_usage?: AiUsageLogCreateNestedManyWithoutOrganizationInput
     uploads?: DocumentCreateNestedManyWithoutOrganizationInput
+    mcp_trusted_issuer?: McpTrustedIssuerCreateNestedOneWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateWithoutSearch_logsInput = {
@@ -113652,6 +115178,7 @@ export namespace Prisma {
     audit_logs?: AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
     ai_usage?: AiUsageLogUncheckedCreateNestedManyWithoutOrganizationInput
     uploads?: DocumentUncheckedCreateNestedManyWithoutOrganizationInput
+    mcp_trusted_issuer?: McpTrustedIssuerUncheckedCreateNestedOneWithoutOrganizationInput
   }
 
   export type OrganizationCreateOrConnectWithoutSearch_logsInput = {
@@ -113712,6 +115239,7 @@ export namespace Prisma {
     audit_logs?: AuditLogUpdateManyWithoutOrganizationNestedInput
     ai_usage?: AiUsageLogUpdateManyWithoutOrganizationNestedInput
     uploads?: DocumentUpdateManyWithoutOrganizationNestedInput
+    mcp_trusted_issuer?: McpTrustedIssuerUpdateOneWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateWithoutSearch_logsInput = {
@@ -113756,6 +115284,7 @@ export namespace Prisma {
     audit_logs?: AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
     ai_usage?: AiUsageLogUncheckedUpdateManyWithoutOrganizationNestedInput
     uploads?: DocumentUncheckedUpdateManyWithoutOrganizationNestedInput
+    mcp_trusted_issuer?: McpTrustedIssuerUncheckedUpdateOneWithoutOrganizationNestedInput
   }
 
   export type OrganizationCreateWithoutAudit_logsInput = {
@@ -113800,6 +115329,7 @@ export namespace Prisma {
     ai_usage?: AiUsageLogCreateNestedManyWithoutOrganizationInput
     uploads?: DocumentCreateNestedManyWithoutOrganizationInput
     search_logs?: SearchLogCreateNestedManyWithoutOrganizationInput
+    mcp_trusted_issuer?: McpTrustedIssuerCreateNestedOneWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateWithoutAudit_logsInput = {
@@ -113844,6 +115374,7 @@ export namespace Prisma {
     ai_usage?: AiUsageLogUncheckedCreateNestedManyWithoutOrganizationInput
     uploads?: DocumentUncheckedCreateNestedManyWithoutOrganizationInput
     search_logs?: SearchLogUncheckedCreateNestedManyWithoutOrganizationInput
+    mcp_trusted_issuer?: McpTrustedIssuerUncheckedCreateNestedOneWithoutOrganizationInput
   }
 
   export type OrganizationCreateOrConnectWithoutAudit_logsInput = {
@@ -113971,6 +115502,7 @@ export namespace Prisma {
     ai_usage?: AiUsageLogUpdateManyWithoutOrganizationNestedInput
     uploads?: DocumentUpdateManyWithoutOrganizationNestedInput
     search_logs?: SearchLogUpdateManyWithoutOrganizationNestedInput
+    mcp_trusted_issuer?: McpTrustedIssuerUpdateOneWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateWithoutAudit_logsInput = {
@@ -114015,6 +115547,7 @@ export namespace Prisma {
     ai_usage?: AiUsageLogUncheckedUpdateManyWithoutOrganizationNestedInput
     uploads?: DocumentUncheckedUpdateManyWithoutOrganizationNestedInput
     search_logs?: SearchLogUncheckedUpdateManyWithoutOrganizationNestedInput
+    mcp_trusted_issuer?: McpTrustedIssuerUncheckedUpdateOneWithoutOrganizationNestedInput
   }
 
   export type UserUpsertWithoutAudit_logsInput = {
@@ -114647,6 +116180,202 @@ export namespace Prisma {
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
     dataset_state?: BackfillDatasetUncheckedUpdateManyWithoutRunNestedInput
+  }
+
+  export type OrganizationCreateWithoutMcp_trusted_issuerInput = {
+    id?: string
+    name: string
+    slug: string
+    description?: string | null
+    country_code?: string
+    vat_number?: string | null
+    website?: string | null
+    industries?: OrganizationCreateindustriesInput | string[]
+    services?: OrganizationCreateservicesInput | string[]
+    products?: OrganizationCreateproductsInput | string[]
+    geographic_coverage?: OrganizationCreategeographic_coverageInput | string[]
+    cpv_codes?: OrganizationCreatecpv_codesInput | string[]
+    keywords?: OrganizationCreatekeywordsInput | string[]
+    capabilities?: OrganizationCreatecapabilitiesInput | string[]
+    certifications?: OrganizationCreatecertificationsInput | string[]
+    previous_projects?: JsonNullValueInput | InputJsonValue
+    employees_count?: number | null
+    team_description?: string | null
+    annual_turnover?: number | null
+    relevant_experience?: string | null
+    ai_monthly_budget?: number | null
+    ai_monthly_call_limit?: number | null
+    created_at?: Date | string
+    updated_at?: Date | string
+    memberships?: MembershipCreateNestedManyWithoutOrganizationInput
+    invitations?: InvitationCreateNestedManyWithoutOrganizationInput
+    projects?: ProjectCreateNestedManyWithoutOrganizationInput
+    saved_searches?: SavedSearchCreateNestedManyWithoutOrganizationInput
+    matches?: OpportunityMatchCreateNestedManyWithoutOrganizationInput
+    trackings?: OpportunityTrackingCreateNestedManyWithoutOrganizationInput
+    comments?: CommentCreateNestedManyWithoutOrganizationInput
+    tasks?: TaskCreateNestedManyWithoutOrganizationInput
+    bid_analyses?: BidAnalysisCreateNestedManyWithoutOrganizationInput
+    price_analyses?: PriceAnalysisCreateNestedManyWithoutOrganizationInput
+    proposals?: ProposalCreateNestedManyWithoutOrganizationInput
+    notifications?: NotificationCreateNestedManyWithoutOrganizationInput
+    notification_rules?: NotificationRuleCreateNestedManyWithoutOrganizationInput
+    conversations?: AiConversationCreateNestedManyWithoutOrganizationInput
+    audit_logs?: AuditLogCreateNestedManyWithoutOrganizationInput
+    ai_usage?: AiUsageLogCreateNestedManyWithoutOrganizationInput
+    uploads?: DocumentCreateNestedManyWithoutOrganizationInput
+    search_logs?: SearchLogCreateNestedManyWithoutOrganizationInput
+  }
+
+  export type OrganizationUncheckedCreateWithoutMcp_trusted_issuerInput = {
+    id?: string
+    name: string
+    slug: string
+    description?: string | null
+    country_code?: string
+    vat_number?: string | null
+    website?: string | null
+    industries?: OrganizationCreateindustriesInput | string[]
+    services?: OrganizationCreateservicesInput | string[]
+    products?: OrganizationCreateproductsInput | string[]
+    geographic_coverage?: OrganizationCreategeographic_coverageInput | string[]
+    cpv_codes?: OrganizationCreatecpv_codesInput | string[]
+    keywords?: OrganizationCreatekeywordsInput | string[]
+    capabilities?: OrganizationCreatecapabilitiesInput | string[]
+    certifications?: OrganizationCreatecertificationsInput | string[]
+    previous_projects?: JsonNullValueInput | InputJsonValue
+    employees_count?: number | null
+    team_description?: string | null
+    annual_turnover?: number | null
+    relevant_experience?: string | null
+    ai_monthly_budget?: number | null
+    ai_monthly_call_limit?: number | null
+    created_at?: Date | string
+    updated_at?: Date | string
+    memberships?: MembershipUncheckedCreateNestedManyWithoutOrganizationInput
+    invitations?: InvitationUncheckedCreateNestedManyWithoutOrganizationInput
+    projects?: ProjectUncheckedCreateNestedManyWithoutOrganizationInput
+    saved_searches?: SavedSearchUncheckedCreateNestedManyWithoutOrganizationInput
+    matches?: OpportunityMatchUncheckedCreateNestedManyWithoutOrganizationInput
+    trackings?: OpportunityTrackingUncheckedCreateNestedManyWithoutOrganizationInput
+    comments?: CommentUncheckedCreateNestedManyWithoutOrganizationInput
+    tasks?: TaskUncheckedCreateNestedManyWithoutOrganizationInput
+    bid_analyses?: BidAnalysisUncheckedCreateNestedManyWithoutOrganizationInput
+    price_analyses?: PriceAnalysisUncheckedCreateNestedManyWithoutOrganizationInput
+    proposals?: ProposalUncheckedCreateNestedManyWithoutOrganizationInput
+    notifications?: NotificationUncheckedCreateNestedManyWithoutOrganizationInput
+    notification_rules?: NotificationRuleUncheckedCreateNestedManyWithoutOrganizationInput
+    conversations?: AiConversationUncheckedCreateNestedManyWithoutOrganizationInput
+    audit_logs?: AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
+    ai_usage?: AiUsageLogUncheckedCreateNestedManyWithoutOrganizationInput
+    uploads?: DocumentUncheckedCreateNestedManyWithoutOrganizationInput
+    search_logs?: SearchLogUncheckedCreateNestedManyWithoutOrganizationInput
+  }
+
+  export type OrganizationCreateOrConnectWithoutMcp_trusted_issuerInput = {
+    where: OrganizationWhereUniqueInput
+    create: XOR<OrganizationCreateWithoutMcp_trusted_issuerInput, OrganizationUncheckedCreateWithoutMcp_trusted_issuerInput>
+  }
+
+  export type OrganizationUpsertWithoutMcp_trusted_issuerInput = {
+    update: XOR<OrganizationUpdateWithoutMcp_trusted_issuerInput, OrganizationUncheckedUpdateWithoutMcp_trusted_issuerInput>
+    create: XOR<OrganizationCreateWithoutMcp_trusted_issuerInput, OrganizationUncheckedCreateWithoutMcp_trusted_issuerInput>
+    where?: OrganizationWhereInput
+  }
+
+  export type OrganizationUpdateToOneWithWhereWithoutMcp_trusted_issuerInput = {
+    where?: OrganizationWhereInput
+    data: XOR<OrganizationUpdateWithoutMcp_trusted_issuerInput, OrganizationUncheckedUpdateWithoutMcp_trusted_issuerInput>
+  }
+
+  export type OrganizationUpdateWithoutMcp_trusted_issuerInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    slug?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    country_code?: StringFieldUpdateOperationsInput | string
+    vat_number?: NullableStringFieldUpdateOperationsInput | string | null
+    website?: NullableStringFieldUpdateOperationsInput | string | null
+    industries?: OrganizationUpdateindustriesInput | string[]
+    services?: OrganizationUpdateservicesInput | string[]
+    products?: OrganizationUpdateproductsInput | string[]
+    geographic_coverage?: OrganizationUpdategeographic_coverageInput | string[]
+    cpv_codes?: OrganizationUpdatecpv_codesInput | string[]
+    keywords?: OrganizationUpdatekeywordsInput | string[]
+    capabilities?: OrganizationUpdatecapabilitiesInput | string[]
+    certifications?: OrganizationUpdatecertificationsInput | string[]
+    previous_projects?: JsonNullValueInput | InputJsonValue
+    employees_count?: NullableIntFieldUpdateOperationsInput | number | null
+    team_description?: NullableStringFieldUpdateOperationsInput | string | null
+    annual_turnover?: NullableFloatFieldUpdateOperationsInput | number | null
+    relevant_experience?: NullableStringFieldUpdateOperationsInput | string | null
+    ai_monthly_budget?: NullableFloatFieldUpdateOperationsInput | number | null
+    ai_monthly_call_limit?: NullableIntFieldUpdateOperationsInput | number | null
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    memberships?: MembershipUpdateManyWithoutOrganizationNestedInput
+    invitations?: InvitationUpdateManyWithoutOrganizationNestedInput
+    projects?: ProjectUpdateManyWithoutOrganizationNestedInput
+    saved_searches?: SavedSearchUpdateManyWithoutOrganizationNestedInput
+    matches?: OpportunityMatchUpdateManyWithoutOrganizationNestedInput
+    trackings?: OpportunityTrackingUpdateManyWithoutOrganizationNestedInput
+    comments?: CommentUpdateManyWithoutOrganizationNestedInput
+    tasks?: TaskUpdateManyWithoutOrganizationNestedInput
+    bid_analyses?: BidAnalysisUpdateManyWithoutOrganizationNestedInput
+    price_analyses?: PriceAnalysisUpdateManyWithoutOrganizationNestedInput
+    proposals?: ProposalUpdateManyWithoutOrganizationNestedInput
+    notifications?: NotificationUpdateManyWithoutOrganizationNestedInput
+    notification_rules?: NotificationRuleUpdateManyWithoutOrganizationNestedInput
+    conversations?: AiConversationUpdateManyWithoutOrganizationNestedInput
+    audit_logs?: AuditLogUpdateManyWithoutOrganizationNestedInput
+    ai_usage?: AiUsageLogUpdateManyWithoutOrganizationNestedInput
+    uploads?: DocumentUpdateManyWithoutOrganizationNestedInput
+    search_logs?: SearchLogUpdateManyWithoutOrganizationNestedInput
+  }
+
+  export type OrganizationUncheckedUpdateWithoutMcp_trusted_issuerInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    slug?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    country_code?: StringFieldUpdateOperationsInput | string
+    vat_number?: NullableStringFieldUpdateOperationsInput | string | null
+    website?: NullableStringFieldUpdateOperationsInput | string | null
+    industries?: OrganizationUpdateindustriesInput | string[]
+    services?: OrganizationUpdateservicesInput | string[]
+    products?: OrganizationUpdateproductsInput | string[]
+    geographic_coverage?: OrganizationUpdategeographic_coverageInput | string[]
+    cpv_codes?: OrganizationUpdatecpv_codesInput | string[]
+    keywords?: OrganizationUpdatekeywordsInput | string[]
+    capabilities?: OrganizationUpdatecapabilitiesInput | string[]
+    certifications?: OrganizationUpdatecertificationsInput | string[]
+    previous_projects?: JsonNullValueInput | InputJsonValue
+    employees_count?: NullableIntFieldUpdateOperationsInput | number | null
+    team_description?: NullableStringFieldUpdateOperationsInput | string | null
+    annual_turnover?: NullableFloatFieldUpdateOperationsInput | number | null
+    relevant_experience?: NullableStringFieldUpdateOperationsInput | string | null
+    ai_monthly_budget?: NullableFloatFieldUpdateOperationsInput | number | null
+    ai_monthly_call_limit?: NullableIntFieldUpdateOperationsInput | number | null
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    memberships?: MembershipUncheckedUpdateManyWithoutOrganizationNestedInput
+    invitations?: InvitationUncheckedUpdateManyWithoutOrganizationNestedInput
+    projects?: ProjectUncheckedUpdateManyWithoutOrganizationNestedInput
+    saved_searches?: SavedSearchUncheckedUpdateManyWithoutOrganizationNestedInput
+    matches?: OpportunityMatchUncheckedUpdateManyWithoutOrganizationNestedInput
+    trackings?: OpportunityTrackingUncheckedUpdateManyWithoutOrganizationNestedInput
+    comments?: CommentUncheckedUpdateManyWithoutOrganizationNestedInput
+    tasks?: TaskUncheckedUpdateManyWithoutOrganizationNestedInput
+    bid_analyses?: BidAnalysisUncheckedUpdateManyWithoutOrganizationNestedInput
+    price_analyses?: PriceAnalysisUncheckedUpdateManyWithoutOrganizationNestedInput
+    proposals?: ProposalUncheckedUpdateManyWithoutOrganizationNestedInput
+    notifications?: NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
+    notification_rules?: NotificationRuleUncheckedUpdateManyWithoutOrganizationNestedInput
+    conversations?: AiConversationUncheckedUpdateManyWithoutOrganizationNestedInput
+    audit_logs?: AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
+    ai_usage?: AiUsageLogUncheckedUpdateManyWithoutOrganizationNestedInput
+    uploads?: DocumentUncheckedUpdateManyWithoutOrganizationNestedInput
+    search_logs?: SearchLogUncheckedUpdateManyWithoutOrganizationNestedInput
   }
 
   export type PasswordResetTokenCreateManyUserInput = {

@@ -6,6 +6,7 @@ const LINKS = [
   { to: Routes.organization.root, label: "Profile" },
   { to: Routes.organization.members, label: "Members" },
   { to: Routes.organization.aiUsage, label: "AI usage" },
+  { to: Routes.organization.aiAssistants, label: "AI assistants" },
   { to: Routes.organization.audit, label: "Audit log" },
 ];
 

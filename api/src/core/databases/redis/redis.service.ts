@@ -118,6 +118,15 @@ export class RedisService implements OnModuleDestroy {
         return current;
     }
 
+    /** Stores the key only if it does not exist yet (SET NX). Returns whether it was stored, e.g. for one-time ids. */
+    async setIfAbsent(key: string, value: unknown, ttlSeconds: number): Promise<boolean> {
+        const raw = JSON.stringify(value);
+        if (this.isRedisAvailable) return (await this.client!.set(this.prefix + key, raw, 'EX', Math.max(1, Math.ceil(ttlSeconds)), 'NX')) === 'OK';
+        if (this.memoryGet(key)) return false;
+        this.memorySet(key, raw, ttlSeconds);
+        return true;
+    }
+
     /** Best-effort distributed lock (SET NX). Returns a release function or null. */
     async acquireLock(key: string, ttlSeconds: number): Promise<(() => Promise<void>) | null> {
         const lockKey = `lock:${key}`;
